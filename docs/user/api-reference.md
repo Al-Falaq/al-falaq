@@ -25,6 +25,7 @@ Conventions: public services are `final` with explicit constructor injection and
 | `SharedKernel\Enums\SourceKind` | `algorithm`, `generated_data`, `official_data`, `caller_input` |
 | `SharedKernel\Enums\ApplicabilityState` | `supported`, `extrapolated`, `unavailable` — documented validity of a model for the supplied inputs; `unavailable` is a matrix state, never a successful outcome |
 | `SharedKernel\ValueObjects\ModelApplicability` | `__construct(string $id, ApplicabilityState $state, string $range, ?float $checkedValue = null, ?string $unit = null, ?string $detail = null)`; stable id grammar, documented units, six-key `toArray()` |
+| `SharedKernel\ValueObjects\Applicability` | `__construct(ApplicabilityState $state, array $models, array $assumptions, DecisionKind $decision)`; de-duplicates models by `(id, state, range)`, validates finite scalar assumptions, four-key `toArray()` |
 | `SharedKernel\Enums\DecisionKind` | `none`, `observation`, `authority` — policy fact about the answer; never derives or overrides `CalculationStatus` |
 | `SharedKernel\ValueObjects\LibraryVersion` | `CURRENT = '0.4.0-dev'`; `current(): self`; `fromString(string): self` (semver with optional prerelease); `__toString()` |
 | `SharedKernel\ValueObjects\CalculationWarning` | `__construct(WarningCode, string $message, array $details = [])`; scalar-only details with sorted keys; `toArray()` |
