@@ -40,12 +40,14 @@ final class QiblaMetadataTest extends TestCase
             'library_version',
             'warnings',
             'sources',
+            'applicability',
             'input',
             'heading_reference',
             'magnetic_declination_degrees',
         ], array_keys($array));
+        self::assertNull($array['applicability'] ?? null);
 
-        self::assertSame('1.0', $array['schema_version']);
+        self::assertSame('1.1', $array['schema_version']);
         self::assertSame('qibla', $array['context']);
         self::assertSame('complete', $array['status']);
         self::assertSame(LibraryVersion::CURRENT, $array['library_version']);

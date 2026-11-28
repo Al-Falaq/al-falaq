@@ -1265,12 +1265,14 @@ final class HijriMetadataTest extends TestCase
             'library_version',
             'warnings',
             'sources',
+            'applicability',
             'input',
             'effective',
             'calendar',
             'offsets',
             'fallback',
         ], array_keys($metadata));
+        self::assertNull($metadata['applicability'] ?? null);
         self::assertSame('hijri', $metadata['context']);
         self::assertSame('complete', $metadata['status']);
         self::assertSame([

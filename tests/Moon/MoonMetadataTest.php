@@ -48,7 +48,7 @@ final class MoonMetadataTest extends TestCase
         $outcome = CrescentCalculator::default()->atSunsetWithMetadata(self::kualaLumpur(), self::date());
         $array = $outcome->metadata->toArray();
 
-        self::assertSame('1.0', $array['schema_version']);
+        self::assertSame('1.1', $array['schema_version']);
         self::assertSame('moon', $array['context']);
         self::assertSame('complete', $array['status']);
         self::assertSame(LibraryVersion::CURRENT, $array['library_version']);

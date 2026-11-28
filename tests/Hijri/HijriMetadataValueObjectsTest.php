@@ -112,12 +112,13 @@ final class HijriMetadataValueObjectsTest extends TestCase
     public function testCivilMetadataMatchesTheWireShape(): void
     {
         self::assertSame([
-            'schema_version' => '1.0',
+            'schema_version' => '1.1',
             'context' => 'hijri',
             'status' => 'complete',
             'library_version' => LibraryVersion::CURRENT,
             'warnings' => [],
             'sources' => [],
+            'applicability' => null,
             'input' => [
                 'instant' => '2026-11-15T04:00:00+00:00',
                 'zone' => 'Asia/Kuala_Lumpur',
