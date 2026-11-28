@@ -45,7 +45,7 @@ final class QiblaMetadataTest extends TestCase
             'heading_reference',
             'magnetic_declination_degrees',
         ], array_keys($array));
-        self::assertNull($array['applicability'] ?? null);
+        self::assertNull($array['applicability']);
 
         self::assertSame('1.1', $array['schema_version']);
         self::assertSame('qibla', $array['context']);

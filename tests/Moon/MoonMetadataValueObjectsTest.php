@@ -129,7 +129,7 @@ final class MoonMetadataValueObjectsTest extends TestCase
             'geometry_source',
             'criteria',
         ], array_keys($array));
-        self::assertNull($array['applicability'] ?? null);
+        self::assertNull($array['applicability']);
 
         self::assertSame('moon', $array['context']);
         self::assertSame('complete', $array['status']);

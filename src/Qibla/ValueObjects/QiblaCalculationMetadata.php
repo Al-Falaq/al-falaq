@@ -41,7 +41,7 @@ final readonly class QiblaCalculationMetadata
     }
 
     /**
-     * Wire shape: common six keys, then input, heading reference, declination.
+     * Wire shape: common seven keys, then input, heading reference, declination.
      *
      * @return array{
      *     schema_version: string,
@@ -50,6 +50,7 @@ final readonly class QiblaCalculationMetadata
      *     library_version: string,
      *     warnings: list<array{code: string, message: string, details: array<string, int|float|string|bool|null>}>,
      *     sources: list<array{id: string, kind: string, version: string|null, digest: string|null, range: string|null}>,
+     *     applicability: array{state: string, models: list<array{id: string, state: string, range: string, checked_value: float|null, unit: string|null, detail: string|null}>, assumptions: array<string, int|float|string|bool|null>, decision: string}|null,
      *     input: array{coordinates: array{latitude: float, longitude: float}},
      *     heading_reference: string,
      *     magnetic_declination_degrees: null,

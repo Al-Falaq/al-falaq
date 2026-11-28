@@ -1272,7 +1272,7 @@ final class HijriMetadataTest extends TestCase
             'offsets',
             'fallback',
         ], array_keys($metadata));
-        self::assertNull($metadata['applicability'] ?? null);
+        self::assertNull($metadata['applicability']);
         self::assertSame('hijri', $metadata['context']);
         self::assertSame('complete', $metadata['status']);
         self::assertSame([

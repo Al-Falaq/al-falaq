@@ -77,7 +77,7 @@ final readonly class HijriCalculationMetadata
     }
 
     /**
-     * Wire shape: common six keys, then input, effective, calendar, offsets, fallback.
+     * Wire shape: common seven keys, then input, effective, calendar, offsets, fallback.
      *
      * @return array{
      *     schema_version: string,
@@ -86,6 +86,7 @@ final readonly class HijriCalculationMetadata
      *     library_version: string,
      *     warnings: list<array{code: string, message: string, details: array<string, int|float|string|bool|null>}>,
      *     sources: list<array{id: string, kind: string, version: string|null, digest: string|null, range: string|null}>,
+     *     applicability: array{state: string, models: list<array{id: string, state: string, range: string, checked_value: float|null, unit: string|null, detail: string|null}>, assumptions: array<string, int|float|string|bool|null>, decision: string}|null,
      *     input: array{
      *         instant: string,
      *         zone: string,

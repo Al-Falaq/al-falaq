@@ -87,7 +87,7 @@ final class PrayerMetadataTest extends TestCase
             'fallback',
             'rounding',
         ], array_keys($array));
-        self::assertNull($array['applicability'] ?? null);
+        self::assertNull($array['applicability']);
 
         self::assertSame([
             'coordinates' => ['latitude' => 3.1390, 'longitude' => 101.6869],
