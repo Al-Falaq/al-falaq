@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-No changes yet.
+### Added
+
+- Shared applicability vocabulary in `SharedKernel`: `ApplicabilityState`,
+  `DecisionKind`, `ModelApplicability`, and `Applicability`. Applicability is a
+  separate fact from the warning-derived status and never overrides it.
+- The calculation-metadata envelope moves to schema `1.1` with one additive
+  `applicability` key (null until a context service supplies facts). Existing
+  results, signatures, warning codes, status meanings and numeric outputs are
+  unchanged.
 
 ## [0.3.0] - 2026-11-28
 

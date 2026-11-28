@@ -46,7 +46,7 @@ All contexts share the `SharedKernel` namespace:
 | `Enums\CalculationStatus` | Derived outcome rank |
 | `Enums\SourceKind` | `algorithm`, `generated_data`, `official_data`, `caller_input` |
 | `Enums\WarningCode` | Stable warning identifiers |
-| `ValueObjects\CalculationMetadata` | Common envelope: schema/context/status/version/warnings/sources |
+| `ValueObjects\CalculationMetadata` | Common envelope: schema `1.1`/context/status/version/warnings/sources/`applicability` (null until a service supplies facts) |
 | `ValueObjects\CalculationSource` | One algorithm/data dependency |
 | `ValueObjects\CalculationWarning` | One machine-readable warning |
 | `ValueObjects\LibraryVersion` | `CURRENT`, the single runtime version source |
@@ -68,7 +68,7 @@ Determinism rules:
 - sources sort by id, then kind, then version with null last;
 - identical warnings and identical sources collapse to one entry after sorting;
 - the common serialization order is fixed: `schema_version`, `context`,
-  `status`, `library_version`, `warnings`, `sources`.
+  `status`, `library_version`, `warnings`, `sources`, `applicability`.
 
 ## Warning codes
 
@@ -207,7 +207,7 @@ a class name or a rule's numeric shape. Custom ids are namespaced under
 
 ## Prayer metadata
 
-`PrayerCalculationMetadata::toArray()` extends the common six keys with:
+`PrayerCalculationMetadata::toArray()` extends the common seven keys with:
 
 | Key | Meaning |
 |---|---|
@@ -276,7 +276,7 @@ The Moon path has two opt-in levels. `atSunsetWithMetadata()` returns
 `CrescentGeometryOutcome` (geometry plus provenance);
 `evaluateWithMetadata()` and `evaluateGeometryWithMetadata()` return
 `CrescentEvaluationOutcome` (geometry, four verdicts, plus provenance).
-`MoonCalculationMetadata` extends the common six keys with `input`, `delta_t`,
+`MoonCalculationMetadata` extends the common seven keys with `input`, `delta_t`,
 `geometry_source`, and `criteria`.
 
 Moon dependency rules:
@@ -320,7 +320,7 @@ Moon dependency rules:
 published example is
 [Calculation Metadata → Hijri](user/calculation-metadata.md#hijri).
 
-`HijriCalculationMetadata` extends the common six keys with `input`,
+`HijriCalculationMetadata` extends the common seven keys with `input`,
 `effective`, `calendar`, `offsets`, and `fallback`:
 
 | Key | Meaning |
@@ -384,8 +384,9 @@ Rules:
 
 ## Schema and library versions
 
-- `CalculationMetadata::SCHEMA_VERSION` is `1.0`. It is independent of the
-  package version.
+- `CalculationMetadata::SCHEMA_VERSION` is `1.1`. It is independent of the
+  package version. Schema `1.1` adds a nullable `applicability` key; consumers
+  must ignore unknown keys.
 - `library_version` is `LibraryVersion::CURRENT`, the single runtime version
   source. Release preparation updates it with `CHANGELOG.md`; during
   development it carries a `-dev` suffix.
@@ -394,6 +395,21 @@ Rules:
   meaning requires a major schema bump.
 - Warning codes are stable within schema major version `1`. Adding a code is
   minor; repurposing one is major.
+
+## Applicability (B1 shape)
+
+Schema `1.1` adds one envelope key, `applicability`, after `sources`. B1 ships
+the shared vocabulary only: `SharedKernel\Enums\ApplicabilityState` and
+`DecisionKind`, plus the `ModelApplicability` and `Applicability` value objects.
+`Applicability::toArray()` is a four-key block — `state`, `models`,
+`assumptions`, `decision` — in that order. Applicability is a separate fact
+from the warning-derived status and never overrides it.
+
+B1 emits `null` in every context: no service supplies facts yet, so the key is
+present but null rather than omitted. B2 will populate the block from each
+service's existing calculation trace; no context recomputes astronomy. The
+frozen shape is in
+[design/2026-11-28-applicability-uncertainty-status.md](design/2026-11-28-applicability-uncertainty-status.md).
 
 ## Reproducibility recipe
 
