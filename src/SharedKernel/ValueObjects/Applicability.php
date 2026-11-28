@@ -13,6 +13,8 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
  *
  * The state is the highest-ranked state of the models; it is supplied by the
  * constructing service from the same run, never recomputed from warnings.
+ * An empty model list can only be supported: no fact can justify a higher
+ * state, and a successful envelope must never report `unavailable`.
  */
 final readonly class Applicability
 {
@@ -65,7 +67,11 @@ final readonly class Applicability
             }
         }
 
-        if ($highest !== null && $state !== $highest) {
+        if ($highest === null) {
+            if ($state !== ApplicabilityState::SUPPORTED) {
+                throw new ValidationException('Applicability state must be supported when no models are supplied.');
+            }
+        } elseif ($state !== $highest) {
             throw new ValidationException('Applicability state must be the highest-ranked model state.');
         }
 

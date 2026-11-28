@@ -9,6 +9,7 @@ use AlFalaq\AlFalaq\SharedKernel\Enums\DecisionKind;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Applicability;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ModelApplicability;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -58,6 +59,26 @@ final class ApplicabilityTest extends TestCase
             'assumptions' => [],
             'decision' => 'none',
         ], $block->toArray());
+    }
+
+    /**
+     * @param ApplicabilityState $state State that needs a model to justify it.
+     */
+    #[DataProvider('nonSupportedStateWithoutModelsProvider')]
+    public function testRejectsNonSupportedStateWithNoModels(ApplicabilityState $state): void
+    {
+        $this->expectException(ValidationException::class);
+
+        new Applicability($state, [], [], DecisionKind::NONE);
+    }
+
+    /**
+     * @return iterable<string, array{ApplicabilityState}>
+     */
+    public static function nonSupportedStateWithoutModelsProvider(): iterable
+    {
+        yield 'extrapolated' => [ApplicabilityState::EXTRAPOLATED];
+        yield 'unavailable' => [ApplicabilityState::UNAVAILABLE];
     }
 
     public function testDuplicateModelsCollapseInInsertionOrder(): void
