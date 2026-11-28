@@ -54,7 +54,7 @@
 5. New types are `final readonly` value objects (enums are backed string enums), `strict_types=1`, validated at construction, docblock-complete for `ArchDocsTest`, one class per file, PSR-4.
 6. Model ids use the existing stable-id grammar `[a-z0-9][a-z0-9._-]*` — never a PHP class name. A registry cross-check against `CalculationSource`/`CalendarProvenance` lives in B2 services, not in `SharedKernel` (no downward dependency on contexts).
 7. New public class-likes land in `docs/user/api-reference.md` in the same commit that creates them; `ArchApiReferenceTest` is exact in both directions.
-8. Every task is one commit with a green local test run. If a gate fails late, revert the offending commit; never lower a floor or add an Infection baseline.
+8. Every task is one commit with **scoped verification green**: the task's own focused commands pass, even when a later task's fixtures are still red (Task 4 deliberately commits with context metadata fixtures red until Task 5). Run the exact verify command listed in each task; do not interpret a known-later-task failure as permission to skip the scoped check. If a gate fails late, revert the offending commit; never lower a floor or add an Infection baseline.
 
 ---
 
@@ -1029,7 +1029,7 @@ Expected: schema `1.0 !== 1.1`, missing seventh key, and unknown named/positiona
 
 In `src/SharedKernel/ValueObjects/CalculationMetadata.php`:
 
-- Add `use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Applicability;` — same namespace, so **no import is needed** (the class is already in the same namespace). Leave the import block unchanged.
+- `Applicability` is in the same namespace as `CalculationMetadata`, so **no import is needed**. Leave the import block unchanged.
 - Class docblock first line: "Common metadata envelope: context, derived status, version, warnings, sources." → "Common metadata envelope: context, derived status, version, warnings, sources, applicability."
 - `public const SCHEMA_VERSION = '1.0';` → `'1.1'`.
 - Private constructor: add `@param Applicability|null $applicability Provided applicability facts.` to the docblock and `public ?Applicability $applicability = null,` as the last promoted parameter.
