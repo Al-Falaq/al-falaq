@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Tests\SharedKernel\Provenance;
 
+use AlFalaq\AlFalaq\SharedKernel\Enums\ApplicabilityState;
 use AlFalaq\AlFalaq\SharedKernel\Enums\CalculationContext;
 use AlFalaq\AlFalaq\SharedKernel\Enums\CalculationStatus;
+use AlFalaq\AlFalaq\SharedKernel\Enums\DecisionKind;
 use AlFalaq\AlFalaq\SharedKernel\Enums\SourceKind;
 use AlFalaq\AlFalaq\SharedKernel\Enums\WarningCode;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
@@ -69,6 +71,33 @@ final class SharedVocabularyTest extends TestCase
                 SourceKind::cases(),
             ),
         );
+    }
+
+    public function testApplicabilityStateValues(): void
+    {
+        self::assertSame(
+            ['supported', 'extrapolated', 'unavailable'],
+            array_map(
+                static fn(ApplicabilityState $state): string => $state->value,
+                ApplicabilityState::cases(),
+            ),
+        );
+    }
+
+    public function testDecisionKindValues(): void
+    {
+        self::assertSame(
+            ['none', 'observation', 'authority'],
+            array_map(
+                static fn(DecisionKind $kind): string => $kind->value,
+                DecisionKind::cases(),
+            ),
+        );
+    }
+
+    public function testLibraryVersionCurrentIsTheDevelopmentVersion(): void
+    {
+        self::assertSame('0.4.0-dev', LibraryVersion::CURRENT);
     }
 
     public function testLibraryVersionCurrentIsTheCheckedInRuntimeVersion(): void
