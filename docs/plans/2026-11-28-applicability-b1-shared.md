@@ -334,7 +334,7 @@ final class ModelApplicabilityTest extends TestCase
         yield 'empty' => [''];
         yield 'uppercase' => ['Solar.Meeus'];
         yield 'leading dot' => ['.solar'];
-        yield 'trailing space' => ['solar.'];
+        yield 'trailing space' => ['solar '];
         yield 'space inside' => ['solar mean'];
         yield 'slash' => ['solar/meeus'];
         yield 'php class name' => ['AlFalaq\\AlFalaq\\Moon\\MoonService'];
@@ -412,17 +412,23 @@ final class ModelApplicabilityTest extends TestCase
 
     public function testRejectsNonFiniteCheckedValue(): void
     {
+        $rejected = 0;
+
         foreach ([NAN, INF, -INF] as $value) {
             try {
                 new ModelApplicability('moon.delta-t.espenak-2005-2050', ApplicabilityState::SUPPORTED, '2005..2050', $value);
                 self::fail('Expected a non-finite checked value to be rejected.');
             } catch (ValidationException) {
-                self::assertTrue(true);
+                ++$rejected;
             }
         }
+
+        self::assertSame(3, $rejected);
     }
 }
 ```
+
+Two corrections are already applied above: the "trailing space" datum uses `'solar '` because a trailing dot (`'solar.'`) is valid under the shared `[a-z0-9][a-z0-9._-]*` grammar, and the non-finite test counts rejections instead of calling `assertTrue(true)` (which PHPStan max narrows to a constant).
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
