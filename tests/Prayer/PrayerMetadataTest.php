@@ -26,7 +26,9 @@ use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerCalculationMetadata;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerCalculationOutcome;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerSchedule;
 use AlFalaq\AlFalaq\SharedKernel\Contracts\IdentifiesCalculationSource;
+use AlFalaq\AlFalaq\SharedKernel\Enums\ApplicabilityState;
 use AlFalaq\AlFalaq\SharedKernel\Enums\CalculationContext;
+use AlFalaq\AlFalaq\SharedKernel\Enums\DecisionKind;
 use AlFalaq\AlFalaq\SharedKernel\Enums\WarningCode;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\InvalidCoordinatesException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationMetadata;
@@ -255,6 +257,53 @@ final class PrayerMetadataTest extends TestCase
 
         self::assertStringNotContainsString('Astro\\', $json);
         self::assertStringNotContainsString('AlFalaq\\AlFalaq\\Astro', $json);
+    }
+
+    public function testOutcomeReportsSolarApplicabilityAssumptions(): void
+    {
+        $outcome = PrayerTimesCalculator::default()->calculateWithMetadata(
+            self::coordinates(),
+            self::date(),
+            self::parameters(),
+        );
+
+        self::assertSame([
+            'state' => 'supported',
+            'models' => [[
+                'id' => 'solar.mean-meeus',
+                'state' => 'supported',
+                'range' => '1900-01-01..2100-12-31 CE',
+                'checked_value' => null,
+                'unit' => null,
+                'detail' => null,
+            ]],
+            'assumptions' => [
+                'refraction_model' => 'standard',
+                'pressure_hpa' => 1010,
+                'temperature_c' => 10,
+                'elevation_m' => 0.0,
+                'rounding' => 'half_up_to_minute_utc',
+            ],
+            'decision' => 'none',
+        ], $outcome->metadata->common->toArray()['applicability']);
+    }
+
+    public function testPolarFallbackAddsOnlyTheAppliedRuleAssumption(): void
+    {
+        $parameters = self::parameters()->withPolarCircleRule(PolarCircleRule::NEAREST_LATITUDE);
+        $coordinates = Coordinates::fromDegrees(69.6492, 18.9553);
+        $outcome = PrayerTimesCalculator::default()->calculateWithMetadata(
+            $coordinates,
+            CivilDate::fromYmd(2025, 6, 21),
+            $parameters,
+        );
+        $applicability = $outcome->metadata->common->toArray()['applicability'];
+
+        self::assertSame('fallback_applied', $outcome->metadata->common->status->value);
+        self::assertNotNull($applicability);
+        self::assertSame('nearest_latitude', $applicability['assumptions']['polar_fallback_rule']);
+        self::assertSame('supported', $applicability['state']);
+        self::assertSame('none', $applicability['decision']);
     }
 
     public function testSeasonalModeListsTheTwilightModelOnly(): void
