@@ -15,6 +15,8 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
  * constructing service from the same run, never recomputed from warnings.
  * An empty model list can only be supported: no fact can justify a higher
  * state, and a successful envelope must never report `unavailable`.
+ * Assumptions are copied by value so caller-owned references cannot change a
+ * validated fact after construction.
  */
 final readonly class Applicability
 {
@@ -75,6 +77,8 @@ final readonly class Applicability
             throw new ValidationException('Applicability state must be the highest-ranked model state.');
         }
 
+        $validated = [];
+
         foreach ($assumptions as $name => $value) {
             if (! is_string($name) || trim($name) === '') {
                 throw new ValidationException('Applicability assumption keys must be non-empty strings.');
@@ -87,11 +91,13 @@ final readonly class Applicability
             if (! is_int($value) && ! is_float($value) && ! is_string($value) && ! is_bool($value) && $value !== null) {
                 throw new ValidationException(sprintf('Applicability assumption "%s" must be a finite scalar or null.', $name));
             }
+
+            $validated[$name] = $value;
         }
 
         $this->state = $state;
         $this->models = $unique;
-        $this->assumptions = $assumptions;
+        $this->assumptions = $validated;
         $this->decision = $decision;
     }
 

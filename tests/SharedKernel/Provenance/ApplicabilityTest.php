@@ -192,4 +192,19 @@ final class ApplicabilityTest extends TestCase
 
         new Applicability(ApplicabilityState::SUPPORTED, [], ['pressure_hpa' => INF], DecisionKind::NONE);
     }
+
+    public function testAssumptionsDetachFromCallerOwnedReferences(): void
+    {
+        $pressure = 1010;
+        $assumptions = ['pressure_hpa' => &$pressure];
+
+        $block = new Applicability(ApplicabilityState::SUPPORTED, [], $assumptions, DecisionKind::NONE);
+        $pressure = INF;
+
+        self::assertSame(1010, $block->toArray()['assumptions']['pressure_hpa']);
+        self::assertSame(
+            '{"state":"supported","models":[],"assumptions":{"pressure_hpa":1010},"decision":"none"}',
+            json_encode($block->toArray(), JSON_THROW_ON_ERROR),
+        );
+    }
 }
