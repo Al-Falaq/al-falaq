@@ -723,6 +723,39 @@ final class HijriMetadataTest extends TestCase
     }
 
     /**
+     * A civil outcome publishes the tabular calendar's applicability facts.
+     *
+     * @return void
+     */
+    public function testCivilOutcomeReportsCalendarApplicability(): void
+    {
+        $outcome = GregorianToHijriConverter::default()->convertWithMetadata(
+            new DateTimeImmutable('2026-11-15T04:00:00+00:00'),
+            new TabularCalendar(),
+        );
+        $applicability = $outcome->metadata->common->toArray()['applicability'];
+
+        self::assertSame([
+            'state' => 'supported',
+            'models' => [[
+                'id' => 'tabular',
+                'state' => 'supported',
+                'range' => '1900-01-01..2100-12-31 CE',
+                'checked_value' => null,
+                'unit' => null,
+                'detail' => 'tabular',
+            ]],
+            'assumptions' => [
+                'frame' => 'civil_date',
+                'offset_store' => null,
+                'coverage' => 'arithmetic_rule',
+            ],
+            'decision' => 'authority',
+        ], $applicability);
+        self::assertSame('complete', $outcome->metadata->common->status->value);
+    }
+
+    /**
      * The civil frame nulls astronomy inputs even when the caller passes them.
      *
      * @return void
@@ -1221,13 +1254,23 @@ final class HijriMetadataTest extends TestCase
     {
         $provenance = new CalendarProvenance('My Calendar', null, null);
         $calendar = $this->describedCalendar(new TabularCalendar(), 'My Calendar', $provenance);
+        $converter = GregorianToHijriConverter::default();
+        $instant = new DateTimeImmutable('2025-03-01T12:00:00+00:00');
 
-        $outcome = GregorianToHijriConverter::default()->convertWithMetadata(
-            new DateTimeImmutable('2025-03-01T12:00:00+00:00'),
-            $calendar,
+        self::assertSame(
+            (new TabularCalendar())->fromGregorian(CivilDate::fromYmd(2025, 3, 1))->toArray(),
+            $converter->convert($instant, $calendar)->toArray(),
         );
 
+        $outcome = $converter->convertWithMetadata($instant, $calendar);
+        $applicability = $outcome->metadata->common->toArray()['applicability'];
+
         self::assertSame('My Calendar', $outcome->metadata->toArray()['calendar']['key']);
+        self::assertNotNull($applicability);
+        self::assertSame([], $applicability['models']);
+        self::assertSame('civil_date', $applicability['assumptions']['frame']);
+        self::assertSame('authority', $applicability['decision']);
+        self::assertSame('complete', $outcome->metadata->common->status->value);
     }
 
     /**
@@ -1272,7 +1315,14 @@ final class HijriMetadataTest extends TestCase
             'offsets',
             'fallback',
         ], array_keys($metadata));
-        self::assertNull($metadata['applicability']);
+        $applicability = $metadata['applicability'];
+        self::assertNotNull($applicability);
+        self::assertSame('sunset_rollover', $applicability['assumptions']['frame']);
+        self::assertSame('caller', $applicability['assumptions']['offset_store']);
+        self::assertSame('generated_table', $applicability['assumptions']['coverage']);
+        self::assertSame('mabims', $applicability['models'][0]['id']);
+        self::assertSame('mabims / MY', $applicability['models'][0]['detail']);
+        self::assertSame('authority', $applicability['decision']);
         self::assertSame('hijri', $metadata['context']);
         self::assertSame('complete', $metadata['status']);
         self::assertSame([
