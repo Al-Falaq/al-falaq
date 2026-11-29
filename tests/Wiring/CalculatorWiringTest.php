@@ -339,6 +339,15 @@ final class CalculatorWiringTest extends TestCase
         self::assertInstanceOf(HijriCalculationOutcome::class, $hijriMetadataOutcome);
         self::assertSame('hijri', $hijriMetadataOutcome->metadata->common->context->value);
 
+        // Every metadata snippet publishes a non-null applicability block (B2).
+        $prayerMetadata = $bySection['Calculation metadata']['metadata'] ?? null;
+        self::assertIsArray($prayerMetadata);
+        self::assertNotNull($prayerMetadata['applicability']);
+        self::assertNotNull($qiblaMetadataOutcome->metadata->toArray()['applicability']);
+        self::assertNotNull($moonMetadataOutcome->metadata->toArray()['applicability']);
+        self::assertNotNull($moonEvaluationOutcome->metadata->toArray()['applicability']);
+        self::assertNotNull($hijriMetadataOutcome->metadata->toArray()['applicability']);
+
         $schedule = $prayer['schedule'] ?? null;
         self::assertInstanceOf(PrayerSchedule::class, $schedule);
         self::assertSame(
