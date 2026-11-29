@@ -56,7 +56,7 @@ final readonly class PrayerCalculationMetadata
     }
 
     /**
-     * Wire shape: the common six keys first, then the prayer blocks.
+     * Wire shape: the common seven keys first, then the prayer blocks.
      *
      * @return array{
      *     schema_version: string,
@@ -65,6 +65,7 @@ final readonly class PrayerCalculationMetadata
      *     library_version: string,
      *     warnings: list<array{code: string, message: string, details: array<string, int|float|string|bool|null>}>,
      *     sources: list<array{id: string, kind: string, version: string|null, digest: string|null, range: string|null}>,
+     *     applicability: array{state: string, models: list<array{id: string, state: string, range: string, checked_value: float|null, unit: string|null, detail: string|null}>, assumptions: array<string, int|float|string|bool|null>, decision: string}|null,
      *     input: array{coordinates: array{latitude: float, longitude: float}, date: string},
      *     effective_input: array{coordinates: array{latitude: float, longitude: float}, date: string},
      *     policy: array<string, mixed>,

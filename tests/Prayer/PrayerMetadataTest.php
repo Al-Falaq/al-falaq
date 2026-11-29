@@ -80,12 +80,14 @@ final class PrayerMetadataTest extends TestCase
             'library_version',
             'warnings',
             'sources',
+            'applicability',
             'input',
             'effective_input',
             'policy',
             'fallback',
             'rounding',
         ], array_keys($array));
+        self::assertNull($array['applicability']);
 
         self::assertSame([
             'coordinates' => ['latitude' => 3.1390, 'longitude' => 101.6869],
@@ -233,7 +235,7 @@ final class PrayerMetadataTest extends TestCase
         $metadata = $outcome->metadata;
         $array = $metadata->toArray();
 
-        self::assertSame('1.0', $array['schema_version']);
+        self::assertSame('1.1', $array['schema_version']);
         self::assertSame('prayer', $array['context']);
         self::assertSame('complete', $array['status']);
         self::assertSame(LibraryVersion::CURRENT, $array['library_version']);

@@ -90,7 +90,7 @@ final readonly class MoonCalculationMetadata
     }
 
     /**
-     * Wire shape: common six keys, then input, delta_t, geometry source, criteria.
+     * Wire shape: common seven keys, then input, delta_t, geometry source, criteria.
      *
      * @return array{
      *     schema_version: string,
@@ -99,6 +99,7 @@ final readonly class MoonCalculationMetadata
      *     library_version: string,
      *     warnings: list<array{code: string, message: string, details: array<string, int|float|string|bool|null>}>,
      *     sources: list<array{id: string, kind: string, version: string|null, digest: string|null, range: string|null}>,
+     *     applicability: array{state: string, models: list<array{id: string, state: string, range: string, checked_value: float|null, unit: string|null, detail: string|null}>, assumptions: array<string, int|float|string|bool|null>, decision: string}|null,
      *     input: array{coordinates: array{latitude: float, longitude: float}|null, date: string|null},
      *     delta_t: array{seconds: float, origin: string, calibrated_from_year: float|null, calibrated_to_year: float|null}|null,
      *     geometry_source: string,

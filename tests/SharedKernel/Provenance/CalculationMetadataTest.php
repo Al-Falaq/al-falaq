@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Tests\SharedKernel\Provenance;
 
+use AlFalaq\AlFalaq\SharedKernel\Enums\ApplicabilityState;
 use AlFalaq\AlFalaq\SharedKernel\Enums\CalculationContext;
 use AlFalaq\AlFalaq\SharedKernel\Enums\CalculationStatus;
+use AlFalaq\AlFalaq\SharedKernel\Enums\DecisionKind;
 use AlFalaq\AlFalaq\SharedKernel\Enums\WarningCode;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Applicability;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationMetadata;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationWarning;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LibraryVersion;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ModelApplicability;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -30,6 +34,7 @@ final class CalculationMetadataTest extends TestCase
         self::assertSame(LibraryVersion::CURRENT, $metadata->libraryVersion->value);
         self::assertSame([], $metadata->warnings);
         self::assertSame([], $metadata->sources);
+        self::assertNull($metadata->applicability);
     }
 
     public function testCreateAcceptsAnExplicitLibraryVersion(): void
@@ -44,9 +49,9 @@ final class CalculationMetadataTest extends TestCase
         self::assertSame('1.2.3', $metadata->libraryVersion->value);
     }
 
-    public function testSchemaVersionIsOneZero(): void
+    public function testSchemaVersionIsOneOne(): void
     {
-        self::assertSame('1.0', CalculationMetadata::SCHEMA_VERSION);
+        self::assertSame('1.1', CalculationMetadata::SCHEMA_VERSION);
     }
 
     #[DataProvider('singleWarningStatusProvider')]
@@ -265,8 +270,9 @@ final class CalculationMetadataTest extends TestCase
             'library_version',
             'warnings',
             'sources',
+            'applicability',
         ], array_keys($array));
-        self::assertSame('1.0', $array['schema_version']);
+        self::assertSame('1.1', $array['schema_version']);
         self::assertSame('prayer', $array['context']);
         self::assertSame('fallback_applied', $array['status']);
         self::assertSame(LibraryVersion::CURRENT, $array['library_version']);
@@ -283,6 +289,74 @@ final class CalculationMetadataTest extends TestCase
             'range' => null,
         ]], $array['sources']);
         self::assertIsString(json_encode($array, JSON_THROW_ON_ERROR));
+        self::assertNull($array['applicability']);
+    }
+
+    public function testCreateAcceptsAnApplicabilityAsTheTrailingParameter(): void
+    {
+        $applicability = new Applicability(
+            ApplicabilityState::SUPPORTED,
+            [new ModelApplicability('solar.mean-meeus', ApplicabilityState::SUPPORTED, '1900-01-01..2100-12-31 CE')],
+            ['refraction_model' => 'standard'],
+            DecisionKind::NONE,
+        );
+
+        $metadata = CalculationMetadata::create(
+            CalculationContext::PRAYER,
+            [],
+            [],
+            null,
+            $applicability,
+        );
+
+        self::assertSame($applicability, $metadata->applicability);
+        self::assertSame($applicability->toArray(), $metadata->toArray()['applicability']);
+        self::assertSame([
+            'schema_version',
+            'context',
+            'status',
+            'library_version',
+            'warnings',
+            'sources',
+            'applicability',
+        ], array_keys($metadata->toArray()));
+    }
+
+    public function testStatusDerivationIsUnchangedWhenApplicabilityIsPresent(): void
+    {
+        $applicability = new Applicability(
+            ApplicabilityState::EXTRAPOLATED,
+            [new ModelApplicability('moon.delta-t.espenak-2005-2050', ApplicabilityState::EXTRAPOLATED, '2005..2050')],
+            [],
+            DecisionKind::OBSERVATION,
+        );
+
+        $metadata = CalculationMetadata::create(
+            CalculationContext::MOON,
+            [self::warning(WarningCode::CRESCENT_CRITERION_IS_NOT_OBSERVATION)],
+            [],
+            null,
+            $applicability,
+        );
+
+        self::assertSame(CalculationStatus::DECISION_REQUIRED, $metadata->status);
+        self::assertSame(
+            CalculationStatus::COMPLETE,
+            CalculationMetadata::create(CalculationContext::PRAYER, [], [], null, $applicability)->status,
+        );
+        self::assertSame(
+            CalculationStatus::EXTRAPOLATED,
+            CalculationMetadata::create(
+                CalculationContext::MOON,
+                [self::warning(WarningCode::DELTA_T_EXTRAPOLATED)],
+                [],
+                null,
+                $applicability,
+            )->status,
+        );
+        $applicabilityArray = $metadata->toArray()['applicability'];
+        self::assertNotNull($applicabilityArray);
+        self::assertSame('extrapolated', $applicabilityArray['state']);
     }
 
     /**

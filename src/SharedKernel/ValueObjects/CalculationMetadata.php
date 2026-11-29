@@ -10,7 +10,7 @@ use AlFalaq\AlFalaq\SharedKernel\Enums\WarningCode;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 
 /**
- * Common metadata envelope: context, derived status, version, warnings, sources.
+ * Common metadata envelope: context, derived status, version, warnings, sources, applicability.
  *
  * create() is the only construction path. It sorts and de-duplicates the two
  * lists and derives the status from the warning set, so callers cannot build an
@@ -21,7 +21,7 @@ final readonly class CalculationMetadata
     /**
      * Wire schema version, independent of the package version.
      */
-    public const SCHEMA_VERSION = '1.0';
+    public const SCHEMA_VERSION = '1.1';
 
     /**
      * Bind a validated, sorted envelope (private; create() is the entry point).
@@ -31,6 +31,7 @@ final readonly class CalculationMetadata
      * @param LibraryVersion $libraryVersion Runtime library version.
      * @param list<CalculationWarning> $warnings Sorted, de-duplicated warnings.
      * @param list<CalculationSource> $sources Sorted, de-duplicated sources.
+     * @param Applicability|null $applicability Provided applicability facts.
      */
     private function __construct(
         public CalculationContext $context,
@@ -38,6 +39,7 @@ final readonly class CalculationMetadata
         public LibraryVersion $libraryVersion,
         public array $warnings,
         public array $sources,
+        public ?Applicability $applicability = null,
     ) {}
 
     /**
@@ -47,6 +49,7 @@ final readonly class CalculationMetadata
      * @param list<CalculationWarning> $warnings Raw warnings; sorted and de-duplicated here.
      * @param list<CalculationSource> $sources Raw sources; sorted and de-duplicated here.
      * @param LibraryVersion|null $libraryVersion Version to report; null uses the current runtime version.
+     * @param Applicability|null $applicability Applicability facts built in the same run.
      * @return self Validated envelope with a derived status.
      */
     public static function create(
@@ -54,6 +57,7 @@ final readonly class CalculationMetadata
         array $warnings = [],
         array $sources = [],
         ?LibraryVersion $libraryVersion = null,
+        ?Applicability $applicability = null,
     ): self {
         self::assertWarningList($warnings);
         self::assertSourceList($sources);
@@ -64,11 +68,12 @@ final readonly class CalculationMetadata
             $libraryVersion ?? LibraryVersion::current(),
             self::uniqueWarnings(self::sortWarnings($warnings)),
             self::uniqueSources(self::sortSources($sources)),
+            $applicability,
         );
     }
 
     /**
-     * Wire shape with the fixed six-key order.
+     * Wire shape with the fixed seven-key order.
      *
      * @return array{
      *     schema_version: string,
@@ -77,7 +82,8 @@ final readonly class CalculationMetadata
      *     library_version: string,
      *     warnings: list<array{code: string, message: string, details: array<string, int|float|string|bool|null>}>,
      *     sources: list<array{id: string, kind: string, version: string|null, digest: string|null, range: string|null}>,
-     * } Schema version, context, status, version, warnings, sources.
+     *     applicability: array{state: string, models: list<array{id: string, state: string, range: string, checked_value: float|null, unit: string|null, detail: string|null}>, assumptions: array<string, int|float|string|bool|null>, decision: string}|null,
+     * } Schema version, context, status, version, warnings, sources, applicability.
      */
     public function toArray(): array
     {
@@ -94,6 +100,7 @@ final readonly class CalculationMetadata
                 static fn(CalculationSource $source): array => $source->toArray(),
                 $this->sources,
             ),
+            'applicability' => $this->applicability?->toArray(),
         ];
     }
 
