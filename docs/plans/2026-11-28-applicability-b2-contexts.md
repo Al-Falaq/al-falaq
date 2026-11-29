@@ -624,21 +624,27 @@ In `src/Hijri/Services/GregorianToHijriConverter.php`:
         HijriDateFrame $frame,
         bool $hasOffsets,
     ): Applicability {
-        $detailParts = [$provenance->family?->value ?? 'custom'];
+        $detailParts = [$provenance->family === null ? 'custom' : $provenance->family->value];
         if ($provenance->authority !== null) {
             $detailParts[] = $provenance->authority;
         }
 
-        return new Applicability(
-            ApplicabilityState::SUPPORTED,
-            [new ModelApplicability(
+        $models = [];
+
+        if (preg_match('/\A[a-z0-9][a-z0-9._-]*\z/', $provenance->key) === 1) {
+            $models[] = new ModelApplicability(
                 $provenance->key,
                 ApplicabilityState::SUPPORTED,
                 $provenance->range ?? 'not published',
                 null,
                 null,
                 implode(' / ', $detailParts),
-            )],
+            );
+        }
+
+        return new Applicability(
+            ApplicabilityState::SUPPORTED,
+            $models,
             [
                 'frame' => $frame->value,
                 'offset_store' => $hasOffsets ? 'caller' : null,
@@ -649,7 +655,7 @@ In `src/Hijri/Services/GregorianToHijriConverter.php`:
     }
 ```
 
-Do not call `calendarProvenance()` again; do not import `Astro` or `Moon`; do not change the `calendar` metadata block, warning codes or `OFFICIAL_TABLE` policy. A custom calendar key outside the B1 id grammar is a caller error on the metadata path (the shipped keys `tabular`, `uqu`, `mabims` all validate); B3 documents that constraint.
+Do not call `calendarProvenance()` again; do not import `Astro` or `Moon`; do not change the `calendar` metadata block, warning codes or `OFFICIAL_TABLE` policy. A custom calendar key outside the B1 id grammar must **not** become a new exception condition (frozen spec §5.1/§10): omit the model fact for such a key (`models = []`) while keeping the frame/offset/coverage assumptions and the `authority` decision; the key stays verbatim in the `calendar` provenance block. B3 documents this behavior.
 
 - [ ] **Step 4: Verify**
 
