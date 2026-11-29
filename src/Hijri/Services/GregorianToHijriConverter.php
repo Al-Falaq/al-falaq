@@ -331,8 +331,13 @@ final class GregorianToHijriConverter
         bool $hasOffsets,
     ): Applicability {
         $detailParts = [$provenance->family === null ? 'custom' : $provenance->family->value];
-        if ($provenance->authority !== null) {
+        if ($provenance->authority !== null && trim($provenance->authority) !== '') {
             $detailParts[] = $provenance->authority;
+        }
+
+        $range = $provenance->range;
+        if ($range === null || trim($range) === '') {
+            $range = 'not published';
         }
 
         $models = [];
@@ -341,7 +346,7 @@ final class GregorianToHijriConverter
             $models[] = new ModelApplicability(
                 $provenance->key,
                 ApplicabilityState::SUPPORTED,
-                $provenance->range ?? 'not published',
+                $range,
                 null,
                 null,
                 implode(' / ', $detailParts),

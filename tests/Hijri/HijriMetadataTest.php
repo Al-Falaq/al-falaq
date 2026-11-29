@@ -1274,6 +1274,59 @@ final class HijriMetadataTest extends TestCase
     }
 
     /**
+     * A blank calendar range falls back to "not published" for applicability.
+     *
+     * @return void
+     */
+    public function testBlankCalendarRangeFallsBackToNotPublished(): void
+    {
+        $provenance = new CalendarProvenance(
+            'custom-blank-range',
+            CalendarFamily::TABULAR,
+            CalendarCoverage::ARITHMETIC_RULE,
+            range: '   ',
+        );
+        $calendar = $this->describedCalendar(new TabularCalendar(), 'custom-blank-range', $provenance);
+
+        $outcome = GregorianToHijriConverter::default()->convertWithMetadata(
+            new DateTimeImmutable('2025-03-01T12:00:00+00:00'),
+            $calendar,
+        );
+        $applicability = $outcome->metadata->common->toArray()['applicability'];
+
+        self::assertSame('custom-blank-range', $outcome->metadata->toArray()['calendar']['key']);
+        self::assertNotNull($applicability);
+        self::assertSame('not published', $applicability['models'][0]['range']);
+        self::assertSame('complete', $outcome->metadata->common->status->value);
+    }
+
+    /**
+     * A blank authority does not leave a trailing separator in the model detail.
+     *
+     * @return void
+     */
+    public function testBlankCalendarAuthorityDoesNotLeaveTrailingSeparator(): void
+    {
+        $provenance = new CalendarProvenance(
+            'custom-blank-authority',
+            CalendarFamily::TABULAR,
+            CalendarCoverage::ARITHMETIC_RULE,
+            authority: '   ',
+            range: '1900-01-01..2100-12-31 CE',
+        );
+        $calendar = $this->describedCalendar(new TabularCalendar(), 'custom-blank-authority', $provenance);
+
+        $outcome = GregorianToHijriConverter::default()->convertWithMetadata(
+            new DateTimeImmutable('2025-03-01T12:00:00+00:00'),
+            $calendar,
+        );
+        $applicability = $outcome->metadata->common->toArray()['applicability'];
+
+        self::assertNotNull($applicability);
+        self::assertSame('tabular', $applicability['models'][0]['detail']);
+    }
+
+    /**
      * The sunset outcome matches the full wire shape.
      *
      * @return void
