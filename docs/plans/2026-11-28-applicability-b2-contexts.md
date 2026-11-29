@@ -625,8 +625,13 @@ In `src/Hijri/Services/GregorianToHijriConverter.php`:
         bool $hasOffsets,
     ): Applicability {
         $detailParts = [$provenance->family === null ? 'custom' : $provenance->family->value];
-        if ($provenance->authority !== null) {
+        if ($provenance->authority !== null && trim($provenance->authority) !== '') {
             $detailParts[] = $provenance->authority;
+        }
+
+        $range = $provenance->range;
+        if ($range === null || trim($range) === '') {
+            $range = 'not published';
         }
 
         $models = [];
@@ -635,7 +640,7 @@ In `src/Hijri/Services/GregorianToHijriConverter.php`:
             $models[] = new ModelApplicability(
                 $provenance->key,
                 ApplicabilityState::SUPPORTED,
-                $provenance->range ?? 'not published',
+                $range,
                 null,
                 null,
                 implode(' / ', $detailParts),
@@ -655,7 +660,7 @@ In `src/Hijri/Services/GregorianToHijriConverter.php`:
     }
 ```
 
-Do not call `calendarProvenance()` again; do not import `Astro` or `Moon`; do not change the `calendar` metadata block, warning codes or `OFFICIAL_TABLE` policy. A custom calendar key outside the B1 id grammar must **not** become a new exception condition (frozen spec §5.1/§10): omit the model fact for such a key (`models = []`) while keeping the frame/offset/coverage assumptions and the `authority` decision; the key stays verbatim in the `calendar` provenance block. B3 documents this behavior.
+Do not call `calendarProvenance()` again; do not import `Astro` or `Moon`; do not change the `calendar` metadata block, warning codes or `OFFICIAL_TABLE` policy. A custom calendar key outside the B1 id grammar must **not** become a new exception condition (frozen spec §5.1/§10): omit the model fact for such a key (`models = []`) while keeping the frame/offset/coverage assumptions and the `authority` decision; the key stays verbatim in the `calendar` provenance block. A blank/whitespace range normalizes to `not published` and a blank authority is omitted from the detail, so no valid `CalendarProvenance` can turn `convertWithMetadata()` into a new `ValidationException`. B3 documents this behavior.
 
 - [ ] **Step 4: Verify**
 
