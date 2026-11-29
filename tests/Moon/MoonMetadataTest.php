@@ -75,6 +75,76 @@ final class MoonMetadataTest extends TestCase
         self::assertStringNotContainsString('Astro\\', $json);
     }
 
+    public function testGeometryOutcomeReportsEphemerisAndDeltaTApplicability(): void
+    {
+        $outcome = CrescentCalculator::default()->atSunsetWithMetadata(self::kualaLumpur(), self::date());
+        $applicability = $outcome->metadata->toArray()['applicability'];
+        self::assertNotNull($applicability);
+        $span = '1900-01-01..2100-12-31 CE';
+
+        self::assertSame([
+            [
+                'id' => 'moon.ephemeris.meeus-2ed',
+                'state' => 'supported',
+                'range' => $span,
+                'checked_value' => null,
+                'unit' => null,
+                'detail' => null,
+            ],
+            [
+                'id' => 'moon.conjunction-search.meeus-hourly',
+                'state' => 'supported',
+                'range' => $span,
+                'checked_value' => null,
+                'unit' => null,
+                'detail' => null,
+            ],
+            [
+                'id' => 'moon.delta-t.espenak-2005-2050',
+                'state' => 'supported',
+                'range' => '2005..2050',
+                'checked_value' => 2025.0 + (58.0 / 365.25),
+                'unit' => 'decimal_year',
+                'detail' => null,
+            ],
+        ], $applicability['models']);
+        self::assertSame([
+            'refraction_model' => 'standard',
+            'delta_t_origin' => 'provider',
+            'geometry_source' => 'calculated',
+        ], $applicability['assumptions']);
+        self::assertSame('supported', $applicability['state']);
+        self::assertSame('none', $applicability['decision']);
+    }
+
+    public function testEvaluationOutcomeUsesObservationDecision(): void
+    {
+        $outcome = CrescentCalculator::default()->evaluateWithMetadata(self::kualaLumpur(), self::date());
+        $applicability = $outcome->metadata->toArray()['applicability'];
+        self::assertNotNull($applicability);
+        self::assertSame('calculated', $applicability['assumptions']['geometry_source']);
+        self::assertSame('provider', $applicability['assumptions']['delta_t_origin']);
+        self::assertSame(
+            ['moon.ephemeris.meeus-2ed', 'moon.conjunction-search.meeus-hourly', 'moon.delta-t.espenak-2005-2050'],
+            array_column($applicability['models'], 'id'),
+        );
+
+        self::assertSame('observation', $applicability['decision']);
+        self::assertSame('decision_required', $outcome->metadata->common->status->value);
+    }
+
+    public function testCallerSuppliedGeometryClaimsNoCalculatedModels(): void
+    {
+        $geometry = CrescentCalculator::default()->atSunset(self::kualaLumpur(), self::date());
+        $outcome = CrescentCalculator::default()->evaluateGeometryWithMetadata($geometry);
+        $applicability = $outcome->metadata->toArray()['applicability'];
+        self::assertNotNull($applicability);
+
+        self::assertSame([], $applicability['models']);
+        self::assertSame('caller_supplied', $applicability['assumptions']['geometry_source']);
+        self::assertSame('observation', $applicability['decision']);
+    }
+
     public function testGeometryResultEqualsTheLegacySunset(): void
     {
         $calculator = CrescentCalculator::default();
@@ -161,16 +231,30 @@ final class MoonMetadataTest extends TestCase
         self::assertSame('complete', $lower->metadata->common->status->value);
         self::assertSame([], $lower->metadata->common->warnings);
 
+        $lowerApplicability = $lower->metadata->toArray()['applicability'];
+        self::assertNotNull($lowerApplicability);
         self::assertSame(
-            'complete',
-            $calculator->atSunsetWithMetadata(self::kualaLumpur(), CivilDate::fromYmd(2050, 1, 1))
-                ->metadata->common->status->value,
+            'supported',
+            self::modelById($lowerApplicability['models'], 'moon.delta-t.espenak-2005-2050')['state'],
         );
+
+        $atBoundary = $calculator->atSunsetWithMetadata(self::kualaLumpur(), CivilDate::fromYmd(2050, 1, 1));
+        $atBoundaryApplicability = $atBoundary->metadata->toArray()['applicability'];
+        self::assertNotNull($atBoundaryApplicability);
+        self::assertSame('complete', $atBoundary->metadata->common->status->value);
         self::assertSame(
-            'extrapolated',
-            $calculator->atSunsetWithMetadata(self::kualaLumpur(), CivilDate::fromYmd(2050, 1, 2))
-                ->metadata->common->status->value,
+            'supported',
+            self::modelById($atBoundaryApplicability['models'], 'moon.delta-t.espenak-2005-2050')['state'],
         );
+
+        $beyondBoundary = $calculator->atSunsetWithMetadata(self::kualaLumpur(), CivilDate::fromYmd(2050, 1, 2));
+        $beyondArray = $beyondBoundary->metadata->toArray();
+        self::assertNotNull($beyondArray['applicability']);
+        self::assertSame('extrapolated', $beyondBoundary->metadata->common->status->value);
+        $beyondModel = self::modelById($beyondArray['applicability']['models'], 'moon.delta-t.espenak-2005-2050');
+        self::assertSame('extrapolated', $beyondModel['state']);
+        self::assertGreaterThan(2050.0, $beyondModel['checked_value']);
+        self::assertContains('delta_t_extrapolated', array_column($beyondArray['warnings'], 'code'));
     }
 
     public function testOverrideSuppressesTheExtrapolationWarning(): void
@@ -184,6 +268,13 @@ final class MoonMetadataTest extends TestCase
         self::assertSame('complete', $outcome->metadata->common->status->value);
         self::assertSame([], $outcome->metadata->common->warnings);
         self::assertContains('caller.delta-t', self::sourceIds($outcome->metadata->common->sources));
+
+        $array = $outcome->metadata->toArray();
+        self::assertNotNull($array['applicability']);
+        $model = self::modelById($array['applicability']['models'], 'caller.delta-t');
+        self::assertSame('supported', $model['state']);
+        self::assertSame('caller_supplied', $model['range']);
+        self::assertNotContains('delta_t_extrapolated', array_column($array['warnings'], 'code'));
     }
 
     public function testNoMoonsetIsIndeterminateWithAWarning(): void
@@ -634,6 +725,24 @@ final class MoonMetadataTest extends TestCase
     private static function sourceIds(array $sources): array
     {
         return array_map(static fn(CalculationSource $source): string => $source->id, $sources);
+    }
+
+    /**
+     * One applicability model's wire shape by id.
+     *
+     * @param list<array{id: string, state: string, range: string, checked_value: float|null, unit: string|null, detail: string|null}> $models Applicability models.
+     * @param string $id Model id.
+     * @return array{id: string, state: string, range: string, checked_value: float|null, unit: string|null, detail: string|null} Matching model fact.
+     */
+    private static function modelById(array $models, string $id): array
+    {
+        foreach ($models as $model) {
+            if ($model['id'] === $id) {
+                return $model;
+            }
+        }
+
+        self::fail(sprintf('Applicability model %s not found.', $id));
     }
 
     /**
