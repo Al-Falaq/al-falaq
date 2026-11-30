@@ -16,6 +16,11 @@ the default and are not deprecated. Use metadata when a result is stored,
 audited, shown to an authority, or debugged; skip it on high-volume display
 paths that only need the numbers.
 
+The `applicability` block records validity ranges and decision kinds; see
+[Applicability](applicability/) for how to read it. The examples below show it
+as `null` to keep the focus on the surrounding keys; a metadata method fills it
+in for every successful result.
+
 ## One prayer calculation
 
 ```php
@@ -60,10 +65,10 @@ in Singapore.
     "isha": "2026-11-15T12:10:00+00:00"
   },
   "metadata": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "context": "prayer",
     "status": "complete",
-    "library_version": "0.3.0",
+    "library_version": "0.4.0",
     "warnings": [],
     "sources": [
       {"id": "prayer.high-latitude.middle_of_night", "kind": "algorithm", "version": null, "digest": null, "range": null},
@@ -72,6 +77,7 @@ in Singapore.
       {"id": "prayer.method.singapore", "kind": "algorithm", "version": "method-defaults-v1", "digest": null, "range": null},
       {"id": "solar.mean-meeus", "kind": "algorithm", "version": "meeus-2ed", "digest": null, "range": null}
     ],
+    "applicability": null,
     "input": {
       "coordinates": {"latitude": 3.139, "longitude": 101.6869},
       "date": "2026-11-15"
@@ -119,6 +125,7 @@ What each metadata block is for:
 | `library_version` | reproduce with the release that produced the result |
 | `warnings` | branch application behavior on `code` and `details` |
 | `sources` | record the algorithm/data dependency set that ran |
+| `applicability` | see the validity ranges, assumptions and decision kind; shown as `null` in the examples here |
 | `input` | show what the user asked for |
 | `effective_input` | show what was actually computed with |
 | `policy` | store the full method + overrides, not just the enum |
@@ -169,14 +176,15 @@ $metadata = $outcome->metadata;  // provenance
     "distance_km": 6979.153497454788
   },
   "metadata": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "context": "qibla",
     "status": "complete",
-    "library_version": "0.3.0",
+    "library_version": "0.4.0",
     "warnings": [],
     "sources": [
       {"id": "qibla.wgs84-karney", "kind": "algorithm", "version": "geographiclib-2.1", "digest": null, "range": null}
     ],
+    "applicability": null,
     "input": {"coordinates": {"latitude": 3.139, "longitude": 101.6869}},
     "heading_reference": "true_north",
     "magnetic_declination_degrees": null
@@ -221,10 +229,10 @@ $metadata = $outcome->metadata;
     "age_at_moonset_hours": 10.412094349390639
   },
   "metadata": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "context": "moon",
     "status": "complete",
-    "library_version": "0.3.0",
+    "library_version": "0.4.0",
     "warnings": [],
     "sources": [
       {"id": "moon.conjunction-search.meeus-hourly", "kind": "algorithm", "version": "meeus-hourly", "digest": null, "range": null},
@@ -232,6 +240,7 @@ $metadata = $outcome->metadata;
       {"id": "moon.ephemeris.meeus-2ed", "kind": "algorithm", "version": "meeus-2ed", "digest": null, "range": null},
       {"id": "solar.mean-meeus", "kind": "algorithm", "version": "meeus-2ed", "digest": null, "range": null}
     ],
+    "applicability": null,
     "input": {
       "coordinates": {"latitude": 3.139, "longitude": 101.6869},
       "date": "2025-02-28"
@@ -287,10 +296,10 @@ $reused = $moon->evaluateGeometryWithMetadata($geometry);
     }
   },
   "metadata": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "context": "moon",
     "status": "decision_required",
-    "library_version": "0.3.0",
+    "library_version": "0.4.0",
     "warnings": [
       {"code": "crescent_criterion_is_not_observation", "message": "Crescent criteria are computed verdicts, not observations.", "details": {"criteria": "yallop,odeh,mabims1992,neomabims2021"}}
     ],
@@ -304,6 +313,7 @@ $reused = $moon->evaluateGeometryWithMetadata($geometry);
       {"id": "moon.ephemeris.meeus-2ed", "kind": "algorithm", "version": "meeus-2ed", "digest": null, "range": null},
       {"id": "solar.mean-meeus", "kind": "algorithm", "version": "meeus-2ed", "digest": null, "range": null}
     ],
+    "applicability": null,
     "input": {
       "coordinates": {"latitude": 3.139, "longitude": 101.6869},
       "date": "2025-02-28"
@@ -340,7 +350,8 @@ criterion sources are listed.
     {"id": "moon.criterion.neo-mabims-2021", "kind": "algorithm", "version": null, "digest": null, "range": null},
     {"id": "moon.criterion.odeh", "kind": "algorithm", "version": null, "digest": null, "range": null},
     {"id": "moon.criterion.yallop", "kind": "algorithm", "version": null, "digest": null, "range": null}
-  ]
+  ],
+  "applicability": null
 }
 ```
 
@@ -395,16 +406,17 @@ calendar provenance or emit warnings.
 {
   "result": {"year": 1448, "month": 6, "day": 5, "iso": "1448-06-05"},
   "metadata": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "context": "hijri",
     "status": "complete",
-    "library_version": "0.3.0",
+    "library_version": "0.4.0",
     "warnings": [
       {"code": "generated_calendar_table", "message": "This calendar is a generated table, not an official authority dataset.", "details": {"calendar": "mabims", "range": "1445-01..1500-12 AH"}}
     ],
     "sources": [
       {"id": "hijri.maghrib-probe", "kind": "algorithm", "version": null, "digest": null, "range": null}
     ],
+    "applicability": null,
     "input": {
       "instant": "2026-11-14T12:00:00+00:00",
       "zone": "Asia/Kuala_Lumpur",
@@ -479,6 +491,7 @@ The parts that differ from the sunset payload:
   "result": {"year": 1448, "month": 6, "day": 4, "iso": "1448-06-04"},
   "metadata": {
     "sources": [],
+    "applicability": null,
     "input": {
       "instant": "2026-11-14T12:00:00+00:00",
       "zone": "Asia/Kuala_Lumpur",
@@ -552,6 +565,7 @@ $fallback = GregorianToHijriConverter::default()->convertWithMetadata(
     "sources": [
       {"id": "hijri.maghrib-probe", "kind": "algorithm", "version": null, "digest": null, "range": null}
     ],
+    "applicability": null,
     "effective": {"gregorian_date": "2025-11-27"},
     "calendar": {
       "key": "tabular",
@@ -612,8 +626,9 @@ Store the request and the outcome together:
 2. `policy` (the full snapshot, including both adjustment layers and the
    elevation);
 3. the whole `result`;
-4. `library_version` alongside the payload — schema `1.0` stays compatible, but
-   the astronomic engine and preset defaults can still change across releases;
+4. `library_version` alongside the payload — schema `1.1` stays compatible with
+   results written under `1.0`, but the astronomic engine and preset defaults
+   can still change across releases;
 5. optionally `status`, `warnings`, and `sources` as the audit record.
 
 To replay, reconstruct `CalculationParameters` from `policy` through
@@ -707,7 +722,7 @@ practice.
 
 ## Schema compatibility
 
-- `schema_version` is `1.0` and is independent of the package version.
+- `schema_version` is `1.1` and is independent of the package version.
 - Adding a context or a field is a minor schema change: ignore unknown keys
   instead of rejecting the payload.
 - Removing or renaming a key, changing a unit, or changing a key's meaning
