@@ -1,0 +1,145 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AlFalaq\AlFalaq\Tests\Goldens\Validation;
+
+use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
+use AlFalaq\AlFalaq\Tests\Goldens\Validation\Tolerance;
+use AlFalaq\AlFalaq\Tests\Goldens\Validation\ValidationComparator;
+use AlFalaq\AlFalaq\Tests\Goldens\Validation\ValidationFinding;
+use AlFalaq\AlFalaq\Tests\Goldens\Validation\ValidationReporter;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Categorized comparison harness: field errors, finding guards and reporting.
+ */
+final class ValidationHarnessTest extends TestCase
+{
+    /**
+     * A failing field carries the first failing field name and both error kinds.
+     *
+     * The errors are compared with a tight delta because binary floating point
+     * makes abs(100.6 - 100.0) slightly smaller than the decimal 0.6; the
+     * harness must not round it away before deciding tolerance containment.
+     */
+    public function testComparatorReportsFirstFailingFieldWithAbsoluteAndRelativeError(): void
+    {
+        $result = (new ValidationComparator())->compare('fajr', 100.0, 100.6, new Tolerance('minute', 0.5, null, 'abs_le'));
+
+        self::assertSame('fail', $result->status);
+        self::assertSame('fajr', $result->firstFailingField);
+        self::assertEqualsWithDelta(abs(100.6 - 100.0), $result->absoluteError, 0.0);
+        self::assertEqualsWithDelta(0.6, $result->absoluteError, 1.0e-12);
+        self::assertEqualsWithDelta(0.006, $result->relativeError, 1.0e-12);
+    }
+
+    /**
+     * A matched field passes with no failing field name.
+     */
+    public function testComparatorReportsPassWithEmptyFailingField(): void
+    {
+        $result = (new ValidationComparator())->compare('fajr', 100.0, 100.4, new Tolerance('minute', 0.5, null, 'abs_le'));
+
+        self::assertSame('pass', $result->status);
+        self::assertSame('', $result->firstFailingField);
+        self::assertEqualsWithDelta(0.4, $result->absoluteError, 1.0e-12);
+        self::assertEqualsWithDelta(0.004, $result->relativeError, 1.0e-12);
+    }
+
+    /**
+     * A zero expectation reports an infinite relative error instead of dividing by zero.
+     */
+    public function testComparatorReportsInfiniteRelativeErrorForZeroExpectation(): void
+    {
+        $result = (new ValidationComparator())->compare('delta', 0.0, 0.5, new Tolerance('raw', 1.0, null, 'abs_le'));
+
+        self::assertSame(INF, $result->relativeError);
+        self::assertSame(0.5, $result->absoluteError);
+    }
+
+    /**
+     * A policy difference is a finding status of its own, never a pass or fail.
+     */
+    public function testPolicyDifferenceIsReportedSeparately(): void
+    {
+        $finding = new ValidationFinding(
+            'hijri.authority.month-start',
+            'policy_difference',
+            'hijri_date',
+            1.0,
+            0.0,
+            'docs/artifacts/2026-12-01-validation-gaps-adr.md',
+            'Authority announcement differs by one day.',
+        );
+
+        self::assertSame('policy_difference', $finding->status);
+    }
+
+    /**
+     * The reporter groups by status and does not fold a policy difference into a pass.
+     */
+    public function testReporterGroupsByCategoryAndNeverCallsAPolicyDifferenceAPass(): void
+    {
+        $report = ValidationReporter::report([
+            new ValidationFinding('prayer.vector', 'pass', 'fajr', 0.0, 0.0, null, 'ok'),
+            new ValidationFinding('hijri.vector', 'policy_difference', 'hijri_date', 1.0, 0.0, 'adr', 'announced date differs'),
+        ]);
+
+        self::assertStringContainsString('pass: 1', $report);
+        self::assertStringContainsString('policy_difference: 1', $report);
+        self::assertStringNotContainsString('policy_difference: 1 pass', $report);
+        self::assertStringContainsString('hijri.vector [policy_difference] field=hijri_date', $report);
+    }
+
+    /**
+     * Ill-formed findings are rejected rather than silently misreported.
+     *
+     * @param array{string, string, string, float, float, string|null, string} $args Constructor arguments.
+     */
+    #[DataProvider('invalidFindingProvider')]
+    public function testFindingRejectsInvalidInputs(array $args): void
+    {
+        $this->expectException(ValidationException::class);
+
+        new ValidationFinding(...$args);
+    }
+
+    /**
+     * Invalid status, error, explanation, failing-field and ADR combinations.
+     *
+     * @return iterable<string, array{array{string, string, string, float, float, string|null, string}}>
+     */
+    public static function invalidFindingProvider(): iterable
+    {
+        yield 'unknown status' => [['v', 'unknown', 'f', 0.0, 0.0, null, 'why']];
+        yield 'negative absolute error' => [['v', 'pass', '', -1.0, 0.0, null, 'why']];
+        yield 'negative relative error' => [['v', 'pass', '', 0.0, -1.0, null, 'why']];
+        yield 'blank explanation' => [['v', 'pass', '', 0.0, 0.0, null, '   ']];
+        yield 'fail without failing field' => [['v', 'fail', '', 1.0, 0.0, null, 'why']];
+        yield 'policy difference without failing field' => [['v', 'policy_difference', '', 1.0, 0.0, 'adr', 'why']];
+        yield 'skipped without failing field' => [['v', 'skipped_with_adr', '', 0.0, 0.0, 'adr', 'why']];
+        yield 'skipped without adr' => [['v', 'skipped_with_adr', 'field', 0.0, 0.0, null, 'why']];
+        yield 'skipped with blank adr' => [['v', 'skipped_with_adr', 'field', 0.0, 0.0, '   ', 'why']];
+    }
+
+    /**
+     * A skipped finding with a real ADR id is accepted.
+     */
+    public function testSkippedWithAdrIsAcceptedWhenAdrIsPresent(): void
+    {
+        $finding = new ValidationFinding(
+            'moon.skipped',
+            'skipped_with_adr',
+            'visibility',
+            0.0,
+            0.0,
+            'docs/artifacts/2026-12-01-validation-gaps-adr.md',
+            'No independent moon vector is checked in.',
+        );
+
+        self::assertSame('skipped_with_adr', $finding->status);
+        self::assertSame('docs/artifacts/2026-12-01-validation-gaps-adr.md', $finding->adr);
+    }
+}

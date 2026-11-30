@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AlFalaq\AlFalaq\Tests\Goldens\Validation;
+
+/**
+ * Compare one live output value with a checked-in expectation under a tolerance.
+ */
+final readonly class ValidationComparator
+{
+    /**
+     * Build the categorized finding for one output field.
+     *
+     * @param string $outputField Name of the compared output field.
+     * @param float $expected Checked-in expected value.
+     * @param float $actual Live library value.
+     * @param Tolerance $tolerance Per-field comparison tolerance.
+     * @return ValidationFinding Categorized comparison result.
+     */
+    public function compare(string $outputField, float $expected, float $actual, Tolerance $tolerance): ValidationFinding
+    {
+        $absolute = abs($actual - $expected);
+        $relative = $expected === 0.0 ? ($actual === 0.0 ? 0.0 : INF) : $absolute / abs($expected);
+
+        $within = $tolerance->contains($absolute, $relative);
+        $status = $within ? 'pass' : 'fail';
+
+        return new ValidationFinding(
+            'comparison.' . $outputField,
+            $status,
+            $within ? '' : $outputField,
+            $absolute,
+            $relative,
+            null,
+            $within
+                ? sprintf('Field "%s" is within tolerance.', $outputField)
+                : sprintf('Field "%s" is outside tolerance.', $outputField),
+        );
+    }
+}
