@@ -75,7 +75,7 @@ calibrated span to check in that path.
 The model `detail` names the family and, when present, the authority
 (`<family> / <authority>`). The full provenance stays in the metadata's
 `calendar` block, never as a `CalculationSource`. A custom key that does not
-match the stable id grammar (`^[a-z0-9][a-z0-9._-]*$`) contributes **no model
+match the stable id grammar (`\A[a-z0-9][a-z0-9._-]*\z`) contributes **no model
 fact** and the block has an empty `models` list; its `calendar` block is kept
 verbatim. A blank or whitespace-only (including `null`) range is not invented
 either: the model reports `not published` and the `calendar` block stays
@@ -100,8 +100,9 @@ Two legitimate-policy examples:
 
 **Neither decision kind changes `status`.** Status remains derived only from
 warnings: a Moon evaluation is `decision_required` because of its criterion
-warning, while a Hijri conversion stays `complete` despite `authority` because
-a generated table is a usable result, not a failure.
+warning, while `authority` alone leaves a Hijri conversion `complete` because
+a generated table is a usable result, not a failure. Other warnings can still
+raise status — a maghrib-only sunset rollover reports `fallback_applied`.
 
 ## Coherence rules
 

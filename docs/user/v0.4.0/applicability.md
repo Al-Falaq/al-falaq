@@ -189,8 +189,10 @@ This is an excerpt of the metadata object; the full envelope is described in
    announcement is the authority fact it defers to. Both are legitimate.
 
 Neither decision kind changes `status`. A Moon evaluation is `decision_required`
-because its criterion warning says the verdict is not an observation; a Hijri
-conversion stays `complete` because a generated table is a usable result.
+because its criterion warning says the verdict is not an observation;
+`authority` alone leaves a Hijri conversion `complete` because a generated
+table is a usable result. Other warnings can still raise status — a maghrib-only
+sunset rollover reports `fallback_applied`.
 
 ## Storing and replaying
 

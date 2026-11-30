@@ -353,7 +353,7 @@ composer changelog:check
 composer ci
 composer mutation
 composer bench
-cd docs_site && npm run build && npm audit --omit=dev --audit-level=moderate
+(cd docs_site && npm run build && npm audit --omit=dev --audit-level=moderate)
 ```
 
 Expected: all green; coverage ≥ 95%; MSI ≥ 85; benchmark within tripwires; docs build succeeds; `npm audit` reports 0 moderate-or-higher vulnerabilities. Record evidence for the PR body. If a new mutant escapes, add the missing assertion in the owning test; never lower a gate.
@@ -415,7 +415,7 @@ In `docs_site/versions.json`, add `{ "slug": "v0.4.0", "label": "v0.4.0" }` afte
 Delete any stale `docs/user/v0.4.0/` directory (there should be none), then run:
 
 ```bash
-cd docs_site && npm run build
+(cd docs_site && npm run build)
 ```
 
 Expected: the plugin creates `docs/user/v0.4.0/` with `slug: v0.4.0/…` frontmatter and `docs_site/src/content/versions/v0.4.0.json`. Never hand-write either; hand-copied pages lack the slug frontmatter and 404 in the switcher. Verify the versioned pages resolve in the built output.
