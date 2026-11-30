@@ -24,9 +24,9 @@ throws before it builds metadata, so **no successful outcome contains
 ## Per-context matrix
 
 Assumptions and decision are facts of the whole applicability block; they are
-repeated on each row for readability. Each block is built from the same run and
-the same provenance read as the rest of that outcome's metadata — no second
-calculation, no clock read, and no context recomputes astronomy.
+shown per context (later rows use "as above"). Each block is built from the
+same run and the same provenance read as the rest of that outcome's metadata —
+no second calculation, no clock read, and no context recomputes astronomy.
 
 ### Prayer and timetable
 
@@ -70,16 +70,16 @@ calibrated span to check in that path.
 | `tabular` | `supported` | `1900-01-01..2100-12-31 CE` | `frame=civil_date\|sunset_rollover`; `offset_store=null\|caller`; `coverage` from `CalendarProvenance` | `authority` |
 | `uqu` | `supported` | `1423-01..1500-12 AH` | as above | `authority` |
 | `mabims` | `supported` | `1445-01..1500-12 AH`; authority `MY`/`ID`/`SG`/`BN` | as above | `authority` |
-| a grammar-safe custom key | `supported` | that calendar's published `CalendarProvenance::range`, or `not published` when blank | as above | `authority` |
+| a grammar-safe custom key | `supported` | that calendar's published `CalendarProvenance::range`, or `not published` when blank or whitespace-only (including `null`) | as above | `authority` |
 
 The model `detail` names the family and, when present, the authority
 (`<family> / <authority>`). The full provenance stays in the metadata's
 `calendar` block, never as a `CalculationSource`. A custom key that does not
 match the stable id grammar (`^[a-z0-9][a-z0-9._-]*$`) contributes **no model
 fact** and the block has an empty `models` list; its `calendar` block is kept
-verbatim. A blank range is not invented either: the model reports
-`not published` and the `calendar` block stays verbatim. Neither case introduces
-a new exception or changes the derived status.
+verbatim. A blank or whitespace-only (including `null`) range is not invented
+either: the model reports `not published` and the `calendar` block stays
+verbatim. Neither case introduces a new exception or changes the derived status.
 
 ## Decision kinds
 
@@ -124,6 +124,7 @@ requested inputs back through the same metadata method with the same
 `library_version` and the same injected components, then compare the result and
 metadata. The wire shape for every block is defined in
 [user/calculation-metadata.md](user/calculation-metadata.md#storing-a-result-for-reproduction).
+The snippet below is schematic, not the literal persisted payload.
 
 ```php
 $record = [
@@ -132,7 +133,7 @@ $record = [
     'requested_input' => [
         'coordinates' => [3.1390, 101.6869],
         'date' => '2025-03-01',
-        'method' => 'SINGAPORE',
+        'method' => 'singapore',
     ],
 ];
 ```
