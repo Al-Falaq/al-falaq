@@ -95,9 +95,9 @@ final class SharedVocabularyTest extends TestCase
         );
     }
 
-    public function testLibraryVersionCurrentIsTheDevelopmentVersion(): void
+    public function testLibraryVersionCurrentIsTheReleaseVersion(): void
     {
-        self::assertSame('0.4.0-dev', LibraryVersion::CURRENT);
+        self::assertSame('0.4.0', LibraryVersion::CURRENT);
     }
 
     public function testLibraryVersionCurrentIsTheCheckedInRuntimeVersion(): void

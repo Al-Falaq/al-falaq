@@ -405,11 +405,16 @@ the shared vocabulary only: `SharedKernel\Enums\ApplicabilityState` and
 `assumptions`, `decision` — in that order. Applicability is a separate fact
 from the warning-derived status and never overrides it.
 
-B1 emits `null` in every context: no service supplies facts yet, so the key is
-present but null rather than omitted. B2 will populate the block from each
-service's existing calculation trace; no context recomputes astronomy. The
+B1 emitted `null` in every context: in that slice no service supplied facts, so
+the key was present but null rather than omitted. B2 now populates the block
+from each service's existing calculation trace; no context recomputes astronomy.
+The
 frozen shape is in
 [design/2026-11-28-applicability-uncertainty-status.md](design/2026-11-28-applicability-uncertainty-status.md).
+The seventh `applicability` key is already recorded on every schema-`1.1`
+envelope, and [applicability.md](applicability.md) (published as
+[user/applicability.md](user/applicability.md)) is canonical for the per-context
+ranges, states, assumptions and decision kinds; those rows are not repeated here.
 
 ## Reproducibility recipe
 

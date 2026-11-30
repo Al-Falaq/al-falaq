@@ -15,7 +15,7 @@ One offline library any PHP app can drop in — no extensions beyond `date`,
 no network, no framework — with behavioral parity to the pinned Python
 implementation, proven by golden vectors.
 
-## Current status (M5 landed; provenance A1 + A2 + A3 landed)
+## Current status (M5 landed; provenance A1 + A2 + A3; applicability B1 + B2 + B3)
 
 Landed: composer scaffold, `SharedKernel` value objects (`Coordinates`,
 `CivilDate`, `Angle`, `Minutes`, `JulianDay`), exception hierarchy, prayer pipeline
@@ -38,6 +38,17 @@ metadata (`QiblaCalculator::calculateWithMetadata()`), and Moon metadata
 (`GregorianToHijriConverter::convertWithMetadata()`, `CalendarProvenance`,
 `DescribesCalendar`, and the Hijri metadata value objects). Compact methods
 and numeric outputs are unchanged.
+
+Applicability B1, B2 and B3 landed at a higher level: the seventh envelope key
+(`applicability`, schema `1.1`) with its shared vocabulary, per-context
+validity facts built at orchestration boundaries from those same private
+traces, and the contributor matrix plus published guide. Status stays
+warning-derived; no new warning code, status meaning, clock read, I/O or
+runtime dependency. `0.4.0` is prepared as the release that completes
+Release A — no tag or push yet. Still deferred: P0.3 (validation ledger), P1.1
+locale, P1.2 civil-time/DST, P1.3 official datasets, P1.6 JSON Schema, and
+P2.x configurable models, observation reports, magnetic model and caches.
+See `docs/applicability.md` (canonical facts) and `docs/plans/` for detail.
 
 ## Stack & tooling
 

@@ -11,6 +11,10 @@ Versioned snapshots of the whole documentation site are kept per release — use
 
 ## [Unreleased]
 
+No changes yet.
+
+## [0.4.0] - 2026-11-30
+
 ### Added
 
 - Shared applicability vocabulary in `SharedKernel`: `ApplicabilityState`,
@@ -20,6 +24,15 @@ Versioned snapshots of the whole documentation site are kept per release — use
   `applicability` key (null until a context service supplies facts). Existing
   results, signatures, warning codes, status meanings and numeric outputs are
   unchanged.
+- Per-context applicability facts: prayer publishes the solar model span and
+  applied polar-fallback rule; Qibla publishes its geodesy model and true-north
+  assumptions; Moon publishes ephemeris/conjunction and ΔT facts with the
+  extrapolation state tied to its warning; Hijri publishes calendar
+  coverage, frame and offset assumptions with an authority decision. Compact
+  paths, results, warning codes and status meanings are unchanged.
+- Applicability matrix and published guide (`docs/applicability.md`,
+  `docs/user/applicability.md`), an executable integration recipe, and a
+  schema-`1.1` migration note. Consumers must ignore unknown keys.
 
 ## [0.3.0] - 2026-11-28
 

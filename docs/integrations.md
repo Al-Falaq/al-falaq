@@ -249,6 +249,32 @@ metadata reports `calendar.key = mabims`, `calendar.authority = MY`, the
 generated-table warning, and `hijri.maghrib-probe` as its source. `convert()`
 with the same arguments returns that same date without reading provenance.
 
+## Applicability
+
+Read the applicability block from an existing metadata outcome — no new
+calculation, no extra wiring:
+
+```php
+use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
+use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
+
+$outcome = PrayerTimesCalculator::default()->calculateWithMetadata(
+    Coordinates::fromDegrees(3.1390, 101.6869),
+    CivilDate::fromYmd(2025, 3, 1),
+    CalculationMethod::SINGAPORE->defaultParameters(),
+);
+$applicability = $outcome->metadata->toArray()['applicability'];
+$json = json_encode($applicability, JSON_THROW_ON_ERROR);
+```
+
+`applicability` is the seventh key of the shared envelope (`schema_version`
+`1.1`); it reports validity ranges, assumptions and a decision kind for the
+same run as the result. Status stays derived only from warnings. See the
+contributor [applicability matrix](applicability.md) and the published
+[Applicability guide](user/applicability.md) for how to read the block.
+
 ## Clock input (edges only)
 
 The domain never reads the clock. Callers pass time explicitly:

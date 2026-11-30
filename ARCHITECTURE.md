@@ -568,7 +568,7 @@ common key set.
   method returns `run()['schedule']`; the metadata method wraps the same value.
 - The surface is additive-only: existing methods, return types, numeric
   outputs, and exception behavior are unchanged. `CalculationMetadata` schema
-  `1.0` is independent of the package version, and warning codes are stable
+  `1.1` is independent of the package version, and warning codes are stable
   within schema major version 1.
 - `NightResolver` reports its selected mode (`seasonal`, `none`, `portions`)
   beside the two instants; the calculator uses that internal trace to list
@@ -604,6 +604,28 @@ common key set.
 The full decision record is
 [`docs/design/2026-11-15-provenance-explainability-foundation.md`](docs/design/2026-11-15-provenance-explainability-foundation.md);
 the contributor summary is [`docs/provenance.md`](docs/provenance.md).
+
+### Applicability (B1–B3)
+
+Applicability is a **shared-envelope fact**, not a second calculation. The
+`applicability` key is the seventh key of `CalculationMetadata::toArray()`
+(schema `1.1`, after `sources`). Each service builds it at the orchestration
+boundary from the *same* private trace that produced the result and the rest of
+the metadata — `run()` for Prayer, `solve()` for Qibla, `sunset()` for Moon,
+`trace()` for Hijri. Nothing inside `Astro/` builds or reads it, no context
+recomputes astronomy or reads the clock for it, and no new warning code or
+status meaning is introduced. `status` remains warning-derived: an
+applicability state or decision kind never overrides it. `unavailable` is a
+documentation state for rejected inputs only — the typed exception is thrown
+before metadata is built, so no successful outcome carries it.
+
+The slices are **B1** — shared vocabulary (`ApplicabilityState`,
+`DecisionKind`, `ModelApplicability`, `Applicability`) plus the envelope key;
+**B2** — per-context facts read from the existing prayer/Qibla/Moon/Hijri
+traces; **B3** — the contributor matrix ([`docs/applicability.md`](docs/applicability.md)),
+published user guide and `0.4.0` release preparation. Canonical per-context
+ranges, spans and assumptions live in the matrix and are not duplicated here.
+The executable recipe is in [`docs/integrations.md`](docs/integrations.md).
 
 **What NOT to do:**
 

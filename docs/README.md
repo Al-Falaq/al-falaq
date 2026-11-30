@@ -28,6 +28,7 @@ that owns it, and link to the other tree instead of repeating it.
 | [polar.md](polar.md) | polar fallback internals | [user/polar-regions.md](user/polar-regions.md) |
 | [migration.md](migration.md) | M1-M5 architecture migration | [user/migration.md](user/migration.md) |
 | [integrations.md](integrations.md) | executable plain-`new` wiring | [user/integration.md](user/integration.md) |
+| [applicability.md](applicability.md) | applicability states, per-context ranges, assumptions and decision kinds | [user/applicability.md](user/applicability.md) |
 
 ## Design specs
 
@@ -38,7 +39,7 @@ task list. Implementation plans live in `docs/plans/` once the spec is accepted.
 | Spec | Scope |
 |---|---|
 | [2026-11-15-provenance-explainability-foundation.md](design/2026-11-15-provenance-explainability-foundation.md) | P0.1 provenance/explainability vocabulary, per-context metadata, serialization, and A1–A3 sequencing. Implementation: [A1 plan](plans/2026-11-16-provenance-a1-prayer.md), [A2 plan](plans/2026-11-17-provenance-a2-qibla-moon.md), [A3 plan](plans/2026-11-24-provenance-a3-hijri.md) |
-| [2026-11-28-applicability-uncertainty-status.md](design/2026-11-28-applicability-uncertainty-status.md) | P0.2 applicability matrix, calibrated/extrapolated states, assumptions and decision kinds; completes Release A as `0.4.0`. B1 landed. Implementation: [B1 plan](plans/2026-11-28-applicability-b1-shared.md) (shared vocabulary and schema `1.1`); [B2 plan](plans/2026-11-28-applicability-b2-contexts.md) (per-context facts); B3 planned. |
+| [2026-11-28-applicability-uncertainty-status.md](design/2026-11-28-applicability-uncertainty-status.md) | P0.2 applicability matrix, calibrated/extrapolated states, assumptions and decision kinds; completes Release A as `0.4.0`. B1–B3 landed. Implementation: [B1 plan](plans/2026-11-28-applicability-b1-shared.md) (shared vocabulary and schema `1.1`); [B2 plan](plans/2026-11-28-applicability-b2-contexts.md) (per-context facts); [B3 plan](plans/2026-11-30-applicability-b3-matrix-release.md) — B3 landed (matrix and docs); `0.4.0` prepared, awaiting tag. |
 
 ## Handoffs
 

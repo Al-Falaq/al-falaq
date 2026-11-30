@@ -81,6 +81,10 @@ export default defineConfig({
           link: '/calculation-metadata/',
         },
         {
+          label: 'Applicability',
+          link: '/applicability/',
+        },
+        {
           label: 'Qibla Direction',
           link: '/qibla/',
         },

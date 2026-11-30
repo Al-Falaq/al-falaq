@@ -7,6 +7,19 @@ description: Upgrade between al-falaq versions — what changed, what breaks, an
 
 This page collects the changes that require your attention when upgrading.
 
+## 0.4.0
+
+### Additive applicability — no migration required
+
+Metadata envelopes now use schema `1.1`, which adds one `applicability` key
+recording validity ranges, assumptions and decision kinds. If you parse
+metadata, ignore unknown keys; a result written under schema `1.0` stays
+readable, and a stored payload without the new block is not a failed
+calculation. Compact methods, return types, exception behavior and numeric
+results are unchanged. See [Applicability](applicability/) for what the block
+means and [Calculation Metadata](calculation-metadata/) for the full envelope
+shape.
+
 ## 0.3.0
 
 ### Additive provenance API — no migration required

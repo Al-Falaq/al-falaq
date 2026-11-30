@@ -134,6 +134,20 @@ Status precedence and the full vocabulary live in
 [provenance.md](provenance.md); the published guide is
 [user/calculation-metadata.md](user/calculation-metadata.md).
 
+## Applicability
+
+The same metadata outcome also publishes a shared `applicability` block. The
+solar model `solar.mean-meeus` is `supported` over
+`1900-01-01..2100-12-31 CE` (the `CivilDate` span), with assumptions
+`refraction_model=standard`, `pressure_hpa=1010`, `temperature_c=10`,
+`elevation_m` from the caller's parameters, and
+`rounding=half_up_to_minute_utc`. When a polar handler actually ran, the
+assumptions gain `polar_fallback_rule` with the applied rule — the same value as
+`fallback.rule`; that is the only key that can differ between days of a
+timetable. The decision kind is `none`: the schedule is the whole answer.
+Ranges, states and the full vocabulary are in the
+[applicability matrix](applicability.md).
+
 ## See also
 
 - [Prayer Times](user/prayer-times.md) — the published user guide

@@ -9,7 +9,9 @@ Prayer software inherits trust: when your app says Fajr is at 05:42, someone set
 
 The machine-readable source ids, digests, ranges, and field names emitted in
 provenance output are listed in [Calculation Metadata](calculation-metadata/);
-this page records the underlying sources, not the wire vocabulary.
+this page records the underlying sources, not the wire vocabulary. The model
+ids in an [Applicability](applicability/) block reuse the source ids and
+calendar keys already cited here; no new sources are introduced by that block.
 
 ## Core astronomy
 
