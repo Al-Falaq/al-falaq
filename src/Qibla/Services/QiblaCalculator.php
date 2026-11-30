@@ -10,10 +10,14 @@ use AlFalaq\AlFalaq\Qibla\Strategies\Wgs84KarneyCalculator;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaCalculationMetadata;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaCalculationOutcome;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaResult;
+use AlFalaq\AlFalaq\SharedKernel\Enums\ApplicabilityState;
 use AlFalaq\AlFalaq\SharedKernel\Enums\CalculationContext;
+use AlFalaq\AlFalaq\SharedKernel\Enums\DecisionKind;
 use AlFalaq\AlFalaq\SharedKernel\Traits\ResolvesCalculationSources;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Applicability;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationMetadata;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ModelApplicability;
 
 /**
  * Qibla entry point; geodesy injected, default = spherical (M2).
@@ -82,12 +86,30 @@ final class QiblaCalculator
     {
         $observer = self::normalize($coordinates);
         $warnings = [];
-        $sources = [self::componentSource($this->geodesy, 'geodesy', $warnings)];
+        $geodesySource = self::componentSource($this->geodesy, 'geodesy', $warnings);
+        $sources = [$geodesySource];
+
+        $applicability = new Applicability(
+            ApplicabilityState::SUPPORTED,
+            [new ModelApplicability(
+                $geodesySource->id,
+                ApplicabilityState::SUPPORTED,
+                'global',
+                null,
+                null,
+                'Near-antipodal diagnostics are deferred to P2.3.',
+            )],
+            [
+                'heading_reference' => 'true_north',
+                'magnetic_declination_degrees' => null,
+            ],
+            DecisionKind::NONE,
+        );
 
         return new QiblaCalculationOutcome(
             $this->solve($observer),
             new QiblaCalculationMetadata(
-                CalculationMetadata::create(CalculationContext::QIBLA, $warnings, $sources),
+                CalculationMetadata::create(CalculationContext::QIBLA, $warnings, $sources, null, $applicability),
                 $observer,
             ),
         );

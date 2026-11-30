@@ -138,6 +138,37 @@ final class TimetableMetadataTest extends TestCase
         }
     }
 
+    public function testApplicabilityPropagatesPerDayWithOnlyTheAppliedFallbackAssumption(): void
+    {
+        $service = TimetableService::default();
+        $parameters = CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters()
+            ->withPolarCircleRule(PolarCircleRule::NEAREST_LATITUDE);
+        $tromso = Coordinates::fromDegrees(69.6496, 18.9553);
+        $outcomes = $service->monthlyWithMetadata($tromso, 2025, 11, $parameters);
+
+        $fallbackDay = null;
+        $normalDay = null;
+
+        foreach ($outcomes as $outcome) {
+            $applicability = $outcome->metadata->common->toArray()['applicability'];
+
+            self::assertNotNull($applicability);
+            self::assertSame('solar.mean-meeus', $applicability['models'][0]['id']);
+
+            if ($outcome->metadata->toArray()['fallback']['applied']) {
+                $fallbackDay ??= $applicability;
+            } else {
+                $normalDay ??= $applicability;
+            }
+        }
+
+        self::assertNotNull($fallbackDay, 'November at Tromsø must contain a polar-night day.');
+        self::assertNotNull($normalDay, 'November at Tromsø must contain a non-fallback day.');
+        self::assertArrayHasKey('polar_fallback_rule', $fallbackDay['assumptions']);
+        self::assertSame('nearest_latitude', $fallbackDay['assumptions']['polar_fallback_rule']);
+        self::assertArrayNotHasKey('polar_fallback_rule', $normalDay['assumptions']);
+    }
+
     public function testInjectedLegacyCalculatorThrowsConfigurationException(): void
     {
         $parameters = CalculationMethod::SINGAPORE->defaultParameters();

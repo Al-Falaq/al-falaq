@@ -45,7 +45,7 @@ final class QiblaMetadataTest extends TestCase
             'heading_reference',
             'magnetic_declination_degrees',
         ], array_keys($array));
-        self::assertNull($array['applicability']);
+        self::assertNotNull($array['applicability']);
 
         self::assertSame('1.1', $array['schema_version']);
         self::assertSame('qibla', $array['context']);
@@ -79,6 +79,39 @@ final class QiblaMetadataTest extends TestCase
             'digest' => null,
             'range' => null,
         ]], $outcome->metadata->toArray()['sources']);
+    }
+
+    public function testOutcomeReportsSphericalGeodesyApplicability(): void
+    {
+        $outcome = QiblaCalculator::default()->calculateWithMetadata(self::kualaLumpur());
+        $applicability = $outcome->metadata->toArray()['applicability'];
+
+        self::assertSame([
+            'state' => 'supported',
+            'models' => [[
+                'id' => 'qibla.spherical',
+                'state' => 'supported',
+                'range' => 'global',
+                'checked_value' => null,
+                'unit' => null,
+                'detail' => 'Near-antipodal diagnostics are deferred to P2.3.',
+            ]],
+            'assumptions' => [
+                'heading_reference' => 'true_north',
+                'magnetic_declination_degrees' => null,
+            ],
+            'decision' => 'none',
+        ], $applicability);
+    }
+
+    public function testWgs84OutcomeReportsItsOwnGeodesyId(): void
+    {
+        $outcome = QiblaCalculator::wgs84()->calculateWithMetadata(self::kualaLumpur());
+        $applicability = $outcome->metadata->toArray()['applicability'];
+        self::assertNotNull($applicability);
+
+        self::assertSame('qibla.wgs84-karney', $applicability['models'][0]['id']);
+        self::assertSame('none', $applicability['decision']);
     }
 
     public function testMetadataRejectsAnotherCalculationContext(): void
@@ -162,6 +195,8 @@ final class QiblaMetadataTest extends TestCase
             'digest' => null,
             'range' => null,
         ]], $array['sources']);
+        self::assertNotNull($array['applicability']);
+        self::assertSame('custom.geodesy', $array['applicability']['models'][0]['id']);
         self::assertCount(1, $array['warnings']);
         self::assertSame('unidentified_calculation_source', $array['warnings'][0]['code']);
         self::assertSame(
@@ -180,8 +215,11 @@ final class QiblaMetadataTest extends TestCase
     {
         $calculator = new QiblaCalculator(self::identifiedGeodesy());
         $outcome = $calculator->calculateWithMetadata(self::kualaLumpur());
+        $applicability = $outcome->metadata->toArray()['applicability'];
+        self::assertNotNull($applicability);
 
         self::assertSame('custom.test-geodesy', self::sourceIds($outcome)[0]);
+        self::assertSame('custom.test-geodesy', $applicability['models'][0]['id']);
         self::assertSame([], $outcome->metadata->common->warnings);
     }
 

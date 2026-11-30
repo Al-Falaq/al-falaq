@@ -17,16 +17,20 @@ use AlFalaq\AlFalaq\Prayer\Contracts\PrayerTimesCalculatorInterface;
 use AlFalaq\AlFalaq\Prayer\Enums\Prayer;
 use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\CalculationParameters;
+use AlFalaq\AlFalaq\SharedKernel\Enums\ApplicabilityState;
 use AlFalaq\AlFalaq\SharedKernel\Enums\CalculationContext;
+use AlFalaq\AlFalaq\SharedKernel\Enums\DecisionKind;
 use AlFalaq\AlFalaq\SharedKernel\Enums\WarningCode;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\AstronomicalException;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ConfigurationException;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Applicability;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationMetadata;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationWarning;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ModelApplicability;
 
 /**
  * Gregorian→Hijri orchestration: civil-date frame, conversion, corrections (M4).
@@ -155,7 +159,17 @@ final class GregorianToHijriConverter
         return new HijriCalculationOutcome(
             $trace['date'],
             new HijriCalculationMetadata(
-                CalculationMetadata::create(CalculationContext::HIJRI, $warnings, $sources),
+                CalculationMetadata::create(
+                    CalculationContext::HIJRI,
+                    $warnings,
+                    $sources,
+                    null,
+                    self::applicability(
+                        $provenance,
+                        $changeAtSunset ? HijriDateFrame::SUNSET_ROLLOVER : HijriDateFrame::CIVIL_DATE,
+                        $offsets !== null,
+                    ),
+                ),
                 $dateTime,
                 $changeAtSunset ? HijriDateFrame::SUNSET_ROLLOVER : HijriDateFrame::CIVIL_DATE,
                 $trace['resolvedCivilDate'],
@@ -301,6 +315,56 @@ final class GregorianToHijriConverter
                 'fallbackApplied' => true,
             ];
         }
+    }
+
+    /**
+     * Applicability facts from the single calendar-provenance read.
+     *
+     * @param CalendarProvenance $provenance Calendar identity already resolved for this outcome.
+     * @param HijriDateFrame $frame Frame that selected the civil date.
+     * @param bool $hasOffsets True when a caller offset store was supplied.
+     * @return Applicability Calendar coverage plus the frame/offset assumptions.
+     */
+    private static function applicability(
+        CalendarProvenance $provenance,
+        HijriDateFrame $frame,
+        bool $hasOffsets,
+    ): Applicability {
+        $detailParts = [$provenance->family === null ? 'custom' : $provenance->family->value];
+        if ($provenance->authority !== null && trim($provenance->authority) !== '') {
+            $detailParts[] = $provenance->authority;
+        }
+
+        $range = $provenance->range;
+        if ($range === null || trim($range) === '') {
+            $range = 'not published';
+        }
+
+        $models = [];
+
+        if (preg_match('/\A[a-z0-9][a-z0-9._-]*\z/', $provenance->key) === 1) {
+            $models[] = new ModelApplicability(
+                $provenance->key,
+                ApplicabilityState::SUPPORTED,
+                $range,
+                null,
+                null,
+                implode(' / ', $detailParts),
+            );
+        }
+
+        $assumptions = [
+            'frame' => $frame->value,
+            'offset_store' => $hasOffsets ? 'caller' : null,
+            'coverage' => $provenance->coverage?->value,
+        ];
+
+        return new Applicability(
+            ApplicabilityState::SUPPORTED,
+            $models,
+            $assumptions,
+            DecisionKind::AUTHORITY,
+        );
     }
 
     /**

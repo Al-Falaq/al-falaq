@@ -30,10 +30,13 @@ use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerAdjustments;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerCalculationMetadata;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerCalculationOutcome;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerSchedule;
+use AlFalaq\AlFalaq\SharedKernel\Enums\ApplicabilityState;
 use AlFalaq\AlFalaq\SharedKernel\Enums\CalculationContext;
+use AlFalaq\AlFalaq\SharedKernel\Enums\DecisionKind;
 use AlFalaq\AlFalaq\SharedKernel\Enums\WarningCode;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\AstronomicalException;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ConfigurationException;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Applicability;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationMetadata;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationWarning;
@@ -41,6 +44,7 @@ use AlFalaq\AlFalaq\SharedKernel\Traits\ResolvesCalculationSources;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Minutes;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ModelApplicability;
 
 /**
  * Single-day prayer-time pipeline; strategies injected, no computation in ctor.
@@ -272,7 +276,13 @@ final class PrayerTimesCalculator implements PrayerMetadataCalculatorInterface
         return new PrayerCalculationOutcome(
             $trace['schedule'],
             new PrayerCalculationMetadata(
-                CalculationMetadata::create(CalculationContext::PRAYER, $warnings, $sources),
+                CalculationMetadata::create(
+                    CalculationContext::PRAYER,
+                    $warnings,
+                    $sources,
+                    null,
+                    self::applicability($parameters, $trace['polarFallbackRule']),
+                ),
                 $requested,
                 $date,
                 $trace['effectiveCoordinates'],
@@ -437,6 +447,41 @@ final class PrayerTimesCalculator implements PrayerMetadataCalculatorInterface
         }
 
         return $sources;
+    }
+
+    /**
+     * Applicability facts for one prayer run.
+     *
+     * @param CalculationParameters $parameters Policy snapshot used by the run.
+     * @param PolarCircleRule|null $fallbackRule Rule that ran, or null when no polar fallback applied.
+     * @return Applicability Supported solar model plus the run's assumptions.
+     */
+    private static function applicability(
+        CalculationParameters $parameters,
+        ?PolarCircleRule $fallbackRule,
+    ): Applicability {
+        $assumptions = [
+            'refraction_model' => 'standard',
+            'pressure_hpa' => 1010,
+            'temperature_c' => 10,
+            'elevation_m' => $parameters->elevationM,
+            'rounding' => PrayerCalculationMetadata::ROUNDING,
+        ];
+
+        if ($fallbackRule !== null) {
+            $assumptions['polar_fallback_rule'] = $fallbackRule->value;
+        }
+
+        return new Applicability(
+            ApplicabilityState::SUPPORTED,
+            [new ModelApplicability(
+                'solar.mean-meeus',
+                ApplicabilityState::SUPPORTED,
+                sprintf('%04d-01-01..%04d-12-31 CE', CivilDate::MIN_YEAR, CivilDate::MAX_YEAR),
+            )],
+            $assumptions,
+            DecisionKind::NONE,
+        );
     }
 
     /**

@@ -20,17 +20,22 @@ use AlFalaq\AlFalaq\Moon\ValueObjects\CrescentEvaluationOutcome;
 use AlFalaq\AlFalaq\Moon\ValueObjects\CrescentGeometryOutcome;
 use AlFalaq\AlFalaq\Moon\ValueObjects\CrescentVerdict;
 use AlFalaq\AlFalaq\Moon\ValueObjects\MoonCalculationMetadata;
+use AlFalaq\AlFalaq\SharedKernel\Enums\ApplicabilityState;
 use AlFalaq\AlFalaq\SharedKernel\Enums\CalculationContext;
+use AlFalaq\AlFalaq\SharedKernel\Enums\DecisionKind;
+use AlFalaq\AlFalaq\SharedKernel\Enums\SourceKind;
 use AlFalaq\AlFalaq\SharedKernel\Enums\WarningCode;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\AstronomicalException;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\Traits\ResolvesCalculationSources;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Applicability;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationMetadata;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationWarning;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\JulianDay;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ModelApplicability;
 
 /**
  * Moon-sighting entry point: geometry at local sunset + criterion verdicts (M3).
@@ -154,10 +159,15 @@ final class CrescentCalculator
             $warnings[] = self::moonsetWarning($date);
         }
 
+        $deltaTOrigin = $trace['deltaTSource']->kind === SourceKind::CALLER_INPUT
+            ? MoonCalculationMetadata::DELTA_T_OVERRIDE
+            : MoonCalculationMetadata::DELTA_T_PROVIDER;
+        $applicability = self::applicability($deltaTOrigin, $trace['decimalYear'], false, DecisionKind::NONE);
+
         return new CrescentGeometryOutcome(
             $trace['geometry'],
             new MoonCalculationMetadata(
-                CalculationMetadata::create(CalculationContext::MOON, $warnings, $trace['sources']),
+                CalculationMetadata::create(CalculationContext::MOON, $warnings, $trace['sources'], null, $applicability),
                 $coordinates,
                 $date,
                 $trace['deltaTSeconds'],
@@ -181,6 +191,7 @@ final class CrescentCalculator
      *     deltaTSeconds: float,
      *     deltaTSource: CalculationSource,
      *     sources: list<CalculationSource>,
+     *     decimalYear: float,
      * } Geometry plus the trace metadata needs.
      */
     private function sunset(
@@ -323,7 +334,67 @@ final class CrescentCalculator
             'deltaTSeconds' => $deltaT,
             'deltaTSource' => $deltaTSource,
             'sources' => $sources,
+            'decimalYear' => $decimalYear,
         ];
+    }
+
+    /**
+     * Applicability facts shared by all three Moon metadata paths.
+     *
+     * @param string|null $deltaTOrigin Provider/override origin, null for caller geometry.
+     * @param float|null $decimalYear Decimal year from the same sunset trace that emits the warning.
+     * @param bool $callerGeometry True when geometry came from the caller.
+     * @param DecisionKind $decision Observation for evaluations, none for geometry-only outcomes.
+     * @return Applicability Model facts consistent with the outcome's warnings.
+     */
+    private static function applicability(
+        ?string $deltaTOrigin,
+        ?float $decimalYear,
+        bool $callerGeometry,
+        DecisionKind $decision,
+    ): Applicability {
+        $assumptions = [
+            'refraction_model' => 'standard',
+            'delta_t_origin' => $deltaTOrigin,
+            'geometry_source' => $callerGeometry
+                ? MoonCalculationMetadata::GEOMETRY_CALLER_SUPPLIED
+                : MoonCalculationMetadata::GEOMETRY_CALCULATED,
+        ];
+
+        if ($callerGeometry) {
+            return new Applicability(ApplicabilityState::SUPPORTED, [], $assumptions, $decision);
+        }
+
+        $span = sprintf('%04d-01-01..%04d-12-31 CE', CivilDate::MIN_YEAR, CivilDate::MAX_YEAR);
+        $models = [
+            new ModelApplicability('moon.ephemeris.meeus-2ed', ApplicabilityState::SUPPORTED, $span),
+            new ModelApplicability('moon.conjunction-search.meeus-hourly', ApplicabilityState::SUPPORTED, $span),
+        ];
+
+        if ($deltaTOrigin === MoonCalculationMetadata::DELTA_T_OVERRIDE) {
+            $models[] = new ModelApplicability(
+                'caller.delta-t',
+                ApplicabilityState::SUPPORTED,
+                'caller_supplied',
+                null,
+                null,
+                'Caller-supplied ΔT has no library-calibrated range.',
+            );
+            $state = ApplicabilityState::SUPPORTED;
+        } else {
+            $extrapolated = $decimalYear !== null
+                && ($decimalYear < DeltaTProvider::VALID_FROM_YEAR || $decimalYear > DeltaTProvider::VALID_TO_YEAR);
+            $models[] = new ModelApplicability(
+                DeltaTProvider::MODEL_ID,
+                $extrapolated ? ApplicabilityState::EXTRAPOLATED : ApplicabilityState::SUPPORTED,
+                DeltaTProvider::MODEL_RANGE,
+                $decimalYear,
+                'decimal_year',
+            );
+            $state = $extrapolated ? ApplicabilityState::EXTRAPOLATED : ApplicabilityState::SUPPORTED;
+        }
+
+        return new Applicability($state, $models, $assumptions, $decision);
     }
 
     /**
@@ -413,11 +484,16 @@ final class CrescentCalculator
 
         $warnings[] = self::criterionWarning();
 
+        $deltaTOrigin = $trace['deltaTSource']->kind === SourceKind::CALLER_INPUT
+            ? MoonCalculationMetadata::DELTA_T_OVERRIDE
+            : MoonCalculationMetadata::DELTA_T_PROVIDER;
+        $applicability = self::applicability($deltaTOrigin, $trace['decimalYear'], false, DecisionKind::OBSERVATION);
+
         return new CrescentEvaluationOutcome(
             $trace['geometry'],
             $verdicts,
             new MoonCalculationMetadata(
-                CalculationMetadata::create(CalculationContext::MOON, $warnings, $sources),
+                CalculationMetadata::create(CalculationContext::MOON, $warnings, $sources, null, $applicability),
                 $coordinates,
                 $date,
                 $trace['deltaTSeconds'],
@@ -449,11 +525,13 @@ final class CrescentCalculator
 
         $warnings[] = self::criterionWarning();
 
+        $applicability = self::applicability(null, null, true, DecisionKind::OBSERVATION);
+
         return new CrescentEvaluationOutcome(
             $geometry,
             $this->evaluateGeometry($geometry),
             new MoonCalculationMetadata(
-                CalculationMetadata::create(CalculationContext::MOON, $warnings, $sources),
+                CalculationMetadata::create(CalculationContext::MOON, $warnings, $sources, null, $applicability),
                 null,
                 null,
                 null,
