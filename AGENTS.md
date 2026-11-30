@@ -18,8 +18,16 @@ vocabulary plus opt-in provenance for prayer/timetable
 (`calculateWithMetadata()` / `monthlyWithMetadata()`), Qibla
 (`calculateWithMetadata()`), Moon (`atSunsetWithMetadata()`,
 `evaluateWithMetadata()`, `evaluateGeometryWithMetadata()`), and Hijri
-(`convertWithMetadata()`). Public surface is `src/{SharedKernel,Prayer,Qibla,
-Moon,Hijri}/`; `src/Astro/` is `@internal`.
+(`convertWithMetadata()`). **Applicability B1, B2, and B3 landed** — the shared
+`applicability` envelope key and vocabulary, per-context validity facts built
+from the same private traces, and the contributor matrix plus published user
+guide; `0.4.0` is being prepared as the release that completes Release A (no
+tag yet). Frozen constraints for this work: schema `1.1` (additive — consumers
+must ignore unknown keys), no new warning codes or status meanings, no clock
+read or I/O inside the domain, and a `php`-only runtime `require`. P0.3 and the
+P1/P2 programmes remain deferred. Canonical facts: `docs/applicability.md`.
+Public surface is `src/{SharedKernel,Prayer,Qibla,Moon,Hijri}/`; `src/Astro/`
+is `@internal`.
 
 ## Setup Commands
 
@@ -172,6 +180,12 @@ Moon,Hijri}/`; `src/Astro/` is `@internal`.
   `custom.calendar`. Coverage warnings are driven by `CalendarProvenance`'s
   `coverage`, not class names. `Hijri\ValueObjects` may import
   `Prayer\ValueObjects` but must not import `Astro` or `Moon`.
+- Applicability rule: the `applicability` block is built at orchestration
+  boundaries from the same private `run()` / `solve()` / `sunset()` / `trace()`
+  as the result — never inside `Astro/`, never by recomputing astronomy or
+  reading the clock. `status` stays warning-derived and no new warning code is
+  added; `unavailable` is a rejected-input documentation state, never a
+  successful outcome. Facts: `docs/applicability.md`.
 - Gotcha: `composer update` without `config.platform.php=8.2.0` resolves
   8.4-only deps and breaks the 8.2/8.3 CI legs.
 - `docs/` is contributor-facing (algorithm appendices, internals,

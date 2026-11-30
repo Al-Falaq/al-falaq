@@ -238,6 +238,10 @@ final class CalculatorWiringTest extends TestCase
             'hijriMetadataOutcome' => HijriCalculationOutcome::class,
             'hijriMetadata' => 'array',
         ],
+        'Applicability' => [
+            'applicability' => 'array',
+            'json' => 'string',
+        ],
         'Sunnah' => [
             'sunnah' => SunnahTimes::class,
         ],

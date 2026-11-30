@@ -133,6 +133,20 @@ never reads provenance or calendar identity, so a calendar whose
 numeric trace. See [Calculation Metadata](user/calculation-metadata.md#hijri)
 for the full wire examples.
 
+## Applicability
+
+`convertWithMetadata()` also publishes a shared `applicability` block with one
+model keyed by `CalendarProvenance::key` (`tabular`, `uqu`, `mabims`, or a
+grammar-safe custom key): `supported` over that calendar's published `range`,
+with `coverage` from the provenance. Assumptions are `frame` (`civil_date` or
+`sunset_rollover`) and `offset_store` (`null` or `caller`). The decision kind is
+`authority`: a computed table is an estimate and an authority announcement may
+legitimately differ by a day, while `status` stays warning-derived. A custom
+key outside the stable id grammar contributes no model fact (an empty `models`
+list); a blank or whitespace-only range is reported as `not published`. Both
+keep the `calendar` block verbatim and introduce no new exception. See the
+[applicability matrix](applicability.md) for the full ranges and assumptions.
+
 ## When a date is out of range
 
 Nothing saturates and nothing wraps.

@@ -119,6 +119,23 @@ never imports `Astro`.
 See [Calculation Metadata](user/calculation-metadata.md#crescent-geometry) for
 the published payloads.
 
+## Applicability
+
+The metadata methods publish a shared `applicability` block. The ephemeris
+(`moon.ephemeris.meeus-2ed`) and conjunction search
+(`moon.conjunction-search.meeus-hourly`) are `supported` over
+`1900-01-01..2100-12-31 CE`. The ΔT provider
+(`moon.delta-t.espenak-2005-2050`) is calibrated for `2005..2050`: supported
+inside it, extrapolated outside it. The upper bound is inclusive —
+`2050-01-01` is supported while `2050-01-02` is extrapolated, with the
+extrapolation state and warning derived from the same decimal year. A caller
+override is reported as `caller.delta-t` with no calibrated range. The decision
+kind is `observation` for evaluations (a criterion verdict is not a sighting)
+and `none` for geometry-only outcomes. Caller-supplied geometry through
+`evaluateGeometryWithMetadata()` has no calculated model facts, so its `models`
+list is empty. See the [applicability matrix](applicability.md) for the full
+ranges and assumptions.
+
 ## See also
 
 - [Moon Sighting](user/moon-sighting.md) — the published user guide
