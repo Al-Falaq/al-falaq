@@ -21,8 +21,8 @@ vocabulary plus opt-in provenance for prayer/timetable
 (`convertWithMetadata()`). **Applicability B1, B2, and B3 landed** — the shared
 `applicability` envelope key and vocabulary, per-context validity facts built
 from the same private traces, and the contributor matrix plus published user
-guide; `0.4.0` is being prepared as the release that completes Release A (no
-tag yet). Frozen constraints for this work: schema `1.1` (additive — consumers
+guide; `0.4.0` is prepared as the release that completes Release A (awaiting
+tag). Frozen constraints for this work: schema `1.1` (additive — consumers
 must ignore unknown keys), no new warning codes or status meanings, no clock
 read or I/O inside the domain, and a `php`-only runtime `require`. P0.3 and the
 P1/P2 programmes remain deferred. Canonical facts: `docs/applicability.md`.

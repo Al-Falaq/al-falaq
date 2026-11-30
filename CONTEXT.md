@@ -44,7 +44,7 @@ Applicability B1, B2 and B3 landed at a higher level: the seventh envelope key
 validity facts built at orchestration boundaries from those same private
 traces, and the contributor matrix plus published guide. Status stays
 warning-derived; no new warning code, status meaning, clock read, I/O or
-runtime dependency. `0.4.0` is being prepared as the release that completes
+runtime dependency. `0.4.0` is prepared as the release that completes
 Release A — no tag or push yet. Still deferred: P0.3 (validation ledger), P1.1
 locale, P1.2 civil-time/DST, P1.3 official datasets, P1.6 JSON Schema, and
 P2.x configurable models, observation reports, magnetic model and caches.
