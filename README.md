@@ -1,8 +1,47 @@
-# al-falaq/al-falaq (PHP)
+<p align="center">
+  <img src="al-falaq-logo.png" alt="al-falaq" width="180">
+</p>
 
-Offline, zero-dependency PHP 8.2+ library for Islamic astronomy: prayer times, Qibla, Sunnah markers, crescent visibility, Hijri conversion.
+# al-falaq — Islamic astronomy for PHP
 
-Status: **M5 landed; provenance A1–A3 landed in 0.3.0** — prayer pipeline, monthly timetable, next-prayer resolver, Qibla (spherical + WGS84/Karney), Sunnah markers, crescent visibility, Hijri calendars (tabular, Umm al-Qura, MABIMS + bridge), hardening gates green (coverage 95, MSI≥85%); calculation-method defaults frozen + milestone amendments. Goldens green (25 CSVs incl. drift-gated rows in tehran/morocco/uoif and turkey/kemenag/brunei; UOIF 12/12 preset landed Wave 2, see issues). See `docs/`.
+[![CI](https://github.com/Al-Falaq/al-falaq/actions/workflows/test.yml/badge.svg)](https://github.com/Al-Falaq/al-falaq/actions/workflows/test.yml)
+[![Latest Version](https://img.shields.io/packagist/v/al-falaq/al-falaq.svg)](https://packagist.org/packages/al-falaq/al-falaq)
+[![Total Downloads](https://img.shields.io/packagist/dt/al-falaq/al-falaq.svg)](https://packagist.org/packages/al-falaq/al-falaq)
+[![PHP Version](https://img.shields.io/packagist/php-v/al-falaq/al-falaq.svg)](https://www.php.net/)
+[![License](https://img.shields.io/packagist/l/al-falaq/al-falaq.svg)](LICENSE)
+
+Offline, zero-dependency PHP 8.2+ library for Islamic astronomy: prayer times,
+Qibla, Sunnah markers, crescent visibility, and Hijri conversion. Everything is
+computed locally from the inputs you pass — no network calls, no framework, no
+hidden clock reads.
+
+**Documentation:** [al-falaq.github.io/al-falaq](https://al-falaq.github.io/al-falaq/)
+· **Package:** [al-falaq/al-falaq on Packagist](https://packagist.org/packages/al-falaq/al-falaq)
+
+## Why al-falaq
+
+- **No runtime dependencies.** Only PHP 8.2+ on a 64-bit build. No extensions
+  beyond standard date support, no API keys, no services to start.
+- **Offline and deterministic.** The library never reads "now" and never calls
+  the network. Same inputs produce the same outputs forever, which makes results
+  testable, replayable, and safe to cache.
+- **The whole calendar, not just prayer times.** Ten daily markers (including
+  Imsak, Syuruk, Ishraq and Dhuha), monthly timetables, next-prayer resolution,
+  Qibla, Sunnah night fractions, four crescent-visibility criteria, and three
+  Hijri calendars — Umm al-Qura, per-country MABIMS, and tabular.
+- **Community conventions, made explicit.** 18 calculation presets with frozen
+  defaults (Muslim World League, ISNA, Umm al-Qura, JAKIM, Kemenag, Diyanet,
+  UOIF, Tehran, Morocco, and more), each checkable against published timetables.
+- **Explainable results.** Opt-in calculation metadata returns stable source
+  IDs, the effective parameter snapshot, and warning codes, so a stored time can
+  be audited later.
+- **UTC for math, zones for display.** Compute in UTC, convert once at the edge;
+  no daylight-saving surprises.
+
+## Requirements
+
+- PHP 8.2 or newer, 64-bit build.
+- No runtime dependencies and no PHP extensions beyond standard date support.
 
 ## Install
 
@@ -10,75 +49,172 @@ Status: **M5 landed; provenance A1–A3 landed in 0.3.0** — prayer pipeline, m
 composer require al-falaq/al-falaq
 ```
 
-Requires PHP `>=8.2` (64-bit), no runtime dependencies.
+Nothing else to configure. See the [Packagist package](https://packagist.org/packages/al-falaq/al-falaq).
 
-## Quickstart (M1)
+## Quickstart
 
 ```php
+<?php
+
+require __DIR__ . '/vendor/autoload.php';
+
 use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
 use AlFalaq\AlFalaq\Prayer\Enums\Prayer;
 use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
-use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 
-$coords = Coordinates::fromDegrees(3.1390, 101.6869);
-$date = CivilDate::fromDateTime(new DateTimeImmutable('now', new DateTimeZone('UTC')));
+$coords = Coordinates::fromDegrees(3.1390, 101.6869); // Kuala Lumpur
+$date = CivilDate::fromYmd(2025, 3, 1);               // a civil day, not a timestamp
 $params = CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters();
-$schedule = PrayerTimesCalculator::defaultFor($params)->calculate($coords, $date, $params);
-echo $schedule->forZone(new DateTimeZone('Asia/Kuala_Lumpur'))->timeFor(Prayer::FAJR)->format('H:i');
+
+$schedule = PrayerTimesCalculator::default()->calculate($coords, $date, $params);
+
+$display = $schedule->forZone(new DateTimeZone('Asia/Kuala_Lumpur'));
+echo $display->timeFor(Prayer::FAJR)->format('H:i');    // 06:15
+echo $display->timeFor(Prayer::MAGHRIB)->format('H:i'); // 19:27
 ```
 
-See `docs/prayer.md` for the algorithm appendix + method-freeze state.
+`PrayerSchedule` holds ten UTC instants; `forZone()` converts them for display
+only. That separation is what keeps a daylight-saving transition from shifting a
+prayer by an hour. al-falaq never calls `now()` itself — when you need "what's
+next", read the clock in your app and pass the UTC instant in.
 
-## Non-goals
+Full walkthrough: [Getting Started](https://al-falaq.github.io/al-falaq/getting-started/).
+
+## Beyond prayer times
+
+All examples continue the variables above. Each capability has a full guide in
+the [documentation](https://al-falaq.github.io/al-falaq/).
+
+### Qibla
+
+```php
+use AlFalaq\AlFalaq\Qibla\Services\QiblaCalculator;
+
+$qibla = QiblaCalculator::default()->calculate($coords);   // spherical fast path
+echo round($qibla->direction, 2);                          // ~292.54°, from true north
+
+$precise = QiblaCalculator::wgs84()->calculate($coords);   // Karney/WGS84 geodesic
+```
+
+[Qibla Direction](https://al-falaq.github.io/al-falaq/qibla/) — including why a
+compass heading needs a declination you supply.
+
+### Hijri dates
+
+```php
+use AlFalaq\AlFalaq\Hijri\Services\GregorianToHijriConverter;
+use AlFalaq\AlFalaq\Hijri\Strategies\UmmAlQuraCalendar;
+
+$hijri = GregorianToHijriConverter::default()->convert(
+    new DateTimeImmutable('2025-03-01 12:00:00', new DateTimeZone('UTC')),
+    new UmmAlQuraCalendar(),
+);
+echo $hijri->isoformat(); // 1446-09-01
+```
+
+[Hijri Converter](https://al-falaq.github.io/al-falaq/hijri-converter/) —
+tabular, Umm al-Qura, per-country MABIMS, sunset rollover, and official
+corrections.
+
+### Timetables and "next prayer"
+
+```php
+use AlFalaq\AlFalaq\Prayer\Services\TimetableService;
+
+$month = (new TimetableService())->monthly(
+    $coords, 2025, 3, CalculationMethod::JAKIM->defaultParameters(),
+);
+```
+
+[Timetable & Next Prayer](https://al-falaq.github.io/al-falaq/timetable/) —
+monthly rows plus a pure resolver that answers "Isha in 42 minutes" from
+today's schedule, tomorrow's schedule, and a caller-supplied UTC instant.
+
+### Sunnah markers and crescent visibility
+
+```php
+use AlFalaq\AlFalaq\Moon\Services\CrescentCalculator;
+use AlFalaq\AlFalaq\Prayer\Services\SunnahCalculator;
+
+$sunnah = SunnahCalculator::fromCalculator(
+    PrayerTimesCalculator::default(), $coords, $date, $params,
+)->calculate();
+echo $sunnah->tahajjudWindow()['from']->format('H:i'); // UTC
+
+$verdicts = CrescentCalculator::default()->evaluate(
+    $coords, CivilDate::fromYmd(2025, 2, 28),
+);
+$verdicts['yallop']->visible; // also 'odeh', 'mabims1992', 'neomabims2021'
+```
+
+[Sunnah Times](https://al-falaq.github.io/al-falaq/sunnah-times/) ·
+[Moon Sighting](https://al-falaq.github.io/al-falaq/moon-sighting/)
+
+### Provenance metadata
+
+```php
+$outcome = PrayerTimesCalculator::default()
+    ->calculateWithMetadata($coords, $date, $params);
+
+$json = json_encode($outcome->toArray(), JSON_THROW_ON_ERROR);
+```
+
+`calculate()` and `calculateWithMetadata()` share one numeric pipeline; the
+metadata is additive. [Calculation Metadata](https://al-falaq.github.io/al-falaq/calculation-metadata/).
+
+## Accuracy and provenance
+
+Prayer software inherits trust: someone sets an alarm by your output. The
+astronomy is based on published sources (Meeus, *Astronomical Algorithms*, 2nd
+ed.; USNO; Karney 2013 for WGS84 geodesics; the official tables and committee
+criteria behind the presets), and numeric results are pinned by golden vectors
+checked against the reference implementation and authority timetables.
+
+See the full [Citations](https://al-falaq.github.io/al-falaq/citations/) page,
+and the [algorithm appendices](docs/README.md) for contributors.
+
+## Limits and non-goals
 
 - No CLI, HTTP endpoint, daemon, or telemetry; the library is offline only.
-- No magnetic-declination model: `QiblaResult::magneticHeading()` takes a
-  caller-supplied declination, nothing more.
-- Month labels are `en`/`ar` only via `HijriMonth::label()`; no ICU.
-- Hijri coverage is exactly the shipped tables (Umm al-Qura 1423–1500,
-  MABIMS 1445–1500, Tabular) with caller `OffsetStore` corrections.
+- No magnetic-declination model: pass your own value to
+  `QiblaResult::magneticHeading()`.
+- Hijri coverage is exactly the shipped tables — Umm al-Qura 1423–1500, MABIMS
+  1445–1500, and tabular conversion within the `CivilDate` window — with caller
+  `OffsetStore` corrections. Tabular dates are arithmetic and can differ from
+  observed months by a day or two; never present one as an observation.
+- Month labels are `en`/`ar` only via `HijriMonth::label()`; no ICU dependency.
 
-## Scripts
+## Framework integration
 
-```bash
-composer lint && composer cs && composer stan && composer test
-composer ci   # all of the above
-composer bench
-```
+There are no service providers, bundles, facades, or config files. Every service
+is constructed with plain `new` or a named factory, so the same wiring works in
+Laravel, Symfony, WordPress, and plain PHP — only the location of the
+construction code changes.
 
-## Docs
+See [Framework Integration](https://al-falaq.github.io/al-falaq/integration/) and
+the smoke-tested recipes in [`docs/integrations.md`](docs/integrations.md).
 
-- User documentation (versioned, GitHub Pages, Astro Starlight): [`docs/user/`](docs/user/) — built via `docs_site/` (see `docs_site/astro.config.mjs`, `docs_site/versions.json`). Local preview: `cd docs_site && npm install && npm run dev`.
-- `docs/user/changelog.md` is generated from `CHANGELOG.md`. After editing the
-  changelog, run `composer changelog`; CI runs `composer changelog:check` and
-  fails if the published page is stale.
-- `ARCHITECTURE.md` — layering summary
-- `docs/` — contributor-facing algorithm appendices and error-message targets;
-  see [`docs/README.md`](docs/README.md) for the map to the published user guide
-- `UQ_PROVENANCE.md` — Umm al-Qura + MABIMS table provenance, digests, regeneration
+## Versioning and upgrades
 
-### Freezing docs for a release
+The package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+While it is on `0.x`, minor releases may change the public API — read the
+[Changelog](CHANGELOG.md) and the [Migration guide](https://al-falaq.github.io/al-falaq/migration/)
+before upgrading.
 
-The versioning plugin generates the snapshot — never copy `docs/user/*.md` by hand.
-Hand-copied pages lack the `slug:` frontmatter the plugin injects, so they build at the
-wrong route and the version switcher links 404.
+## Contributing
 
-0. Update `CHANGELOG.md` (including the exact dated `## [X.Y.Z] - YYYY-MM-DD`
-   header), run `composer changelog`, and commit both files before tagging.
-1. Add the tag to `docs_site/versions.json` (`{ "slug": "vX.Y.Z", "label": "vX.Y.Z" }`).
-2. Run the build; the plugin copies the current docs into `docs/user/vX.Y.Z/`,
-   injects the versioned `slug`, and writes `docs_site/src/content/versions/vX.Y.Z.json`:
-   `cd docs_site && npm run build`.
-3. Commit the generated snapshot, the version JSON, and `versions.json`, then tag.
+Contributions are welcome. Run `composer install` and `composer ci`
+(lint, code style, static analysis, changelog check, and tests) before opening a
+pull request. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the rules and release
+procedures.
 
-The plugin only regenerates a version whose directory is *missing* (`checkForNewVersion`
-skips any slug already present under `docs/user/`). So to re-freeze a version you have
-not tagged yet — after a review round, say — delete `docs/user/vX.Y.Z/` and
-`docs_site/src/content/versions/vX.Y.Z.json` and rebuild. Never hand-edit a generated
-`docs/user/vX.Y.Z/` page: the next regeneration overwrites it, and its `slug:` frontmatter
-is what routes the page under the version prefix.
+## Security
 
-`.github/workflows/pre-release.yml` refuses to publish a release whose docs snapshot,
-version JSON, or `versions.json` entry is missing, and only runs after the Windows gate
-passes, so the released docs always reach the version switcher.
+Please do not open a public issue for a suspected vulnerability. Report it
+privately through the Security tab of this repository.
+
+## License
+
+al-falaq is released under the [MIT License](LICENSE).
