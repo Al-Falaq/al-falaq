@@ -374,6 +374,7 @@ git commit -m "docs: add B2/B3 applicability changelog and final gates"
 - Modify `src/SharedKernel/ValueObjects/LibraryVersion.php`
 - Modify `tests/SharedKernel/Provenance/SharedVocabularyTest.php`
 - Modify `docs/user/api-reference.md`
+- Modify `docs/README.md` (status tidy: `B1–B3 landed.` and unambiguous B3 label)
 - Modify `CHANGELOG.md`
 - Modify `docs/user/changelog.md` (generated)
 - Modify `docs_site/versions.json`
