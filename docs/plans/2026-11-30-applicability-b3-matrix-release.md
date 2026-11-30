@@ -105,7 +105,7 @@ Expected after page creation but before the `docs/README.md` row: failure naming
    - Prayer: `solar.mean-meeus`, supported, `1900-01-01..2100-12-31 CE`, assumptions `refraction_model=standard`, `pressure_hpa=1010`, `temperature_c=10`, `elevation_m` (caller), `rounding=half_up_to_minute_utc`, optional `polar_fallback_rule` (applied rule only); decision `none`.
    - Qibla: `qibla.spherical` / `qibla.wgs84-karney`, supported, `global`, detail notes near-antipodal diagnostics are deferred to P2.3; assumptions `heading_reference=true_north`, `magnetic_declination_degrees=null`; decision `none`. No magnetic model is claimed.
    - Moon: `moon.ephemeris.meeus-2ed` and `moon.conjunction-search.meeus-hourly`, supported, `1900-01-01..2100-12-31 CE`; `moon.delta-t.espenak-2005-2050`, range `2005..2050`, `checked_value` in decimal years, supported inside / extrapolated outside; caller override `caller.delta-t`, supported, `caller_supplied`. Assumptions `refraction_model=standard`, `delta_t_origin=provider|override|null`, `geometry_source=calculated|caller_supplied`. Decision `observation` for evaluations, `none` for geometry-only. Caller geometry supplies no calculated model facts.
-   - Hijri: key `tabular` / `uqu` / `mabims` (or a grammar-safe custom key), supported, range from `CalendarProvenance`, detail from family/authority; assumptions `frame=civil_date|sunset_rollover`, `offset_store=null|caller`, `coverage` from provenance; decision `authority`. Non-grammar custom keys and blank ranges keep the `calendar` block verbatim and omit the model fact; no new exception is introduced.
+   - Hijri: key `tabular` / `uqu` / `mabims` (or a grammar-safe custom key), supported, range from `CalendarProvenance`, detail from family/authority; assumptions `frame=civil_date|sunset_rollover`, `offset_store=null|caller`, `coverage` from provenance; decision `authority`. Non-grammar custom keys omit the model fact; blank/whitespace ranges normalize to `not published` and keep the model. Both preserve the `calendar` block verbatim and introduce no new exception.
 3. **Decision kinds** — table for `none`, `observation`, `authority`, with two legitimate-policy examples: (a) Moon criterion `visible` vs an authority announcement; (b) computed Hijri table vs an announced month start that differs by a day. State that neither decision kind changes `status`.
 4. **Coherence rules** — `EXTRAPOLATED` state accompanies `delta_t_extrapolated` from the same decimal year; 2005-01-01 and 2050-01-01 supported, 2050-01-02 extrapolated; `UNAVAILABLE` belongs to rejected inputs only.
 5. **Reproducibility recipe** — one paragraph plus a short code block storing `result`, `metadata` (including `applicability`) and the requested inputs, referencing `docs/user/calculation-metadata.md` for the wire shape. Do not duplicate the user guide's JSON examples.
@@ -114,13 +114,13 @@ Expected after page creation but before the `docs/README.md` row: failure naming
 
 - [ ] **Step 3: Map the page**
 
-Add to `docs/README.md` page map:
+Add to `docs/README.md` page map with the user counterpart as **plain text until Task 2 creates the page** (`ArchDocsTest::testDocsMapLinksResolve` rejects links to missing files):
 
 ```markdown
-| [applicability.md](applicability.md) | applicability states, per-context ranges, assumptions and decision kinds | [user/applicability.md](user/applicability.md) |
+| [applicability.md](applicability.md) | applicability states, per-context ranges, assumptions and decision kinds | user/applicability.md (linked once published in Task 2) |
 ```
 
-Also update the design-spec row link so B3 reads `B3 planned.` → `B3 landed.` only once B3 is actually complete (Task 5). For now leave it planned; Task 5 flips it.
+Task 2 replaces that cell with the real `[user/applicability.md](user/applicability.md)` link. Also update the design-spec row link so B3 reads `B3 planned.` → `B3 landed.` only once B3 is actually complete (Task 4). For now leave it planned; Task 4 flips it.
 
 - [ ] **Step 4: Point the contributor provenance page at the matrix**
 
