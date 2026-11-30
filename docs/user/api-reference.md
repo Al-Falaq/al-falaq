@@ -27,7 +27,7 @@ Conventions: public services are `final` with explicit constructor injection and
 | `SharedKernel\ValueObjects\ModelApplicability` | `__construct(string $id, ApplicabilityState $state, string $range, ?float $checkedValue = null, ?string $unit = null, ?string $detail = null)`; stable id grammar, documented units, six-key `toArray()` |
 | `SharedKernel\ValueObjects\Applicability` | `__construct(ApplicabilityState $state, array $models, array $assumptions, DecisionKind $decision)`; de-duplicates models by `(id, state, range)`, validates finite scalar assumptions, four-key `toArray()` |
 | `SharedKernel\Enums\DecisionKind` | `none`, `observation`, `authority` — policy fact about the answer; never derives or overrides `CalculationStatus` |
-| `SharedKernel\ValueObjects\LibraryVersion` | `CURRENT = '0.4.0-dev'`; `current(): self`; `fromString(string): self` (semver with optional prerelease); `__toString()` |
+| `SharedKernel\ValueObjects\LibraryVersion` | `CURRENT = '0.4.0'`; `current(): self`; `fromString(string): self` (semver with optional prerelease); `__toString()` |
 | `SharedKernel\ValueObjects\CalculationWarning` | `__construct(WarningCode, string $message, array $details = [])`; scalar-only details with sorted keys; `toArray()` |
 | `SharedKernel\ValueObjects\CalculationSource` | `algorithm(id, ?version, ?range)`, `generatedData(id, digest, range, ?version)`, `officialData(...)`, `callerInput(id)`; five-key `toArray()` |
 | `SharedKernel\ValueObjects\CalculationMetadata` | `SCHEMA_VERSION = '1.1'`; `create(CalculationContext, warnings = [], sources = [], ?LibraryVersion, ?Applicability): self` (sorts, de-duplicates, derives status); seven-key `toArray()` with `applicability` after `sources` |

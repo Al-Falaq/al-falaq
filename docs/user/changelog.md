@@ -11,6 +11,10 @@ Versioned snapshots of the whole documentation site are kept per release — use
 
 ## [Unreleased]
 
+No changes yet.
+
+## [0.4.0] - 2026-11-30
+
 ### Added
 
 - Shared applicability vocabulary in `SharedKernel`: `ApplicabilityState`,

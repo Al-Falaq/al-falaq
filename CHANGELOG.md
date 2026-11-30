@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+No changes yet.
+
+## [0.4.0] - 2026-11-30
+
 ### Added
 
 - Shared applicability vocabulary in `SharedKernel`: `ApplicabilityState`,
