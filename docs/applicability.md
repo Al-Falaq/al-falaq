@@ -14,7 +14,7 @@ invent a model claim. The frozen vocabulary is defined in
 | State | Meaning | What produces it | Outcome |
 |---|---|---|---|
 | `supported` | Inside the documented and validated range, or a caller-supplied fact with no calibrated range of its own. | An in-range civil date, `global` Qibla coordinates, a provider ΔT decimal year inside `2005..2050`, or a caller ΔT override. | Result returned; no extrapolation warning or status raised by applicability. |
-| `extrapolated` | A deterministic computation exists outside the calibrated interval; the result is not described as validated. | Provider ΔT decimal year outside `2005..2050`. | Result returned with the `delta_t_extrapolated` warning and `extrapolated` status. |
+| `extrapolated` | A deterministic computation exists outside the calibrated interval; the result is not described as validated. | Provider ΔT decimal year outside `2005..2050`. | Result returned with the `delta_t_extrapolated` warning; status is `extrapolated` only when no higher-ranked warning (criterion or no-moonset) is present. |
 | `unavailable` | No defined computation exists for the input. | A rejected input: an out-of-range `CivilDate`, an out-of-range Hijri table lookup, or an undefined polar schedule (`PolarCircleRule::NONE`). | Typed exception (`ValidationException`, `HijriOutOfRangeException`, `UndefinedScheduleException`); no outcome and no applicability block. |
 
 `unavailable` is a **documentation state** for rejected inputs. The service
@@ -24,9 +24,9 @@ throws before it builds metadata, so **no successful outcome contains
 ## Per-context matrix
 
 Assumptions and decision are facts of the whole applicability block; they are
-repeated on each row for readability. Every block is built from the same
-private trace as the rest of that outcome's metadata — no context recomputes
-astronomy.
+repeated on each row for readability. Each block is built from the same run and
+the same provenance read as the rest of that outcome's metadata — no second
+calculation, no clock read, and no context recomputes astronomy.
 
 ### Prayer and timetable
 
