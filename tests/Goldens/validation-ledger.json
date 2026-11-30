@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "sources": [],
+  "vectors": [],
+  "documented_gaps": [
+    {
+      "context": "prayer",
+      "reason": "No independent published timetable has been reviewed and accepted in C1; C2 must add one with source, licence and tolerance.",
+      "adr": "docs/artifacts/2026-12-01-validation-gaps-adr.md"
+    },
+    {
+      "context": "qibla",
+      "reason": "The existing Karney inverse test is a candidate but its source record has not been audited in C1; C2 must record or replace it.",
+      "adr": "docs/artifacts/2026-12-01-validation-gaps-adr.md"
+    },
+    {
+      "context": "moon",
+      "reason": "No observed/negative crescent report set has been accepted in C1; C2 must add one or document why none is available.",
+      "adr": "docs/artifacts/2026-12-01-validation-gaps-adr.md"
+    },
+    {
+      "context": "hijri",
+      "reason": "No published authority month-start table has been accepted in C1; C2 must add one with source, licence and range.",
+      "adr": "docs/artifacts/2026-12-01-validation-gaps-adr.md"
+    }
+  ]
+}
