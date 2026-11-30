@@ -723,7 +723,7 @@ Expected: 0 lint errors, 0 CS findings, 0 PHPStan errors, coverage ≥ 95% (neve
 ```bash
 composer mutation
 composer bench
-cd docs_site && npm run build
+(cd docs_site && npm run build) # subshell keeps the shell at the repository root for Step 5
 ```
 
 Expected: MSI ≥ 85; benchmark within 50 ms single-day / 30,000 ms year; docs build succeeds. If a new mutant escapes, add the missing assertion in the owning test; do not lower the gate, add a baseline entry, or change tripwires. Record MSI and medians in the PR body.
