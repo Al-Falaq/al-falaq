@@ -17,6 +17,13 @@ Versioned snapshots of the whole documentation site are kept per release — use
   ledger with source categories, per-field tolerances, offline shape and
   non-vacuity gates, and a categorized comparison harness. No calculation
   result, golden vector or public API changed.
+- Independent reference validation evidence (C2): an independent WGS84 Qibla
+  family from GeographicLib's published geodesic test set (Karney 2010/2013,
+  DOI `10.5281/zenodo.32156`, SPDX `CC0-1.0`, verified SHA-256), checked in with
+  per-field tolerances and compared through the categorized harness; explicit
+  ADR-backed no-source findings for Prayer, Moon and Hijri; and per-vector
+  unit/tolerance columns on the real-vector report. No calculation result,
+  golden vector, warning code, status meaning or public API changed.
 
 ## [0.4.0] - 2026-11-30
 

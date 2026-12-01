@@ -1,12 +1,19 @@
 # Independent reference validation (contributor contract)
 
-C1 adds a checked-in ledger (`tests/Goldens/validation-ledger.json`) and an
-offline comparison harness (`tests/Goldens/Validation/`). It establishes the
-format and the gates; it does **not** certify an external source. The published
-user page is owned by C3 — this page is the maintainer/contributor contract.
+C1 added the checked-in ledger (`tests/Goldens/validation-ledger.json`), the
+frozen source/tolerance/vector vocabulary and the offline comparison harness
+under `tests/Goldens/Validation/`. C2 adds the evidence: one reviewed
+independent reference family, checked-in fixtures and explicit no-source
+findings for the contexts where no adequate source was accepted. Neither C1 nor
+C2 changes calculation code, numeric output, warning codes, status meanings or
+the public API. The published user page is owned by C3 — this page is the
+maintainer/contributor contract.
 
 Governing decisions: [independent reference validation design spec](design/2026-12-01-independent-reference-validation.md).
-Current evidence gaps: [validation gaps ADR](artifacts/2026-12-01-validation-gaps-adr.md).
+Evidence decisions: [C2 reference evidence ADR](artifacts/2026-12-01-reference-evidence-adr.md).
+Historical C1 gaps: [validation gaps ADR](artifacts/2026-12-01-validation-gaps-adr.md).
+Implementation plans: [C1](plans/2026-12-01-reference-validation-c1-ledger.md),
+[C2](plans/2026-12-01-reference-validation-c2-families.md).
 
 ## Why pin parity is not independent validation
 
@@ -41,6 +48,11 @@ public-domain licences; record an SPDX id where known. Do not fabricate an
 "independent" source, and re-review a source when its edition or stated
 validity is superseded.
 
+The accepted Qibla source records SPDX `CC0-1.0`, verified from its Zenodo
+record, and repeats a SHA-256 digest in its maintainer-only `fetch` descriptor.
+The digest is verified before any bytes are written, and `check()` revalidates
+the descriptor shape offline.
+
 ## Tolerance rules and per-field interpretation
 
 A tolerance has a `unit` (`minute`, `degree`, `arcminute`, `day`, `raw`), at
@@ -57,57 +69,118 @@ Errors are computed from the raw values — `absolute = |actual - expected|`,
 expectation is zero) — and never rounded before the tolerance decision.
 Justify each bound from source precision, rounding convention and input frame;
 widening a bound to make a vector pass needs a new ledger revision and an ADR.
+The frozen vocabulary has no length unit, so a metre-valued field keeps
+`expected_unit: metre` and an interpretation note while its tolerance uses the
+`raw` unit with a metre-denominated absolute bound.
 
 Per-field interpretation follows the source, not a guessed convention:
 
 - **Prayer:** UTC instants converted to wall-clock minutes using the source's
   stated zone; no IANA zone inferred from coordinates.
-- **Qibla:** bearing in degrees and distance in km; a near-antipodal published
-  reference point is reported as such, not used as a navigation value.
+- **Qibla:** bearing in degrees and distance in kilometres; a near-antipodal
+  published reference point is reported as such, not used as a navigation value.
 - **Moon:** geometry fields (altitude, ARCV, ARCL, lag, age) and criterion
   category/zone; a criterion is never compared to an "observed" boolean.
 - **Hijri:** converted date strings against the published month-start table;
   a one-day disagreement is an authority policy fact, not a tolerance failure.
 
+## Accepted families (C2)
+
+| Context | Family | Source | Fields / tolerances |
+|---|---|---|---|
+| Qibla | `reference_implementation` | GeographicLib *Test set for geodesics*, Karney 2010, DOI `10.5281/zenodo.32156`, SPDX `CC0-1.0`, SHA-256 `31d376e…521` | `direction` `abs_le 1e-9 degree`; `distance_m` `abs_le 0.001` (`raw`, metres by interpretation) |
+
+The fixture `tests/Goldens/validation/qibla_geodtest_inverse.csv` copies the
+first eight published inverse rows verbatim. `IndependentReferenceTest` loads
+the ledger, calls the stable `KarneyInverse::inverse()` seam with explicit point
+pairs (the public `QiblaCalculator` always targets Makkah), compares every field
+through the C1 comparator and renders the categorized report. No clock, no I/O
+and no private engine path is involved. The raw downloaded source is checked in
+as `tests/Goldens/validation/GeodTest-short.dat.gz` with its verified digest;
+the evidence ADR records the derivation.
+
+## No-source findings (C2)
+
+| Context | C2 status |
+|---|---|
+| Prayer | No independently authored, licence-clear published timetable with stable place/date/zone and per-marker times was accepted. Proprietary or dynamic tables cannot be vendored or archived with verified values; deriving times from the library's own methods would be circular. |
+| Moon | No licence-clear, provenance-complete, machine-readable observed/negative crescent report set was accepted. Observation and criterion categories are convention-dependent and are never compared to an "observed" boolean. |
+| Hijri | No archived authority month-start table with exact starts, explicit range and a redistribution decision was accepted. A published algorithm description is not a table of dates; deriving dates with our own implementation would be circular. |
+
+Each is an ADR-backed `documented_gaps` row, reported separately and never
+counted as a pass. No synthetic vector was created and no pin-parity vector was
+relabelled. Future replacements need reviewed evidence and a new ledger
+revision — see the [C2 evidence ADR](artifacts/2026-12-01-reference-evidence-adr.md).
+
 ## Ledger JSON shape
 
-Keys are snake_case; enums serialize to their wire values. `sources` and
-`vectors` are empty in C1, with four ADR-backed gaps:
+Keys are snake_case; enums serialize to their wire values. The shipped ledger
+has one source, two vectors and three no-source gaps (schema stays `1.0`):
 
 ```json
 {
   "schema_version": "1.0",
-  "sources": [],
-  "vectors": [],
+  "sources": [
+    {
+      "id": "geographiclib-geodtest-2010",
+      "title": "...",
+      "locator": "...",
+      "version_or_date": "v1, published 2010-09-12",
+      "accessed_on": "2026-12-01",
+      "license": "CC0-1.0",
+      "independent_of_pin": true,
+      "fetch": {
+        "url": "https://…",
+        "sha256": "64-hex digest",
+        "output": "tests/Goldens/validation/GeodTest-short.dat.gz",
+        "licence_checked_on": "2026-12-01"
+      }
+    }
+  ],
+  "vectors": [
+    {
+      "id": "qibla.geodtest.direction",
+      "context": "qibla",
+      "output_field": "direction",
+      "category": "reference_implementation",
+      "source_id": "geographiclib-geodtest-2010",
+      "location": "…",
+      "observation_date": "2010-09-12",
+      "input_frame": "caller_geometry",
+      "expected_unit": "degree",
+      "tolerance": {"unit": "degree", "absolute": 1e-9, "rule": "abs_le"},
+      "interpretation": "…",
+      "fixture_path": "tests/Goldens/validation/qibla_geodtest_inverse.csv",
+      "policy_difference_adr": null
+    }
+  ],
   "documented_gaps": [
-    { "context": "moon", "reason": "...", "adr": "docs/artifacts/2026-12-01-validation-gaps-adr.md" }
+    { "context": "moon", "reason": "…", "adr": "docs/artifacts/2026-12-01-reference-evidence-adr.md" }
   ]
 }
 ```
 
-A source row carries the identity fields above plus an optional maintainer-only
-`fetch` descriptor. A vector row carries `id`, `context`, `output_field`,
-`category`, `source_id`, `location`, `observation_date`, `input_frame`,
-`expected_unit`, `tolerance`, `interpretation`, `fixture_path` and an optional
-`policy_difference_adr`. Each context needs at least one independent family or
-one documented gap; a zero-vector run fails.
+A vector row carries `id`, `context`, `output_field`, `category`, `source_id`,
+`location`, `observation_date`, `input_frame`, `expected_unit`, `tolerance`,
+`interpretation`, `fixture_path` and an optional `policy_difference_adr`. Each
+context needs at least one independent family or one documented gap; a
+zero-vector run fails.
 
 ## Offline gates and maintainer commands
 
 - `composer validate:references` — PHP shape, path, provenance and non-vacuity
   gate; read-only and offline.
-- `python3 tools/reference_validation.py check` — verifies the schema version
-  and that every fixture/ADR path exists. Standard library only, no PHP call,
-  no network; safe in CI.
+- `python3 tools/reference_validation.py check` — verifies the schema version,
+  that every fixture/ADR path exists, and that every present `fetch` descriptor
+  is well formed. Standard library only, no PHP call, no network; safe in CI.
 - `python3 tools/reference_validation.py help` — prints the command and fetch
   descriptor contract.
 - `python3 tools/reference_validation.py fetch` — **maintainer command; never
-  run it in CI.** With C1's empty `sources` list it prints `no configured
-  sources` and exits 0 without a connection. A future source must declare a
-  `fetch` descriptor with `url` (https), `sha256` (64 hex digits), `output`
-  (under `tests/Goldens/validation/`) and `licence_checked_on` (YYYY-MM-DD) to
-  permit a download; the digest is verified before any write. The tool never
-  writes `tests/Goldens/*.csv`.
+  run it in CI.** Reads only source rows with a `fetch` descriptor, sends an
+  explicit `User-Agent`, verifies SHA-256 before any write and never writes
+  `tests/Goldens/*.csv`. All three descriptor minors from C1 review are covered
+  here: `check()` validates descriptors offline, `fetch()` identifies itself,
+  and the fixtures directory itself is rejected as an `output` target.
 
 ## ADR and policy-difference process
 
@@ -120,14 +193,8 @@ ledger revision and a decision record. The report prints deterministic counts
 finding with vector id, status, category, expected/actual, first failing field,
 both errors and the explanation — no timestamps or host details.
 
-## Honest C1 gaps
-
-| Context | C1 status |
-|---|---|
-| Prayer | No independent published timetable reviewed; C2 must add one with source, licence and tolerance. |
-| Qibla | The Karney inverse case is a candidate only; its source record has not been audited. |
-| Moon | No observed/negative crescent report set accepted; C2 must add one or document why none is available. |
-| Hijri | No published authority month-start table accepted; C2 must add one with source, licence and range. |
-
-These gaps are recorded in the [validation gaps ADR](artifacts/2026-12-01-validation-gaps-adr.md)
-and reported separately; none counts as a pass.
+`ValidationReporter::report()` is the frozen C1 shape. For real vectors,
+`reportWithBindings()` adds caller-supplied `unit` and `tolerance` columns
+(keyed by vector id) without changing the finding shape or the counts; an
+unbound id renders `unit=- tolerance=-`. `IndependentReferenceTest` builds its
+bindings from the checked-in vectors, so the report cannot invent provenance.
