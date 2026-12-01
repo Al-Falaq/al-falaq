@@ -876,7 +876,7 @@ git commit -m "test(validation): add checked-in ledger and offline shape gate"
 public function testComparatorReportsFirstFailingFieldWithAbsoluteAndRelativeError(): void
 {
     $comparator = new ValidationComparator();
-    $result = $comparator->compare('fajr', 100.0, 100.6, new Tolerance('minute', 0.5, null, 'abs_le'));
+    $result = $comparator->compare('fajr', ReferenceCategory::PIN_PARITY, 100.0, 100.6, new Tolerance('minute', 0.5, null, 'abs_le'));
 
     self::assertSame('fail', $result->status);
     self::assertEqualsWithDelta(0.6, $result->absoluteError, 1e-12);
@@ -928,7 +928,7 @@ Expected: class-not-found failures.
 
 `ValidationFinding.php`: immutable, with the frozen §4.5 field order `public string $vectorId`, `$status` (whitelist `pass|fail|policy_difference|skipped_with_adr`), `$firstFailingField`, `public float $absoluteError`, `$relativeError`, `float $expected`, `float $actual`, `ReferenceCategory $category`, `?string $adr`, `$explanation`; throw `ValidationException` for a bad status, negative or `NAN` errors, blank explanation, a non-empty `firstFailingField` requirement for every non-pass, and a missing ADR for `skipped_with_adr`. `INF` relative error remains valid at a zero expectation. The reporter must print expected/actual, category and both errors, never a clock or host value.
 
-`ValidationComparator.php`: `compare(float $expected, float $actual, Tolerance $tolerance): ValidationFinding` with `outputField` supplied as constructor property of the comparator or method argument — use `compare(string $outputField, float $expected, float $actual, Tolerance $tolerance)` and adjust the test accordingly. Compute `absolute = abs($actual - $expected)`; `relative = $expected == 0.0 ? ($actual == 0.0 ? 0.0 : INF) : $absolute / abs($expected)`; status `pass`/`fail` from `$tolerance->contains()`. Never round before comparing.
+`ValidationComparator.php`: `compare(float $expected, float $actual, Tolerance $tolerance): ValidationFinding` with `outputField` supplied as a method argument — use `compare(string $outputField, ReferenceCategory $category, float $expected, float $actual, Tolerance $tolerance)` so category is caller-supplied and never fabricated by the comparator. Compute `absolute = abs($actual - $expected)`; `relative = $expected == 0.0 ? ($actual == 0.0 ? 0.0 : INF) : $absolute / abs($expected)`; status `pass`/`fail` from `$tolerance->contains()`. Never round before comparing.
 
 `ValidationReporter.php`: static `report(array $findings): string`; count statuses into a deterministic order `pass, fail, policy_difference, skipped_with_adr`; include one line per finding with vector id, status, first failing field, absolute/relative error and explanation; no timestamps, host names or clock reads.
 
