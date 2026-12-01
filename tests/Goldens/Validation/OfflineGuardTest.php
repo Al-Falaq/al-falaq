@@ -25,7 +25,7 @@ final class OfflineGuardTest extends TestCase
     ];
 
     /**
-     * No scanned validation source may contain a network or process entry point.
+     * The check covers only forbidden literal entry points in the scanned sources.
      *
      * @param string $path Absolute path to a scanned PHP file.
      */

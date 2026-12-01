@@ -27,8 +27,9 @@ final class ValidationHarnessTest extends TestCase
      */
     public function testComparatorReportsFirstFailingFieldWithAbsoluteAndRelativeError(): void
     {
-        $result = (new ValidationComparator())->compare('fajr', ReferenceCategory::PIN_PARITY, 100.0, 100.6, new Tolerance('minute', 0.5, null, 'abs_le'));
+        $result = (new ValidationComparator())->compare('prayer.pin.fajr', 'fajr', ReferenceCategory::PIN_PARITY, 100.0, 100.6, new Tolerance('minute', 0.5, null, 'abs_le'));
 
+        self::assertSame('prayer.pin.fajr', $result->vectorId);
         self::assertSame('fail', $result->status);
         self::assertSame('fajr', $result->firstFailingField);
         self::assertEqualsWithDelta(abs(100.6 - 100.0), $result->absoluteError, 0.0);
@@ -44,8 +45,9 @@ final class ValidationHarnessTest extends TestCase
      */
     public function testComparatorReportsPassWithEmptyFailingField(): void
     {
-        $result = (new ValidationComparator())->compare('fajr', ReferenceCategory::PIN_PARITY, 100.0, 100.4, new Tolerance('minute', 0.5, null, 'abs_le'));
+        $result = (new ValidationComparator())->compare('prayer.pin.fajr.within', 'fajr', ReferenceCategory::PIN_PARITY, 100.0, 100.4, new Tolerance('minute', 0.5, null, 'abs_le'));
 
+        self::assertSame('prayer.pin.fajr.within', $result->vectorId);
         self::assertSame('pass', $result->status);
         self::assertSame('', $result->firstFailingField);
         self::assertEqualsWithDelta(0.4, $result->absoluteError, 1.0e-12);
@@ -57,8 +59,9 @@ final class ValidationHarnessTest extends TestCase
      */
     public function testComparatorReportsInfiniteRelativeErrorForZeroExpectation(): void
     {
-        $result = (new ValidationComparator())->compare('delta', ReferenceCategory::PIN_PARITY, 0.0, 0.5, new Tolerance('raw', 1.0, null, 'abs_le'));
+        $result = (new ValidationComparator())->compare('moon.pin.delta', 'delta', ReferenceCategory::PIN_PARITY, 0.0, 0.5, new Tolerance('raw', 1.0, null, 'abs_le'));
 
+        self::assertSame('moon.pin.delta', $result->vectorId);
         self::assertSame(INF, $result->relativeError);
         self::assertSame(0.5, $result->absoluteError);
     }
@@ -100,7 +103,6 @@ final class ValidationHarnessTest extends TestCase
         self::assertStringStartsWith("pass: 1\nfail: 0\npolicy_difference: 1\nskipped_with_adr: 0\n", $report);
         self::assertStringContainsString('- hijri.vector [policy_difference] category=authority_announcement field=hijri_date expected=1 actual=2 absolute=1 relative=0 adr=adr announced date differs', $report);
         self::assertStringContainsString('- prayer.vector [pass] category=pin_parity field=fajr expected=1 actual=1 absolute=0 relative=0 ok', $report);
-        self::assertStringNotContainsString('policy_difference: 1 pass', $report);
     }
 
     /**

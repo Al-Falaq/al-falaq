@@ -12,6 +12,7 @@ final readonly class ValidationComparator
     /**
      * Build the categorized finding for one output field.
      *
+     * @param string $vectorId Caller-supplied id of the compared vector.
      * @param string $outputField Name of the compared output field.
      * @param ReferenceCategory $category Caller-supplied provenance category.
      * @param float $expected Checked-in expected value.
@@ -19,7 +20,7 @@ final readonly class ValidationComparator
      * @param Tolerance $tolerance Per-field comparison tolerance.
      * @return ValidationFinding Categorized comparison result.
      */
-    public function compare(string $outputField, ReferenceCategory $category, float $expected, float $actual, Tolerance $tolerance): ValidationFinding
+    public function compare(string $vectorId, string $outputField, ReferenceCategory $category, float $expected, float $actual, Tolerance $tolerance): ValidationFinding
     {
         $absolute = abs($actual - $expected);
         $relative = $expected === 0.0 ? ($actual === 0.0 ? 0.0 : INF) : $absolute / abs($expected);
@@ -28,7 +29,7 @@ final readonly class ValidationComparator
         $status = $within ? 'pass' : 'fail';
 
         return new ValidationFinding(
-            'comparison.' . $outputField,
+            $vectorId,
             $status,
             $within ? '' : $outputField,
             $absolute,
