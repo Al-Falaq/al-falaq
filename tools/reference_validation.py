@@ -19,7 +19,7 @@ import re
 import sys
 from datetime import date
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "tests" / "Goldens" / "validation-ledger.json"
@@ -32,8 +32,9 @@ HELP = """reference-validation: ledger checker and maintainer fetch utility
 
 Commands:
   check   Offline. Loads tests/Goldens/validation-ledger.json, verifies the
-          schema version and that every fixture and ADR path exists. Never
-          calls PHP or the network; safe to run in CI.
+          schema version, that every fixture and ADR path exists, and that any
+          present fetch descriptor is well formed. Never calls PHP or the
+          network; safe to run in CI.
   fetch   Maintainer command. Must NOT be used in CI. Reads only source rows
           that declare a `fetch` descriptor and downloads nothing when the
           ledger has no configured sources (as in C1).
@@ -102,6 +103,11 @@ def check() -> int:
         if not target.is_file():
             raise ValidationError(f"{label} does not exist: {value}")
 
+    # Review minor: validate descriptors offline, without opening a connection.
+    for source in ledger.get("sources", []):
+        if isinstance(source, dict) and "fetch" in source:
+            fetch_descriptor(str(source.get("id", "<unnamed>")), source["fetch"])
+
     print(
         "reference-validation check: schema {schema}; {sources} sources, "
         "{vectors} vectors, {gaps} documented gaps".format(
@@ -151,6 +157,10 @@ def fetch_descriptor(source_id: str, descriptor: object) -> tuple[str, str, Path
         raise ValidationError(
             f"source {source_id}: fetch.output must be under tests/Goldens/validation/."
         )
+    if output == FIXTURES:
+        raise ValidationError(
+            f"source {source_id}: fetch.output must name a file, not the fixtures directory."
+        )
     if output.suffix == ".csv":
         raise ValidationError(f"source {source_id}: fetch.output must not be a golden CSV.")
 
@@ -173,7 +183,8 @@ def fetch() -> int:
     for source_id, descriptor in descriptors:
         url, expected, output = fetch_descriptor(source_id, descriptor)
 
-        with urlopen(url, timeout=30) as response:
+        request = Request(url, headers={"User-Agent": "al-falaq-reference-validation/1.0 (maintainer fetch)"})
+        with urlopen(request, timeout=30) as response:
             payload = response.read()
 
         actual = hashlib.sha256(payload).hexdigest()

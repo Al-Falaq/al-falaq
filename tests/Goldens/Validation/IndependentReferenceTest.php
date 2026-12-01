@@ -76,14 +76,37 @@ final class IndependentReferenceTest extends TestCase
             $findings[] = self::finding('qibla.geodtest.distance', $row);
         }
 
-        $report = ValidationReporter::report($findings);
+        $report = ValidationReporter::reportWithBindings($findings, self::bindings());
 
         self::assertSame(16, count($findings));
         self::assertStringStartsWith("pass: 16\nfail: 0\npolicy_difference: 0\nskipped_with_adr: 0\n", $report);
         self::assertStringContainsString('qibla.geodtest.direction', $report);
         self::assertStringContainsString('qibla.geodtest.distance', $report);
         self::assertStringContainsString('category=reference_implementation', $report);
+        self::assertStringContainsString('unit=degree tolerance=abs_le:1.0e-9', $report);
+        self::assertStringContainsString('unit=raw tolerance=abs_le:0.001', $report);
         self::assertStringNotContainsString(' adr=', $report);
+    }
+
+    /**
+     * Build the caller-supplied unit/tolerance binding map from the checked-in vectors.
+     *
+     * @return array<string, array{unit: string, tolerance: string}> Bindings keyed by vector id.
+     */
+    private static function bindings(): array
+    {
+        $bindings = [];
+        $ledger = ValidationLedger::load(self::LEDGER);
+
+        foreach ($ledger->vectors as $vector) {
+            $bound = $vector->tolerance->absolute ?? $vector->tolerance->relative;
+            $bindings[$vector->id] = [
+                'unit' => $vector->expectedUnit === 'metre' ? 'raw' : $vector->expectedUnit,
+                'tolerance' => sprintf('%s:%s', $vector->tolerance->rule, sprintf('%.12g', (float) $bound)),
+            ];
+        }
+
+        return $bindings;
     }
 
     /**
