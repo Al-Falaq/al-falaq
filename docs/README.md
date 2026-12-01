@@ -52,6 +52,7 @@ task sequence; they are not design records or historical audits.
 | Handoff | Next leg |
 |---|---|
 | [2026-11-28-p0-2-applicability-handoff.md](handoffs/2026-11-28-p0-2-applicability-handoff.md) | P0.2 applicability/uncertainty/status after the `v0.3.0` provenance release; target `0.4.0` |
+| [2026-12-01-reference-validation-c2-handoff.md](handoffs/2026-12-01-reference-validation-c2-handoff.md) | C2 independent reference families after C1's ledger/harness landed in `v0.4.0`-era tree; evidence work, not vocabulary work |
 
 ## Artifacts
 
