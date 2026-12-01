@@ -20,8 +20,11 @@ final readonly class ValidationFinding
      * @param string $vectorId Id of the vector that produced this finding.
      * @param string $status One of the four frozen finding statuses.
      * @param string $firstFailingField First failing output field; empty only for a pass.
-     * @param float $absoluteError Non-negative absolute error.
-     * @param float $relativeError Non-negative relative error; INF is allowed.
+     * @param float $absoluteError Non-negative, non-NAN absolute error.
+     * @param float $relativeError Non-negative, non-NAN relative error; INF is allowed.
+     * @param float $expected Checked-in expected value.
+     * @param float $actual Live library value.
+     * @param ReferenceCategory $category Caller-supplied provenance category.
      * @param string|null $adr Policy ADR id when one applies.
      * @param string $explanation Non-blank human-readable explanation.
      */
@@ -31,6 +34,9 @@ final readonly class ValidationFinding
         public string $firstFailingField,
         public float $absoluteError,
         public float $relativeError,
+        public float $expected,
+        public float $actual,
+        public ReferenceCategory $category,
         public ?string $adr,
         public string $explanation,
     ) {
@@ -40,6 +46,10 @@ final readonly class ValidationFinding
 
         if ($absoluteError < 0.0 || $relativeError < 0.0) {
             throw new ValidationException('Validation finding errors must not be negative.');
+        }
+
+        if (is_nan($absoluteError) || is_nan($relativeError)) {
+            throw new ValidationException('Validation finding errors must not be NAN.');
         }
 
         if (trim($explanation) === '') {

@@ -8,19 +8,19 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Offline guard: the validation harness and its gate never reach the network.
+ * Offline guard checking forbidden literal entry points in scanned sources.
  */
 final class OfflineGuardTest extends TestCase
 {
     /**
-     * Forbidden entry points, fragmented so this guard cannot trip on itself.
+     * Forbidden literal entry points in scanned sources, fragmented so this
+     * guard cannot trip on itself.
      *
      * @var list<string>
      */
     private const FORBIDDEN = [
         '~cur' . 'l_~',
         '~ex' . 'ec\(~',
-        '~she' . 'll_exec\(~',
         '~file_get_' . 'contents\([\x27"]http~',
     ];
 
@@ -46,11 +46,12 @@ final class OfflineGuardTest extends TestCase
      */
     public static function phpFileProvider(): iterable
     {
-        $files = (array) glob(__DIR__ . '/*.php');
+        $globbed = glob(__DIR__ . '/*.php');
+        $files = $globbed === false ? [] : $globbed;
+        self::assertNotEmpty($files, 'No validation sources found for the offline guard.');
         $files[] = dirname(__DIR__, 3) . '/tools/validate_references.php';
 
-        foreach ($files as $file) {
-            $path = (string) $file;
+        foreach ($files as $path) {
             yield basename($path) => [$path];
         }
     }

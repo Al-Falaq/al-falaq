@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AlFalaq\AlFalaq\Tests\Goldens\Validation;
 
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
+use AlFalaq\AlFalaq\Tests\Goldens\Validation\ReferenceCategory;
 use AlFalaq\AlFalaq\Tests\Goldens\Validation\Tolerance;
 use AlFalaq\AlFalaq\Tests\Goldens\Validation\ValidationComparator;
 use AlFalaq\AlFalaq\Tests\Goldens\Validation\ValidationFinding;
@@ -26,13 +27,16 @@ final class ValidationHarnessTest extends TestCase
      */
     public function testComparatorReportsFirstFailingFieldWithAbsoluteAndRelativeError(): void
     {
-        $result = (new ValidationComparator())->compare('fajr', 100.0, 100.6, new Tolerance('minute', 0.5, null, 'abs_le'));
+        $result = (new ValidationComparator())->compare('fajr', ReferenceCategory::PIN_PARITY, 100.0, 100.6, new Tolerance('minute', 0.5, null, 'abs_le'));
 
         self::assertSame('fail', $result->status);
         self::assertSame('fajr', $result->firstFailingField);
         self::assertEqualsWithDelta(abs(100.6 - 100.0), $result->absoluteError, 0.0);
         self::assertEqualsWithDelta(0.6, $result->absoluteError, 1.0e-12);
         self::assertEqualsWithDelta(0.006, $result->relativeError, 1.0e-12);
+        self::assertSame(100.0, $result->expected);
+        self::assertSame(100.6, $result->actual);
+        self::assertSame(ReferenceCategory::PIN_PARITY, $result->category);
     }
 
     /**
@@ -40,7 +44,7 @@ final class ValidationHarnessTest extends TestCase
      */
     public function testComparatorReportsPassWithEmptyFailingField(): void
     {
-        $result = (new ValidationComparator())->compare('fajr', 100.0, 100.4, new Tolerance('minute', 0.5, null, 'abs_le'));
+        $result = (new ValidationComparator())->compare('fajr', ReferenceCategory::PIN_PARITY, 100.0, 100.4, new Tolerance('minute', 0.5, null, 'abs_le'));
 
         self::assertSame('pass', $result->status);
         self::assertSame('', $result->firstFailingField);
@@ -53,7 +57,7 @@ final class ValidationHarnessTest extends TestCase
      */
     public function testComparatorReportsInfiniteRelativeErrorForZeroExpectation(): void
     {
-        $result = (new ValidationComparator())->compare('delta', 0.0, 0.5, new Tolerance('raw', 1.0, null, 'abs_le'));
+        $result = (new ValidationComparator())->compare('delta', ReferenceCategory::PIN_PARITY, 0.0, 0.5, new Tolerance('raw', 1.0, null, 'abs_le'));
 
         self::assertSame(INF, $result->relativeError);
         self::assertSame(0.5, $result->absoluteError);
@@ -70,33 +74,39 @@ final class ValidationHarnessTest extends TestCase
             'hijri_date',
             1.0,
             0.0,
+            1.0,
+            2.0,
+            ReferenceCategory::AUTHORITY_ANNOUNCEMENT,
             'docs/artifacts/2026-12-01-validation-gaps-adr.md',
             'Authority announcement differs by one day.',
         );
 
         self::assertSame('policy_difference', $finding->status);
+        self::assertSame(ReferenceCategory::AUTHORITY_ANNOUNCEMENT, $finding->category);
+        self::assertSame(1.0, $finding->expected);
+        self::assertSame(2.0, $finding->actual);
     }
 
     /**
-     * The reporter groups by status and does not fold a policy difference into a pass.
+     * The reporter groups by status and prints full shuffled findings with provenance.
      */
     public function testReporterGroupsByCategoryAndNeverCallsAPolicyDifferenceAPass(): void
     {
         $report = ValidationReporter::report([
-            new ValidationFinding('prayer.vector', 'pass', 'fajr', 0.0, 0.0, null, 'ok'),
-            new ValidationFinding('hijri.vector', 'policy_difference', 'hijri_date', 1.0, 0.0, 'adr', 'announced date differs'),
+            new ValidationFinding('hijri.vector', 'policy_difference', 'hijri_date', 1.0, 0.0, 1.0, 2.0, ReferenceCategory::AUTHORITY_ANNOUNCEMENT, 'adr', 'announced date differs'),
+            new ValidationFinding('prayer.vector', 'pass', 'fajr', 0.0, 0.0, 1.0, 1.0, ReferenceCategory::PIN_PARITY, null, 'ok'),
         ]);
 
-        self::assertStringContainsString('pass: 1', $report);
-        self::assertStringContainsString('policy_difference: 1', $report);
+        self::assertStringStartsWith("pass: 1\nfail: 0\npolicy_difference: 1\nskipped_with_adr: 0\n", $report);
+        self::assertStringContainsString('- hijri.vector [policy_difference] category=authority_announcement field=hijri_date expected=1 actual=2 absolute=1 relative=0 adr=adr announced date differs', $report);
+        self::assertStringContainsString('- prayer.vector [pass] category=pin_parity field=fajr expected=1 actual=1 absolute=0 relative=0 ok', $report);
         self::assertStringNotContainsString('policy_difference: 1 pass', $report);
-        self::assertStringContainsString('hijri.vector [policy_difference] field=hijri_date', $report);
     }
 
     /**
      * Ill-formed findings are rejected rather than silently misreported.
      *
-     * @param array{string, string, string, float, float, string|null, string} $args Constructor arguments.
+     * @param array{string, string, string, float, float, float, float, ReferenceCategory, string|null, string} $args Constructor arguments.
      */
     #[DataProvider('invalidFindingProvider')]
     public function testFindingRejectsInvalidInputs(array $args): void
@@ -109,19 +119,21 @@ final class ValidationHarnessTest extends TestCase
     /**
      * Invalid status, error, explanation, failing-field and ADR combinations.
      *
-     * @return iterable<string, array{array{string, string, string, float, float, string|null, string}}>
+     * @return iterable<string, array{array{string, string, string, float, float, float, float, ReferenceCategory, string|null, string}}>
      */
     public static function invalidFindingProvider(): iterable
     {
-        yield 'unknown status' => [['v', 'unknown', 'f', 0.0, 0.0, null, 'why']];
-        yield 'negative absolute error' => [['v', 'pass', '', -1.0, 0.0, null, 'why']];
-        yield 'negative relative error' => [['v', 'pass', '', 0.0, -1.0, null, 'why']];
-        yield 'blank explanation' => [['v', 'pass', '', 0.0, 0.0, null, '   ']];
-        yield 'fail without failing field' => [['v', 'fail', '', 1.0, 0.0, null, 'why']];
-        yield 'policy difference without failing field' => [['v', 'policy_difference', '', 1.0, 0.0, 'adr', 'why']];
-        yield 'skipped without failing field' => [['v', 'skipped_with_adr', '', 0.0, 0.0, 'adr', 'why']];
-        yield 'skipped without adr' => [['v', 'skipped_with_adr', 'field', 0.0, 0.0, null, 'why']];
-        yield 'skipped with blank adr' => [['v', 'skipped_with_adr', 'field', 0.0, 0.0, '   ', 'why']];
+        yield 'unknown status' => [['v', 'unknown', 'f', 0.0, 0.0, 1.0, 1.0, ReferenceCategory::PIN_PARITY, null, 'why']];
+        yield 'negative absolute error' => [['v', 'pass', '', -1.0, 0.0, 1.0, 1.0, ReferenceCategory::PIN_PARITY, null, 'why']];
+        yield 'negative relative error' => [['v', 'pass', '', 0.0, -1.0, 1.0, 1.0, ReferenceCategory::PIN_PARITY, null, 'why']];
+        yield 'nan absolute error' => [['v', 'pass', '', NAN, 0.0, 1.0, 1.0, ReferenceCategory::PIN_PARITY, null, 'why']];
+        yield 'nan relative error' => [['v', 'pass', '', 0.0, NAN, 1.0, 1.0, ReferenceCategory::PIN_PARITY, null, 'why']];
+        yield 'blank explanation' => [['v', 'pass', '', 0.0, 0.0, 1.0, 1.0, ReferenceCategory::PIN_PARITY, null, '   ']];
+        yield 'fail without failing field' => [['v', 'fail', '', 1.0, 0.0, 1.0, 2.0, ReferenceCategory::PIN_PARITY, null, 'why']];
+        yield 'policy difference without failing field' => [['v', 'policy_difference', '', 1.0, 0.0, 1.0, 2.0, ReferenceCategory::AUTHORITY_ANNOUNCEMENT, 'adr', 'why']];
+        yield 'skipped without failing field' => [['v', 'skipped_with_adr', '', 0.0, 0.0, 1.0, 1.0, ReferenceCategory::PIN_PARITY, 'adr', 'why']];
+        yield 'skipped without adr' => [['v', 'skipped_with_adr', 'field', 0.0, 0.0, 1.0, 1.0, ReferenceCategory::PIN_PARITY, null, 'why']];
+        yield 'skipped with blank adr' => [['v', 'skipped_with_adr', 'field', 0.0, 0.0, 1.0, 1.0, ReferenceCategory::PIN_PARITY, '   ', 'why']];
     }
 
     /**
@@ -135,6 +147,9 @@ final class ValidationHarnessTest extends TestCase
             'visibility',
             0.0,
             0.0,
+            1.0,
+            1.0,
+            ReferenceCategory::PIN_PARITY,
             'docs/artifacts/2026-12-01-validation-gaps-adr.md',
             'No independent moon vector is checked in.',
         );

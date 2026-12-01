@@ -35,10 +35,13 @@ final class ValidationReporter
         foreach ($findings as $finding) {
             $adr = $finding->adr !== null ? sprintf(' adr=%s', $finding->adr) : '';
             $lines[] = sprintf(
-                '- %s [%s] field=%s absolute=%s relative=%s%s %s',
+                '- %s [%s] category=%s field=%s expected=%s actual=%s absolute=%s relative=%s%s %s',
                 $finding->vectorId,
                 $finding->status,
+                $finding->category->value,
                 $finding->firstFailingField,
+                sprintf('%.12g', $finding->expected),
+                sprintf('%.12g', $finding->actual),
                 sprintf('%.12g', $finding->absoluteError),
                 sprintf('%.12g', $finding->relativeError),
                 $adr,
