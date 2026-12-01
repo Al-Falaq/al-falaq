@@ -29,6 +29,8 @@ GOLDENS = ROOT / "tests" / "Goldens"
 FIXTURES = GOLDENS / "validation"
 SCHEMA_VERSION = "1.0"
 FETCH_FIELDS = ("url", "sha256", "output", "licence_checked_on")
+# Header of a curated inverse fixture -> column index in a GeodTest source line.
+SOURCE_COLUMNS = {"lat1": 0, "lon1": 1, "azi1": 2, "lat2": 3, "lon2": 4, "s12_m": 6}
 
 HELP = """reference-validation: ledger checker and maintainer fetch utility
 
@@ -130,11 +132,24 @@ def check() -> int:
             if fixture.suffix != ".csv" or not fixture.is_relative_to(FIXTURES):
                 continue
             with fixture.open(encoding="utf-8", newline="") as handle:
-                for row in csv.DictReader(handle):
-                    values = [value for value in row.values() if value is not None]
-                    if not values or not any(all(value in fields for value in values) for fields in source_lines):
+                reader = csv.reader(handle)
+                header = next(reader, None)
+                if header is None or any(name not in SOURCE_COLUMNS for name in header):
+                    raise ValidationError(
+                        f"vector {vector.get('id', '<unnamed>')}: fixture header is not a known source projection."
+                    )
+                indices = [SOURCE_COLUMNS[name] for name in header]
+
+                for position, row in enumerate(reader):
+                    if position >= len(source_lines):
                         raise ValidationError(
-                            f"vector {vector.get('id', '<unnamed>')}: fixture row is not verbatim source data."
+                            f"vector {vector.get('id', '<unnamed>')}: fixture has more rows than the source."
+                        )
+                    fields = source_lines[position]
+                    expected = [fields[index] for index in indices]
+                    if row != expected:
+                        raise ValidationError(
+                            f"vector {vector.get('id', '<unnamed>')}: fixture row {position + 1} is not verbatim source columns."
                         )
 
     print(
