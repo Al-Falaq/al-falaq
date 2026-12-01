@@ -11,7 +11,12 @@ Versioned snapshots of the whole documentation site are kept per release — use
 
 ## [Unreleased]
 
-No changes yet.
+### Added
+
+- Independent reference-validation foundation (C1): a checked-in validation
+  ledger with source categories, per-field tolerances, offline shape and
+  non-vacuity gates, and a categorized comparison harness. No calculation
+  result, golden vector or public API changed.
 
 ## [0.4.0] - 2026-11-30
 

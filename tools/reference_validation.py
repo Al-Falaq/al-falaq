@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""Offline ledger check and maintainer-only source fetch for C1 validation.
+
+Usage from the repository root:
+    python3 tools/reference_validation.py check   # offline, CI-safe shape check
+    python3 tools/reference_validation.py fetch   # maintainer only, never in CI
+    python3 tools/reference_validation.py help    # command and descriptor contract
+
+Only the Python 3 standard library is used. `check` never calls PHP or the
+network; `fetch` opens a connection only when the checked-in ledger contains a
+source row with a complete `fetch` descriptor. C1 ships no such source.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sys
+from datetime import date
+from pathlib import Path
+from urllib.request import urlopen
+
+ROOT = Path(__file__).resolve().parent.parent
+LEDGER = ROOT / "tests" / "Goldens" / "validation-ledger.json"
+GOLDENS = ROOT / "tests" / "Goldens"
+FIXTURES = GOLDENS / "validation"
+SCHEMA_VERSION = "1.0"
+FETCH_FIELDS = ("url", "sha256", "output", "licence_checked_on")
+
+HELP = """reference-validation: ledger checker and maintainer fetch utility
+
+Commands:
+  check   Offline. Loads tests/Goldens/validation-ledger.json, verifies the
+          schema version and that every fixture and ADR path exists. Never
+          calls PHP or the network; safe to run in CI.
+  fetch   Maintainer command. Must NOT be used in CI. Reads only source rows
+          that declare a `fetch` descriptor and downloads nothing when the
+          ledger has no configured sources (as in C1).
+  help    Prints this text.
+
+Fetch descriptor contract (a source row is eligible only when all four keys
+are present and non-empty):
+  url                  https:// URL of the reviewed source.
+  sha256               Lower- or upper-case 64-character SHA-256 of the bytes.
+  output               Repo-relative path under tests/Goldens/validation/.
+                       The tool never writes tests/Goldens/*.csv.
+  licence_checked_on   ISO date (YYYY-MM-DD) of the licence review.
+
+A digest mismatch aborts before any file is written. Fetching is evidence
+work: it never changes a calculation result, public API or golden CSV.
+"""
+
+
+class ValidationError(Exception):
+    """A ledger or descriptor fact that fails the offline contract."""
+
+
+def load_ledger() -> dict:
+    """Read the checked-in ledger as JSON."""
+    with LEDGER.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def repo_path(value: str, label: str) -> Path:
+    """Resolve a ledger path, rejecting absolute and escaping paths."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValidationError(f"{label} must be a non-empty repo-relative path.")
+
+    candidate = Path(value)
+    if candidate.is_absolute():
+        raise ValidationError(f"{label} must be repo-relative: {value}")
+
+    resolved = (ROOT / candidate).resolve()
+    if not resolved.is_relative_to(ROOT):
+        raise ValidationError(f"{label} escapes the repository: {value}")
+
+    return resolved
+
+
+def check() -> int:
+    """Verify the schema version and every fixture/ADR path without I/O beyond disk."""
+    ledger = load_ledger()
+
+    if ledger.get("schema_version") != SCHEMA_VERSION:
+        raise ValidationError(
+            f"unsupported schema version {ledger.get('schema_version')!r}; "
+            f"expected {SCHEMA_VERSION!r}"
+        )
+
+    paths: list[tuple[str, str]] = []
+    for vector in ledger.get("vectors", []):
+        paths.append(("fixture_path", vector["fixture_path"]))
+        if vector.get("policy_difference_adr"):
+            paths.append(("policy_difference_adr", vector["policy_difference_adr"]))
+
+    for gap in ledger.get("documented_gaps", []):
+        paths.append(("adr", gap["adr"]))
+
+    for label, value in paths:
+        target = repo_path(value, label)
+        if not target.is_file():
+            raise ValidationError(f"{label} does not exist: {value}")
+
+    print(
+        "reference-validation check: schema {schema}; {sources} sources, "
+        "{vectors} vectors, {gaps} documented gaps".format(
+            schema=SCHEMA_VERSION,
+            sources=len(ledger.get("sources", [])),
+            vectors=len(ledger.get("vectors", [])),
+            gaps=len(ledger.get("documented_gaps", [])),
+        )
+    )
+    print("reference-validation check: OK")
+    return 0
+
+
+def fetch_descriptor(source_id: str, descriptor: object) -> tuple[str, str, Path]:
+    """Validate a fetch descriptor and return its url, digest and output path."""
+    if not isinstance(descriptor, dict):
+        raise ValidationError(f"source {source_id}: fetch must be an object.")
+
+    for field in FETCH_FIELDS:
+        value = descriptor.get(field)
+        if not isinstance(value, str) or not value.strip():
+            raise ValidationError(f"source {source_id}: fetch.{field} is missing or blank.")
+
+    url = descriptor["url"]
+    if not url.startswith("https://"):
+        raise ValidationError(f"source {source_id}: fetch.url must use https://.")
+
+    digest = descriptor["sha256"]
+    if re.fullmatch(r"[0-9a-fA-F]{64}", digest) is None:
+        raise ValidationError(f"source {source_id}: fetch.sha256 must be 64 hex characters.")
+
+    checked_on = descriptor["licence_checked_on"]
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", checked_on) is None:
+        raise ValidationError(
+            f"source {source_id}: fetch.licence_checked_on must be YYYY-MM-DD."
+        )
+
+    try:
+        date.fromisoformat(checked_on)
+    except ValueError as error:
+        raise ValidationError(
+            f"source {source_id}: fetch.licence_checked_on must be YYYY-MM-DD."
+        ) from error
+
+    output = repo_path(descriptor["output"], f"source {source_id}: fetch.output")
+    if not output.is_relative_to(FIXTURES):
+        raise ValidationError(
+            f"source {source_id}: fetch.output must be under tests/Goldens/validation/."
+        )
+    if output.suffix == ".csv":
+        raise ValidationError(f"source {source_id}: fetch.output must not be a golden CSV.")
+
+    return url, digest.lower(), output
+
+
+def fetch() -> int:
+    """Download only reviewed sources; C1 has none and stays network-free."""
+    ledger = load_ledger()
+    descriptors = []
+    for source in ledger.get("sources", []):
+        if not isinstance(source, dict) or "fetch" not in source:
+            continue
+        descriptors.append((str(source.get("id", "<unnamed>")), source["fetch"]))
+
+    if not descriptors:
+        print("no configured sources")
+        return 0
+
+    for source_id, descriptor in descriptors:
+        url, expected, output = fetch_descriptor(source_id, descriptor)
+
+        with urlopen(url, timeout=30) as response:
+            payload = response.read()
+
+        actual = hashlib.sha256(payload).hexdigest()
+        if actual != expected:
+            raise ValidationError(
+                f"source {source_id}: SHA-256 mismatch (expected {expected}, got {actual})."
+            )
+
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_bytes(payload)
+        print(f"fetched {source_id} -> {output.relative_to(ROOT)}")
+
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    """Dispatch one command and map contract failures to exit code 1."""
+    if len(argv) != 1 or argv[0] not in {"check", "fetch", "help"}:
+        sys.stderr.write(HELP)
+        return 2
+
+    command = argv[0]
+    if command == "help":
+        print(HELP, end="")
+        return 0
+
+    try:
+        return check() if command == "check" else fetch()
+    except (ValidationError, OSError, ValueError, KeyError, TypeError) as error:
+        sys.stderr.write(f"reference-validation {command}: {error}\n")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

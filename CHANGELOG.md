@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-No changes yet.
+### Added
+
+- Independent reference-validation foundation (C1): a checked-in validation
+  ledger with source categories, per-field tolerances, offline shape and
+  non-vacuity gates, and a categorized comparison harness. No calculation
+  result, golden vector or public API changed.
 
 ## [0.4.0] - 2026-11-30
 

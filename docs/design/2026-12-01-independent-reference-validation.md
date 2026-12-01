@@ -483,9 +483,10 @@ follow-ups before declaring Release A formally complete.
 
 ## 16. Next step
 
-Write the C1 implementation plan from this spec using the repository's
-`docs/plans/` convention. It must start with a failing ledger-shape/non-vacuity
+The C1 implementation plan is
+[`docs/plans/2026-12-01-reference-validation-c1-ledger.md`](../plans/2026-12-01-reference-validation-c1-ledger.md).
+It starts with a failing ledger-shape/non-vacuity
 test, then the minimal harness and `composer validate:references` script, then
-the docs/changelog updates, and finish with `composer ci`, `composer arch`,
+the docs/changelog updates, and finishes with `composer ci`, `composer arch`,
 `composer mutation` and `composer bench` evidence. C2 and C3 plans follow after
 C1 proves the ledger shape.

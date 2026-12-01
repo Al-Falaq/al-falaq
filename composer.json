@@ -53,6 +53,7 @@
         "arch": "phpunit --group arch",
         "bench": "php examples/bench.php --budget",
         "goldens": "python3 tools/goldens.py",
+        "validate:references": "php tools/validate_references.php",
         "changelog": "php tools/sync_changelog.php",
         "changelog:check": "php tools/sync_changelog.php --check",
         "mutation": "infection --threads=4 --only-covering-test-cases",
