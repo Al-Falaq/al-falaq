@@ -67,6 +67,20 @@ final class ValidationHarnessTest extends TestCase
     }
 
     /**
+     * A NAN live value fails its field instead of throwing from the finding.
+     */
+    public function testComparatorReportsNanActualAsFailure(): void
+    {
+        $result = (new ValidationComparator())->compare('moon.pin.nan', 'moonset_julian_day', ReferenceCategory::PIN_PARITY, 100.0, NAN, new Tolerance('raw', 1.0, null, 'abs_le'));
+
+        self::assertSame('moon.pin.nan', $result->vectorId);
+        self::assertSame('fail', $result->status);
+        self::assertSame('moonset_julian_day', $result->firstFailingField);
+        self::assertSame(INF, $result->absoluteError);
+        self::assertSame(INF, $result->relativeError);
+    }
+
+    /**
      * A policy difference is a finding status of its own, never a pass or fail.
      */
     public function testPolicyDifferenceIsReportedSeparately(): void
@@ -133,6 +147,8 @@ final class ValidationHarnessTest extends TestCase
         yield 'blank explanation' => [['v', 'pass', '', 0.0, 0.0, 1.0, 1.0, ReferenceCategory::PIN_PARITY, null, '   ']];
         yield 'fail without failing field' => [['v', 'fail', '', 1.0, 0.0, 1.0, 2.0, ReferenceCategory::PIN_PARITY, null, 'why']];
         yield 'policy difference without failing field' => [['v', 'policy_difference', '', 1.0, 0.0, 1.0, 2.0, ReferenceCategory::AUTHORITY_ANNOUNCEMENT, 'adr', 'why']];
+        yield 'policy difference without adr' => [['v', 'policy_difference', 'field', 1.0, 0.0, 1.0, 2.0, ReferenceCategory::AUTHORITY_ANNOUNCEMENT, null, 'why']];
+        yield 'policy difference with blank adr' => [['v', 'policy_difference', 'field', 1.0, 0.0, 1.0, 2.0, ReferenceCategory::AUTHORITY_ANNOUNCEMENT, '   ', 'why']];
         yield 'skipped without failing field' => [['v', 'skipped_with_adr', '', 0.0, 0.0, 1.0, 1.0, ReferenceCategory::PIN_PARITY, 'adr', 'why']];
         yield 'skipped without adr' => [['v', 'skipped_with_adr', 'field', 0.0, 0.0, 1.0, 1.0, ReferenceCategory::PIN_PARITY, null, 'why']];
         yield 'skipped with blank adr' => [['v', 'skipped_with_adr', 'field', 0.0, 0.0, 1.0, 1.0, ReferenceCategory::PIN_PARITY, '   ', 'why']];

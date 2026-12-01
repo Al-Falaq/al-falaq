@@ -191,6 +191,19 @@ final class LedgerTest extends TestCase
     }
 
     /**
+     * Explicit null collections are malformed; empty arrays remain valid.
+     */
+    public function testRejectsNullLedgerCollections(): void
+    {
+        $data = self::shippedData();
+        $data['sources'] = null;
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('Validation ledger sources must be a list, not null.');
+        $this->loadTemporaryLedger($data);
+    }
+
+    /**
      * Persist a temporary ledger variant for a rejection case.
      *
      * @param array<string, mixed> $data Ledger data to encode.

@@ -41,6 +41,14 @@ final readonly class Tolerance
         if (($absolute !== null && ! is_finite($absolute)) || ($relative !== null && ! is_finite($relative))) {
             throw new ValidationException('Validation tolerance bounds must be finite.');
         }
+
+        if ($rule === 'abs_le' && $absolute === null) {
+            throw new ValidationException('Validation tolerance rule "abs_le" needs an absolute bound.');
+        }
+
+        if ($rule === 'rel_le' && $relative === null) {
+            throw new ValidationException('Validation tolerance rule "rel_le" needs a relative bound.');
+        }
     }
 
     /**

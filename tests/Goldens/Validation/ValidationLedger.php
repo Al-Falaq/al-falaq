@@ -224,6 +224,10 @@ final readonly class ValidationLedger
      */
     private static function requireRows(array $data, string $key): array
     {
+        if (array_key_exists($key, $data) && $data[$key] === null) {
+            throw new ValidationException(sprintf('Validation ledger %s must be a list, not null.', $key));
+        }
+
         $rows = $data[$key] ?? [];
 
         if (! is_array($rows) || ! array_is_list($rows)) {

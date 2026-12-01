@@ -160,11 +160,11 @@ def fetch_descriptor(source_id: str, descriptor: object) -> tuple[str, str, Path
 def fetch() -> int:
     """Download only reviewed sources; C1 has none and stays network-free."""
     ledger = load_ledger()
-    descriptors = [
-        (str(source.get("id", "<unnamed>")), source["fetch"])
-        for source in ledger.get("sources", [])
-        if isinstance(source, dict) and isinstance(source.get("fetch"), dict)
-    ]
+    descriptors = []
+    for source in ledger.get("sources", []):
+        if not isinstance(source, dict) or "fetch" not in source:
+            continue
+        descriptors.append((str(source.get("id", "<unnamed>")), source["fetch"]))
 
     if not descriptors:
         print("no configured sources")

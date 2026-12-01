@@ -60,8 +60,8 @@ final readonly class ValidationFinding
             throw new ValidationException(sprintf('Validation finding status "%s" needs a failing field.', $status));
         }
 
-        if ($status === 'skipped_with_adr' && ($adr === null || trim($adr) === '')) {
-            throw new ValidationException('Validation finding status "skipped_with_adr" needs an ADR id.');
+        if (in_array($status, ['policy_difference', 'skipped_with_adr'], true) && ($adr === null || trim($adr) === '')) {
+            throw new ValidationException(sprintf('Validation finding status "%s" needs an ADR id.', $status));
         }
     }
 }

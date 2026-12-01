@@ -25,6 +25,11 @@ final readonly class ValidationComparator
         $absolute = abs($actual - $expected);
         $relative = $expected === 0.0 ? ($actual === 0.0 ? 0.0 : INF) : $absolute / abs($expected);
 
+        if (is_nan($absolute) || is_nan($relative)) {
+            $absolute = INF;
+            $relative = INF;
+        }
+
         $within = $tolerance->contains($absolute, $relative);
         $status = $within ? 'pass' : 'fail';
 

@@ -93,9 +93,9 @@ final class VocabularyTest extends TestCase
     public function testToleranceContainsHonoursRule(string $rule, float $absoluteError, float $relativeError, bool $expected): void
     {
         $tolerance = match ($rule) {
-            'abs_le' => new Tolerance('minute', 1.0),
-            'rel_le' => new Tolerance('minute', null, 0.01, 'rel_le'),
-            default => new Tolerance('minute', 1.0, 0.01),
+            'abs_le' => new Tolerance('minute', 1.0, 0.01, 'abs_le'),
+            'rel_le' => new Tolerance('minute', 1.0, 0.01, 'rel_le'),
+            default => new Tolerance('minute', 1.0, 0.01, 'abs_or_rel'),
         };
 
         self::assertSame($expected, $tolerance->contains($absoluteError, $relativeError));
@@ -110,6 +110,7 @@ final class VocabularyTest extends TestCase
     {
         yield 'abs_le within absolute bound' => ['abs_le', 0.5, 0.9, true];
         yield 'abs_le beyond absolute bound' => ['abs_le', 2.0, 0.0, false];
+        yield 'abs_le ignores a passing relative bound' => ['abs_le', 2.0, 0.005, false];
         yield 'rel_le within relative bound' => ['rel_le', 0.0, 0.005, true];
         yield 'rel_le beyond relative bound' => ['rel_le', 0.0, 0.05, false];
         yield 'abs_or_rel via relative bound' => ['abs_or_rel', 2.0, 0.005, true];
@@ -137,6 +138,28 @@ final class VocabularyTest extends TestCase
         }
 
         self::assertSame(3, $rejected);
+    }
+
+    /**
+     * A rule-bound mismatch cannot silently compare nothing.
+     */
+    public function testToleranceRequiresTheBoundSelectedByRule(): void
+    {
+        $rejected = 0;
+
+        foreach ([
+            ['minute', null, 0.01, 'abs_le'],
+            ['minute', 1.0, null, 'rel_le'],
+        ] as $args) {
+            try {
+                new Tolerance($args[0], $args[1], $args[2], $args[3]);
+                self::fail('Expected a rule/bound mismatch to be rejected.');
+            } catch (ValidationException) {
+                ++$rejected;
+            }
+        }
+
+        self::assertSame(2, $rejected);
     }
 
     /**
