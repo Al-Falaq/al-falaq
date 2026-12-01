@@ -16,7 +16,7 @@ final class LedgerTest extends TestCase
     private const LEDGER = __DIR__ . '/../validation-ledger.json';
 
     /**
-     * The shipped ledger is valid, evidence-free and gap-backed.
+     * The shipped ledger is valid, with reviewed Qibla evidence and three no-source gaps.
      */
     public function testShippedLedgerIsValid(): void
     {
@@ -24,8 +24,9 @@ final class LedgerTest extends TestCase
         $ledger->assertValid();
 
         self::assertSame('1.0', $ledger->schemaVersion);
-        self::assertSame([], $ledger->vectors);
-        self::assertCount(4, $ledger->documentedGaps);
+        self::assertCount(1, $ledger->sources);
+        self::assertCount(2, $ledger->vectors);
+        self::assertCount(3, $ledger->documentedGaps);
     }
 
     /**
@@ -46,10 +47,18 @@ final class LedgerTest extends TestCase
     public function testAcceptsNonEmptyLedgerWithIndependentVector(): void
     {
         $data = self::shippedData();
-        $data['sources'] = [self::sourceRow()];
-        $data['vectors'] = [self::vectorRow([
+
+        /** @var list<array<string, mixed>> $sources */
+        $sources = $data['sources'];
+        $sources[] = self::sourceRow();
+        $data['sources'] = $sources;
+
+        /** @var list<array<string, mixed>> $vectors */
+        $vectors = $data['vectors'];
+        $vectors[] = self::vectorRow([
             'policy_difference_adr' => 'docs/artifacts/2026-12-01-validation-gaps-adr.md',
-        ])];
+        ]);
+        $data['vectors'] = $vectors;
         $path = self::temporaryLedger($data);
 
         try {

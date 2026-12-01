@@ -41,7 +41,7 @@ task list. Implementation plans live in `docs/plans/` once the spec is accepted.
 |---|---|
 | [2026-11-15-provenance-explainability-foundation.md](design/2026-11-15-provenance-explainability-foundation.md) | P0.1 provenance/explainability vocabulary, per-context metadata, serialization, and A1–A3 sequencing. Implementation: [A1 plan](plans/2026-11-16-provenance-a1-prayer.md), [A2 plan](plans/2026-11-17-provenance-a2-qibla-moon.md), [A3 plan](plans/2026-11-24-provenance-a3-hijri.md) |
 | [2026-11-28-applicability-uncertainty-status.md](design/2026-11-28-applicability-uncertainty-status.md) | P0.2 applicability matrix, calibrated/extrapolated states, assumptions and decision kinds; completes Release A as `0.4.0`. B1–B3 landed. Implementation: [B1 plan](plans/2026-11-28-applicability-b1-shared.md) (shared vocabulary and schema `1.1`); [B2 plan](plans/2026-11-28-applicability-b2-contexts.md) (per-context facts); [B3 plan](plans/2026-11-30-applicability-b3-matrix-release.md) — B3 landed (matrix and docs); released as `v0.4.0`. |
-| [2026-12-01-independent-reference-validation.md](design/2026-12-01-independent-reference-validation.md) | P0.3 independent reference-validation programme: checked-in ledger, source categories, per-field tolerances and offline comparison harness. First C workstream; implementation: [C1 plan](plans/2026-12-01-reference-validation-c1-ledger.md) (ledger and offline harness) planned. |
+| [2026-12-01-independent-reference-validation.md](design/2026-12-01-independent-reference-validation.md) | P0.3 independent reference-validation programme: checked-in ledger, source categories, per-field tolerances and offline comparison harness. First C workstream; implementation: [C1 plan](plans/2026-12-01-reference-validation-c1-ledger.md) (ledger and offline harness, landed) and [C2 plan](plans/2026-12-01-reference-validation-c2-families.md) (independent families and honest no-source findings, landed). |
 
 ## Handoffs
 
@@ -52,6 +52,7 @@ task sequence; they are not design records or historical audits.
 | Handoff | Next leg |
 |---|---|
 | [2026-11-28-p0-2-applicability-handoff.md](handoffs/2026-11-28-p0-2-applicability-handoff.md) | P0.2 applicability/uncertainty/status after the `v0.3.0` provenance release; target `0.4.0` |
+| [2026-12-01-reference-validation-c2-handoff.md](handoffs/2026-12-01-reference-validation-c2-handoff.md) | C2 independent reference families after C1's ledger/harness landed in `v0.4.0`-era tree; evidence work, not vocabulary work |
 
 ## Artifacts
 
@@ -65,6 +66,8 @@ still cite the original root filenames; the links above are canonical.
 | [2026-10-22-repo-hygiene-report.md](artifacts/2026-10-22-repo-hygiene-report.md) | Repository hygiene snapshot at `ebcc3aa`, including the 2026-11-02 tier-delivery verification |
 | [2026-11-11-project-improvement-report.md](artifacts/2026-11-11-project-improvement-report.md) | Strategic improvement plan, package boundaries, and release roadmap |
 | [2026-11-28-provenance-a1-a3-delivery-audit.md](artifacts/2026-11-28-provenance-a1-a3-delivery-audit.md) | Read-only delivery audit of A1–A3 against the provenance design spec and the improvement report at merge commit `349ab6e` |
+| [2026-12-01-validation-gaps-adr.md](artifacts/2026-12-01-validation-gaps-adr.md) | C1 record of the four honest evidence gaps before any source was accepted |
+| [2026-12-01-reference-evidence-adr.md](artifacts/2026-12-01-reference-evidence-adr.md) | C2 accepted GeographicLib Qibla family evidence and explicit no-source findings for Prayer, Moon and Hijri |
 
 ## Editing rules
 

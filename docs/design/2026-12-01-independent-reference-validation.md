@@ -328,6 +328,16 @@ Output rules:
   candidate independent vector but must be audited and given a source record
   before it is counted; do not assume independence from its location in the
   test tree.
+- **C2 implementation note (the audited candidate above, made concrete):** the
+  accepted GeographicLib test set uses arbitrary point pairs, which cannot be
+  expressed through `QiblaCalculator` because that service fixes its destination
+  to Makkah. Its vectors therefore call the stable public
+  `KarneyInverse::inverse()` seam with explicit inputs — the same seam
+  `KarneyInverseTest` audits against independently documented GeographicLib
+  values — with no clock read and no private engine path. This validates the
+  published geodesic algorithm, not the user-facing service's strategy wiring
+  or Makkah-self clamp; an end-to-end service vector needs a separate source
+  whose endpoints include Makkah.
 
 ## 9. Compatibility and release policy
 

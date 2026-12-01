@@ -13,13 +13,15 @@ source row with a complete `fetch` descriptor. C1 ships no such source.
 
 from __future__ import annotations
 
+import csv
+import gzip
 import hashlib
 import json
 import re
 import sys
 from datetime import date
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "tests" / "Goldens" / "validation-ledger.json"
@@ -27,13 +29,16 @@ GOLDENS = ROOT / "tests" / "Goldens"
 FIXTURES = GOLDENS / "validation"
 SCHEMA_VERSION = "1.0"
 FETCH_FIELDS = ("url", "sha256", "output", "licence_checked_on")
+# Header of a curated inverse fixture -> column index in a GeodTest source line.
+SOURCE_COLUMNS = {"lat1": 0, "lon1": 1, "azi1": 2, "lat2": 3, "lon2": 4, "s12_m": 6}
 
 HELP = """reference-validation: ledger checker and maintainer fetch utility
 
 Commands:
   check   Offline. Loads tests/Goldens/validation-ledger.json, verifies the
-          schema version and that every fixture and ADR path exists. Never
-          calls PHP or the network; safe to run in CI.
+          schema version, that every fixture and ADR path exists, and that any
+          present fetch descriptor is well formed. Never calls PHP or the
+          network; safe to run in CI.
   fetch   Maintainer command. Must NOT be used in CI. Reads only source rows
           that declare a `fetch` descriptor and downloads nothing when the
           ledger has no configured sources (as in C1).
@@ -102,6 +107,51 @@ def check() -> int:
         if not target.is_file():
             raise ValidationError(f"{label} does not exist: {value}")
 
+    # Review minor: validate descriptors offline, without opening a connection,
+    # and re-verify the digest of an already fetched source fixture.
+    for source in ledger.get("sources", []):
+        if not isinstance(source, dict) or "fetch" not in source:
+            continue
+        source_id = str(source.get("id", "<unnamed>"))
+        _, expected, output = fetch_descriptor(source_id, source["fetch"])
+        if not output.is_file():
+            raise ValidationError(f"source {source_id}: fetch.output does not exist: {source['fetch']['output']}")
+        actual = hashlib.sha256(output.read_bytes()).hexdigest()
+        if actual != expected:
+            raise ValidationError(
+                f"source {source_id}: SHA-256 mismatch (expected {expected}, got {actual})."
+            )
+
+        if output.suffix != ".gz":
+            continue
+        with gzip.open(output, "rt", encoding="utf-8") as handle:
+            source_lines = [line.split() for line in handle if line.strip()]
+
+        for vector in ledger.get("vectors", []):
+            fixture = repo_path(vector["fixture_path"], "fixture_path")
+            if fixture.suffix != ".csv" or not fixture.is_relative_to(FIXTURES):
+                continue
+            with fixture.open(encoding="utf-8", newline="") as handle:
+                reader = csv.reader(handle)
+                header = next(reader, None)
+                if header is None or any(name not in SOURCE_COLUMNS for name in header):
+                    raise ValidationError(
+                        f"vector {vector.get('id', '<unnamed>')}: fixture header is not a known source projection."
+                    )
+                indices = [SOURCE_COLUMNS[name] for name in header]
+
+                for position, row in enumerate(reader):
+                    if position >= len(source_lines):
+                        raise ValidationError(
+                            f"vector {vector.get('id', '<unnamed>')}: fixture has more rows than the source."
+                        )
+                    fields = source_lines[position]
+                    expected = [fields[index] for index in indices]
+                    if row != expected:
+                        raise ValidationError(
+                            f"vector {vector.get('id', '<unnamed>')}: fixture row {position + 1} is not verbatim source columns."
+                        )
+
     print(
         "reference-validation check: schema {schema}; {sources} sources, "
         "{vectors} vectors, {gaps} documented gaps".format(
@@ -151,6 +201,10 @@ def fetch_descriptor(source_id: str, descriptor: object) -> tuple[str, str, Path
         raise ValidationError(
             f"source {source_id}: fetch.output must be under tests/Goldens/validation/."
         )
+    if output == FIXTURES:
+        raise ValidationError(
+            f"source {source_id}: fetch.output must name a file, not the fixtures directory."
+        )
     if output.suffix == ".csv":
         raise ValidationError(f"source {source_id}: fetch.output must not be a golden CSV.")
 
@@ -173,7 +227,8 @@ def fetch() -> int:
     for source_id, descriptor in descriptors:
         url, expected, output = fetch_descriptor(source_id, descriptor)
 
-        with urlopen(url, timeout=30) as response:
+        request = Request(url, headers={"User-Agent": "al-falaq-reference-validation/1.0 (maintainer fetch)"})
+        with urlopen(request, timeout=30) as response:
             payload = response.read()
 
         actual = hashlib.sha256(payload).hexdigest()
@@ -202,7 +257,7 @@ def main(argv: list[str]) -> int:
 
     try:
         return check() if command == "check" else fetch()
-    except (ValidationError, OSError, ValueError, KeyError, TypeError) as error:
+    except (ValidationError, OSError, ValueError, KeyError, TypeError, csv.Error) as error:
         sys.stderr.write(f"reference-validation {command}: {error}\n")
         return 1
 

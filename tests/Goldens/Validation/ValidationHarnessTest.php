@@ -120,6 +120,40 @@ final class ValidationHarnessTest extends TestCase
     }
 
     /**
+     * The bound report adds caller-supplied unit/tolerance columns without changing counts.
+     */
+    public function testReportWithBindingsAddsUnitAndToleranceColumns(): void
+    {
+        $findings = [
+            new ValidationFinding('qibla.direction', 'pass', '', 0.0, 0.0, 1.0, 1.0, ReferenceCategory::REFERENCE_IMPLEMENTATION, null, 'ok'),
+            new ValidationFinding('qibla.unbound', 'fail', 'f', 1.0, 1.0, 1.0, 2.0, ReferenceCategory::REFERENCE_IMPLEMENTATION, null, 'why'),
+        ];
+
+        $report = ValidationReporter::reportWithBindings($findings, [
+            'qibla.direction' => ['unit' => 'degree', 'tolerance' => 'abs_le:1e-9'],
+        ]);
+
+        self::assertStringStartsWith("pass: 1\nfail: 1\npolicy_difference: 0\nskipped_with_adr: 0\n", $report);
+        self::assertStringContainsString('qibla.direction [pass]', $report);
+        self::assertStringContainsString('unit=degree tolerance=abs_le:1e-9 ok', $report);
+        self::assertStringContainsString('qibla.unbound [fail]', $report);
+        self::assertStringContainsString('unit=- tolerance=- why', $report);
+    }
+
+    /**
+     * A skipped finding stays outside the pass count on the bound report path.
+     */
+    public function testBoundReportNeverCountsSkippedWithAdrAsPass(): void
+    {
+        $report = ValidationReporter::reportWithBindings([
+            new ValidationFinding('moon.skipped', 'skipped_with_adr', 'visibility', 0.0, 0.0, 1.0, 1.0, ReferenceCategory::OBSERVATION_REPORT, 'docs/artifacts/2026-12-01-reference-evidence-adr.md', 'No source accepted.'),
+        ], []);
+
+        self::assertStringStartsWith("pass: 0\nfail: 0\npolicy_difference: 0\nskipped_with_adr: 1\n", $report);
+        self::assertStringContainsString('adr=docs/artifacts/2026-12-01-reference-evidence-adr.md', $report);
+    }
+
+    /**
      * Ill-formed findings are rejected rather than silently misreported.
      *
      * @param array{string, string, string, float, float, float, float, ReferenceCategory, string|null, string} $args Constructor arguments.
