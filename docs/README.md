@@ -29,6 +29,7 @@ that owns it, and link to the other tree instead of repeating it.
 | [migration.md](migration.md) | M1-M5 architecture migration | [user/migration.md](user/migration.md) |
 | [integrations.md](integrations.md) | executable plain-`new` wiring | [user/integration.md](user/integration.md) |
 | [applicability.md](applicability.md) | applicability states, per-context ranges, assumptions and decision kinds | [user/applicability.md](user/applicability.md) |
+| [validation.md](validation.md) | independent reference-validation ledger, source categories and tolerances | user/validation.md (published in C3) |
 
 ## Design specs
 
