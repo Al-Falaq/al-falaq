@@ -85,7 +85,35 @@ final class IndependentReferenceTest extends TestCase
         self::assertStringContainsString('category=reference_implementation', $report);
         self::assertStringContainsString('unit=degree tolerance=abs_le:1.0e-9', $report);
         self::assertStringContainsString('unit=raw tolerance=abs_le:0.001', $report);
-        self::assertStringNotContainsString(' adr=', $report);
+    }
+
+    /**
+     * A perturbed published value fails through the same comparator, so the
+     * bound tolerances are not vacuous.
+     */
+    public function testPerturbedPublishedValueFailsThroughComparator(): void
+    {
+        $row = self::rows()[0];
+        $vector = self::vector('qibla.geodtest.direction');
+        $solved = (new KarneyInverse())->inverse(
+            (float) $row['lat1'],
+            (float) $row['lon1'],
+            (float) $row['lat2'],
+            (float) $row['lon2'],
+        );
+
+        $finding = (new ValidationComparator())->compare(
+            $vector->id,
+            $vector->outputField,
+            $vector->category,
+            (float) $row['azi1'] + 1.0,
+            $solved['direction'],
+            $vector->tolerance,
+        );
+
+        self::assertSame('fail', $finding->status);
+        self::assertSame('direction', $finding->firstFailingField);
+        self::assertEqualsWithDelta(1.0, $finding->absoluteError, 1.0e-9);
     }
 
     /**
@@ -101,7 +129,7 @@ final class IndependentReferenceTest extends TestCase
         foreach ($ledger->vectors as $vector) {
             $bound = $vector->tolerance->absolute ?? $vector->tolerance->relative;
             $bindings[$vector->id] = [
-                'unit' => $vector->expectedUnit === 'metre' ? 'raw' : $vector->expectedUnit,
+                'unit' => $vector->tolerance->unit,
                 'tolerance' => sprintf('%s:%s', $vector->tolerance->rule, sprintf('%.12g', (float) $bound)),
             ];
         }

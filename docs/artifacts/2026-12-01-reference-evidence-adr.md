@@ -31,7 +31,9 @@ status meaning or public API changes. No synthetic vector was created and no
   `31d376e8158f7af26277d887d7a1e7726e14d172db5a848a1730dd4886ab6121` before
   writing `tests/Goldens/validation/GeodTest-short.dat.gz`, and did not touch
   any `tests/Goldens/*.csv`. The digest is repeated in the ledger's `fetch`
-  descriptor and is revalidated offline by `check()`.
+  descriptor and is re-verified offline by both `composer validate:references`
+  and `python3 tools/reference_validation.py check` before either gate reports
+  OK. The curated CSV is additionally checked to be verbatim source columns.
 - **Independence (`independent_of_pin = true`):** the test set is authored by
   Karney/GeographicLib and published in 2010, years before the pinned Python
   port (`py:a7baa8b…`). The pin's own geodesy test used GeographicLib output as

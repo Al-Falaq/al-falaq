@@ -13,6 +13,8 @@ source row with a complete `fetch` descriptor. C1 ships no such source.
 
 from __future__ import annotations
 
+import csv
+import gzip
 import hashlib
 import json
 import re
@@ -103,10 +105,37 @@ def check() -> int:
         if not target.is_file():
             raise ValidationError(f"{label} does not exist: {value}")
 
-    # Review minor: validate descriptors offline, without opening a connection.
+    # Review minor: validate descriptors offline, without opening a connection,
+    # and re-verify the digest of an already fetched source fixture.
     for source in ledger.get("sources", []):
-        if isinstance(source, dict) and "fetch" in source:
-            fetch_descriptor(str(source.get("id", "<unnamed>")), source["fetch"])
+        if not isinstance(source, dict) or "fetch" not in source:
+            continue
+        source_id = str(source.get("id", "<unnamed>"))
+        _, expected, output = fetch_descriptor(source_id, source["fetch"])
+        if not output.is_file():
+            raise ValidationError(f"source {source_id}: fetch.output does not exist: {source['fetch']['output']}")
+        actual = hashlib.sha256(output.read_bytes()).hexdigest()
+        if actual != expected:
+            raise ValidationError(
+                f"source {source_id}: SHA-256 mismatch (expected {expected}, got {actual})."
+            )
+
+        if output.suffix != ".gz":
+            continue
+        with gzip.open(output, "rt", encoding="utf-8") as handle:
+            source_lines = [line.split() for line in handle if line.strip()]
+
+        for vector in ledger.get("vectors", []):
+            fixture = repo_path(vector["fixture_path"], "fixture_path")
+            if fixture.suffix != ".csv" or not fixture.is_relative_to(FIXTURES):
+                continue
+            with fixture.open(encoding="utf-8", newline="") as handle:
+                for row in csv.DictReader(handle):
+                    values = [value for value in row.values() if value is not None]
+                    if not values or not any(all(value in fields for value in values) for fields in source_lines):
+                        raise ValidationError(
+                            f"vector {vector.get('id', '<unnamed>')}: fixture row is not verbatim source data."
+                        )
 
     print(
         "reference-validation check: schema {schema}; {sources} sources, "
@@ -213,7 +242,7 @@ def main(argv: list[str]) -> int:
 
     try:
         return check() if command == "check" else fetch()
-    except (ValidationError, OSError, ValueError, KeyError, TypeError) as error:
+    except (ValidationError, OSError, ValueError, KeyError, TypeError, csv.Error) as error:
         sys.stderr.write(f"reference-validation {command}: {error}\n")
         return 1
 

@@ -29,7 +29,7 @@
       "input_frame": "caller_geometry",
       "expected_unit": "degree",
       "tolerance": {"unit": "degree", "absolute": 1.0e-9, "rule": "abs_le"},
-      "interpretation": "Published azi1 is the forward azimuth at point 1, clockwise from true north, computed by GeographicLib at ~1e-12 deg precision. A near-antipodal row is a published reference point, not a navigation claim. The 1e-9 deg bound covers double-precision reproduction of the published digits, not a geodetic tolerance widening.",
+      "interpretation": "Published azi1 is the forward azimuth at point 1, clockwise from true north, computed by GeographicLib at ~1e-12 deg precision. The selected rows are ordinary point pairs (no near-antipodal case); any future near-antipodal row is a published reference point, not a navigation claim. The 1e-9 deg bound covers double-precision reproduction of the published digits, not a geodetic tolerance widening.",
       "fixture_path": "tests/Goldens/validation/qibla_geodtest_inverse.csv",
       "policy_difference_adr": null
     },

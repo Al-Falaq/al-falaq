@@ -50,8 +50,10 @@ validity is superseded.
 
 The accepted Qibla source records SPDX `CC0-1.0`, verified from its Zenodo
 record, and repeats a SHA-256 digest in its maintainer-only `fetch` descriptor.
-The digest is verified before any bytes are written, and `check()` revalidates
-the descriptor shape offline.
+The digest is verified before any bytes are written and re-verified offline by
+both `composer validate:references` and `python3 tools/reference_validation.py
+check`; the latter also checks that every curated CSV row is verbatim source
+data and validates the descriptor shape without a connection.
 
 ## Tolerance rules and per-field interpretation
 
@@ -77,8 +79,9 @@ Per-field interpretation follows the source, not a guessed convention:
 
 - **Prayer:** UTC instants converted to wall-clock minutes using the source's
   stated zone; no IANA zone inferred from coordinates.
-- **Qibla:** bearing in degrees and distance in kilometres; a near-antipodal
-  published reference point is reported as such, not used as a navigation value.
+- **Qibla:** bearing in degrees and geodesic distance (the published test set
+  uses metres, the public result uses kilometres); units are carried per vector
+  by `expected_unit`/`tolerance.unit`, never inferred from the field name.
 - **Moon:** geometry fields (altitude, ARCV, ARCL, lag, age) and criterion
   category/zone; a criterion is never compared to an "observed" boolean.
 - **Hijri:** converted date strings against the published month-start table;
@@ -92,12 +95,16 @@ Per-field interpretation follows the source, not a guessed convention:
 
 The fixture `tests/Goldens/validation/qibla_geodtest_inverse.csv` copies the
 first eight published inverse rows verbatim. `IndependentReferenceTest` loads
-the ledger, calls the stable `KarneyInverse::inverse()` seam with explicit point
-pairs (the public `QiblaCalculator` always targets Makkah), compares every field
-through the C1 comparator and renders the categorized report. No clock, no I/O
-and no private engine path is involved. The raw downloaded source is checked in
-as `tests/Goldens/validation/GeodTest-short.dat.gz` with its verified digest;
-the evidence ADR records the derivation.
+the ledger, calls `KarneyInverse::inverse()` with explicit point pairs, compares
+every field through the C1 comparator and renders the categorized report. This
+is a documented deviation from design §8's "public service methods" wording:
+`QiblaCalculator` always targets Makkah, so arbitrary published point pairs
+cannot be expressed through it; the call exercises the geodesic seam the
+vendored algorithm exposes, not the user-facing service's strategy wiring or
+self-distance clamp. No clock or network I/O is involved — the fixture is read
+from disk. The raw downloaded source is checked in as
+`tests/Goldens/validation/GeodTest-short.dat.gz` with its verified digest; the
+evidence ADR records the derivation.
 
 ## No-source findings (C2)
 
