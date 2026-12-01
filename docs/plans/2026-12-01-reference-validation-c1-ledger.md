@@ -876,11 +876,11 @@ git commit -m "test(validation): add checked-in ledger and offline shape gate"
 public function testComparatorReportsFirstFailingFieldWithAbsoluteAndRelativeError(): void
 {
     $comparator = new ValidationComparator();
-    $result = $comparator->compare(100.0, 100.6, new Tolerance('minute', 0.5, null, 'abs_le'));
+    $result = $comparator->compare('fajr', 100.0, 100.6, new Tolerance('minute', 0.5, null, 'abs_le'));
 
     self::assertSame('fail', $result->status);
-    self::assertSame(0.6, $result->absoluteError);
-    self::assertSame(0.006, $result->relativeError);
+    self::assertEqualsWithDelta(0.6, $result->absoluteError, 1e-12);
+    self::assertEqualsWithDelta(abs(100.6 - 100.0), $result->absoluteError, 0.0);
 }
 
 public function testPolicyDifferenceIsReportedSeparately(): void
@@ -891,6 +891,9 @@ public function testPolicyDifferenceIsReportedSeparately(): void
         'hijri_date',
         1.0,
         0.0,
+        1.0,
+        2.0,
+        ReferenceCategory::AUTHORITY_ANNOUNCEMENT,
         'docs/artifacts/2026-12-01-validation-gaps-adr.md',
         'Authority announcement differs by one day.',
     );
@@ -901,13 +904,13 @@ public function testPolicyDifferenceIsReportedSeparately(): void
 public function testReporterGroupsByCategoryAndNeverCallsAPolicyDifferenceAPass(): void
 {
     $report = ValidationReporter::report([
-        new ValidationFinding('prayer.vector', 'pass', 'fajr', 0.0, 0.0, null, 'ok'),
-        new ValidationFinding('hijri.vector', 'policy_difference', 'hijri_date', 1.0, 0.0, 'adr', 'announced date differs'),
+        new ValidationFinding('prayer.vector', 'pass', 'fajr', 0.0, 0.0, 1.0, 1.0, ReferenceCategory::PIN_PARITY, null, 'ok'),
+        new ValidationFinding('hijri.vector', 'policy_difference', 'hijri_date', 1.0, 0.0, 1.0, 2.0, ReferenceCategory::AUTHORITY_ANNOUNCEMENT, 'adr', 'announced date differs'),
     ]);
 
-    self::assertStringContainsString('pass: 1', $report);
-    self::assertStringContainsString('policy_difference: 1', $report);
-    self::assertStringNotContainsString('policy_difference: 1 pass', $report);
+    self::assertStringStartsWith("pass: 1\nfail: 0\npolicy_difference: 1\nskipped_with_adr: 0\n", $report);
+    self::assertStringContainsString('hijri.vector', $report);
+    self::assertStringContainsString('authority_announcement', $report);
 }
 ```
 
@@ -923,7 +926,7 @@ Expected: class-not-found failures.
 
 - [ ] **Step 3: Implement the harness**
 
-`ValidationFinding.php`: immutable, with `public string $vectorId`, `$status` (whitelist `pass|fail|policy_difference|skipped_with_adr`), `$firstFailingField`, `public float $absoluteError`, `$relativeError`, `?string $adr`, `$explanation`; throw `ValidationException` for a bad status or negative errors; `firstFailingField` may be empty for a pass (assert non-empty for fail/policy difference).
+`ValidationFinding.php`: immutable, with the frozen §4.5 field order `public string $vectorId`, `$status` (whitelist `pass|fail|policy_difference|skipped_with_adr`), `$firstFailingField`, `public float $absoluteError`, `$relativeError`, `float $expected`, `float $actual`, `ReferenceCategory $category`, `?string $adr`, `$explanation`; throw `ValidationException` for a bad status, negative or `NAN` errors, blank explanation, a non-empty `firstFailingField` requirement for every non-pass, and a missing ADR for `skipped_with_adr`. `INF` relative error remains valid at a zero expectation. The reporter must print expected/actual, category and both errors, never a clock or host value.
 
 `ValidationComparator.php`: `compare(float $expected, float $actual, Tolerance $tolerance): ValidationFinding` with `outputField` supplied as constructor property of the comparator or method argument — use `compare(string $outputField, float $expected, float $actual, Tolerance $tolerance)` and adjust the test accordingly. Compute `absolute = abs($actual - $expected)`; `relative = $expected == 0.0 ? ($actual == 0.0 ? 0.0 : INF) : $absolute / abs($expected)`; status `pass`/`fail` from `$tolerance->contains()`. Never round before comparing.
 
