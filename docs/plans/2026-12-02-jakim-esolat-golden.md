@@ -105,7 +105,7 @@ Replace `'method-defaults-v1'` with `'method-defaults-v2'` in exactly these thre
 
 - [ ] **Step 2: Verify the tests fail**
 
-Run: `php vendor/bin/phpunit --no-coverage --filter 'testSourceVersionFrozen|PrayerMetadataTest'`
+Run: `php vendor/bin/phpunit --no-coverage --filter 'testMethodDefaultsSourceVersionIsFrozen|PrayerMetadataTest'`
 Expected: FAIL — existing constant still reports `method-defaults-v1`.
 
 - [ ] **Step 3: Update the constant and remaining current docs**
@@ -124,7 +124,7 @@ Expected: FAIL — existing constant still reports `method-defaults-v1`.
 
 - [ ] **Step 4: Run the affected tests**
 
-Run: `php vendor/bin/phpunit --no-coverage --filter 'testSourceVersionFrozen|PrayerMetadataTest|testJakimRowMatchesOfficialDecision'`
+Run: `php vendor/bin/phpunit --no-coverage --filter 'testMethodDefaultsSourceVersionIsFrozen|PrayerMetadataTest|testJakimRowMatchesOfficialDecision'`
 Expected: PASS (all selected tests).
 
 - [ ] **Step 5: Commit**
