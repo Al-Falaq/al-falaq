@@ -374,6 +374,28 @@ final class PrayerGoldensTest extends TestCase
         }
     }
 
+    /**
+     * The JAKIM golden is a partial-regeneration guard: WLY01 and SGR01 share
+     * one official reference point, so dropping either zone's rows would leave
+     * their sunrise/ishraq allow-list keys satisfied by the other zone.
+     */
+    public function testJakimGoldenCarriesAllEightZonesAndSixDates(): void
+    {
+        $loaded = GoldenLoader::load(self::GOLDEN_DIR . '/prayer_jakim.csv');
+        $dates = [];
+        $zones = [];
+
+        foreach ($loaded['rows'] as $row) {
+            $dates[] = $row['date'] ?? '';
+            $sourceParts = explode(' ', (string) ($row['source'] ?? ''));
+            $zones[] = $sourceParts[1] ?? '';
+        }
+
+        self::assertCount(48, $loaded['rows']);
+        self::assertCount(6, array_unique($dates));
+        self::assertCount(8, array_unique($zones));
+    }
+
     public function testAllGoldenRowsMatchPinMinutes(): void
     {
         foreach (self::expectedFiles() as $file) {
@@ -662,9 +684,7 @@ final class PrayerGoldensTest extends TestCase
 
                 $expectedDt = new \DateTimeImmutable($expected, new \DateTimeZone('UTC'));
 
-                $source = (string) ($data['source'] ?? '');
-
-                if (str_starts_with($source, 'takwim:e-solat.gov.my@')) {
+                if ($method === CalculationMethod::JAKIM) {
                     // JAKIM publishes a zone-specific dhuha offset (15-28 min
                     // after syuruk) that this engine does not model (fixed +28),
                     // so dhuha is stored verbatim but not drift-gated here.

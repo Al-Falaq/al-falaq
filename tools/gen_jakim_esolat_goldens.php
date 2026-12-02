@@ -100,7 +100,7 @@ foreach ($zones as $zone => [$lat, $lon, $town]) {
 
             if ($key === Prayer::SUNRISE->value) {
                 $row[] = '';
-                $allowList[] = sprintf(
+                $allowList[sprintf('jakim|%s|%.4F|%.4F|%s', $iso, $lat, $lon, $key)] = sprintf(
                     "        'jakim|%s|%.4F|%.4F|%s' => 'unpublished by e-Solat (syuruk is the published sunrise alias)',",
                     $iso,
                     $lat,
@@ -113,7 +113,7 @@ foreach ($zones as $zone => [$lat, $lon, $town]) {
 
             if ($key === Prayer::ISHRAQ->value) {
                 $row[] = '';
-                $allowList[] = sprintf(
+                $allowList[sprintf('jakim|%s|%.4F|%.4F|%s', $iso, $lat, $lon, $key)] = sprintf(
                     "        'jakim|%s|%.4F|%.4F|%s' => 'unpublished by e-Solat',",
                     $iso,
                     $lat,
@@ -137,7 +137,7 @@ foreach ($zones as $zone => [$lat, $lon, $town]) {
 
             if ($apiKey === 'dhuha' && ($entry[$apiKey] ?? null) === '00:00:00') {
                 $row[] = '';
-                $allowList[] = sprintf(
+                $allowList[sprintf('jakim|%s|%.4F|%.4F|%s', $iso, $lat, $lon, $key)] = sprintf(
                     "        'jakim|%s|%.4F|%.4F|%s' => 'invalid dhuha 00:00:00 published by e-Solat for this zone',",
                     $iso,
                     $lat,
@@ -209,5 +209,5 @@ if (! rename($tmp, $path)) {
     throw new RuntimeException('Cannot replace ' . $path);
 }
 
-fwrite(STDERR, "JAKIM allow-list entries:\n" . implode("\n", $allowList) . "\n");
+fwrite(STDERR, "JAKIM allow-list entries:\n" . implode("\n", array_values($allowList)) . "\n");
 echo 'wrote ' . $path . PHP_EOL;
