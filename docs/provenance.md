@@ -119,7 +119,7 @@ A1 prayer registry:
 
 | Source id | Kind | Version/range | Owner |
 |---|---|---|---|
-| `prayer.method.<enum value>` | `ALGORITHM` | `method-defaults-v1` | `CalculationMethod` preset |
+| `prayer.method.<enum value>` | `ALGORITHM` | `method-defaults-v2` | `CalculationMethod` preset |
 | `solar.mean-meeus` | `ALGORITHM` | `meeus-2ed` | `Astro\Services\MeanSolarCalculator` |
 | `prayer.high-latitude.middle_of_night` | `ALGORITHM` | — | `MiddleOfNightCorrection` |
 | `prayer.high-latitude.seventh_of_night` | `ALGORITHM` | — | `SeventhOfNightCorrection` |
@@ -190,7 +190,7 @@ The shared engine id is `solar.mean-meeus`, not `prayer.solar.mean-meeus`,
 because the Moon path uses the same engine. Context-specific ids describe
 context-specific algorithms; shared engine ids stay context-neutral.
 
-`CalculationMethod::SOURCE_VERSION` (`method-defaults-v1`) is a contract
+`CalculationMethod::SOURCE_VERSION` (`method-defaults-v2`) is a contract
 separate from the package version. Bump it whenever any preset default
 changes, so metadata pins the defaults that actually ran.
 

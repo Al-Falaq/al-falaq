@@ -244,7 +244,7 @@ final class PrayerMetadataTest extends TestCase
             ['id' => 'prayer.high-latitude.middle_of_night', 'kind' => 'algorithm', 'version' => null, 'digest' => null, 'range' => null],
             ['id' => 'prayer.isha.angle', 'kind' => 'algorithm', 'version' => null, 'digest' => null, 'range' => null],
             ['id' => 'prayer.maghrib.interval', 'kind' => 'algorithm', 'version' => null, 'digest' => null, 'range' => null],
-            ['id' => 'prayer.method.singapore', 'kind' => 'algorithm', 'version' => 'method-defaults-v1', 'digest' => null, 'range' => null],
+            ['id' => 'prayer.method.singapore', 'kind' => 'algorithm', 'version' => 'method-defaults-v2', 'digest' => null, 'range' => null],
             ['id' => 'solar.mean-meeus', 'kind' => 'algorithm', 'version' => 'meeus-2ed', 'digest' => null, 'range' => null],
         ], $array['sources']);
         self::assertSame(self::parameters()->toArray(), $array['policy']);

@@ -79,7 +79,7 @@ final class BuiltInSourceIdentityTest extends TestCase
 
     public function testMethodDefaultsSourceVersionIsFrozen(): void
     {
-        self::assertSame('method-defaults-v1', CalculationMethod::SOURCE_VERSION);
+        self::assertSame('method-defaults-v2', CalculationMethod::SOURCE_VERSION);
     }
 
     public function testDeltaTProviderPublishesItsModelIdentity(): void

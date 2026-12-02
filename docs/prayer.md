@@ -113,7 +113,7 @@ A1 source ids for this context:
 - `solar.mean-meeus` (`meeus-2ed`) when the built-in solar engine is wired.
   A custom engine emits its own id, or `custom.solar` plus an
   `unidentified_calculation_source` warning;
-- `prayer.method.<enum value>` (`method-defaults-v1`) always;
+- `prayer.method.<enum value>` (`method-defaults-v2`) always;
 - `prayer.isha.angle` / `prayer.isha.interval` and `prayer.maghrib.angle` /
   `prayer.maghrib.interval` when the corresponding built-in rule is wired.
   Custom rules emit their own id, or `custom.isha` / `custom.maghrib` plus an
