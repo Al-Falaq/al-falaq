@@ -130,3 +130,4 @@ Three intentional breaks, all SemVer-minor justified because the previous shapes
 - [Changelog](changelog/) — the release-by-release record
 - [Errors](errors/) — the exception hierarchy these changes throw into
 - [Framework Integration](integration/) — factory-first wiring that avoids most breakage
+- [Independent Validation](validation/) — what is checked against evidence outside the pinned implementation
