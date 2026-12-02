@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unit/tolerance columns on the real-vector report. No calculation result,
   golden vector, warning code, status meaning or public API changed.
 
+### Changed
+
+- JAKIM now uses the official 18° Subuh angle adopted at the 116th MKI Muzakarah (20–21 November 2019) instead of the obsolete 20°. Its golden is generated from JAKIM's public e-Solat timetable at the official zone reference points and is drift-gated rather than pin-parity. The preset contract version is now `method-defaults-v2`.
+
 ## [0.4.0] - 2026-11-30
 
 ### Added

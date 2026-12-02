@@ -36,7 +36,7 @@ All presets share the same skeleton — Shafi madhab, middle-of-night high-latit
 | Turkey (Diyanet) | 18° | 17° angle | sunset | = Fajr | Sunrise −7, Dhuhr +5, Asr +4, Maghrib +7 |
 | Tehran | 17.7° | 14° angle | 4.5° angle | Fajr−10 | — |
 | Morocco (Habous) | 19° | 17° angle | sunset | Fajr−10 | — |
-| JAKIM (Malaysia) | 20° | 18° angle | sunset | Fajr−10 | Dhuhr +1 |
+| JAKIM (Malaysia) | 18° | 18° angle | sunset | Fajr−10 | Dhuhr +1 |
 | Kemenag (Indonesia) | 20° | 18° angle | sunset | Fajr−10 | Fajr +2, Sunrise −2, Dhuhr +4, Asr +2, Maghrib +2, Isha +2 |
 | MUIS (Singapore) | 20° | 18° angle | sunset | Fajr−10 | Dhuhr +1 |
 | Brunei (KHEU) | 20° | 18° angle | sunset | Fajr−10 | Dhuhr +1 |
@@ -56,7 +56,7 @@ $params = CalculationMethod::UOIF->defaultParameters();
 
 Pick the method your community already follows — this is a question of trust, not mathematics:
 
-- **Malaysia:** `JAKIM` (20°/18°, the e-solat baseline; official tables may add minute-level administrative tweaks on top).
+- **Malaysia:** `JAKIM` (18°/18°, the official convention adopted at the 116th MKI Muzakarah on 20–21 November 2019 and applied nationwide from Ramadan 2020). Its golden is sourced from JAKIM's public e-Solat timetable using the official zone reference points, not from the Python pin.
 - **Singapore:** `SINGAPORE` or `MUIS` (same 20°/18° computation; separate presets exist for operational naming).
 - **Indonesia:** `KEMENAG` (20°/18° with the Kemenag ihtiyat offsets baked in).
 - **Brunei:** `BRUNEI`.
@@ -66,7 +66,7 @@ Pick the method your community already follows — this is a question of trust, 
 - **North America:** `NORTH_AMERICA` (ISNA 15°/15°).
 - **General default when unsure:** `MUSLIM_WORLD_LEAGUE`.
 
-JAKIM, Singapore, MUIS, and Brunei share the same 20°/18° twilight computation by design — the separate presets exist for Malaysian, Singaporean, and Bruneian operations (naming, zone handling, timetable alignment), not because the sky differs.
+JAKIM follows Malaysia's 18° Subuh decision; Singapore, MUIS and Brunei share the older regional 20°/18° twilight computation by design — their authorities still publish 20°. The separate presets exist for national operations (naming, zone handling, timetable alignment), not because the sky differs.
 
 ## Provenance notes worth knowing
 
@@ -78,6 +78,7 @@ A timetable is a claim about what an authority publishes, so al-falaq records wh
 - **Tehran (17.7°/14°, Maghrib 4.5° angle)** is cross-checked against the BatoulApps reference implementation and drift-gated; the 14° Isha is a convention, not a published official rule.
 - **Morocco (19°/17°)** is the Habous convention with Fajr 18-vs-19 undecided in the sources — the preset records the 19° reading.
 - **UOIF (12°/12°)** is cited to the 1994 Dar el-Fatwa text, the 2012 UOIF presidential statement, and ECFR Dublin 2004 toleration, communally confirmed as current in 2026. The 14°/15° compromise proposal from 2015 never landed, so the preset carries no ±5-minute adjustments.
+- **JAKIM (18°/18°)** follows the 116th MKI Muzakarah decision of 20–21 November 2019 (JAKIM news, 25 Nov 2019; Mufti WP Al-Kafi #1638, 3 Mar 2020), which replaced the earlier 20° Subuh parameter. Its golden carries `takwim:e-solat.gov.my@...` rows generated from the public e-Solat API at JAKIM's official zone reference points (per `Penyelarasan Zon-Zon Waktu Solat Seluruh Malaysia`). The rows are reference-only, drift-gated to ±5 minutes; dhuha is stored verbatim but not drift-gated because JAKIM's dhuha offset is zone-specific.
 
 Every numeric behaviour is pinned against golden vectors with cited sources (Meeus page or official-table URL plus date). If a future official table contradicts a preset, the docs and goldens move together — code wins, docs follow.
 

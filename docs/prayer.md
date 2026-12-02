@@ -46,9 +46,12 @@ hour-angle interpolation), Ch.25 pp.163–165 (solar coordinates), Ch.28 p.183
 - **NONE method:** `defaultParameters()` throws `ConfigurationException` (no
   defaults); custom configs are built via `CalculationParameters::create()`.
 - **Method-default freeze state (M1):** 17 presets at freeze (18 enum cases
-  with NONE; freeze `c151828`, `sha256 3bb6df93…9356`): 11 map to pin
+  with NONE; freeze `c151828`, `sha256 3bb6df93…9356`): 10 map to pin
   `MethodsParameters.py` cells, and six are table-confirmed conventions
-  (TURKEY/TEHRAN/MOROCCO/KEMENAG/MUIS/BRUNEI — provenance below); plus UOIF
+  (TURKEY/TEHRAN/MOROCCO/KEMENAG/MUIS/BRUNEI — provenance below); JAKIM was
+  amended to the official 18° Subuh decision and its golden now comes from the
+  public e-Solat API at JAKIM's official zone reference points (issue #59);
+  plus UOIF
   (Wave 2) = 18 presets (19 cases with NONE). UOIF is 12/12, drift-gated via
   `tools/gen_self_prayer_goldens.php` and never part of the M1 parity export;
   `dhuhrOffsetMinutes` 0 everywhere
