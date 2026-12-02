@@ -85,6 +85,10 @@ export default defineConfig({
           link: '/applicability/',
         },
         {
+          label: 'Validation',
+          link: '/validation/',
+        },
+        {
           label: 'Qibla Direction',
           link: '/qibla/',
         },
