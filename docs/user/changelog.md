@@ -24,6 +24,7 @@ Versioned snapshots of the whole documentation site are kept per release — use
   ADR-backed no-source findings for Prayer, Moon and Hijri; and per-vector
   unit/tolerance columns on the real-vector report. No calculation result,
   golden vector, warning code, status meaning or public API changed.
+- Independent reference validation closure (C3): a published user guide summarising the accepted Qibla family and the ADR-backed no-source findings for Prayer, Moon and Hijri, wired into the docs site, citations and contributor map. This closes the P0.3 validation gap; no calculation result, golden vector, ledger schema or public API changed.
 
 ### Changed
 
