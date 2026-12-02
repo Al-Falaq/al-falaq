@@ -148,7 +148,13 @@ foreach ($zones as $zone => [$lat, $lon, $town]) {
                 continue;
             }
 
-            [$hh, $mm, $ss] = array_map('intval', explode(':', (string) $entry[$apiKey]));
+            $apiTime = (string) ($entry[$apiKey] ?? '');
+
+            if (preg_match('/^\d{1,2}:\d{2}:\d{2}$/', $apiTime) !== 1) {
+                throw new RuntimeException(sprintf('Malformed %s time "%s" for zone %s on %s', $apiKey, $apiTime, $zone, $iso));
+            }
+
+            [$hh, $mm, $ss] = array_map('intval', explode(':', $apiTime));
             $local = (new DateTimeImmutable(sprintf('%04d-%02d-%02d', $y, $m, $d), $myt))->setTime($hh, $mm, $ss);
             $row[] = $local->setTimezone($utc)->format('Y-m-d\TH:i:s+00:00');
         }

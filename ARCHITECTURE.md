@@ -172,7 +172,8 @@ Supporting directories:
   `gen_t2_drift_goldens.php` (drift-gated Turkey/Kemenag/Brunei rows; the
   official-table rows are preserved verbatim),
   `gen_jakim_esolat_goldens.php` (JAKIM golden from the public e-Solat API;
-  writes raw official values, empties no-fit cells, network only at regen),
+  writes official values verbatim, empties only unpublished/invalid markers,
+  network only at regen),
   `gen_qibla_spherical.py` / `gen_qibla_wgs84.py` (CSV to stdout, diff against
   committed; diagnostics to stderr), `gen_moonsighting.py` (crescent
   characterization goldens, regenerate + diff-review),

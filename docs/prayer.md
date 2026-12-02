@@ -58,7 +58,9 @@ hour-angle interpolation), Ch.25 pp.163–165 (solar coordinates), Ch.28 p.183
   (the aid column conflated `methodAdjustments.dhuhr`); ishraq 15 / dhuha 28
   (pin ctor defaults; the aid said 0/15 — corrected); KARACHI SHAFI per pin;
   `methodAdjustments` exactly per pin (MWL/EGYPTIAN/KARACHI/NA/SINGAPORE/JAKIM
-  `{dhuhr:+1}`; DUBAI `{sunrise:−3,dhuhr:+3,asr:+3,maghrib:+3}`; MSC
+  `{dhuhr:+1}` — JAKIM retains the pin's +1 Dhuhr adjustment although its Fajr
+  angle and golden are no longer pin-derived; DUBAI
+  `{sunrise:−3,dhuhr:+3,asr:+3,maghrib:+3}`; MSC
   `{dhuhr:+5,maghrib:+3}`).
   TURKEY/KEMENAG/MUIS/BRUNEI were provisional at freeze, then confirmed against
   official tables (Diyanet temkin; Kemenag ihtiyat; MUIS/KHEU `+1` zohor
