@@ -178,3 +178,45 @@ New `tools/gen_jakim_esolat_goldens.php`:
 - No ihtiyat or Maghrib offset tuning.
 - No change to the Astro engine or to runtime network behaviour.
 - No new Composer dependency; runtime `require` stays `php`-only.
+
+## 7. Amendment (2026-12-02): official reference points and reference-only golden
+
+The original §2 decision 3 ("paste e-Solat values verbatim but empty cells that
+disagree with our engine to the minute") was tested and rejected: at the town
+coordinates only 15 of 384 published cells matched, producing 36 fully-empty
+rows and a golden that did not actually contain e-Solat values.
+
+Authoritative reference coordinates were then found in JAKIM's official PDF
+`Penyelarasan Zon-Zon Waktu Solat Seluruh Malaysia`
+(https://www.e-solat.gov.my/portalassets/files/Penyelarasan-Zon-Waktu-Solat.pdf).
+Each zone is computed from its listed reference point, normally the westmost
+town in the zone (e.g. SWK08 uses Sematan, 1°49′N 109°46′E = 1.8167/109.7667).
+With those points, 122/378 cells match exactly and the residual is 0/−1 min for
+fajr/dhuhr/asr/maghrib/isha, +1…+3 for syuruk and +4…+6 for dhuha (PRK02's
+dhuha offset is +15 in e-Solat vs our +28). A further ~1-minute model residual
+means exact cell-for-cell parity remains impossible, so the golden is now a
+**reference-only official-table record with a tolerance drift gate**:
+
+1. The generator's `$zones` map uses the PDF reference points:
+   `WLY01`/`SGR01` Kg. Gedangsa 3.7333/101.3833; `JHR02` Kg. Sedenak
+   1.7167/103.5333; `PNG01` Pantai Acheh 5.4167/100.2000; `PRK02` Kuala
+   Kangsar 4.7667/100.9333; `PHG02` Cempaka 3.0833/102.7833; `KTN01` Rantau
+   Panjang 6.0167/101.9833; `SWK08` Sematan 1.8167/109.7667.
+2. Every published e-Solat value is written **verbatim** (converted MYT → UTC).
+   There is no parity-driven emptying. Only three kinds of cell are empty:
+   `sunrise` (not published; syuruk is the alias), `ishraq` (not published),
+   and `dhuha` where e-Solat returns `00:00:00` (invalid source data, SWK08).
+   Each gets a documented reason in `ALLOWED_EMPTY_CELLS`.
+3. `PrayerGoldensTest::checkFile()` branches on rows whose `source` starts with
+   `takwim:e-solat.gov.my@`: populated cells are checked with a ±5-minute
+   tolerance gate (`assertLessThanOrEqual(300, abs(delta))`) instead of
+   `Comparator::minutesEqual()`. All other files keep exact-minute parity.
+   This is a drift guard: large future divergences still fail CI.
+4. The task-4 golden (commit `61893de`, town coordinates, 36 empty rows) is
+   superseded, not kept. Its large allow-list and fully-empty-row
+   documentation are removed; only the three empty-cell categories above are
+   allow-listed.
+5. Acceptance criteria replace §5 items 2–4: golden has 48 rows with official
+   PDF coordinates; every published cell holds the verbatim e-Solat minute;
+   `PrayerGoldensTest` passes with the tolerance gate; no fully-empty JAKIM
+   rows. Documentation notes the official PDF as the coordinate source.
