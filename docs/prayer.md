@@ -46,16 +46,21 @@ hour-angle interpolation), Ch.25 pp.163–165 (solar coordinates), Ch.28 p.183
 - **NONE method:** `defaultParameters()` throws `ConfigurationException` (no
   defaults); custom configs are built via `CalculationParameters::create()`.
 - **Method-default freeze state (M1):** 17 presets at freeze (18 enum cases
-  with NONE; freeze `c151828`, `sha256 3bb6df93…9356`): 11 map to pin
+  with NONE; freeze `c151828`, `sha256 3bb6df93…9356`): 10 map to pin
   `MethodsParameters.py` cells, and six are table-confirmed conventions
-  (TURKEY/TEHRAN/MOROCCO/KEMENAG/MUIS/BRUNEI — provenance below); plus UOIF
+  (TURKEY/TEHRAN/MOROCCO/KEMENAG/MUIS/BRUNEI — provenance below); JAKIM was
+  amended to the official 18° Subuh decision and its golden now comes from the
+  public e-Solat API at JAKIM's official zone reference points (issue #59);
+  plus UOIF
   (Wave 2) = 18 presets (19 cases with NONE). UOIF is 12/12, drift-gated via
   `tools/gen_self_prayer_goldens.php` and never part of the M1 parity export;
   `dhuhrOffsetMinutes` 0 everywhere
   (the aid column conflated `methodAdjustments.dhuhr`); ishraq 15 / dhuha 28
   (pin ctor defaults; the aid said 0/15 — corrected); KARACHI SHAFI per pin;
   `methodAdjustments` exactly per pin (MWL/EGYPTIAN/KARACHI/NA/SINGAPORE/JAKIM
-  `{dhuhr:+1}`; DUBAI `{sunrise:−3,dhuhr:+3,asr:+3,maghrib:+3}`; MSC
+  `{dhuhr:+1}` — JAKIM retains the pin's +1 Dhuhr adjustment although its Fajr
+  angle and golden are no longer pin-derived; DUBAI
+  `{sunrise:−3,dhuhr:+3,asr:+3,maghrib:+3}`; MSC
   `{dhuhr:+5,maghrib:+3}`).
   TURKEY/KEMENAG/MUIS/BRUNEI were provisional at freeze, then confirmed against
   official tables (Diyanet temkin; Kemenag ihtiyat; MUIS/KHEU `+1` zohor
@@ -113,7 +118,7 @@ A1 source ids for this context:
 - `solar.mean-meeus` (`meeus-2ed`) when the built-in solar engine is wired.
   A custom engine emits its own id, or `custom.solar` plus an
   `unidentified_calculation_source` warning;
-- `prayer.method.<enum value>` (`method-defaults-v1`) always;
+- `prayer.method.<enum value>` (`method-defaults-v2`) always;
 - `prayer.isha.angle` / `prayer.isha.interval` and `prayer.maghrib.angle` /
   `prayer.maghrib.interval` when the corresponding built-in rule is wired.
   Custom rules emit their own id, or `custom.isha` / `custom.maghrib` plus an

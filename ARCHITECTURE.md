@@ -171,12 +171,15 @@ Supporting directories:
   (drift-gated Tehran/Morocco/UOIF goldens, regenerate + diff-review in place),
   `gen_t2_drift_goldens.php` (drift-gated Turkey/Kemenag/Brunei rows; the
   official-table rows are preserved verbatim),
+  `gen_jakim_esolat_goldens.php` (JAKIM golden from the public e-Solat API;
+  writes official values verbatim, empties only unpublished/invalid markers,
+  network only at regen),
   `gen_qibla_spherical.py` / `gen_qibla_wgs84.py` (CSV to stdout, diff against
   committed; diagnostics to stderr), `gen_moonsighting.py` (crescent
   characterization goldens, regenerate + diff-review),
   `golden_cities.py` (shared 23-city Qibla / 24-city Moon grids),
   `goldens.py` (single entrypoint: `--list` contracts, delegating regen per
-  target; `composer goldens`),
+  target including `prayer-jakim`; `composer goldens`),
   `coverage_gate.php` (coverage ratchet).
 - `docs/` — contributor-facing algorithm appendices and internals
   (`prayer.md`, `qibla.md`, `moon.md`, `hijri.md`, `sunnah.md`, `polar.md`,

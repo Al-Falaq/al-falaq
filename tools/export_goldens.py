@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Export M1 prayer parity goldens from the pinned al-falak source.
+"""Export M1 pin-parity prayer goldens from the pinned al-falak source.
+
+JAKIM is deliberately excluded: its golden is sourced from JAKIM's public
+e-Solat timetable by tools/gen_jakim_esolat_goldens.php, not from the pin.
 
 Usage:
     python3 tools/export_goldens.py --pin <sha> --path /path/to/pin-worktree --out tests/Goldens
@@ -33,7 +36,7 @@ DATES = ["2025-01-15", "2025-03-20", "2025-06-21",
 # method value -> (pin Method attr, extra PrayerTimes kwargs per date-index hook)
 METHODS = ["MUSLIM_WORLD_LEAGUE", "EGYPTIAN", "KARACHI", "UMM_AL_QURA",
            "DUBAI", "MOON_SIGHTING_COMMITTEE", "NORTH_AMERICA", "KUWAIT",
-           "QATAR", "SINGAPORE", "JAKIM"]
+           "QATAR", "SINGAPORE"]
 
 
 def main() -> None:

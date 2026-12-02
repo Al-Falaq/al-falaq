@@ -49,7 +49,7 @@ enum CalculationMethod: string
      * Independent of the package version: bump this whenever any preset
      * default changes, so metadata pins the exact defaults that ran.
      */
-    public const SOURCE_VERSION = 'method-defaults-v1';
+    public const SOURCE_VERSION = 'method-defaults-v2';
 
     /**
      * Shipped defaults for this method (frozen M1 from pin a7baa8b).
@@ -338,7 +338,11 @@ enum CalculationMethod: string
                 Madhab::SHAFI,
                 HighLatitudeRule::MIDDLE_OF_NIGHT,
                 PolarCircleRule::NEAREST_LATITUDE,
-                20.0,
+                // JAKIM Subuh uses 18° below the horizon, decided at the
+                // 116th MKI Muzakarah (20-21 Nov 2019) and applied nationwide
+                // from Ramadan 2020, replacing the earlier 20°. Sources:
+                // JAKIM news 25 Nov 2019; Mufti WP Al-Kafi #1638 (3 Mar 2020).
+                18.0,
                 new AngleIsha(18.0),
                 new MinutesAfterSunsetMaghrib(0),
                 0,
