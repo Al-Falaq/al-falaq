@@ -9,18 +9,15 @@ declare(strict_types=1);
  *     php tools/gen_jakim_esolat_goldens.php
  *     python3 tools/goldens.py prayer-jakim
  *
- * Official minute values are written verbatim. Any cell that disagrees with
- * our 18-degree output by a minute or more is emptied; the exact allow-list
- * lines are printed to STDERR for transfer into PrayerGoldensTest.
+ * Official values from the reference points are written verbatim; a cell is
+ * empty only for an unpublished or invalid marker (never for a model
+ * disagreement). The exact allow-list lines are printed to STDERR for
+ * transfer into PrayerGoldensTest.
  */
 
 require __DIR__ . '/../vendor/autoload.php';
 
-use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
 use AlFalaq\AlFalaq\Prayer\Enums\Prayer;
-use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
-use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
-use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 
 const RETRIEVAL_DATE = '2026-12-02';
 const API_BASE = 'https://www.e-solat.gov.my/index.php?r=esolatApi/takwimsolat&period=duration&zone=';
@@ -35,38 +32,24 @@ $grid = [
     '2025-12-15' => '15-Dis-2025',
 ];
 
-/** @var array<string, array{0: float, 1: float, 2: string}> Zone => [lat, lon, town]. */
+/**
+ * Official zone reference points (westmost town per zone) from JAKIM's
+ * Penyelarasan Zon-Zon Waktu Solat Seluruh Malaysia:
+ * https://www.e-solat.gov.my/portalassets/files/Penyelarasan-Zon-Waktu-Solat.pdf
+ *
+ * @var array<string, array{0: float, 1: float, 2: string}> Zone => [lat, lon, town].
+ */
 $zones = [
-    'WLY01' => [3.1390, 101.6869, 'Kuala Lumpur'],
-    'SGR01' => [3.0733, 101.5185, 'Shah Alam'],
-    'JHR02' => [1.4927, 103.7414, 'Johor Bahru'],
-    'PNG01' => [5.4141, 100.3288, 'George Town'],
-    'PRK02' => [4.5975, 101.0901, 'Ipoh'],
-    'PHG02' => [3.8077, 103.3260, 'Kuantan'],
-    'KTN01' => [6.1254, 102.2381, 'Kota Bharu'],
-    'SWK08' => [1.5533, 110.3592, 'Kuching'],
+    'WLY01' => [3.7333, 101.3833, 'Kg. Gedangsa'],
+    'SGR01' => [3.7333, 101.3833, 'Kg. Gedangsa'],
+    'JHR02' => [1.7167, 103.5333, 'Kg. Sedenak'],
+    'PNG01' => [5.4167, 100.2000, 'Pantai Acheh'],
+    'PRK02' => [4.7667, 100.9333, 'Kuala Kangsar'],
+    'PHG02' => [3.0833, 102.7833, 'Cempaka'],
+    'KTN01' => [6.0167, 101.9833, 'Rantau Panjang'],
+    'SWK08' => [1.8167, 109.7667, 'Sematan'],
 ];
 
-/** @var array<string, Prayer> e-Solat field => marker. */
-$published = [
-    'imsak' => Prayer::IMSAK,
-    'fajr' => Prayer::FAJR,
-    'syuruk' => Prayer::SYURUK,
-    'dhuha' => Prayer::DHUHA,
-    'dhuhr' => Prayer::DHUHR,
-    'asr' => Prayer::ASR,
-    'maghrib' => Prayer::MAGHRIB,
-    'isha' => Prayer::ISHA,
-];
-
-/** @var array<string, string> Marker value => reason. */
-$unpublished = [
-    Prayer::SUNRISE->value => 'unpublished by e-Solat (syuruk is the published sunrise alias)',
-    Prayer::ISHRAQ->value => 'unpublished by e-Solat',
-];
-
-$calculator = PrayerTimesCalculator::default();
-$params = CalculationMethod::JAKIM->defaultParameters();
 $myt = new DateTimeZone('Asia/Kuala_Lumpur');
 $utc = new DateTimeZone('UTC');
 $rows = [];
@@ -110,54 +93,63 @@ foreach ($zones as $zone => [$lat, $lon, $town]) {
 
         $entry = $byDate[$apiDate];
         [$y, $m, $d] = array_map('intval', explode('-', $iso));
-        $schedule = $calculator->calculate(
-            Coordinates::fromDegrees($lat, $lon),
-            CivilDate::fromYmd($y, $m, $d),
-            $params,
-        );
         $row = ['jakim', $iso, sprintf('%.4F', $lat), sprintf('%.4F', $lon)];
 
         foreach (Prayer::cases() as $prayer) {
             $key = $prayer->value;
 
-            if (isset($unpublished[$key])) {
+            if ($key === Prayer::SUNRISE->value) {
                 $row[] = '';
                 $allowList[] = sprintf(
-                    "        'jakim|%s|%.4F|%.4F|%s' => '%s',",
+                    "        'jakim|%s|%.4F|%.4F|%s' => 'unpublished by e-Solat (syuruk is the published sunrise alias)',",
                     $iso,
                     $lat,
                     $lon,
                     $key,
-                    $unpublished[$key],
                 );
 
                 continue;
             }
 
-            $apiKey = array_search($prayer, $published, true);
+            if ($key === Prayer::ISHRAQ->value) {
+                $row[] = '';
+                $allowList[] = sprintf(
+                    "        'jakim|%s|%.4F|%.4F|%s' => 'unpublished by e-Solat',",
+                    $iso,
+                    $lat,
+                    $lon,
+                    $key,
+                );
 
-            if ($apiKey === false) {
-                throw new RuntimeException('No e-Solat mapping for ' . $key);
+                continue;
+            }
+
+            $apiKey = match ($prayer) {
+                Prayer::IMSAK => 'imsak',
+                Prayer::FAJR => 'fajr',
+                Prayer::SYURUK => 'syuruk',
+                Prayer::DHUHA => 'dhuha',
+                Prayer::DHUHR => 'dhuhr',
+                Prayer::ASR => 'asr',
+                Prayer::MAGHRIB => 'maghrib',
+                Prayer::ISHA => 'isha',
+            };
+
+            if ($apiKey === 'dhuha' && ($entry[$apiKey] ?? null) === '00:00:00') {
+                $row[] = '';
+                $allowList[] = sprintf(
+                    "        'jakim|%s|%.4F|%.4F|%s' => 'invalid dhuha 00:00:00 published by e-Solat for this zone',",
+                    $iso,
+                    $lat,
+                    $lon,
+                    $key,
+                );
+
+                continue;
             }
 
             [$hh, $mm, $ss] = array_map('intval', explode(':', (string) $entry[$apiKey]));
             $local = (new DateTimeImmutable(sprintf('%04d-%02d-%02d', $y, $m, $d), $myt))->setTime($hh, $mm, $ss);
-            $delta = (int) round(($schedule->timeFor($prayer)->getTimestamp() - $local->getTimestamp()) / 60);
-
-            if ($delta !== 0) {
-                $row[] = '';
-                $allowList[] = sprintf(
-                    "        'jakim|%s|%.4F|%.4F|%s' => 'no-fit %+d min vs e-Solat official table (zone reference point / ihtiyat; issue #59)',",
-                    $iso,
-                    $lat,
-                    $lon,
-                    $key,
-                    $delta,
-                );
-
-                continue;
-            }
-
             $row[] = $local->setTimezone($utc)->format('Y-m-d\TH:i:s+00:00');
         }
 
