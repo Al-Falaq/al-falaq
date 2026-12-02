@@ -121,6 +121,23 @@ final class CalculationMethodTest extends TestCase
         self::assertSame(2, $params->methodAdjustments->for(Prayer::ISHA));
     }
 
+    public function testJakimRowMatchesOfficialDecision(): void
+    {
+        // 116th MKI Muzakarah, 20-21 Nov 2019: Subuh at 18 degrees below the
+        // horizon, replacing the earlier 20. Mufti WP Al-Kafi #1638 (3 Mar 2020).
+        $params = CalculationMethod::JAKIM->defaultParameters();
+
+        self::assertSame(18.0, $params->fajrAngle);
+        self::assertSame(18.0, $params->ishaRule->angle());
+        self::assertSame(0, $params->maghribRule->minutesAfterSunset());
+        self::assertSame(10, $params->imsakOffsetMinutes);
+        self::assertSame(15, $params->ishraqOffsetMinutes);
+        self::assertSame(28, $params->dhuhaOffsetMinutes);
+        self::assertSame(0.0, $params->elevationM);
+        self::assertSame(1, $params->methodAdjustments->for(Prayer::DHUHR));
+        self::assertSame(0, $params->methodAdjustments->for(Prayer::MAGHRIB));
+    }
+
     public function testMuisRowMatchesPin(): void
     {
         $params = CalculationMethod::MUIS->defaultParameters();
