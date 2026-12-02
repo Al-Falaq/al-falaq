@@ -703,3 +703,15 @@ written verbatim and cells are empty only for unpublished/invalid markers.
 - Confirm `python3 -c "import csv; rows=list(csv.DictReader(open('tests/Goldens/prayer_jakim.csv'))); print(sum(all(v=='' for k,v in r.items() if k not in ('method','date','latitude','longitude','source')) for r in rows))"` prints `0`.
 - Confirm at least 300 of 384 published cells are populated (expected ~378 minus invalid dhuha).
 - `composer ci` must pass.
+
+### Amendment note: dhuha exclusion
+
+Revised Task 4A step 4 is refined by review: inside the e-Solat branch, skip
+the tolerance assertion when `$prayer === Prayer::DHUHA`, with a comment that
+JAKIM's dhuha offset is zone-specific (15–28 min) and not modelled by the
+engine (fixed +28). Add `testJakimGoldenCarriesAllEightZonesAndSixDates()`
+asserting 48 rows, 6 dates and 8 distinct zone codes, since WLY01/SGR01 share
+coordinates and could otherwise be dropped silently. Gate selection uses
+`$method === CalculationMethod::JAKIM` rather than the source string. The
+generator deduplicates STDERR allow-list keys by key because WLY01/SGR01 share
+coordinates.

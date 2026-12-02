@@ -220,3 +220,11 @@ means exact cell-for-cell parity remains impossible, so the golden is now a
    PDF coordinates; every published cell holds the verbatim e-Solat minute;
    `PrayerGoldensTest` passes with the tolerance gate; no fully-empty JAKIM
    rows. Documentation notes the official PDF as the coordinate source.
+
+### §7 clarification (2026-12-02): dhuha exclusion from the drift gate
+
+JAKIM's dhuha offset is zone-specific (15–28 min after syuruk) while the engine
+uses a fixed +28 min, so dhuha cannot be drift-gated against the engine. The
+official dhuha value is still stored verbatim in every row; only the engine
+comparison is skipped for that marker on JAKIM rows. The ±5-minute gate remains
+in force for the other seven markers (observed maximum residual: 4 minutes).
