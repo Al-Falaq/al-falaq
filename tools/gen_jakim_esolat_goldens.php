@@ -70,6 +70,20 @@ foreach ($zones as $zone => [$lat, $lon, $town]) {
         throw new RuntimeException('No e-Solat response for zone ' . $zone);
     }
 
+    // With ignore_errors the body is returned even on 4xx/5xx; the final
+    // status line (last across redirects) must still be a success code.
+    $statusCode = 0;
+
+    foreach ($http_response_header ?? [] as $header) {
+        if (preg_match('/^HTTP\/\S+\s+(\d{3})/', $header, $match) === 1) {
+            $statusCode = (int) $match[1];
+        }
+    }
+
+    if ($statusCode < 200 || $statusCode > 299) {
+        throw new RuntimeException(sprintf('e-Solat HTTP status %d for zone %s', $statusCode, $zone));
+    }
+
     try {
         $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
     } catch (JsonException $e) {
@@ -155,6 +169,11 @@ foreach ($zones as $zone => [$lat, $lon, $town]) {
             }
 
             [$hh, $mm, $ss] = array_map('intval', explode(':', $apiTime));
+
+            if ($hh > 23 || $mm > 59 || $ss > 59) {
+                throw new RuntimeException(sprintf('Out-of-range %s time "%s" for zone %s on %s', $apiKey, $apiTime, $zone, $iso));
+            }
+
             $local = (new DateTimeImmutable(sprintf('%04d-%02d-%02d', $y, $m, $d), $myt))->setTime($hh, $mm, $ss);
             $row[] = $local->setTimezone($utc)->format('Y-m-d\TH:i:s+00:00');
         }

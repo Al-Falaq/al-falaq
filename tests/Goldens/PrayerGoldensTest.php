@@ -384,16 +384,35 @@ final class PrayerGoldensTest extends TestCase
         $loaded = GoldenLoader::load(self::GOLDEN_DIR . '/prayer_jakim.csv');
         $dates = [];
         $zones = [];
+        $pairs = [];
 
         foreach ($loaded['rows'] as $row) {
-            $dates[] = $row['date'] ?? '';
+            $date = (string) ($row['date'] ?? '');
             $sourceParts = explode(' ', (string) ($row['source'] ?? ''));
-            $zones[] = $sourceParts[1] ?? '';
+            $zone = $sourceParts[1] ?? '';
+            $dates[] = $date;
+            $zones[] = $zone;
+            $pairs[] = $zone . '|' . $date;
         }
 
         self::assertCount(48, $loaded['rows']);
         self::assertCount(6, array_unique($dates));
         self::assertCount(8, array_unique($zones));
+
+        $expectedDates = ['2025-01-15', '2025-03-02', '2025-03-20', '2025-06-21', '2025-09-22', '2025-12-15'];
+        $expectedZones = ['WLY01', 'SGR01', 'JHR02', 'PNG01', 'PRK02', 'PHG02', 'KTN01', 'SWK08'];
+        $expectedPairs = [];
+
+        foreach ($expectedZones as $expectedZone) {
+            foreach ($expectedDates as $expectedDate) {
+                $expectedPairs[] = $expectedZone . '|' . $expectedDate;
+            }
+        }
+
+        sort($pairs);
+        sort($expectedPairs);
+
+        self::assertSame($expectedPairs, $pairs);
     }
 
     public function testAllGoldenRowsMatchPinMinutes(): void
