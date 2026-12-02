@@ -44,11 +44,16 @@ Applicability B1, B2 and B3 landed at a higher level: the seventh envelope key
 validity facts built at orchestration boundaries from those same private
 traces, and the contributor matrix plus published guide. Status stays
 warning-derived; no new warning code, status meaning, clock read, I/O or
-runtime dependency. `0.4.0` is prepared as the release that completes
-Release A — no tag or push yet. Still deferred: P0.3 (validation ledger), P1.1
-locale, P1.2 civil-time/DST, P1.3 official datasets, P1.6 JSON Schema, and
+runtime dependency. `v0.4.0` is tagged and completes the applicability half of
+Release A. P0.3 (independent reference validation) landed via C1–C3: the
+checked-in ledger, one independent Qibla family and ADR-backed no-source
+findings for Prayer, Moon and Hijri, plus the published validation guide; the
+Release A validation gap is closed. Still deferred: P0.4 (architecture gap
+audit), P2.6 (compatibility/deprecation policy and generated API inventory),
+P1.1 locale, P1.2 civil-time/DST, P1.3 official datasets, P1.6 JSON Schema, and
 P2.x configurable models, observation reports, magnetic model and caches.
-See `docs/applicability.md` (canonical facts) and `docs/plans/` for detail.
+See `docs/applicability.md` (canonical facts), `docs/validation.md`
+(contributor validation contract) and `docs/plans/` for detail.
 
 ## Stack & tooling
 
