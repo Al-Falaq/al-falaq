@@ -16,8 +16,8 @@ The block is present on every successful metadata result. The compact methods
 (`calculate()`, `monthly()`, `atSunset()`, `evaluate()`, `convert()` and their
 Qibla equivalent) keep returning only the numbers and are unchanged.
 
-All examples below show `library_version` as `0.4.0`, the target release.
-Development builds before the final version bump report `0.4.0-dev` instead.
+All examples below show `library_version` as `0.4.1`, the current release.
+Development builds before a final version bump report a `-dev` suffix instead.
 
 ## Reading the block
 
@@ -26,7 +26,7 @@ Development builds before the final version bump report `0.4.0-dev` instead.
   "schema_version": "1.1",
   "context": "prayer",
   "status": "complete",
-  "library_version": "0.4.0",
+  "library_version": "0.4.1",
   "warnings": [],
   "sources": [
     {"id": "solar.mean-meeus", "kind": "algorithm", "version": "meeus-2ed", "digest": null, "range": null}
@@ -90,7 +90,7 @@ This is an excerpt of the metadata object; the full envelope is described in
     "schema_version": "1.1",
     "context": "moon",
     "status": "extrapolated",
-    "library_version": "0.4.0",
+    "library_version": "0.4.1",
     "warnings": [
       {"code": "delta_t_extrapolated", "message": "The ΔT provider is outside its calibrated range 2005..2050.", "details": {"year": 2050.0027379, "calibrated_from_year": 2005, "calibrated_to_year": 2050}}
     ],

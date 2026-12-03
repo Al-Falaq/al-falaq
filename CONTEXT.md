@@ -48,7 +48,8 @@ runtime dependency. `v0.4.0` is tagged and completes the applicability half of
 Release A. P0.3 (independent reference validation) landed via C1–C3: the
 checked-in ledger, one independent Qibla family and ADR-backed no-source
 findings for Prayer, Moon and Hijri, plus the published validation guide; the
-Release A validation gap is closed. Still deferred: P0.4 (architecture gap
+Release A validation gap is closed. The JAKIM correction and the validation
+closure ship in patch release `v0.4.1`. Still deferred: P0.4 (architecture gap
 audit), P2.6 (compatibility/deprecation policy and generated API inventory),
 P1.1 locale, P1.2 civil-time/DST, P1.3 official datasets, P1.6 JSON Schema, and
 P2.x configurable models, observation reports, magnetic model and caches.

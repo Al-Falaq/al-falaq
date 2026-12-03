@@ -7,6 +7,33 @@ description: Upgrade between al-falaq versions — what changed, what breaks, an
 
 This page collects the changes that require your attention when upgrading.
 
+## 0.4.1
+
+### JAKIM Subuh now uses the official 18° angle — review stored schedules
+
+The `JAKIM` preset replaces the obsolete 20° Fajr angle with the official 18°
+decision of the 116th MKI Muzakarah (20–21 November 2019), applied nationwide
+from Ramadan 2020. Subuh moves about eight minutes later, and Imsak (defined as
+ten minutes before Subuh) moves with it. The other markers, including Isha at
+18°, are unchanged. No signature, exception, serialized key or schema version
+changed; if you cache or republish JAKIM times from an earlier release,
+regenerate them.
+
+To keep the previous convention, override the preset explicitly:
+
+```php
+use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
+
+$params = CalculationMethod::JAKIM->defaultParameters()->withFajrAngle(20.0);
+```
+
+Every preset's metadata now reports
+`CalculationMethod::SOURCE_VERSION = 'method-defaults-v2'`. JAKIM's golden is
+an official e-Solat timetable record at the authority's published zone
+reference points, drift-gated to ±5 minutes rather than checked for minute
+parity against the old Python pin. See [Citations](citations/) for the sources
+and the [changelog](changelog/) for the full release note.
+
 ## 0.4.0
 
 ### Additive applicability — no migration required

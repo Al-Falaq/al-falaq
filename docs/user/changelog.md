@@ -11,6 +11,28 @@ Versioned snapshots of the whole documentation site are kept per release — use
 
 ## [Unreleased]
 
+No changes yet.
+
+## [0.4.1] - 2026-12-04
+
+> **Behavior change — JAKIM Subuh is about eight minutes later.** The `JAKIM`
+> preset now uses the official 18° Fajr angle decided at the 116th MKI
+> Muzakarah (20–21 November 2019) and applied nationwide from Ramadan 2020,
+> replacing the obsolete 20°. Isha stays at 18°; only Fajr/Subuh (and the
+> times derived from it) move. If you publish Malaysian schedules from stored
+> results, or need to reproduce the old convention, read this note before
+> upgrading — you can keep 20° explicitly with
+> `CalculationMethod::JAKIM->defaultParameters()->withFajrAngle(20.0)`. The
+> JAKIM golden is no longer a Python parity vector: it is an official e-Solat
+> timetable record at JAKIM's published zone reference points, drift-gated to
+> ±5 minutes. All presets now report
+> `CalculationMethod::SOURCE_VERSION = 'method-defaults-v2'` in metadata.
+>
+> With thanks to [@azuriru3 (Azril Rahman)](https://github.com/Al-Falaq/al-falaq/issues/59),
+> who reported [issue #59](https://github.com/Al-Falaq/al-falaq/issues/59) with
+> the KL date evidence and 13-zone averages, identified the official zone
+> reference points, and reviewed the merged golden.
+
 ### Added
 
 - Independent reference-validation foundation (C1): a checked-in validation
@@ -28,7 +50,7 @@ Versioned snapshots of the whole documentation site are kept per release — use
 
 ### Changed
 
-- JAKIM now uses the official 18° Subuh angle adopted at the 116th MKI Muzakarah (20–21 November 2019) instead of the obsolete 20°. Its golden is generated from JAKIM's public e-Solat timetable at the official zone reference points and is drift-gated rather than pin-parity. The preset contract version is now `method-defaults-v2`.
+- JAKIM now uses the official 18° Subuh angle adopted at the 116th MKI Muzakarah (20–21 November 2019) instead of the obsolete 20°, moving Subuh about eight minutes later ([Mufti WP, Al-Kafi #1638](https://muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/4271-al-kafi-1638-pasca-perubahan-waktu-subuh-adakah-waktu-syuruk-dan-imsak-berubah)). Its golden is generated from JAKIM's public e-Solat timetable at the official zone reference points and is drift-gated to ±5 minutes rather than pin-parity. The preset contract version is now `method-defaults-v2`.
 
 ## [0.4.0] - 2026-11-30
 

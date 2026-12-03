@@ -18,7 +18,7 @@ final readonly class LibraryVersion
     /**
      * Checked-in runtime version for this release.
      */
-    public const CURRENT = '0.4.0';
+    public const CURRENT = '0.4.1';
 
     /**
      * Bind a validated version string.

@@ -21,7 +21,9 @@ vocabulary plus opt-in provenance for prayer/timetable
 (`convertWithMetadata()`). **Applicability B1, B2, and B3 landed** — the shared
 `applicability` envelope key and vocabulary, per-context validity facts built
 from the same private traces, and the contributor matrix plus published user
-guide; `v0.4.0` is tagged. Frozen constraints for this work: schema `1.1`
+guide; `v0.4.0` is tagged. Patch release `v0.4.1` ships the JAKIM 18°
+correction and the C1–C3 validation closure. Frozen constraints for this work:
+schema `1.1`
 (additive — consumers must ignore unknown keys), no new warning codes or status
 meanings, no clock read or I/O inside the domain, and a `php`-only runtime
 `require`. P0.3 landed via C1–C3 (validation ledger, one independent Qibla
