@@ -64,8 +64,8 @@ calendar keys already cited here; no new sources are introduced by that block.
   2010-09-12, DOI `10.5281/zenodo.32156`, SPDX `CC0-1.0`, accessed 2026-12-01).**
   The independently authored Qibla comparison set behind our published
   validation guide. A reviewed subset is checked in with a verified SHA-256
-  digest; Prayer, Moon and Hijri have [ADR-backed no-source findings](https://github.com/Al-Falaq/al-falaq/blob/main/docs/artifacts/2026-12-01-reference-evidence-adr.md)
-  rather than fabricated vectors. See [Independent Validation](validation/).
+  digest; Prayer, Moon and Hijri have documented no-source findings rather than
+  fabricated vectors. See [Independent Validation](validation/).
 
 ## Lineage
 
