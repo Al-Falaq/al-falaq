@@ -25,7 +25,7 @@ freeze + milestone amendments, Qibla (spherical + WGS84/Karney), Sunnah markers
 (tabular, Umm al-Qura, per-country MABIMS + Gregorian bridge), parity goldens
 (`tests/Goldens/`, 25 CSVs), arch groups (shape/docs/layering rules), coverage-ratchet gate
 (floor 85 → 95 at M5), CI matrix. No throwing stubs remain in `src/`. Outcome:
-M5 hardening complete (95% coverage, MSI≥85% scoped gate, examples refreshed); release-ready PR, no tag. Post-M5 architecture rounds deepened the seams (day-engine port, rule validation, single-owners) — see CHANGELOG Unreleased.
+M5 hardening complete (95% coverage, MSI≥85% scoped gate, examples refreshed); the release-ready PR from that milestone is now tagged as `v0.4.0`. Post-M5 architecture rounds deepened the seams (day-engine port, rule validation, single-owners) — see CHANGELOG Unreleased.
 
 Provenance A1, A2, and A3 (P0.1 slices) landed: the shared `SharedKernel`
 metadata vocabulary (`CalculationMetadata`, `CalculationSource`,
