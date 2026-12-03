@@ -61,9 +61,7 @@ new ledger revision and ADR. Widening a tolerance needs the same treatment.
 
 ## Read more
 
-- [Contributor validation contract](https://github.com/Al-Falaq/al-falaq/blob/main/docs/validation.md)
-- [Checked-in validation ledger](https://github.com/Al-Falaq/al-falaq/blob/main/tests/Goldens/validation-ledger.json)
-- [C2 reference evidence ADR](https://github.com/Al-Falaq/al-falaq/blob/main/docs/artifacts/2026-12-01-reference-evidence-adr.md)
-- [C1 validation gaps ADR](https://github.com/Al-Falaq/al-falaq/blob/main/docs/artifacts/2026-12-01-validation-gaps-adr.md)
-- [Independent validation design spec](https://github.com/Al-Falaq/al-falaq/blob/main/docs/design/2026-12-01-independent-reference-validation.md)
+- [GeographicLib test set (Zenodo)](https://zenodo.org/records/32156) — the published Qibla comparison data.
+- [Karney, *Algorithms for geodesics* (2013)](https://doi.org/10.1007/s00190-012-0578-z) — the algorithm behind the comparison.
 - [Citations](citations/)
+- [Calculation Metadata](calculation-metadata/)
