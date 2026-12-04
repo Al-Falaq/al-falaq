@@ -9,6 +9,10 @@ No PHP API, numeric output, warning code, status meaning or schema version
 changes. This plan covers **P2.6 only**; no P1 or P2.1–P2.5 implementation is
 authorized here.
 
+**Status:** execution plan for branch `impl/p2-6-compatibility-inventory`. The
+P1 and P2 design specs are frozen by PR #66, merged to `main` at `6243b77` on
+2026-12-04. No P2.6 implementation code has been written on this branch yet.
+
 **Architecture:** one generator owns the inventory; it discovers public classes
 by scanning the `AlFalaq\AlFalaq\*` namespaces and seeds `reserved_identifiers`
 from the amended P1 §11 and P2 §10 registers. The readable API reference page
@@ -22,11 +26,10 @@ a published policy page declares forward classifications for all reserved ids.
 - `docs/design/2026-12-04-p1-global-support-and-interoperability.md` §11
   (the P1 register that must be seeded verbatim).
 
-**Baseline (verified 2026-12-04, branch `design/p1-p2-design-specs`,
-`7c534be`):**
-`composer test-unit` 1084 tests / 52666 assertions; `composer arch` 41 tests /
-559 assertions at that commit (the docs-map row added with this plan adds one
-assertion); `CalculationMetadata::SCHEMA_VERSION = '1.1'`;
+**Baseline (verified 2026-12-04 on merged `main` at `6243b77`, the base of
+`impl/p2-6-compatibility-inventory`):**
+`composer test-unit` 1084 tests / 52667 assertions; `composer arch` 41 tests /
+560 assertions; `CalculationMetadata::SCHEMA_VERSION = '1.1'`;
 `LibraryVersion::CURRENT = '0.4.1'`; `ArchApiReferenceTest` floors are 80 (do
 not raise them); `composer.json` `ci` runs lint/cs/stan/changelog:check/test
 and `.github/workflows/test.yml` runs those commands individually in the PHP
@@ -308,9 +311,10 @@ docs map and changelog together. The reserved rows seeded from P1 §11 and P2
 
 ## Acceptance criteria
 
-1. The committed inventory seeds every P1 §11 and P2 §10 row with
-   `status: reserved` and the correct `scope`; external namespaces never fail a
-   core gate.
+1. The committed inventory seeds every P1 §11 and P2 §10 row with the status
+   its register assigns — `uqu`, `alfalaq.metadata` and the 19 legacy aliases
+   `shipped` from day one, all others `reserved` — with the correct `kind`,
+   `scope` and classification fields; external namespaces never fail a core gate.
 2. `composer api-inventory:check` is wired into both `composer ci` and the CI
    quality job, and detects a stale artefact with a non-zero exit.
 3. The API reference page remains readable and hand-authored; the generator is
