@@ -49,8 +49,10 @@ decisions. They are not open for revision in P1.
    `WarningCode` cases and five ranked `CalculationStatus` meanings. A P1
    condition is surfaced with an existing code, an applicability fact
    (`ApplicabilityState`, `ModelApplicability.detail`, `DecisionKind`), a typed
-   exception, or a reserved additive schema key — never a new warning or a
-   redefined status. Amending this needs a new ADR and a schema-major review.
+   exception, or an additive schema key — never a new warning or a redefined
+   status. An additive key is a **minor** bump of that schema (§9); removing,
+   renaming, changing a unit or changing a meaning is **major** and needs an ADR.
+   Only a change to a warning code or status meaning needs a new ADR outright.
 5. **Package boundary (report decision 2).** Core keeps astronomy, policy
    execution, immutable value objects and dependency-free contracts. ICU/CLDR
    formatting, downloaded or frequently updated authority tables, ICS/CSV
@@ -107,10 +109,15 @@ No formatter contract, locale value object or numbering-system control exists.
 | `FallbackLabelFormatter`, `IntlLabelFormatter` | `AlFalaq\Locale` | Optional package implementations |
 | `NumberingSystem` | `AlFalaq\Locale\ValueObjects` | Package-owned enum: `latn`, `arab`, `arabext` |
 
-`LocaleId` is a pure BCP 47 value: `^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$`,
-with `language()`, `script()`, `region()`, `parent()` and `__toString()`. It
-does not consult CLDR and accepts any well-formed tag; unknown tags fall back
-deterministically. It is not inferred from coordinates or the clock.
+`LocaleId` parses a deliberately restricted BCP 47 subset: language (2–3
+letters), optional script and optional region; variants, extensions and
+private-use subtags are out of scope by design. Its `parent()` is the strict
+BCP-47 parent chain (subtag truncation only). The formatter's fallback order
+(`ar-EG` → `ar` → `en`) is a **separate, deliberately non-BCP-47 policy** owned
+by the formatter, not by `LocaleId::parent()`, and is documented in the
+formatter contract. `LocaleId` does not consult CLDR, accepts any well-formed
+tag in the supported subset, and is never inferred from coordinates or the
+clock.
 
 `FormatsLabels` is deliberately key-based so `SharedKernel` never imports
 `Prayer` or `Hijri`:
@@ -137,8 +144,10 @@ Fallback rules:
   (RTL). Default numbering is `latn` for `en`, `arab` for `ar`, `arabext` for
   `fa`, and is explicitly overridable.
 - `ar-EG` → `ar` → `en`; `fa-IR` → `fa` → `en`; `ms-MY` → `en` with machine keys
-  unchanged for any label not supplied by a community pack. This limitation is
-  documented, not hidden.
+  unchanged for any label not supplied by a community pack. Urdu, Malay,
+  Indonesian, Turkish, Bengali and other high-demand scripts are
+  **community-pack-only**: the deterministic core pack deliberately covers
+  `en`/`ar`/`fa`. This limitation is documented, not hidden.
 - Missing `intl` never fails: the deterministic formatter works without it.
 
 Wire rule: formatted strings are presentation output only. Outcome schemas keep
@@ -165,7 +174,11 @@ using the Maghrib probe. DST gaps/folds and rollover policy are implicit.
 `LocalDateContext` carries `DateTimeZone $zone`, `CivilDate $localDate` and
 `DayRollover $rollover`. It accepts an IANA name or a `DateTimeZone` at the edge
 and wraps an invalid name in `ValidationException`. It never infers a zone from
-coordinates and never reads the clock. `DayRollover::MIDNIGHT` is the default and
+coordinates and never reads the clock. It deliberately carries **no**
+coordinates and no `CalculationParameters`: those are astronomy inputs, not
+civil-time facts. A caller requesting `SUNSET`/`FAJR` rollover supplies them
+explicitly to the orchestration entry point (§8); no layer derives them from a
+zone. `DayRollover::MIDNIGHT` is the default and
 preserves today's civil-date behavior; `SUNSET` is the existing Maghrib-probe
 frame; `FAJR` is opt-in and requires explicit today/tomorrow schedules at the
 orchestration boundary. No default changes.
@@ -231,6 +244,16 @@ canonical data, and non-empty version/revision. Invalid data throws
 `readonly` arrays only, with no autoload side effects or executable code from
 the data author.
 
+**Trust boundary.** The digest check proves only that the array matches the
+digest supplied *by the same data package*. It is an integrity/consistency
+check, **not authenticity**: a package author can supply a matching pair.
+Source authenticity, signing, release verification and rollback identity belong
+to the P3 supply-chain workstream (report item 24), not to the core adapter.
+
+The trailing `.v<int>` of `dataset_id` and the manifest's `revision` are **one
+fact**: `revision` is derived from `dataset_id` (or the constructor asserts
+equality). Two independently mutable revision values are forbidden.
+
 An official Saudi dataset must be a *separate* named dataset with its own id,
 manifest, source, license, range and digest, selected explicitly by the caller.
 There is no silent fallback from `uqu` to an official table. Forward and reverse
@@ -294,13 +317,27 @@ value objects.
 
 | Method | Return | Underlying service |
 |---|---|---|
-| `prayerTimes(Coordinates, CivilDate, CalculationParameters\|CalculationProfile)` | `PrayerSchedule` | `PrayerTimesCalculator` |
+| `prayerTimes(Coordinates, CivilDate, CalculationParameters\|CalculationProfile, ?LocalDateContext = null)` | `PrayerSchedule` | `PrayerTimesCalculator` |
 | `monthlyPrayerTimes(Coordinates, int, int, ...)` | `list<PrayerSchedule>` | `TimetableService` |
 | `nextPrayer(PrayerSchedule, PrayerSchedule, DateTimeImmutable)` | `NextPrayer` | `NextPrayerResolver` |
 | `qibla(Coordinates)` | `QiblaResult` | `QiblaCalculator` |
 | `crescentVisibility(Coordinates, CivilDate, ?float)` | verdict map | `CrescentCalculator::evaluate()` |
-| `hijriDate(DateTimeImmutable, string\|HijriCalendar, ?LocalDateContext, ?OffsetStore)` | `HijriDate` | `GregorianToHijriConverter` |
+| `hijriDate(DateTimeImmutable, string\|HijriCalendar, ?Coordinates, ?CalculationParameters, ?LocalDateContext, ?OffsetStore)` | `HijriDate` | `GregorianToHijriConverter` |
 | `convertHijri(HijriDate, string\|HijriCalendar)` | `CivilDate` | `GregorianToHijriConverter` / calendar |
+
+`SUNSET` or `FAJR` rollover requires explicit `?Coordinates` and
+`?CalculationParameters`: the shipped `convertWithMetadata()` and
+`HijriCalculationMetadata` reject a sunset frame without both. The facade
+mirrors those arguments and throws `ValidationException` when a non-midnight
+rollover is requested without them; it never derives coordinates from a zone.
+`LocalDateContext` stays zone/date/rollover only (§5).
+
+The optional `?LocalDateContext` on `prayerTimes()` is a **display** input. The
+requested zone and local date are recorded in the P1.6 schema envelope's
+`display` block (§9), never in the frozen `PrayerCalculationMetadata::toArray()`;
+`forZone()` still changes representation only and no astronomy is recomputed.
+This closes the report's "requested time zone" audit field without changing a
+shipped shape.
 
 String calendar keys resolve through `CalendarRegistry`; an unknown key throws.
 Opt-in provenance siblings are `prayerTimesWithMetadata()`,
@@ -327,23 +364,37 @@ contract test.
 
 | Type | Namespace | Status |
 |---|---|---|
-| `SchemaId` | `SharedKernel\ValueObjects` | New value object: `alfalaq.<domain>.<payload>` + version |
+| `SchemaId` | `SharedKernel\ValueObjects` | New value object: `alfalaq.<domain>(.<payload>)?` — one or two lowercase suffix segments — plus a version; `alfalaq.metadata` is the one-segment form |
 | `SerializesToSchema` | `SharedKernel\Contracts` | New driven capability: `schemaId()`, `toArray()` |
 | `SchemaSerializer` | `SharedKernel\Services` | New `final` service with `default()` |
 
 `toArray()` remains the canonical *payload* serializer. `SchemaSerializer`
-adds a versioned wrapper and nothing else:
+adds a wrapper and nothing else:
 
 ```json
 {
+  "envelope": "alfalaq.schema-envelope",
+  "envelope_version": "1.0",
   "schema": "alfalaq.prayer.outcome",
   "schema_version": "1.0",
+  "display": { "zone": "America/New_York", "local_date": "2026-12-04" },
   "data": { "result": {}, "metadata": {} }
 }
 ```
 
-Existing `toArray()` shapes are unchanged, so no current consumer breaks. The
-wrapper is opt-in; a second serializer must never redefine payload keys.
+**Three independent version namespaces — never conflate them:**
+
+- `envelope_version` (`1.0`) versions the wrapper format only.
+- `schema_version` versions the *payload* schema id (`alfalaq.prayer.outcome`,
+  etc.); each payload starts at `1.0`.
+- The nested `metadata.schema_version` is the shipped common provenance
+  envelope, `CalculationMetadata::SCHEMA_VERSION = '1.1'`, and does not move.
+
+`display` is an optional wrapper-level block, present only when a
+`LocalDateContext` was supplied (§8); it is not a payload key, so it never
+changes a shipped `toArray()` shape. Existing `toArray()` shapes are unchanged,
+so no current consumer breaks. The wrapper is opt-in; a second serializer must
+never redefine payload keys.
 
 Reserved schema ids and first versions (independent of package version):
 
@@ -366,8 +417,11 @@ Reserved schema ids and first versions (independent of package version):
 Rules: ISO 8601 UTC strings; local values only when a `LocalDateContext` was
 supplied; numeric keys carry units; enums serialize to string values; nullable
 facts are present with `null`; no `DateTimeImmutable`, PHP enum object, internal
-class name or exception message on the wire. JSON Schema documents go under
-`docs/schemas/` with a `docs/README.md` map row. Valid/invalid fixtures,
+class name or exception message on the wire. `envelope_version`,
+`schema_version` and `metadata.schema_version` mean the three different things
+defined above; an additive *payload* key bumps that payload schema minor, and a
+removal, rename, unit or meaning change bumps it major with an ADR. JSON Schema
+documents go under `docs/schemas/` with a `docs/README.md` map row. Valid/invalid fixtures,
 round-trip tests where lossless, and a contract test that executes the examples
 in `docs/integrations.md` are mandatory. An additive change is a minor schema
 bump (consumers ignore unknown keys); removing, renaming, changing a unit or
@@ -415,7 +469,9 @@ the policy must classify it.
 | Legacy aliases | `prayer.profile.legacy.<enum value>` (19) | shipped-equivalent | §7 | Must remain byte-for-byte compatible with enum defaults |
 | Facade `AlFalaq\AlFalaq\AlFalaq` | root class + methods in §8 | package minor | §8 | Additive minor; removal is major |
 | Schema ids | table in §9 plus `1.0`/`1.1` versions | as listed | §9 | Independent of Composer version; additive minor, breaking major |
-| Schema wrapper keys | `schema`, `schema_version`, `data` | `1.0` | §9 | Additive wrapper; existing `toArray()` contracts unchanged |
+| Schema wrapper keys | `envelope`, `envelope_version`, `schema`, `schema_version`, `data` | `1.0` | §9 | Additive wrapper; existing `toArray()` contracts unchanged |
+| `display` wrapper block | optional `zone`, `local_date`, `rollover` in `alfalaq.schema-envelope` | `1.0` | §8–§9 | Wrapper-level only; never a payload key or a metadata shape change |
+| Facade rollover inputs | `?Coordinates`, `?CalculationParameters` on `hijriDate()`; `?LocalDateContext` on `prayerTimes()` | package minor | §8 | Additive facade arguments; sunset frame without them throws |
 | Warning codes / statuses | eight codes, five meanings | frozen in Release A | P0 | No new codes or meanings; an ADR is required to amend |
 | Manifest additive keys | `dataset_id`, `effective_date`, `revision` | schema `1.1`-additive | §6 | Reserved; unknown-key tolerance is mandatory |
 
@@ -472,6 +528,9 @@ Full `composer ci` (coverage 95% ratchet) before merge. Additional per slice:
    facade silently choosing an authority or zone.
 6. `composer ci` is green with all floors intact; docs map, API reference,
    changelog and generated page are synchronized.
+7. A sunset/fajr rollover through the facade carries explicit coordinates and
+   parameters; the requested display zone is recorded only at wrapper level;
+   no shipped `toArray()` shape, warning code or status meaning changes.
 
 ## 16. Out of scope
 

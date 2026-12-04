@@ -40,8 +40,9 @@ All P1 constraints (`docs/design/2026-12-04-p1-global-support-and-interoperabili
 2. UTC-first math; `CivilDate` 1900–2100 unchanged; `forZone()` representation-only.
 3. No legacy signature, result, exception, golden row, warning code, status
    meaning, schema `1.1`, ledger `1.0`, or method-enum change.
-4. No new warning codes or status meanings without an ADR and schema-major
-   review; typed exceptions remain for invalid requests and no-result cases.
+4. No new warning codes or status meanings without an ADR; additive schema keys
+   are a minor bump, and a removal, rename, unit or meaning change is major with
+   an ADR. Typed exceptions remain for invalid requests and no-result cases.
 5. `Astro/` stays `@internal`; the `SolarDayEngine`/`MeanSolarCalculator` seam is
    unchanged. New internal adapters may need a P0.4 allow-list entry in the same
    commit that introduces them, with a reason.
@@ -51,6 +52,10 @@ All P1 constraints (`docs/design/2026-12-04-p1-global-support-and-interoperabili
    golden explanation and a changelog entry — even when the PHP API is compatible.
 8. Compatibility identities (schema, profile, dataset, model revision) are
    independent of the Composer version and immutable once published.
+9. There are three distinct version namespaces (P1 §9): wrapper
+   `envelope_version = 1.0`, per-payload `schema_version` (start `1.0`; additive
+   key = minor bump, removal/rename/unit/meaning = major with ADR), and the
+   shipped common provenance envelope `1.1`, which does not move.
 
 ## 3. P1 identifiers consumed by P2
 
@@ -116,6 +121,15 @@ The ΔT seam evolves from an internal helper into a documented provider:
 - Update policy: named revision, source manifest with SHA-256 digest, stated
   historical/future intervals, no network access by default, and deprecation of
   old revisions per P2.6.
+
+**Naming and layering.** `Moon\Contracts\DeltaTProvider` is a new short-named
+driven port; the internal `Astro\Services\DeltaTProvider` keeps its class name
+and is aliased at the call site (`use ... as EspenakDeltaT`) so the two short
+names never share one import block (the AGENTS.md PHP fatal gotcha).
+`Moon\ValueObjects\DeltaTValue` carries only scalar id/version/range/seconds and
+applicability facts and never imports `Astro`. Any new public-signature seam
+that exposes an engine type needs a P0.4 allow-list entry with a reason in the
+same commit.
 
 Every option needs boundary tests, independent/reference vectors where the P0.3
 ledger has an accepted family, and a documented list of which outputs it can
@@ -184,9 +198,10 @@ new opt-in path; it records the model id, epoch, validity range and uncertainty
 and is always identified as a magnetic heading, never as "the Qibla bearing".
 
 `QiblaDiagnostics` reports convergence/near-antipodal diagnostics, documented
-bearing precision and rounding. It is an additive key in `QiblaCalculationMetadata`
-under schema `1.1` (consumers ignore unknown keys), not a redefinition of the
-result shape. Missing or out-of-range model data and an invalid epoch are typed
+bearing precision and rounding. It is an additive key in
+`alfalaq.qibla.outcome`, so that payload schema bumps `1.0` → `1.1` (minor;
+consumers ignore unknown keys). The common provenance envelope stays `1.1`, and
+the result shape `direction_degrees`/`distance_km` is not redefined. Missing or out-of-range model data and an invalid epoch are typed
 exceptions — `unavailable` remains a documentation state only and never appears
 in a successful outcome. Tests cover sign convention, epoch, missing/out-of-range
 data, pole/near-antipodal cases, rounding and the existing Makkah-self clamp.
@@ -234,9 +249,12 @@ schema ids from P1 §9. Cache *key* formatting is an internal detail; the key
 
 `BatchTimetableService` delegates to `TimetableService::monthlyWithMetadata()`;
 it adds no astronomy. It defines ordering (location, then date), bounded memory,
-and partial failure as a per-row outcome/status rather than a whole-batch
-exception (invalid global parameters still throw). Single-day/monthly services
-stay the source of truth. Tests cover hit equivalence, collision resistance for
+and partial failure as a per-row outcome rather than a whole-batch exception.
+A batch row reuses the **frozen** `CalculationStatus` and `ApplicabilityState`
+vocabulary — there is no new batch status type and no new meaning. Invalid
+global parameters throw; a per-day no-result case becomes a per-row outcome with
+its existing warning/status. Single-day/monthly services stay the source of
+truth. Tests cover hit equivalence, collision resistance for
 materially different parameters, immutability/mutation assumptions and
 concurrent-read assumptions. Benchmark cold and warm single-day, month, year,
 multi-location, Moon, Qibla and Hijri paths before and after; keep the loose CI
@@ -265,6 +283,14 @@ The inventory has three sections:
    reserved`, `owner_spec`, `first_version` and a note. When a workstream ships,
    the same commit flips the row to `shipped` and adds its class/schema entries.
 
+**Report item 19 is already half-delivered in the tree.** `CalculationParameters`
+ships one validated copy mechanism: a `private copyWith()` with 14 named
+parameters that all `with*()` methods delegate to, backed by `HasWithersGuard`
+and `ValidatesFinite`. No wither refactor is authorized in P2.6 — it would be
+churn on already-shipped code. The remaining half of item 19 is the generated
+inventory specified here. The inventory's `first_version` field is sourced from
+`CHANGELOG.md` and git tags, never inferred from `LibraryVersion`.
+
 ### 9.2 Compatibility policy decision
 
 - SemVer for the Composer package. Public API = documented classes, method
@@ -292,8 +318,9 @@ These are the concrete ways P2.6 honors the P1 spec while P1 is unimplemented:
    section is populated from P1 §11 and P2 §10 before any of those classes
    exist. It is a design-time fact, not a reflection result.
 2. **Namespace-driven generator.** The generator discovers public classes by
-   scanning `src/` namespaces, never a hard-coded class list. No coverage floor
-   or expected count encodes P1/P2 class counts; missing reserved namespaces are
+   scanning `src/` namespaces, never a hard-coded class list. The existing
+   `ArchApiReferenceTest` floors of 80 are **not raised**, and no new floor or
+   expected count encodes P1/P2 class counts; missing reserved namespaces are
    skipped, while a *present but undocumented* class always fails.
 3. **Two-way plus reserved check.** `ArchApiReferenceTest` keeps the existing
    documented↔discovered bidirectional check and gains a third rule: a reserved
@@ -317,13 +344,22 @@ These are the concrete ways P2.6 honors the P1 spec while P1 is unimplemented:
    validated in CI, and `docs/user/api-reference.md` is checked against it for
    completeness. A schema change requires a compatibility classification and a
    changelog entry in the same commit.
+8. **Optional packages are documentation-only in the core inventory.** The
+   generator scans only `AlFalaq\AlFalaq\*`; reserved external namespaces
+   (`AlFalaq\Locale\*`, `AlFalaq\Data\Hijri\*`, `AlFalaq\Export\*`,
+   `AlFalaq\Cli\*`, `AlFalaq\Bridge\*`, `AlFalaq\Magnetic\*`) are seeded as
+   `status: reserved, scope: external` so a missing optional package is never a
+   core gate failure. They become enforced only in their own package tests.
 
 ### 9.4 Verification for this slice
 
 `composer api-inventory:check`, `composer arch`, `composer changelog:check`,
-`composer ci`, `composer validate --strict`. No numeric golden, warning code,
-status meaning, schema version or `src/` behavior change is permitted in P2.6.
-No tag or GitHub Release is created by this slice.
+`composer ci`, `composer validate --strict`. The `api-inventory:check` script is
+added to `composer.json` **and** wired into the PHP 8.4 quality job in
+`.github/workflows/test.yml` (next to `changelog:check`); `composer ci` alone is
+not enough because CI runs the individual commands. No numeric golden, warning
+code, status meaning, schema version or `src/` behavior change is permitted in
+P2.6. No tag or GitHub Release is created by this slice.
 
 ## 10. P2 reserved identifier register
 
@@ -337,7 +373,7 @@ Seeded into the P2.6 inventory alongside P1 §11.
 | ΔT provider port and value | `Moon\Contracts\DeltaTProvider`, `Moon\ValueObjects\DeltaTValue` | package minor | §4 | Additive; direct override preserved |
 | ΔT revision | `moon.delta-t.<model>.v<int>` | `v1` | §4 | Immutable; digest and range in manifest |
 | Moon payload schemas | `alfalaq.moon.sky_position`, `alfalaq.moon.conjunction`, `alfalaq.moon.moonset_diagnostics`, `alfalaq.moon.series`, `alfalaq.observation_report` | `1.0` | §5 | Independent of package version; additive minor |
-| `QiblaDiagnostics` metadata key | `diagnostics` in `alfalaq.qibla.outcome` | `1.0`-additive | §6 | Unknown-key tolerance mandatory |
+| `QiblaDiagnostics` metadata key | `diagnostics` in `alfalaq.qibla.outcome` | `1.1` (minor from `1.0`) | §6 | Additive payload key; common envelope stays `1.1` |
 | `alfalaq.magnetic_heading` | schema id | `1.0` | §6 | New payload, never replaces `direction` |
 | `AlFalaq\Magnetic\<Model>` namespace | reserved packages | package `0.1.0` | §6 | Reserved; no core SemVer impact |
 | Profile revisions | `prayer.profile.<namespace>.<name>.v<int>` | `v1` | §7 | Immutable; defined by P1 §7, used here |
@@ -398,6 +434,9 @@ Per shipped slice: narrow commands first
    not a generated claim.
 6. `composer ci` is green with all floors intact; inventory, API reference,
    docs map, provenance/applicability pages, changelog and generated page agree.
+7. The three version namespaces are documented and unmixed; the shipped
+   `CalculationParameters::copyWith()` mechanism is recorded in the inventory
+   and no wither refactor is authorized.
 
 ## 14. Out of scope
 
