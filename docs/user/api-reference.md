@@ -139,9 +139,10 @@ Conventions: public services are `final` with explicit constructor injection and
 | --- | --- |
 | `Astro\Contracts\SolarDayEngine` | `solarTime(Coordinates, CivilDate, mixed $elevationM): SolarTime`; `hourAngleFloat(Coordinates, CivilDate, mixed, float $angleDeg, bool $afterTransit): ?float`; `hourAngle(Coordinates, CivilDate, mixed, float, bool): ?DateTimeImmutable`; `afternoon(Coordinates, CivilDate, mixed, mixed $shadowLength): ?DateTimeImmutable`; `isSolarDefined(Coordinates, CivilDate, mixed): bool` |
 | `Astro\ValueObjects\SolarTime` | `transit`, `sunrise`, `sunset` — all UTC `DateTimeImmutable` (the constructor rejects other zones) |
+| `Astro\Services\MeanSolarCalculator` | Default `SolarDayEngine` adapter: `solarTime`, `hourAngleFloat`, `hourAngle`, `afternoon`, `isSolarDefined`; `SOURCE_ID` / `SOURCE_VERSION` constants |
 
-Implement the port for a test double, or construct `MeanSolarCalculator` (the default adapter) for explicit prayer wiring per `docs/integrations.md`.
+Implement the port for a test double, or construct `Astro\Services\MeanSolarCalculator` (the default adapter) for explicit prayer wiring per `docs/integrations.md`.
 
 ## What not to touch
 
-The rest of `Astro/` (`MeanSolarCalculator`, `CrescentEphemeris`, `GeodesyEngine`, `KarneyInverse`, `DeltaTProvider`) is `@internal` — covered by semantic versioning only insofar as the public services behave identically.
+The rest of `Astro/` (`CrescentEphemeris`, `GeodesyEngine`, `KarneyInverse`, `DeltaTProvider`) is `@internal` — covered by semantic versioning only insofar as the public services behave identically.
