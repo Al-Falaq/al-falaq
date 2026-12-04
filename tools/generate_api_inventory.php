@@ -26,6 +26,16 @@ final class ApiInventoryGenerator
     private const DEFAULT_OUTPUT = 'docs/artifacts/public-api-inventory.json';
 
     /**
+     * Astro types that form the stable wiring seam, exempt from the @internal exclusion.
+     *
+     * @var list<string>
+     */
+    private const ASTRO_PUBLIC = [
+        'Astro/Contracts/SolarDayEngine',
+        'Astro/Services/MeanSolarCalculator',
+    ];
+
+    /**
      * Entry point.
      *
      * @param list<string> $argv Process arguments.
@@ -71,10 +81,19 @@ final class ApiInventoryGenerator
             return 0;
         }
 
-        $tmp = $path . '.tmp';
+        $tmp = tempnam(dirname($path), '.api-inventory-');
+
+        if ($tmp === false) {
+            fwrite(STDERR, sprintf("Could not create a temporary file for the public API inventory: %s\n", $output));
+
+            return 1;
+        }
 
         if (file_put_contents($tmp, $json) !== strlen($json) || ! rename($tmp, $path)) {
-            @unlink($tmp);
+            if (is_file($tmp)) {
+                unlink($tmp);
+            }
+
             fwrite(STDERR, sprintf("Could not write public API inventory: %s\n", $output));
 
             return 1;
@@ -124,7 +143,8 @@ final class ApiInventoryGenerator
             $pathname = str_replace('\\', '/', $file->getPathname());
             $relative = substr($pathname, strlen(str_replace('\\', '/', $root) . '/src/'), -4);
 
-            if (str_starts_with($relative, 'Astro/') || str_starts_with($relative, 'Hijri/Data/')) {
+            if (str_starts_with($relative, 'Hijri/Data/')
+                || (str_starts_with($relative, 'Astro/') && ! in_array($relative, self::ASTRO_PUBLIC, true))) {
                 continue;
             }
 

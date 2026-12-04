@@ -16,17 +16,27 @@ use PHPUnit\Framework\TestCase;
  * added and the page is not updated, the page silently stops being a map.
  * This test makes the omission fail the build.
  *
- * Internal namespaces are exempt: Astro/ is the @internal engine and
- * Hijri/Data/ holds generated tables, neither of which is public API.
- * The one stable Astro export — the `SolarDayEngine` port callers implement
- * for wiring — is documented by hand on the reference page; it is not
- * gate-enforced because the scan excludes Astro/ wholesale.
+ * Internal namespaces are exempt: the rest of Astro/ is the @internal engine
+ * and Hijri/Data/ holds generated tables, neither of which is public API.
+ * The two stable Astro wiring types — the `SolarDayEngine` port and its
+ * `MeanSolarCalculator` adapter — are scanned and gate-enforced like any
+ * other public class; all other Astro types stay excluded.
  */
 #[Group('arch')]
 final class ArchApiReferenceTest extends TestCase
 {
     private const PREFIX = 'AlFalaq\\AlFalaq\\';
     private const INVENTORY_PATH = 'docs/artifacts/public-api-inventory.json';
+
+    /**
+     * Astro types that form the stable wiring seam, exempt from the @internal exclusion.
+     *
+     * @var list<string>
+     */
+    private const ASTRO_PUBLIC = [
+        'Astro/Contracts/SolarDayEngine',
+        'Astro/Services/MeanSolarCalculator',
+    ];
 
     /**
      * Reserved identifiers carry the status their frozen register assigns.
@@ -103,6 +113,24 @@ final class ArchApiReferenceTest extends TestCase
     }
 
     /**
+     * Probe: a short-name reservation flips only when discovered and documented.
+     */
+    public function testReservedRuleResolvesShortClassReservations(): void
+    {
+        $fqcn = self::PREFIX . 'Probe\\ShortName';
+        $row = self::reservedRow('ShortName', 'class', 'shipped', 'core');
+
+        // Undiscovered: the short id cannot resolve, so a shipped claim fails.
+        self::assertRuleFails([$row], [], []);
+
+        // Discovered but undocumented: the status is right, the reference is not.
+        self::assertRuleFails([$row], [$fqcn], []);
+
+        // Discovered and documented: the mandated flip is accepted.
+        self::assertReservedStatuses([$row], [$fqcn], ['Probe\\ShortName' => true]);
+    }
+
+    /**
      * Every public class-like appears in the API reference.
      */
     public function testEveryPublicClassIsDocumented(): void
@@ -115,7 +143,7 @@ final class ArchApiReferenceTest extends TestCase
 
         // Non-vacuity: a broken scan (wrong root, failed autoload, a skip that
         // swallows a whole context) would make every assertion below pass
-        // trivially. The floor is well under today's 111 public class-likes and
+        // trivially. The floor is well under today's 113 public class-likes and
         // above any single-context loss, so it only fires on real breakage.
         self::assertGreaterThanOrEqual(
             80,
@@ -241,7 +269,8 @@ final class ArchApiReferenceTest extends TestCase
             $pathname = str_replace('\\', '/', $file->getPathname());
             $relative = substr($pathname, strlen($root . '/src/'), -4);
 
-            if (str_starts_with($relative, 'Astro/') || str_starts_with($relative, 'Hijri/Data/')) {
+            if (str_starts_with($relative, 'Hijri/Data/')
+                || (str_starts_with($relative, 'Astro/') && ! in_array($relative, self::ASTRO_PUBLIC, true))) {
                 continue;
             }
 
@@ -309,9 +338,11 @@ final class ArchApiReferenceTest extends TestCase
             self::assertIsString($status, 'Reserved rows need a string status.');
             self::assertTrue($shippedIn === null || is_string($shippedIn), 'Reserved rows need a string or null shipped_in.');
 
+            $classId = $kind === 'class' ? self::resolveClassId($id, $discovered) : $id;
+
             $expected = match (true) {
                 $scope === 'external' => 'reserved',
-                $kind === 'class' => in_array($id, $discovered, true) ? 'shipped' : 'reserved',
+                $kind === 'class' => in_array($classId, $discovered, true) ? 'shipped' : 'reserved',
                 default => $shippedIn !== null ? 'shipped' : 'reserved',
             };
 
@@ -323,12 +354,41 @@ final class ArchApiReferenceTest extends TestCase
 
             if ($kind === 'class' && $status === 'shipped') {
                 self::assertArrayHasKey(
-                    substr($id, strlen(self::PREFIX)),
+                    substr($classId, strlen(self::PREFIX)),
                     $documented,
-                    sprintf('Shipped reserved class %s is missing from the API reference.', $id),
+                    sprintf('Shipped reserved class %s is missing from the API reference.', $classId),
                 );
             }
         }
+    }
+
+    /**
+     * Resolve a short class reservation to the FQCN discovery found for it.
+     *
+     * The frozen registers name several reserved classes by short id
+     * (`LocaleId`, `DeltaTProvider`, `BatchRow`). Discovery is the only
+     * in-tree evidence of their canonical namespace; an unresolved short id
+     * stays as-is and cannot be mistaken for a shipped class.
+     *
+     * @param string $id Reserved identifier.
+     * @param list<string> $discovered Fully-qualified class names from src/.
+     * @return string FQCN when resolved, otherwise the original id.
+     */
+    private static function resolveClassId(string $id, array $discovered): string
+    {
+        if (str_starts_with($id, self::PREFIX)) {
+            return $id;
+        }
+
+        foreach ($discovered as $fqcn) {
+            $position = strrpos($fqcn, '\\');
+
+            if ($position !== false && substr($fqcn, $position + 1) === $id) {
+                return $fqcn;
+            }
+        }
+
+        return $id;
     }
 
     /**
