@@ -199,6 +199,22 @@ final class ArchShapeTest extends ArchSupport
         ],
     ];
 
+    /**
+     * Driven ports implemented outside Strategies/ by design.
+     *
+     * `MeanSolarCalculator` is internal Astro engine wiring;
+     * `EphemerisConjunctionSearch` is a Moon service that owns the conjunction
+     * search. Both names are exact so a new exception needs an explicit reason.
+     *
+     * @var array<class-string, class-string>
+     */
+    private const PLACEMENT_EXCEPTIONS = [
+        'AlFalaq\\AlFalaq\\Astro\\Services\\MeanSolarCalculator'
+            => 'AlFalaq\\AlFalaq\\Astro\\Contracts\\SolarDayEngine',
+        'AlFalaq\\AlFalaq\\Moon\\Services\\EphemerisConjunctionSearch'
+            => 'AlFalaq\\AlFalaq\\Moon\\Contracts\\ConjunctionSearch',
+    ];
+
     public function testContractsContainInterfacesOnly(): void
     {
         $checked = 0;
@@ -704,6 +720,173 @@ PHP;
     }
 
     /**
+     * Every strategy is final: strategy selection is composition, not extension.
+     */
+    public function testStrategiesAreFinal(): void
+    {
+        $checked = [];
+
+        foreach (self::srcClasses() as $class) {
+            if (! str_contains($class, '\\Strategies\\')) {
+                continue;
+            }
+
+            $checked[] = $class;
+        }
+
+        self::assertGreaterThanOrEqual(
+            21,
+            count($checked),
+            'The strategy scan found too few classes; the gate would pass vacuously.',
+        );
+        self::assertSame([], self::nonFinalClasses($checked), 'Every strategy must be final.');
+    }
+
+    /**
+     * Service contracts are implemented only by Services/ classes.
+     */
+    public function testServiceContractsAreImplementedInServices(): void
+    {
+        $violations = [];
+        $implementations = 0;
+
+        foreach (self::SERVICE_CONTRACTS as $contract) {
+            $implementers = self::implementersOf($contract);
+            self::assertNotEmpty(
+                $implementers,
+                sprintf('%s has no implementer; the contract list may be stale.', $contract),
+            );
+
+            foreach ($implementers as $class) {
+                $implementations++;
+
+                if (! str_contains($class, '\\Services\\')) {
+                    $violations[] = sprintf('%s implements service contract %s outside Services/.', $class, $contract);
+                }
+            }
+        }
+
+        self::assertGreaterThanOrEqual(4, $implementations, 'Too few service-contract implementations were scanned.');
+        self::assertSame([], $violations);
+    }
+
+    /**
+     * Context driven ports are implemented only by Strategies/ classes,
+     * except for the two exact, documented seams in PLACEMENT_EXCEPTIONS.
+     */
+    public function testContextPortsAreImplementedInStrategies(): void
+    {
+        $violations = [];
+        $implementations = 0;
+
+        foreach (self::srcClasses() as $class) {
+            foreach (self::contractInterfaces(new \ReflectionClass($class)) as $interface) {
+                if (in_array($interface, self::SERVICE_CONTRACTS, true)
+                    || str_contains($interface, 'AlFalaq\\AlFalaq\\SharedKernel\\Contracts\\')
+                ) {
+                    continue;
+                }
+
+                $implementations++;
+
+                if (str_contains($class, '\\Strategies\\') || (self::PLACEMENT_EXCEPTIONS[$class] ?? null) === $interface) {
+                    continue;
+                }
+
+                $violations[] = sprintf('%s implements port %s outside Strategies/.', $class, $interface);
+            }
+        }
+
+        self::assertGreaterThanOrEqual(23, $implementations, 'Too few context-port implementations were scanned.');
+        self::assertSame([], $violations);
+    }
+
+    /**
+     * Both placement exceptions must still be needed and correctly named.
+     */
+    public function testPlacementAllowListsDoNotRot(): void
+    {
+        foreach (self::PLACEMENT_EXCEPTIONS as $class => $interface) {
+            self::assertTrue(class_exists($class), sprintf('PLACEMENT_EXCEPTIONS entry %s no longer exists.', $class));
+            self::assertFalse(
+                str_contains($class, '\\Strategies\\'),
+                sprintf('%s is now a strategy; remove its PLACEMENT_EXCEPTIONS entry.', $class),
+            );
+            self::assertContains(
+                $interface,
+                self::contractInterfaces(new \ReflectionClass($class)),
+                sprintf('%s no longer implements %s.', $class, $interface),
+            );
+        }
+
+        foreach (self::SERVICE_CONTRACTS as $contract) {
+            self::assertTrue(interface_exists($contract), sprintf('SERVICE_CONTRACTS entry %s no longer exists.', $contract));
+        }
+    }
+
+    /**
+     * Scanner regression probe: real classes prove the contract extractor
+     * sees both service contracts and driven ports, not just docblock prose.
+     */
+    public function testContractInterfaceExtractorFindsServiceAndPortInterfaces(): void
+    {
+        $services = self::contractInterfaces(new \ReflectionClass(
+            'AlFalaq\\AlFalaq\\Prayer\\Services\\PrayerTimesCalculator',
+        ));
+
+        self::assertContains('AlFalaq\\AlFalaq\\Prayer\\Contracts\\PrayerTimesCalculatorInterface', $services);
+        self::assertContains('AlFalaq\\AlFalaq\\Prayer\\Contracts\\PrayerMetadataCalculatorInterface', $services);
+
+        $strategy = self::contractInterfaces(new \ReflectionClass(
+            'AlFalaq\\AlFalaq\\Qibla\\Strategies\\Wgs84KarneyCalculator',
+        ));
+
+        self::assertContains('AlFalaq\\AlFalaq\\Qibla\\Contracts\\GeodesyCalculator', $strategy);
+        self::assertContains('AlFalaq\\AlFalaq\\SharedKernel\\Contracts\\IdentifiesCalculationSource', $strategy);
+    }
+
+    /**
+     * Scanner regression probe: a deliberately non-final role class is found.
+     */
+    public function testFinalityScannerDetectsNonFinalRoleClass(): void
+    {
+        self::assertSame(
+            [NonFinalStrategyProbe::class],
+            self::nonFinalClasses([
+                NonFinalStrategyProbe::class,
+                'AlFalaq\\AlFalaq\\Prayer\\Strategies\\AngleIsha',
+            ]),
+        );
+    }
+
+    /**
+     * @param class-string $interface Interface name.
+     * @return list<class-string> Implementers in src/, sorted.
+     */
+    private static function implementersOf(string $interface): array
+    {
+        $found = [];
+
+        foreach (self::srcClasses() as $class) {
+            $reflection = new \ReflectionClass($class);
+
+            // An interface may extend a service contract; only concrete
+            // implementations belong in the placement check.
+            if ($reflection->isInterface() || $reflection->isTrait() || $reflection->isEnum()) {
+                continue;
+            }
+
+            if (in_array($interface, self::contractInterfaces($reflection), true)) {
+                $found[] = $class;
+            }
+        }
+
+        sort($found);
+
+        return $found;
+    }
+
+    /**
      * Whether a class exposes a usable public static zero-argument factory.
      *
      * @param \ReflectionClass<object> $reflection Class to inspect.
@@ -727,3 +910,8 @@ PHP;
             && in_array($returnType->getName(), ['self', 'static', $reflection->getName()], true);
     }
 }
+
+/**
+ * Test-only fixture: deliberately non-final, never scanned as a src/ strategy.
+ */
+class NonFinalStrategyProbe {}

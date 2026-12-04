@@ -11,7 +11,14 @@ Versioned snapshots of the whole documentation site are kept per release — use
 
 ## [Unreleased]
 
-No changes yet.
+### Added
+
+- Executable architecture conventions (P0.4): architecture gap table and new
+  gates for strategy finality, service/port placement, and internal `Astro`
+  types leaking into public signatures. Existing documented wiring seams are
+  named in exact allow-lists with reasons; every new rule has a scanner
+  regression probe, non-vacuity floor and allow-list rot check. No calculation,
+  golden, schema, warning, status or public API changed.
 
 ## [0.4.1] - 2026-12-04
 

@@ -287,4 +287,151 @@ abstract class ArchSupport extends TestCase
 
         return $count;
     }
+
+    /**
+     * Implemented interface names that live in a Contracts/ namespace.
+     *
+     * @param \ReflectionClass<object> $reflection Class to inspect.
+     * @return list<class-string> Sorted, unique interface names.
+     */
+    protected static function contractInterfaces(\ReflectionClass $reflection): array
+    {
+        $names = array_values(array_filter(
+            $reflection->getInterfaceNames(),
+            static fn(string $name): bool => str_contains($name, '\\Contracts\\'),
+        ));
+        sort($names);
+
+        return $names;
+    }
+
+    /**
+     * Class names that are not final.
+     *
+     * @param list<class-string> $classes Classes to inspect.
+     * @return list<class-string> Non-final class names in input order.
+     */
+    protected static function nonFinalClasses(array $classes): array
+    {
+        return array_values(array_filter(
+            $classes,
+            static fn(string $class): bool => ! (new \ReflectionClass($class))->isFinal(),
+        ));
+    }
+
+    /**
+     * Astro-typed types in members declared by one non-Astro class.
+     *
+     * Only locally declared public properties and public/protected methods are
+     * inspected: inherited/vendor members and docblock prose cannot satisfy or
+     * trip this scan.
+     *
+     * @param \ReflectionClass<object> $reflection Class to inspect.
+     * @return list<array{class: class-string, member: string, kind: string, name: string, type: class-string}> Sorted descriptors.
+     */
+    protected static function astroSignatureLeaks(\ReflectionClass $reflection): array
+    {
+        $owner = $reflection->getName();
+        $leaks = [];
+
+        foreach ($reflection->getProperties() as $property) {
+            if (! $property->isPublic() || $property->getDeclaringClass()->getName() !== $owner) {
+                continue;
+            }
+
+            foreach (self::namedTypes($property->getType()) as $type) {
+                if (str_starts_with($type, 'AlFalaq\\AlFalaq\\Astro\\')) {
+                    $leaks[] = [
+                        'class' => $owner,
+                        'member' => '$' . $property->getName(),
+                        'kind' => 'property',
+                        'name' => $property->getName(),
+                        'type' => $type,
+                    ];
+                }
+            }
+        }
+
+        foreach ($reflection->getMethods() as $method) {
+            if ($method->isInternal()
+                || (! $method->isPublic() && ! $method->isProtected())
+                || $method->getDeclaringClass()->getName() !== $owner
+            ) {
+                continue;
+            }
+
+            foreach ($method->getParameters() as $parameter) {
+                foreach (self::namedTypes($parameter->getType()) as $type) {
+                    if (str_starts_with($type, 'AlFalaq\\AlFalaq\\Astro\\')) {
+                        $leaks[] = [
+                            'class' => $owner,
+                            'member' => $method->getName(),
+                            'kind' => 'param',
+                            'name' => $parameter->getName(),
+                            'type' => $type,
+                        ];
+                    }
+                }
+            }
+
+            foreach (self::namedTypes($method->getReturnType()) as $type) {
+                if (str_starts_with($type, 'AlFalaq\\AlFalaq\\Astro\\')) {
+                    $leaks[] = [
+                        'class' => $owner,
+                        'member' => $method->getName(),
+                        'kind' => 'return',
+                        'name' => 'value',
+                        'type' => $type,
+                    ];
+                }
+            }
+        }
+
+        usort($leaks, static fn(array $a, array $b): int => strcmp(self::astroLeakKey($a), self::astroLeakKey($b)));
+
+        return $leaks;
+    }
+
+    /**
+     * Stable allow-list key for one Astro signature descriptor.
+     *
+     * @param array{class: string, member: string, kind: string, name: string, type: string} $leak One descriptor.
+     * @return string Exact key: Class::member(kind:name:Type).
+     */
+    protected static function astroLeakKey(array $leak): string
+    {
+        return sprintf(
+            '%s::%s(%s:%s:%s)',
+            $leak['class'],
+            $leak['member'],
+            $leak['kind'],
+            $leak['name'],
+            $leak['type'],
+        );
+    }
+
+    /**
+     * Flatten a reflection type into named type names.
+     *
+     * @param \ReflectionType|null $type Type to flatten.
+     * @return list<string> Named type names, empty when untyped.
+     */
+    private static function namedTypes(?\ReflectionType $type): array
+    {
+        if ($type instanceof \ReflectionNamedType) {
+            return [$type->getName()];
+        }
+
+        if ($type instanceof \ReflectionUnionType || $type instanceof \ReflectionIntersectionType) {
+            $names = [];
+
+            foreach ($type->getTypes() as $inner) {
+                $names = [...$names, ...self::namedTypes($inner)];
+            }
+
+            return $names;
+        }
+
+        return [];
+    }
 }

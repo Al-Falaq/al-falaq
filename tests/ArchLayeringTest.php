@@ -14,6 +14,28 @@ use PHPUnit\Framework\TestCase;
 final class ArchLayeringTest extends ArchSupport
 {
     /**
+     * Existing public signatures carrying an Astro type, with a reason.
+     *
+     * The two SolarDayEngine signatures on PrayerTimesCalculator are the
+     * documented public integration contract (docs/integrations.md). The other
+     * seven are internal engine-wiring seams on services/strategies. A tenth
+     * signature needs its own explicit entry and reason in the same commit.
+     *
+     * @var array<string, string>
+     */
+    private const ASTRO_SIGNATURE_EXEMPTIONS = [
+        'AlFalaq\\AlFalaq\\Moon\\Services\\CrescentCalculator::__construct(param:ephemeris:AlFalaq\\AlFalaq\\Astro\\Services\\CrescentEphemeris)' => 'internal-wiring: Moon ephemeris injected by default()',
+        'AlFalaq\\AlFalaq\\Moon\\Services\\CrescentCalculator::__construct(param:solar:AlFalaq\\AlFalaq\\Astro\\Contracts\\SolarDayEngine)' => 'internal-wiring: solar engine injected by default()',
+        'AlFalaq\\AlFalaq\\Moon\\Services\\EphemerisConjunctionSearch::__construct(param:ephemeris:AlFalaq\\AlFalaq\\Astro\\Services\\CrescentEphemeris)' => 'internal-wiring: conjunction search injected by default()',
+        'AlFalaq\\AlFalaq\\Prayer\\Services\\NightResolver::__construct(param:solar:AlFalaq\\AlFalaq\\Astro\\Contracts\\SolarDayEngine)' => 'internal-wiring: internal step wired by PrayerTimesCalculator::default()',
+        'AlFalaq\\AlFalaq\\Prayer\\Services\\NightResolver::resolve(param:day:AlFalaq\\AlFalaq\\Astro\\ValueObjects\\SolarTime)' => 'internal-wiring: receives the engine result, not a caller input',
+        'AlFalaq\\AlFalaq\\Prayer\\Services\\PrayerTimesCalculator::__construct(param:solar:AlFalaq\\AlFalaq\\Astro\\Contracts\\SolarDayEngine)' => 'public-integration: documented SolarDayEngine port for explicit wiring and test doubles',
+        'AlFalaq\\AlFalaq\\Prayer\\Services\\PrayerTimesCalculator::solar(return:value:AlFalaq\\AlFalaq\\Astro\\Contracts\\SolarDayEngine)' => 'public-integration: documented accessor for the wired solar engine',
+        'AlFalaq\\AlFalaq\\Qibla\\Strategies\\SphericalCalculator::__construct(param:engine:AlFalaq\\AlFalaq\\Astro\\Services\\GeodesyEngine)' => 'internal-wiring: geodesy engine injected by the strategy constructor',
+        'AlFalaq\\AlFalaq\\Qibla\\Strategies\\Wgs84KarneyCalculator::__construct(param:engine:AlFalaq\\AlFalaq\\Astro\\Services\\KarneyInverse)' => 'internal-wiring: Karney engine injected by the strategy constructor',
+    ];
+
+    /**
      * Astro engine depends only inward on Domain value objects, never on contexts.
      */
     public function testAstroDependsOnlyOnDomainValueObjects(): void
@@ -140,5 +162,96 @@ final class ArchLayeringTest extends ArchSupport
         self::assertSame(0, preg_match('/AlFalaq\\\\AlFalaq\\\\(?:(?:Astro|Moon)(?![\\w])|\\{(?:[^},]*,)*\\s*(?:Astro|Moon)(?![\\w]))/', $probeStringBlanked));
 
         self::assertSame([], $violations);
+    }
+
+    /**
+     * Internal Astro types may not appear in a new public/protected signature.
+     *
+     * The import scans above cannot see a type hint; this reflection scan can.
+     * Existing seams are named exactly in ASTRO_SIGNATURE_EXEMPTIONS.
+     */
+    public function testAstroTypesDoNotLeakIntoPublicSignatures(): void
+    {
+        $observed = self::observedAstroLeaks();
+
+        self::assertGreaterThanOrEqual(
+            9,
+            count($observed),
+            'The Astro signature scan found too few entries; the gate would pass vacuously.',
+        );
+
+        $unlisted = array_diff(array_keys($observed), array_keys(self::ASTRO_SIGNATURE_EXEMPTIONS));
+
+        self::assertSame([], $unlisted, sprintf(
+            'New Astro type in a public signature; add an explicit exemption with a reason: %s',
+            implode(', ', $unlisted),
+        ));
+    }
+
+    /**
+     * Every allow-list entry must still describe an observed signature.
+     */
+    public function testAstroSignatureAllowListDoesNotRot(): void
+    {
+        $observed = self::observedAstroLeaks();
+
+        self::assertCount(count(self::ASTRO_SIGNATURE_EXEMPTIONS), $observed);
+
+        foreach (self::ASTRO_SIGNATURE_EXEMPTIONS as $key => $reason) {
+            self::assertNotSame('', $reason, sprintf('%s has no stated reason.', $key));
+            self::assertArrayHasKey($key, $observed, sprintf('%s is no longer an Astro signature leak.', $key));
+        }
+    }
+
+    /**
+     * Scanner regression probe: properties, parameters and returns are all seen.
+     */
+    public function testAstroLeakScannerFindsPropertyParamAndReturn(): void
+    {
+        $keys = array_map(
+            static fn(array $leak): string => self::astroLeakKey($leak),
+            self::astroSignatureLeaks(new \ReflectionClass(AstroSignatureLeakProbe::class)),
+        );
+
+        self::assertSame([
+            'AlFalaq\\AlFalaq\\Tests\\AstroSignatureLeakProbe::$day(property:day:AlFalaq\\AlFalaq\\Astro\\ValueObjects\\SolarTime)',
+            'AlFalaq\\AlFalaq\\Tests\\AstroSignatureLeakProbe::make(param:engine:AlFalaq\\AlFalaq\\Astro\\Contracts\\SolarDayEngine)',
+            'AlFalaq\\AlFalaq\\Tests\\AstroSignatureLeakProbe::make(return:value:AlFalaq\\AlFalaq\\Astro\\Services\\KarneyInverse)',
+        ], $keys);
+    }
+
+    /**
+     * @return array<string, array{class: string, member: string, kind: string, name: string, type: string}> Observed leaks keyed by descriptor.
+     */
+    private static function observedAstroLeaks(): array
+    {
+        $found = [];
+
+        foreach (self::srcClasses() as $class) {
+            if (str_starts_with($class, 'AlFalaq\\AlFalaq\\Astro\\')) {
+                continue;
+            }
+
+            foreach (self::astroSignatureLeaks(new \ReflectionClass($class)) as $leak) {
+                $found[self::astroLeakKey($leak)] = $leak;
+            }
+        }
+
+        ksort($found);
+
+        return $found;
+    }
+}
+
+/**
+ * Test-only fixture: deliberately carries Astro types in three positions.
+ */
+final class AstroSignatureLeakProbe
+{
+    public \AlFalaq\AlFalaq\Astro\ValueObjects\SolarTime $day;
+
+    public function make(\AlFalaq\AlFalaq\Astro\Contracts\SolarDayEngine $engine): \AlFalaq\AlFalaq\Astro\Services\KarneyInverse
+    {
+        throw new \LogicException('probe only');
     }
 }
