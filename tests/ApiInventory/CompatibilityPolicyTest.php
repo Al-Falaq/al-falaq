@@ -56,6 +56,7 @@ final class CompatibilityPolicyTest extends TestCase
 
         $methods = $firstClass['methods'];
         self::assertIsArray($methods);
+        self::assertNotEmpty($methods, 'The first public class must expose at least one method.');
         $firstMethod = $methods[0];
         self::assertIsArray($firstMethod);
 
@@ -102,9 +103,29 @@ final class CompatibilityPolicyTest extends TestCase
         $root = dirname(__DIR__, 2);
         $case = self::loadJson($root . '/tests/Fixtures/compatibility/' . $fixture);
         $policy = (string) file_get_contents($root . '/docs/user/compatibility.md');
+        $inventory = self::loadJson($root . '/docs/artifacts/public-api-inventory.json');
 
         foreach (['case', 'identity', 'kind', 'expectation'] as $field) {
             self::assertArrayHasKey($field, $case);
+        }
+
+        $identity = $case['identity'];
+        $kind = $case['kind'];
+        self::assertIsString($identity);
+        self::assertIsString($kind);
+
+        $entry = self::findInventoryEntry($inventory, $identity, $kind);
+        self::assertNotNull($entry, sprintf('%s names an identity absent from the inventory.', $fixture));
+
+        if (($case['hypothetical'] ?? false) !== true) {
+            foreach (['kind', 'status', 'classification', 'minor', 'unknown_key_tolerance', 'deprecated_since', 'migration_note', 'removal_target', 'adr'] as $field) {
+                if (! array_key_exists($field, $case)) {
+                    continue;
+                }
+
+                self::assertArrayHasKey($field, $entry, sprintf('%s: field %s is not recorded.', $fixture, $field));
+                self::assertSame($case[$field], $entry[$field], sprintf('%s: field %s must match the inventory.', $fixture, $field));
+            }
         }
 
         foreach ($needles as $needle) {
@@ -147,6 +168,80 @@ final class CompatibilityPolicyTest extends TestCase
         }
 
         self::assertGreaterThanOrEqual(14, $withers);
+    }
+
+    /**
+     * Find the inventory row or method a migration fixture describes.
+     *
+     * A `hypothetical` fixture still has to name a real identity; only its
+     * forward-looking field values are exempt from the register comparison.
+     *
+     * @param array<string, mixed> $inventory Decoded artefact.
+     * @param string $identity Reserved id or FQCN::method.
+     * @param string $kind Fixture kind.
+     * @return array<string, mixed>|null Matching inventory entry, or null.
+     */
+    private static function findInventoryEntry(array $inventory, string $identity, string $kind): ?array
+    {
+        if ($kind === 'method') {
+            [$class, $method] = array_pad(explode('::', $identity, 2), 2, '');
+            $classes = $inventory['classes'] ?? [];
+            self::assertIsArray($classes);
+
+            foreach ($classes as $classRow) {
+                self::assertIsArray($classRow);
+
+                if (($classRow['fqcn'] ?? null) !== $class) {
+                    continue;
+                }
+
+                $methods = $classRow['methods'] ?? [];
+                self::assertIsArray($methods);
+
+                foreach ($methods as $methodRow) {
+                    self::assertIsArray($methodRow);
+
+                    if (($methodRow['name'] ?? null) === $method) {
+                        return self::stringKeyed($methodRow);
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        foreach (['reserved_identifiers', 'schemas'] as $section) {
+            $rows = $inventory[$section] ?? [];
+            self::assertIsArray($rows);
+
+            foreach ($rows as $row) {
+                self::assertIsArray($row);
+
+                if (($row['id'] ?? null) === $identity) {
+                    return self::stringKeyed($row);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Rebuild an inventory entry with asserted string keys.
+     *
+     * @param array<mixed> $row Decoded row or method descriptor.
+     * @return array<string, mixed> String-keyed descriptor.
+     */
+    private static function stringKeyed(array $row): array
+    {
+        $result = [];
+
+        foreach ($row as $key => $value) {
+            self::assertIsString($key, 'Inventory entry keys must be strings.');
+            $result[$key] = $value;
+        }
+
+        return $result;
     }
 
     /**

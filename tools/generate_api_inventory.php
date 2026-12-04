@@ -8,7 +8,8 @@ declare(strict_types=1);
  * The artefact is a design-time register plus a reflection scan of the public
  * namespaces. It never reads the clock and never touches the network. Git is
  * used only to derive a first_version per class from the tag that first
- * contained the file; that is why the CI quality job fetches full history.
+ * contained the file (tags are the release record; CHANGELOG.md is not parsed);
+ * that is why the CI quality job fetches full history.
  *
  * Usage:
  *   php tools/generate_api_inventory.php --out <path>   write the artefact
@@ -70,7 +71,15 @@ final class ApiInventoryGenerator
             return 0;
         }
 
-        file_put_contents($path, $json);
+        $tmp = $path . '.tmp';
+
+        if (file_put_contents($tmp, $json) !== strlen($json) || ! rename($tmp, $path)) {
+            @unlink($tmp);
+            fwrite(STDERR, sprintf("Could not write public API inventory: %s\n", $output));
+
+            return 1;
+        }
+
         fwrite(STDOUT, sprintf("Wrote public API inventory: %s\n", $output));
 
         return 0;
@@ -247,7 +256,7 @@ final class ApiInventoryGenerator
             ['alfalaq.prayer.schedule', '1.0', 'reserved', 'P1 §9'],
             ['alfalaq.prayer.outcome', '1.0', 'reserved', 'P1 §9'],
             ['alfalaq.prayer.timetable', '1.0', 'reserved', 'P1 §9'],
-            ['alfalaq.qibla.outcome', '1.1', 'reserved', 'P1 §9; P2 §10'],
+            ['alfalaq.qibla.outcome', '1.0', 'reserved', 'P1 §9'],
             ['alfalaq.moon.geometry', '1.0', 'reserved', 'P1 §9'],
             ['alfalaq.moon.evaluation', '1.0', 'reserved', 'P1 §9'],
             ['alfalaq.hijri.date', '1.0', 'reserved', 'P1 §9'],
@@ -283,6 +292,7 @@ final class ApiInventoryGenerator
                 'owner_spec' => $owner,
                 'first_version' => $version,
                 'notes' => $notes,
+                'shipped_in' => $status === 'shipped' ? $version : null,
                 'classification' => 'stable',
                 'deprecated_since' => null,
                 'migration_note' => null,
@@ -335,15 +345,19 @@ final class ApiInventoryGenerator
         $add('warning_codes.frozen', 'warning_code', 'shipped', 'core', 'P0 / P1 §11', '1.1', 'Eight codes are frozen; no new code is added by P1 or P2.');
         $add('calculation_status.frozen', 'enum_value', 'shipped', 'core', 'P0 / P1 §11', '1.1', 'Five ranked status meanings are frozen.');
 
-        foreach (['schema_key.envelope', 'schema_key.display'] as $id) {
-            $add($id, 'schema_key', 'reserved', 'core', 'P1 §9 / P1 §11', '1.0', 'Optional wrapper-level key; never a payload key.', true, true);
+        foreach (['envelope', 'envelope_version', 'schema', 'schema_version', 'data'] as $key) {
+            $add('schema_key.' . $key, 'schema_key', 'reserved', 'core', 'P1 §9 / P1 §11', '1.0', 'Wrapper-level key; never a payload key.', true, true);
         }
+        $add('schema_key.display', 'schema_key', 'reserved', 'core', 'P1 §8–§9 / P1 §11', '1.0', 'Optional display wrapper block; never a payload key.', true, true);
 
         $add('schema_key.qibla.diagnostics', 'schema_key', 'reserved', 'core', 'P2 §6 / P2 §10', '1.1', 'Additive key bumps alfalaq.qibla.outcome to 1.1; common envelope stays 1.1.', true, true);
         $add('manifest_key.dataset_id', 'schema_key', 'reserved', 'core', 'P1 §6 / P1 §11', '1.1', 'Additive manifest key; consumers ignore unknown keys.', true, true);
         $add('manifest_key.effective_date', 'schema_key', 'reserved', 'core', 'P1 §6 / P1 §11', '1.1', 'Additive manifest key; consumers ignore unknown keys.', true, true);
         $add('manifest_key.revision', 'schema_key', 'reserved', 'core', 'P1 §6 / P1 §11', '1.1', 'Derived from the dataset id; never an independent revision.', true, true);
-        $add('source_id.model', 'source_id', 'reserved', 'core', 'P2 §4 / P2 §10', 'v1', 'New model source id; changed model gets a new revision.');
+        foreach (['solar.refraction.<model>', 'solar.horizon-dip', 'solar.radius.<convention>'] as $id) {
+            $add($id, 'source_id', 'reserved', 'core', 'P2 §4 / P2 §10', 'v1', 'Immutable model source id; a changed model gets a new revision.');
+        }
+        $add('moon.delta-t.<model>.v<int>', 'source_id', 'reserved', 'core', 'P2 §4 / P2 §10', 'v1', 'Immutable ΔT revision id; digest and range live in the manifest.');
         $add('method_case.new', 'enum_value', 'reserved', 'core', 'P2 §7 / P2 §10', 'unreleased', 'New CalculationMethod cases are forbidden without a major ADR; use a profile revision.');
         $add('compatibility_inventory', 'artifact', 'shipped', 'core', 'P2 §9', 'unreleased', 'Generated inventory artefact delivered by P2.6.');
         $add('compatibility_policy_page', 'artifact', 'shipped', 'core', 'P2 §9', 'unreleased', 'Published policy page delivered by P2.6.');
