@@ -436,7 +436,7 @@ numeric behavior.
 
 | Unit | Package | Decisions frozen before code |
 |---|---|---|
-| ICS export | `al-falaq/ics-export` | Event names from `alfalaq.formatted_labels`; UIDs derived from schema id + coordinates + local date + profile/dataset id + schema version; `VTIMEZONE` from the caller-supplied zone only, never inferred; alarms optional; an undefined prayer is skipped with a per-row status, never fabricated; updates preserve UIDs |
+| ICS export | `al-falaq/ics-export` | Event names from `alfalaq.formatted_labels`; UIDs derive from a **stable event identity only** — coordinates + local date + `Prayer` value + profile/dataset id — and **never from a schema id or schema version**, so a schema bump updates the existing event instead of creating a duplicate. A changed profile/dataset *revision* is a genuinely different policy and legitimately gets a new UID; each of the ten `Prayer` values on one date/location gets its own UID. `VTIMEZONE` from the caller-supplied zone only, never inferred; alarms optional; an undefined prayer is skipped with a per-row failure, never fabricated; updates preserve UIDs |
 | Tabular export | `al-falaq/timetable-export` | CSV/JSON columns are the P1.6 schema fields with units, status, provenance and schema id; no locale-mangled dates or enum keys |
 | CLI | `al-falaq/cli` | Exit codes; determinism; machine-readable errors; complete input/profile/dataset/library/schema bundle saved for reproduction; human output is secondary |
 | Bridges | `al-falaq/<framework>` | Supported framework versions; configuration and clock wiring only; smoke test or executable snippet; named maintenance owner |

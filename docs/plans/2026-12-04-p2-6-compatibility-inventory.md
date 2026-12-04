@@ -46,6 +46,11 @@ wither refactor is in scope.
 Top-level keys: `schema_version: "1.0"`, `classes`, `schemas`,
 `reserved_identifiers`. Every list is sorted by its identifier so the output is
 deterministic. No timestamp, host name, clock read or random value.
+`classes` entries carry `classification: stable|deprecated|removed`,
+`deprecated_since`, `migration_note`, `removal_target` and `adr` (null when not
+applicable). Reserved rows carry `status`, `kind` and `scope`. These are the
+fields the migration fixtures compare with the published policy; a test that
+compared unsupported fields would be vacuous.
 
 - [ ] **Step 2: Discover classes by namespace, not by a class list**
 
@@ -96,21 +101,29 @@ Expected: check exits 0; no `src/` file changed.
 
 **Files:** modify `tests/ArchApiReferenceTest.php`.
 
-- [ ] **Step 1: Add `testReservedIdentifiersAreEitherAbsentOrDocumented`**
+- [ ] **Step 1: Add kind-aware reserved transition checks**
 
-For each core-scoped reserved row: if the FQCN is absent from `srcClasses()`,
-assert the inventory row is still `reserved`; if present, assert it is
-documented in `docs/user/api-reference.md` and the row is `shipped`. External
-rows are skipped by scope, not by name guessing. Keep the two existing
-bidirectional checks and both floors of 80 untouched.
+The `srcClasses()` presence test applies **only to rows with `kind: class`**:
+absent → `reserved`; present → documented in `docs/user/api-reference.md` and
+`shipped`. Non-class rows never appear in `srcClasses()` and must not be forced
+to stay `reserved`; each kind gets its own transition check against its
+authoritative register — `schema_id` against P1 §9 and P2 §10
+(`alfalaq.metadata` is `shipped` from day one), `calendar_key` against P1 §6/§11
+(`uqu` is `shipped`, never renamed to imply official status), `profile_id`
+against P1 §7, `dataset_id` against P1 §6, `enum_value` against P1 §5,
+`warning_code` against the frozen P0 vocabulary, and `namespace` by scope.
+External-scope rows are skipped by scope, not by name guessing. Keep the two
+existing bidirectional checks and both floors of 80 untouched.
 
-- [ ] **Step 2: Add probes**
+- [ ] **Step 2: Add probes with injected discovery**
 
-Declare a synthetic class at the bottom of the test file in a reserved
-namespace with a public method; assert the new rule detects it as
-present-but-undocumented. Add a second probe with a `shipped` row for a class
-that is absent, and assert the rule fails. These prove the rule cannot pass
-vacuously.
+A class declared in the test file is outside the `src/` scan, so a probe must be
+visible to the discovery path: make the discovery helper accept an optional
+injected list of discovered FQCNs (or an explicit scan root) and pass the
+synthetic FQCN into it. Probe 1 injects a present-but-undocumented class and
+asserts detection; probe 2 injects an absent class with a `shipped` row and
+asserts failure; probe 3 injects a non-class `schema_id` row to prove the
+kind-aware check does not treat it as a class. Every new rule is non-vacuous.
 
 - [ ] **Step 3: Verify**
 
@@ -169,10 +182,22 @@ canonical gate matches. Keep every other script and the platform pin unchanged.
 - [ ] **Step 2: Wire CI**
 
 In `.github/workflows/test.yml`, add
-`- run: composer api-inventory:check` to the PHP 8.4 quality job beside
+`- run: composer api-inventory:check` to the PHP 8.4 `static` quality job beside
 `composer changelog:check`. CI runs individual commands rather than `composer
-ci`, so this line is what actually enforces the artefact. Do not touch pinned
-action SHAs or their version comments.
+ci`, so this line is what actually enforces the artefact. Because the generator
+derives `first_version` from `CHANGELOG.md` **and git tags**, a default shallow
+checkout sees no tags and could emit different data from a full local clone. Add
+to that job's checkout step:
+
+```yaml
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+```
+
+Keep the pinned action SHA and its `# v7.0.1` comment unchanged. Do not add a
+second tag-triggered workflow.
 
 - [ ] **Step 3: Verify**
 
@@ -193,11 +218,13 @@ Expected: valid manifest, check exits 0.
 - [ ] **Step 1: Add three data-driven migration cases**
 
 `additive`: a reserved P1 profile/schema id classified as minor and requiring
-unknown-key tolerance. `deprecated`: a documented method with a migration note
-and a removal deferred to a major. `breaking`: a rename/removal classified major
-with an ADR link. The test asserts the published policy page and the inventory
-classification agree for each case. These are policy-contract fixtures, not fake
-PHP classes.
+unknown-key tolerance. `deprecated`: a documented method with
+`classification: deprecated`, `deprecated_since`, a `migration_note` and a
+major `removal_target`. `breaking`: an identity with `classification: removed`,
+an `adr` link and a major bump. The test compares the inventory fields defined
+in Task 1 Step 1 with the published policy page for each case; it never asserts
+against fields the inventory does not record. These are policy-contract
+fixtures, not fake PHP classes.
 
 - [ ] **Step 2: Assert no behaviour change**
 
@@ -206,8 +233,11 @@ git diff --quiet -- src tests/Goldens
 composer test-unit
 ```
 
-Expected: no diff in `src/` or goldens; all tests green with the same counts as
-the baseline.
+Expected: no diff in `src/` or goldens and all tests green. Counts **increase**
+by the methods added in Task 2 (`ArchApiReferenceTest`) and Task 5
+(`CompatibilityPolicyTest`); record the post-change counts from the actual run
+in the handoff rather than asserting the pre-change baseline. The baseline
+counts above are the "before" measurement, not the required "after" value.
 
 ---
 
