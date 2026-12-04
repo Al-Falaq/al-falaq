@@ -1,0 +1,9 @@
+{
+    "case": "breaking",
+    "identity": "alfalaq.metadata",
+    "kind": "schema_id",
+    "classification": "removed",
+    "status": "reserved",
+    "adr": "docs/design/2026-12-04-p2-astronomical-capability-and-compatibility.md",
+    "expectation": "Renaming or removing a reserved identity is major and requires an ADR."
+}

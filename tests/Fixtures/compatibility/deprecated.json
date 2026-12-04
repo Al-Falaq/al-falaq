@@ -1,0 +1,10 @@
+{
+    "case": "deprecated",
+    "identity": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects\\CalculationParameters::withImsakOffset",
+    "kind": "method",
+    "classification": "deprecated",
+    "deprecated_since": "0.5.0",
+    "migration_note": "Use CalculationParameters::create() with the imsak offset argument.",
+    "removal_target": "1.0.0",
+    "expectation": "A deprecated method is announced for at least one minor release with a migration note before removal."
+}

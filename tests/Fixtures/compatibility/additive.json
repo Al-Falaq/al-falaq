@@ -1,0 +1,9 @@
+{
+    "case": "additive",
+    "identity": "alfalaq.profile",
+    "kind": "schema_id",
+    "status": "reserved",
+    "minor": true,
+    "unknown_key_tolerance": true,
+    "expectation": "An additive reserved identity is a minor change and consumers must ignore unknown keys."
+}

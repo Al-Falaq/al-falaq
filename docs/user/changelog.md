@@ -19,6 +19,13 @@ Versioned snapshots of the whole documentation site are kept per release — use
   named in exact allow-lists with reasons; every new rule has a scanner
   regression probe, non-vacuity floor and allow-list rot check. No calculation,
   golden, schema, warning, status or public API changed.
+- Public API inventory and compatibility policy (P2.6): a generated, CI-checked
+  inventory of public classes, versioned schema ids and reserved identifiers
+  seeded from the frozen P1/P2 registers; a kind-aware `ArchApiReferenceTest`
+  rule with non-vacuous probes; and a published compatibility/deprecation
+  policy with forward declarations for reserved ids. No calculation, golden,
+  warning code, status meaning, schema version, public API or runtime
+  dependency changed.
 
 ## [0.4.1] - 2026-12-04
 
