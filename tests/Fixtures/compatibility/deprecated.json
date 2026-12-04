@@ -1,5 +1,6 @@
 {
     "case": "deprecated",
+    "hypothetical": true,
     "identity": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects\\CalculationParameters::withImsakOffset",
     "kind": "method",
     "classification": "deprecated",

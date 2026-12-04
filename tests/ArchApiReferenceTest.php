@@ -90,13 +90,11 @@ final class ArchApiReferenceTest extends TestCase
      */
     public function testReservedRuleChecksNonClassKinds(): void
     {
-        self::assertRuleFails(
-            [self::reservedRow('alfalaq.probe', 'schema_id', 'shipped', 'core')],
-            [],
-            [],
-        );
+        $unregistered = self::reservedRow('alfalaq.probe', 'schema_id', 'shipped', 'core');
+        $unregistered['shipped_in'] = null;
+        self::assertRuleFails([$unregistered], [], []);
 
-        // The shipped register fact must still pass.
+        // A register-owned shipped fact must still pass without a src/ class.
         self::assertReservedStatuses(
             [self::reservedRow('alfalaq.metadata', 'schema_id', 'shipped', 'core')],
             [],
@@ -117,7 +115,7 @@ final class ArchApiReferenceTest extends TestCase
 
         // Non-vacuity: a broken scan (wrong root, failed autoload, a skip that
         // swallows a whole context) would make every assertion below pass
-        // trivially. The floor is just under today's 81 public class-likes and
+        // trivially. The floor is well under today's 111 public class-likes and
         // above any single-context loss, so it only fires on real breakage.
         self::assertGreaterThanOrEqual(
             80,
@@ -283,6 +281,12 @@ final class ArchApiReferenceTest extends TestCase
     /**
      * Assert that every reserved row carries its register's status.
      *
+     * Class rows are checked against discovery and external-scope rows stay
+     * reserved. Every other kind derives its status from the row's own
+     * `shipped_in` register field, so a P1/P2 workstream can flip a reserved
+     * row to `shipped` in the same commit that adds its class or schema
+     * without editing this gate.
+     *
      * Discovery is injectable so a synthetic probe can be seen by the rule;
      * a class declared in a test file is outside the real src/ scan.
      *
@@ -298,20 +302,17 @@ final class ArchApiReferenceTest extends TestCase
             $kind = $row['kind'] ?? null;
             $scope = $row['scope'] ?? null;
             $status = $row['status'] ?? null;
+            $shippedIn = $row['shipped_in'] ?? null;
             self::assertIsString($id, 'Reserved rows need a string id.');
             self::assertIsString($kind, 'Reserved rows need a string kind.');
             self::assertIsString($scope, 'Reserved rows need a string scope.');
             self::assertIsString($status, 'Reserved rows need a string status.');
+            self::assertTrue($shippedIn === null || is_string($shippedIn), 'Reserved rows need a string or null shipped_in.');
 
             $expected = match (true) {
                 $scope === 'external' => 'reserved',
                 $kind === 'class' => in_array($id, $discovered, true) ? 'shipped' : 'reserved',
-                $kind === 'schema_id' => $id === 'alfalaq.metadata' ? 'shipped' : 'reserved',
-                $kind === 'calendar_key' => $id === 'uqu' ? 'shipped' : 'reserved',
-                $kind === 'profile_id' => str_starts_with($id, 'prayer.profile.legacy.') ? 'shipped' : 'reserved',
-                $kind === 'warning_code', $kind === 'artifact' => 'shipped',
-                $kind === 'enum_value' => $id === 'calculation_status.frozen' ? 'shipped' : 'reserved',
-                default => 'reserved',
+                default => $shippedIn !== null ? 'shipped' : 'reserved',
             };
 
             self::assertSame(
@@ -337,7 +338,7 @@ final class ArchApiReferenceTest extends TestCase
      * @param string $kind Identifier kind.
      * @param string $status Seed status.
      * @param string $scope Core or external scope.
-     * @return array<string, string> Probe row.
+     * @return array<string, string|null> Probe row.
      */
     private static function reservedRow(string $id, string $kind, string $status, string $scope): array
     {
@@ -346,6 +347,7 @@ final class ArchApiReferenceTest extends TestCase
             'kind' => $kind,
             'status' => $status,
             'scope' => $scope,
+            'shipped_in' => $status === 'shipped' ? 'probe' : null,
             'notes' => 'synthetic probe',
         ];
     }

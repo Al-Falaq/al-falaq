@@ -20,8 +20,9 @@ is the machine-readable register.
 Public API is the documented surface under `AlFalaq\AlFalaq\SharedKernel`,
 `Prayer`, `Qibla`, `Moon`, and `Hijri`: class names, method signatures, enum
 cases, exception guarantees, and documented calculation semantics. The API
-reference page is the human-readable map; the generated inventory makes sure a
-new public class or method cannot be omitted silently.
+reference page is the human-readable map; the generated inventory records every
+public class and method automatically, and the arch gate rejects a public class
+that is absent from the reference page.
 
 `AlFalaq\AlFalaq\Astro\` is `@internal`. The one stable export is the
 `SolarDayEngine` port plus its `MeanSolarCalculator` adapter used for explicit
