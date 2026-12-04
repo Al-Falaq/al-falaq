@@ -53,6 +53,10 @@ export default defineConfig({
           link: '/getting-started/',
         },
         {
+          label: 'Astronomy Fundamentals',
+          link: '/fundamentals/',
+        },
+        {
           label: 'Prayer Times',
           link: '/prayer-times/',
         },

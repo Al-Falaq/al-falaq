@@ -32,7 +32,9 @@ validation gap. P0.4 landed via executable strategy/placement/`Astro`-signature
 gates with exact documented exceptions. P2.6 landed: a generated public API
 inventory with kind-aware reserved-id architecture checks and a published
 compatibility/deprecation policy; `composer api-inventory:check` is part of the
-canonical gate. The P1 and remaining P2 programmes stay deferred. Canonical facts: `docs/applicability.md`; validation contract:
+canonical gate. With P0.1–P0.4 and P2.6 delivered, **Release A is formally
+complete and versioned as `0.5.0`**; the P1 and remaining P2 programmes stay
+deferred. Canonical facts: `docs/applicability.md`; validation contract:
 `docs/validation.md`.
 Public surface is `src/{SharedKernel,Prayer,Qibla,Moon,Hijri}/`; `src/Astro/`
 is `@internal`.

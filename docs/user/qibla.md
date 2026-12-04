@@ -5,7 +5,7 @@ description: Find the direction to Makkah from anywhere, choose between spherica
 
 # Qibla Direction
 
-The Qibla is the direction to the Kaaba in Makkah — the direction Muslims face in prayer. Before touching code, it helps to understand the one decision that shapes every Qibla number: *what shape do we assume the Earth is?*
+The Qibla is the direction to the Kaaba in Makkah — the direction Muslims face in prayer. Before touching code, it helps to understand the one decision that shapes every Qibla number: *what shape do we assume the Earth is?* If *geodesic*, *great circle*, *initial bearing* or *true north* are new terms, read [Astronomy Fundamentals](fundamentals/#earth-shape-and-direction) first.
 
 ## How we model the Earth: spheres vs ellipsoids
 
@@ -69,6 +69,7 @@ Qibla never raises polar or high-latitude errors (those are a prayer-times conce
 
 ## See also
 
+- [Astronomy Fundamentals](fundamentals/) — geodesics, bearings and true north explained
 - [Timezones & Display](timezone/) — Qibla has no timezone; bearings are pure geometry
 - [Calculation Metadata](calculation-metadata/#qibla) — opt-in provenance for a stored Qibla result
 - [API Reference](api-reference/) — `QiblaCalculator`, `QiblaResult::magneticHeading()`

@@ -11,8 +11,29 @@ Versioned snapshots of the whole documentation site are kept per release — use
 
 ## [Unreleased]
 
+No changes yet.
+
+## [0.5.0] - 2026-12-05
+
+> **Release A — Trust foundation, complete.** All six roadmap items are
+> delivered: calculation metadata and warnings, applicability and status,
+> independent reference validation, a generated public API inventory,
+> executable architecture conventions, and a published compatibility policy.
+> Alongside the user-guide documentation, this release carries the architecture
+> and compatibility gates landed earlier in the cycle and bumps the runtime
+> version constant to `0.5.0`. No calculation, golden, warning code, status
+> meaning, schema version or runtime dependency changed.
+
 ### Added
 
+- Astronomy fundamentals and beginner on-ramps
+  ([issue #63](https://github.com/Al-Falaq/al-falaq/issues/63)): a glossary
+  of the Moon, Hijri, time-scale and geodesy terms in Al Falaq's own terms,
+  with API cross-links, a per-criterion input/score table, worked examples and
+  source pointers. No calculation, criterion, calendar table, golden, warning
+  code or metadata schema changed.
+- Formal Release A closure: all six trust-foundation items are recorded as
+  delivered and the release is versioned as `0.5.0`.
 - Executable architecture conventions (P0.4): architecture gap table and new
   gates for strategy finality, service/port placement, and internal `Astro`
   types leaking into public signatures. Existing documented wiring seams are

@@ -70,6 +70,7 @@ Three ideas carry the whole design, and they are worth learning once:
 | --- | --- |
 | Install and run my first calculation | [Getting Started](getting-started/) |
 | Understand what each time means and how it is computed | [Prayer Times](prayer-times/) |
+| Learn the astronomy terms behind Moon, Hijri and Qibla | [Astronomy Fundamentals](fundamentals/) |
 | Pick the right method for my community | [Calculation Methods](calculation-methods/) |
 | Understand Shafi vs Hanafi Asr | [Madhab](madhab/) |
 | Serve users in Oslo, Tromsø, or Anchorage | [High Latitude Rules](high-latitude/) and [Polar Regions](polar-regions/) |
