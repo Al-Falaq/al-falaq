@@ -9,6 +9,25 @@ The Hijri calendar is lunar: months begin with the new crescent, so month length
 
 > Tabular dates routinely differ from observed months by ±1–2 days. Never present a tabular date as an observed date, or vice versa.
 
+If you are new to Islamic calendars, start with [Astronomy Fundamentals](fundamentals/) — it defines conjunction, elongation, lunar age, sunset frames and ΔT in Al Falaq's own terms. The rest of this page assumes only those few ideas.
+
+## Before you start: from crescent to calendar date
+
+A Gregorian date is solar; a Hijri date is lunar. A lunar month begins with the new crescent, so its length is 29 or 30 days rather than a fixed number. Four different events are easy to collapse into one, and Al Falaq keeps them separate:
+
+| Event | What happens | Where it appears here |
+| --- | --- | --- |
+| **Conjunction** | Sun and moon share ecliptic longitude; the moon is astronomically new but not yet visible | The lunar-age input behind the month-start rules; see [Moon Sighting](moon-sighting/) |
+| **Computed visibility** | A criterion scores the geometry at sunset — Yallop, Odeh, MABIMS 1992 or Neo-MABIMS 2021 | `CrescentVerdict` in [Moon Sighting](moon-sighting/) |
+| **Observation** | Someone actually sees the crescent, with a real horizon and weather | Not modelled by the library |
+| **Announcement** | A community or authority declares the month started | A policy fact, carried by your own `OffsetStore` — never derived here |
+
+A **calculated** date can therefore differ from an **announced** date by a day without either being wrong. The generated tables below encode one national-proxy application of the Neo-MABIMS rule; official announcements fold in zone observations and actual sighting reports.
+
+Islamic days also begin at **sunset**, not midnight. The converter's `changeAtSunset` flag decides only *which Gregorian civil day the calendar is asked about*: it rolls the UTC date forward at the observer's Maghrib (and backward for instants before the previous Maghrib). It does **not** decide whether the month was 29 or 30 days, does not implement its own Maghrib calculation, and does not apply official corrections. A sunset without a place is meaningless, so the flag requires coordinates and calculation parameters. See [Timezones & Display](timezone/) for the display-side rule.
+
+Finally, the three calendars answer the month-length question three different ways: an arithmetic rule with no data, and two **rule-generated tables** evaluated once at build time. Calls against the table-backed calendars perform a lookup, not per-call astronomy. Umm al-Qura (1423–1500 AH) applies the Makkah rule; MABIMS (1445–1500 AH) evaluates Neo-MABIMS at each member state's national proxy point — Kuala Lumpur, Jakarta, Bandar Seri Begawan and Singapore — because official rules are applied nationally rather than per prayer zone. The shipped tables are generated data with SHA-256 digests, not official authority datasets; see [Citations](citations/).
+
 ## Choosing a calendar
 
 A Hijri calendar answers a deceptively simple question — *was this month 29 or 30 days?* — and the three systems answer it three different ways, with three different histories:
@@ -135,6 +154,7 @@ compact, non-deprecated path.
 
 ## See also
 
+- [Astronomy Fundamentals](fundamentals/) — the concepts behind month starts and sunset frames
 - [Moon Sighting](moon-sighting/) — the crescent geometry behind the tables
 - [Timezones & Display](timezone/) — civil-date frames and the sunset edge
 - [Errors](errors/) — catching range failures gracefully

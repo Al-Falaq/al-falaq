@@ -12,6 +12,25 @@ provenance output are listed in [Calculation Metadata](calculation-metadata/);
 this page records the underlying sources, not the wire vocabulary. The model
 ids in an [Applicability](applicability/) block reuse the source ids and
 calendar keys already cited here; no new sources are introduced by that block.
+For plain-language meanings of the concepts these sources describe, see
+[Astronomy Fundamentals](fundamentals/).
+
+## What kind of claim each source supports
+
+The entries below are not all evidence of the same kind:
+
+- **Transcribed from a published criterion or algorithm** — Meeus's formulae,
+  Yallop, Odeh, MABIMS 1992, Neo-MABIMS 2021 and the calendar rules. al-falaq
+  implements the named rule; a verdict is a computed result, never an
+  observation or an authority's announcement.
+- **Behavioural parity with the pinned reference** — `nexusnv/al-falak` and its
+  shared golden vectors. These detect drift between the port and its sibling;
+  pin parity is regression protection, not independent evidence.
+- **Independently validated** — evidence authored outside that lineage. Today
+  the only accepted family is Karney's published geodesic test set for Qibla;
+  Prayer, Moon and Hijri have documented no-source findings rather than
+  fabricated vectors. See [Independent Validation](validation/) and the honest
+  gaps recorded there.
 
 ## Core astronomy
 
