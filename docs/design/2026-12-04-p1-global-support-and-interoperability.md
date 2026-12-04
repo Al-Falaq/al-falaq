@@ -468,7 +468,7 @@ the policy must classify it.
 | Profile id | `prayer.profile.<namespace>.<name>.v<int>` | `v1` | §7 | Immutable identity; changed rule → new revision |
 | Legacy aliases | `prayer.profile.legacy.<enum value>` (19) | shipped-equivalent | §7 | Must remain byte-for-byte compatible with enum defaults |
 | Facade `AlFalaq\AlFalaq\AlFalaq` | root class + methods in §8 | package minor | §8 | Additive minor; removal is major |
-| Schema ids | table in §9 plus `1.0`/`1.1` versions | as listed | §9 | Independent of Composer version; additive minor, breaking major |
+| Schema ids | table in §9 plus `1.0`/`1.1` versions | as listed | §9 | Independent of Composer version; additive minor, breaking major; `alfalaq.metadata` `1.1` is already `shipped` |
 | Schema wrapper keys | `envelope`, `envelope_version`, `schema`, `schema_version`, `data` | `1.0` | §9 | Additive wrapper; existing `toArray()` contracts unchanged |
 | `display` wrapper block | optional `zone`, `local_date`, `rollover` in `alfalaq.schema-envelope` | `1.0` | §8–§9 | Wrapper-level only; never a payload key or a metadata shape change |
 | Facade rollover inputs | `?Coordinates`, `?CalculationParameters` on `hijriDate()`; `?LocalDateContext` on `prayerTimes()` | package minor | §8 | Additive facade arguments; sunset frame without them throws |

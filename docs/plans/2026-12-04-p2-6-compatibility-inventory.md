@@ -46,11 +46,16 @@ wither refactor is in scope.
 Top-level keys: `schema_version: "1.0"`, `classes`, `schemas`,
 `reserved_identifiers`. Every list is sorted by its identifier so the output is
 deterministic. No timestamp, host name, clock read or random value.
-`classes` entries carry `classification: stable|deprecated|removed`,
+`classes` entries carry `classification: stable|deprecated|removed`; their
+`methods` are objects, not bare names, with `name`, `classification`,
 `deprecated_since`, `migration_note`, `removal_target` and `adr` (null when not
-applicable). Reserved rows carry `status`, `kind` and `scope`. These are the
-fields the migration fixtures compare with the published policy; a test that
-compared unsupported fields would be vacuous.
+applicable). `reserved_identifiers` rows carry those classification fields plus
+`status`, `kind`, `scope`, and for additive cases `minor: true` and
+`unknown_key_tolerance: true`. These are the exact fields the migration
+fixtures compare with the published policy; a test that compared unsupported
+fields would be vacuous. This is a class inventory only — the P0.4 deferral of
+a serializable-type `toArray()` schema inventory still belongs to P1.6
+(reconciled in P2 §9.1).
 
 - [ ] **Step 2: Discover classes by namespace, not by a class list**
 
@@ -65,14 +70,16 @@ the current class count and do not raise the arch floors of 80.
 - [ ] **Step 3: Seed the reserved identifiers from the two specs**
 
 Copy every row of P1 §11 and P2 §10 into `reserved_identifiers` with fields
-`id`, `kind`, `status: "reserved"`, `scope: core|external`, `owner_spec`,
-`first_version`, `notes`. External-package namespaces (`AlFalaq\Locale\*`,
-`AlFalaq\Data\Hijri\*`, `AlFalaq\Export\*`, `AlFalaq\Cli\*`,
-`AlFalaq\Bridge\*`, `AlFalaq\Magnetic\*`) are `scope: external` and never
-discovered from core `src/`, so a missing optional package cannot fail a core
-gate. Legacy aliases and the `uqu` calendar key are `status: shipped`-equivalent
-facts: keep them reserved rows with `notes` recording their frozen compatibility
-promise.
+`id`, `kind`, `status`, `scope: core|external`, `owner_spec`, `first_version`,
+`notes`. Seed `status` from the register, **not uniformly `reserved`**:
+`uqu`, `alfalaq.metadata` and the 19 legacy profile aliases are `shipped` on
+day one; every other row is `reserved` and flips in the commit that implements
+it. External-package namespaces (`AlFalaq\Locale\*`, `AlFalaq\Data\Hijri\*`,
+`AlFalaq\Export\*`, `AlFalaq\Cli\*`, `AlFalaq\Bridge\*`,
+`AlFalaq\Magnetic\*`) are `scope: external` and never discovered from core
+`src/`, so a missing optional package cannot fail a core gate. The `notes` on
+already-shipped rows record their frozen compatibility promise; do not
+downgrade them to `reserved` to simplify the generator.
 
 - [ ] **Step 4: Emit the schema list**
 
@@ -217,14 +224,15 @@ Expected: valid manifest, check exits 0.
 
 - [ ] **Step 1: Add three data-driven migration cases**
 
-`additive`: a reserved P1 profile/schema id classified as minor and requiring
-unknown-key tolerance. `deprecated`: a documented method with
-`classification: deprecated`, `deprecated_since`, a `migration_note` and a
-major `removal_target`. `breaking`: an identity with `classification: removed`,
-an `adr` link and a major bump. The test compares the inventory fields defined
-in Task 1 Step 1 with the published policy page for each case; it never asserts
-against fields the inventory does not record. These are policy-contract
-fixtures, not fake PHP classes.
+`additive`: a reserved P1 profile/schema-id row with `minor: true`,
+`unknown_key_tolerance: true` and `status: reserved`, flipping to `shipped` in
+its implementation commit. `deprecated`: a **method entry** (Task 1 Step 1
+records methods as objects) with `classification: deprecated`,
+`deprecated_since`, a `migration_note` and a major `removal_target`.
+`breaking`: a **reserved row** with `classification: removed`, an `adr` link and
+a major bump. The test reads exactly those recorded fields and compares them
+with the published policy page; it never asserts against fields the inventory
+does not record. These are policy-contract fixtures, not fake PHP classes.
 
 - [ ] **Step 2: Assert no behaviour change**
 
