@@ -242,19 +242,37 @@ returns a list of schedules. No cache exists.
 The core provides no static and no global cache. A cache is caller-owned through
 `CalculationCache::get(CacheKey): mixed` / `put(CacheKey, mixed): void`; a caller
 may implement it immutably if desired. The key record includes coordinates,
-elevation, date, model/engine id, ΔT inputs, calendar/profile/dataset ids, all
-adjustments and any locale or display policy that affects a result, plus the
-schema ids from P1 §9. Cache *key* formatting is an internal detail; the key
-*inputs* are public vocabulary that P2.6 must not rename.
+elevation, date, model/engine id, ΔT inputs, calendar/profile/dataset ids, **a
+canonical snapshot of every result-affecting `CalculationParameters` field**
+(the stable `CalculationParameters::toArray()` shape: method, Madhab, Fajr angle,
+Isha and Maghrib rules, high-latitude and polar rules, offsets, Ramadan flag,
+elevation and both adjustment layers), and any locale or display policy that
+affects a result, plus the schema ids from P1 §9. "All adjustments" alone is
+not enough: two requests with different custom Fajr angles must not share a key.
+A profile id does not replace this snapshot, because caller layers still apply
+on top of it. Cache *key* formatting is an internal detail; the key *inputs* are
+public vocabulary that P2.6 must not rename.
 
 `BatchTimetableService` delegates to `TimetableService::monthlyWithMetadata()`;
 it adds no astronomy. It defines ordering (location, then date), bounded memory,
 and partial failure as a per-row outcome rather than a whole-batch exception.
-A batch row reuses the **frozen** `CalculationStatus` and `ApplicabilityState`
-vocabulary — there is no new batch status type and no new meaning. Invalid
-global parameters throw; a per-day no-result case becomes a per-row outcome with
-its existing warning/status. Single-day/monthly services stay the source of
-truth. Tests cover hit equivalence, collision resistance for
+Because the shipped `PrayerTimesCalculator::run()` throws
+`UndefinedScheduleException` (and `AstronomicalException` when Asr is undefined)
+and `monthlyWithMetadata()` does not catch them, **the batch service — not the
+delegate — catches those two per-day exceptions inside the day loop**. Invalid
+global parameters (month, coordinates, parameters/profile validation) throw
+before the loop and still abort the whole batch.
+
+A no-result day produces a `BatchRow` with `date`, requested location,
+`outcome: null` and a `failure` fact carrying the exception identity plus the
+exception's public coordinates/date/rule. It carries **no `CalculationStatus`,
+no applicability block and no new status**: the frozen P0 rule says
+`unavailable` is a documentation state for rejected inputs with *no* successful
+outcome and *no* serialized applicability block, while `INDETERMINATE` means
+available outputs are still returned. Successful rows keep the frozen
+`CalculationStatus`/`ApplicabilityState` vocabulary unchanged; single-day and
+monthly services keep their throwing behavior. `BatchRow` gets its own P1.6
+schema id in §10. Tests cover hit equivalence, collision resistance for
 materially different parameters, immutability/mutation assumptions and
 concurrent-read assumptions. Benchmark cold and warm single-day, month, year,
 multi-location, Moon, Qibla and Hijri paths before and after; keep the loose CI
@@ -379,6 +397,7 @@ Seeded into the P2.6 inventory alongside P1 §11.
 | Profile revisions | `prayer.profile.<namespace>.<name>.v<int>` | `v1` | §7 | Immutable; defined by P1 §7, used here |
 | New `CalculationMethod` cases | forbidden | — | §7 | Major-only with ADR; prefer a profile revision |
 | `CacheKey`, `CalculationCache`, `BatchTimetableService` | FQCN | package minor | §8 | Additive minor; cache key format internal |
+| `BatchRow` / `alfalaq.batch.row` | `Prayer\ValueObjects\BatchRow` + schema id | `1.0` | §8 | No-result row carries `outcome: null` + failure fact; no new status |
 | Compatibility artifact | `docs/artifacts/public-api-inventory.json` | `1.0` | §9 | Generated, checked in, CI-validated |
 | Compatibility page | `docs/user/compatibility.md` | package minor | §9 | Published forward declarations above |
 | Warning codes / statuses | eight codes, five meanings | frozen | §2 | No change; an ADR is required to amend |
