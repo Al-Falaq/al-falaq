@@ -250,23 +250,36 @@ elevation and both adjustment layers), and any locale or display policy that
 affects a result, plus the schema ids from P1 §9. "All adjustments" alone is
 not enough: two requests with different custom Fajr angles must not share a key.
 A profile id does not replace this snapshot, because caller layers still apply
-on top of it. Cache *key* formatting is an internal detail; the key *inputs* are
-public vocabulary that P2.6 must not rename.
+on top of it. For instant-dependent Moon results (§5), the key record also
+includes the **full UTC sampling instant and the sampling interval** where one
+applies: a bare civil date is not enough to distinguish two sky-position samples
+on the same date. A result whose value changes with an instant that is absent
+from the key must not be cached; the caller supplies that instant explicitly.
+Cache *key* formatting is an internal detail; the key *inputs* are public
+vocabulary that P2.6 must not rename.
 
-`BatchTimetableService` delegates to `TimetableService::monthlyWithMetadata()`;
-it adds no astronomy. It defines ordering (location, then date), bounded memory,
-and partial failure as a per-row outcome rather than a whole-batch exception.
-Because the shipped `PrayerTimesCalculator::run()` throws
-`UndefinedScheduleException` (and `AstronomicalException` when Asr is undefined)
-and `monthlyWithMetadata()` does not catch them, **the batch service — not the
-delegate — catches those two per-day exceptions inside the day loop**. Invalid
-global parameters (month, coordinates, parameters/profile validation) throw
-before the loop and still abort the whole batch.
+`BatchTimetableService` delegates **per day inside its own loop** to the
+single-day `PrayerTimesCalculator::calculateWithMetadata()` — the source of
+truth — not to `TimetableService::monthlyWithMetadata()`. A catch around the
+whole-month call could not recover earlier rows or reach later days; a
+per-day delegate can. Global validation (month, coordinates,
+parameters/profile validation) happens before the loop and throws; the existing
+`monthlyWithMetadata()` behavior is unchanged. It defines ordering (location,
+then date), bounded memory, and partial failure as a per-row outcome rather
+than a whole-batch exception. Because the shipped `PrayerTimesCalculator::run()`
+throws `UndefinedScheduleException` (and `AstronomicalException` when Asr is
+undefined), **the batch service catches those two per-day exceptions around
+each day's call**.
 
 A no-result day produces a `BatchRow` with `date`, requested location,
-`outcome: null` and a `failure` fact carrying the exception identity plus the
-exception's public coordinates/date/rule. It carries **no `CalculationStatus`,
-no applicability block and no new status**: the frozen P0 rule says
+`outcome: null` and a `failure` fact carrying the exception identity. Its
+coordinates, date and active polar rule come from **the batch's own loop inputs
+and parameters** — not from exception members: `UndefinedScheduleException`
+exposes matching public fields, but a plain `AstronomicalException` (undefined
+Asr) carries only a message. For an Asr failure the recorded rule is the polar
+rule that was active in the supplied parameters, or `null` when no polar rule
+applied. The failure row carries **no `CalculationStatus`, no applicability
+block and no new status**: the frozen P0 rule says
 `unavailable` is a documentation state for rejected inputs with *no* successful
 outcome and *no* serialized applicability block, while `INDETERMINATE` means
 available outputs are still returned. Successful rows keep the frozen
@@ -297,9 +310,20 @@ The inventory has three sections:
    `Enums`, `Exceptions`, `Traits`, root facade), namespace, key members and
    the package version in which it first appeared.
 2. `schemas` — every P1 §9 schema id and version, plus P2 §10 ids as they ship.
-3. `reserved_identifiers` — seeded from P1 §11 and P2 §10 with `status:
-   reserved`, `owner_spec`, `first_version` and a note. When a workstream ships,
-   the same commit flips the row to `shipped` and adds its class/schema entries.
+3. `reserved_identifiers` — seeded from P1 §11 and P2 §10 with `owner_spec`,
+   `first_version`, `kind`, `scope` and a note, and with the **status the
+   register actually assigns**: already-shipped facts (`uqu`, `alfalaq.metadata`,
+   the 19 legacy profile aliases) are `shipped` from day one; every other row is
+   `reserved`. When a workstream ships, the same commit flips its rows to
+   `shipped` and adds the class/schema entries.
+
+This inventory **supersedes only the class-inventory part** of the P0.4
+design spec's deferral row ("serializable public types in a reference/schema
+inventory — deferred to P1.6"). It is a public API/class inventory with a list
+of reserved schema ids; it is not a schema inventory and performs no
+serializable-type `toArray()` check. That part of the deferral **still stands**
+and belongs to P1.6. `docs/design/2026-12-04-executable-architecture-conventions.md`
+is left unchanged; this paragraph is the reconciliation.
 
 **Report item 19 is already half-delivered in the tree.** `CalculationParameters`
 ships one validated copy mechanism: a `private copyWith()` with 14 named
