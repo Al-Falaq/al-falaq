@@ -1,0 +1,482 @@
+# P1 — Global Support and User-Facing Completeness — Design Spec
+
+- **Status:** Design complete and ready to freeze. No implementation is authorized
+  by this document.
+- **Date:** 2026-12-04.
+- **Source:** `docs/artifacts/2026-11-11-project-improvement-report.md`, P1
+  workstreams 5–12, decisions 2/3/4/5, the package-boundary decision, and the
+  Release B/C roadmap.
+- **Companion:** [2026-12-04-p2-astronomical-capability-and-compatibility.md](2026-12-04-p2-astronomical-capability-and-compatibility.md).
+  P2.6 lands first and must consume this spec's frozen register (§11).
+- **Release target:** Release B (P1.1–P1.4, P1.6), then Release C (P1.5, P1.7).
+  P2.6 (Release A) precedes every unit here.
+- **First executable unit:** none. This is a vocabulary, boundary and identifier
+  freeze; implementation plans come after sign-off.
+
+## 1. Purpose
+
+P0 made the kernel auditable (provenance, applicability, independent evidence,
+architecture gates). P1 makes it usable globally without making the kernel
+heavy. The work splits cleanly:
+
+- **P1.1–P1.4 and P1.6** define new public vocabulary: locales, civil-time
+  context, calendar manifests, profiles and versioned schemas.
+- **P1.5 and P1.7** add ergonomic and interoperability layers that consume that
+  vocabulary: a thin facade, exporters, a CLI and framework adapters.
+
+The single most important property of this spec for sequencing is §11: every
+new *identifier* is fixed here before code exists. P2.6 can then be implemented
+against this frozen register without waiting for P1 code, and P1 implementations
+cannot silently rename an identity that P2.6's compatibility policy has already
+classified.
+
+## 2. Frozen constraints
+
+These are inherited from `AGENTS.md`, the P0 design specs and the report's six
+decisions. They are not open for revision in P1.
+
+1. **Zero-dependency, offline, stateless core.** `require: php` only. No network,
+   no I/O, no file reads, no clock read inside `src/`. Callers pass instants and
+   zones explicitly.
+2. **UTC-first calculation.** All astronomy stays UTC. `PrayerSchedule::forZone()`
+   is representation-only and must never recompute. `CivilDate` stays 1900–2100.
+3. **No change to existing results.** No existing signature, return type,
+   exception, golden row, warning code, status meaning, `toArray()` key order,
+   `LibraryVersion`, metadata schema `1.1`, validation ledger `1.0`, or method
+   enum case changes. All additions are opt-in siblings or additive keys behind
+   a new serialization path.
+4. **No new warning codes or status meanings.** Release A froze eight
+   `WarningCode` cases and five ranked `CalculationStatus` meanings. A P1
+   condition is surfaced with an existing code, an applicability fact
+   (`ApplicabilityState`, `ModelApplicability.detail`, `DecisionKind`), a typed
+   exception, or a reserved additive schema key — never a new warning or a
+   redefined status. Amending this needs a new ADR and a schema-major review.
+5. **Package boundary (report decision 2).** Core keeps astronomy, policy
+   execution, immutable value objects and dependency-free contracts. ICU/CLDR
+   formatting, downloaded or frequently updated authority tables, ICS/CSV
+   export, CLI, HTTP and framework adapters live in separately versioned
+   packages. Core may define contracts and plain `new` recipes; it must not
+   require an adapter.
+6. **Policy legitimacy (report decision 4).** A new authority, calendar or
+   regional profile needs primary evidence, a dated interpretation, independent
+   domain review and a maintainer ADR before it can be a named core profile.
+   Without that, it remains a documented extension recipe or research note.
+7. **Identifier immutability (report decision 5).** Profile IDs, dataset IDs,
+   schema IDs and package namespaces are stable, namespaced and immutable. A
+   changed rule, source or range gets a *new* identity or revision, never a
+   silent rewrite. Generated data carries SHA-256 digests and source manifests.
+8. **Formatting is presentation-only.** ISO dates, enum keys, units and machine
+   statuses stay locale-neutral on the wire; localization never changes a
+   numeric or policy answer.
+9. **`Astro/` remains `@internal`** with the one documented `SolarDayEngine` /
+   `MeanSolarCalculator` wiring exception unchanged.
+10. **Governance of tests.** No coverage floor is lowered, no baseline added;
+    new rules need non-vacuous probes; numeric changes need a golden explanation
+    and changelog entry.
+
+## 3. Package boundary and namespace reservations
+
+| Unit | Package / namespace | Contains | Must not contain |
+|---|---|---|---|
+| Core kernel | `al-falaq/al-falaq`, `AlFalaq\AlFalaq\*` | Contracts, deterministic value objects, pure orchestration, facade, schema serializer, table adapter logic | intl/CLDR data, tzdb, authority downloads, framework types, I/O |
+| Locale adapter | `al-falaq/locale`, `AlFalaq\Locale\*` | `intl` adapter, deterministic fallback formatter, community label packs | Calculation logic; changes to legacy `HijriMonth::label()` |
+| Hijri data | `al-falaq/hijri-data-<authority>`, `AlFalaq\Data\Hijri\<Authority>\*` | Inert arrays implementing `MonthStartTable`, manifest and digest | Executable data-author code, I/O, network, autoload side effects |
+| Export | `al-falaq/ics-export` (`AlFalaq\Export\Ics\*`), `al-falaq/timetable-export` (`AlFalaq\Export\Tabular\*`) | ICS/CSV/JSON writers over P1.6 schemas | New astronomy, invented prayer rows, schema drift |
+| CLI | `al-falaq/cli`, `AlFalaq\Cli\*` | Input bundle parsing, reproducible diagnostics, machine-readable errors | Domain clock reads, hidden profile/zone defaults |
+| Bridges | `al-falaq/laravel`, `al-falaq/symfony`, `al-falaq/wordpress`, `al-falaq/psr15`; `AlFalaq\Bridge\*` | Configuration and clock wiring only | Framework types in `src/`, a framework as a core dependency |
+| Magnetic (P2.3) | `al-falaq/magnetic-<model>`, `AlFalaq\Magnetic\<Model>\*` | Declination adapters with epoch/model provenance | Any change to true-north `QiblaResult::direction` |
+
+Every optional package declares the core version range it supports, its own
+SemVer, its data/source owner and its maintenance owner. An abandoned adapter is
+worse than a documented recipe.
+
+## 4. P1.1 — Locale and formatting
+
+### Current seam
+
+`HijriMonth::label(string $locale)` supports `en`/`ar` without intl and stays
+frozen. `PrayerSchedule::toArray()` is a stable machine shape, not presentation.
+No formatter contract, locale value object or numbering-system control exists.
+
+### Frozen design
+
+| Type | Namespace | Status |
+|---|---|---|
+| `LocaleId` | `SharedKernel\ValueObjects` | New core value object |
+| `FormatsLabels` | `SharedKernel\Contracts` | New driven port (short name, no `Interface` suffix) |
+| `FallbackLabelFormatter`, `IntlLabelFormatter` | `AlFalaq\Locale` | Optional package implementations |
+| `NumberingSystem` | `AlFalaq\Locale\ValueObjects` | Package-owned enum: `latn`, `arab`, `arabext` |
+
+`LocaleId` is a pure BCP 47 value: `^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$`,
+with `language()`, `script()`, `region()`, `parent()` and `__toString()`. It
+does not consult CLDR and accepts any well-formed tag; unknown tags fall back
+deterministically. It is not inferred from coordinates or the clock.
+
+`FormatsLabels` is deliberately key-based so `SharedKernel` never imports
+`Prayer` or `Hijri`:
+
+```php
+interface FormatsLabels
+{
+    public function locale(): LocaleId;
+    public function direction(): string; // 'ltr' | 'rtl'
+    public function number(int|float $value): string;
+    public function label(string $domain, string $key): string;
+}
+```
+
+Frozen label domains and keys: `prayer` (`imsak`…`isha`), `hijri_month`
+(`1`…`12`), `criterion` (`yallop`, `odeh`, `mabims1992`, `neomabims2021`),
+`warning` (the eight codes), `status` (the five values), `method` (the 19 enum
+values). An unknown key returns the key unchanged — never an exception and never
+a fabricated translation.
+
+Fallback rules:
+
+- Supported fallback locales are exactly `en` (LTR), `ar` (RTL) and `fa`
+  (RTL). Default numbering is `latn` for `en`, `arab` for `ar`, `arabext` for
+  `fa`, and is explicitly overridable.
+- `ar-EG` → `ar` → `en`; `fa-IR` → `fa` → `en`; `ms-MY` → `en` with machine keys
+  unchanged for any label not supplied by a community pack. This limitation is
+  documented, not hidden.
+- Missing `intl` never fails: the deterministic formatter works without it.
+
+Wire rule: formatted strings are presentation output only. Outcome schemas keep
+ISO strings, enum values, units and statuses in their existing locale-neutral
+form. A mixed localized/ISO output is a formatter concern, not a schema change.
+
+## 5. P1.2 — Civil date, timezone and rollover
+
+### Current seam
+
+`PrayerSchedule` stores UTC and renders a zone; `GregorianToHijriConverter`
+already accepts a caller-zone civil date and an explicit `changeAtSunset` frame
+using the Maghrib probe. DST gaps/folds and rollover policy are implicit.
+
+### Frozen design
+
+| Type | Namespace | Status |
+|---|---|---|
+| `LocalDateContext` | `SharedKernel\ValueObjects` | New core value object |
+| `LocalWallTime` | `SharedKernel\ValueObjects` | New core value object |
+| `DayRollover` | `SharedKernel\Enums` | `midnight`, `sunset`, `fajr` |
+| `LocalTimeDisambiguation` | `SharedKernel\Enums` | `reject`, `earlier`, `later` |
+
+`LocalDateContext` carries `DateTimeZone $zone`, `CivilDate $localDate` and
+`DayRollover $rollover`. It accepts an IANA name or a `DateTimeZone` at the edge
+and wraps an invalid name in `ValidationException`. It never infers a zone from
+coordinates and never reads the clock. `DayRollover::MIDNIGHT` is the default and
+preserves today's civil-date behavior; `SUNSET` is the existing Maghrib-probe
+frame; `FAJR` is opt-in and requires explicit today/tomorrow schedules at the
+orchestration boundary. No default changes.
+
+`LocalWallTime` combines a `CivilDate`, a wall-clock hour/minute and a zone, and
+`resolveUtc()` applies `LocalTimeDisambiguation`:
+
+- `REJECT` (default) throws `ValidationException` for both a nonexistent spring
+  gap time and an ambiguous fall-back time.
+- For a gap, `EARLIER` uses the post-transition offset and `LATER` the
+  pre-transition offset; the names refer to the resulting UTC instants.
+- For a fold, `EARLIER` uses the pre-transition offset (first occurrence) and
+  `LATER` the post-transition offset (second occurrence).
+- Resolution is a round-trip check, deterministic and clock-free.
+
+Rollover resolution is an orchestration concern, not a value-object concern:
+`LocalDateContext` records the policy; the facade or converter applies it. The
+solar engine and `CivilDate` remain UTC-safe and unchanged. No zone may be
+inferred from a `Coordinates` value.
+
+Fixtures planned: New York spring/fall DST, Lord Howe half-hour zone, Kathmandu
+quarter-hour zone, UTC+14/UTC−12 dateline, a historical offset change, and the
+1900/2100 representable edges.
+
+## 6. P1.3 — Calendar data and policy system
+
+### Current seam
+
+`HijriCalendar` drives conversion; `TabularCalendar`, `UmmAlQuraCalendar` and
+`MabimsCalendar` own it; `OffsetStore` applies caller corrections. `CalendarProvenance`
+already reports key/family/coverage/authority/range/digest/source/license, and
+generated tables embed SHA-256 constants.
+
+### Frozen design
+
+| Type | Namespace | Status |
+|---|---|---|
+| `CalendarManifest` | `Hijri\ValueObjects` | New core value object |
+| `MonthStartTable` | `Hijri\Contracts` | New driven port (inert data) |
+| `MonthStartTableCalendar` | `Hijri\Strategies` | New core adapter |
+| `CalendarRegistry` | `Hijri\Services` | New core service, keyed lookup |
+
+`CalendarManifest` is a *data-package descriptor*, not a replacement for the
+per-result `CalendarProvenance`. It carries the eight provenance fields plus
+`dataset_id`, `effective_date` and a numeric `revision`. Its new keys appear only
+through the P1.6 schema serializer; `HijriCalculationOutcome::toArray()` stays
+byte-for-byte unchanged (schema `1.1` remains additive, consumers ignore unknown
+keys).
+
+Dataset ids: `hijri.dataset.<family>.<authority-or-none>.v<int>`; lowercase
+`[a-z0-9][a-z0-9._-]*`; a changed source, range or rule requires a new revision.
+The shipped generated identities are `hijri.dataset.umm_al_qura.none.v1` and
+`hijri.dataset.mabims.<my|id|sg|bn>.v1`. The current calendar key `uqu` stays
+`uqu` and stays `generated_table`; it must never be renamed to imply official
+status.
+
+`MonthStartTable` exposes `key()`, `manifest()` and `starts(): list<CivilDate>`.
+`MonthStartTableCalendar` implements `HijriCalendar` and `DescribesCalendar` and
+validates at construction: strictly increasing starts, contiguous Hijri months
+1–12, 29/30-day lengths, no duplicates, non-empty range, digest matching the
+canonical data, and non-empty version/revision. Invalid data throws
+`HijriDataException`. It performs no I/O; optional packages supply final
+`readonly` arrays only, with no autoload side effects or executable code from
+the data author.
+
+An official Saudi dataset must be a *separate* named dataset with its own id,
+manifest, source, license, range and digest, selected explicitly by the caller.
+There is no silent fallback from `uqu` to an official table. Forward and reverse
+range tests, sunset-frame tests, offset-precedence tests and documented one-day
+disagreement examples are mandatory; a disagreement is an authority policy fact,
+never a tolerance failure.
+
+## 7. P1.4 — Extensible calculation profiles
+
+### Current seam
+
+`CalculationMethod` has 19 frozen cases; `defaultParameters()` builds validated
+`CalculationParameters`; custom behavior is already possible through strategy
+contracts.
+
+### Frozen design
+
+| Type | Namespace | Status |
+|---|---|---|
+| `CalculationProfile` | `Prayer\ValueObjects` | New immutable value object |
+| `ProfileRegistry` | `Prayer\Services` | New `final` service with `default()` |
+
+A profile holds `id`, `parameters: CalculationParameters`, `authority`,
+`country`, `language: ?LocaleId`, `source`, `version`, `effectiveDate`.
+Policy values live in `CalculationParameters` only — the profile does not
+duplicate Fajr/Isha/Maghrib, Madhab, high-latitude, polar, Ramadan or adjustment
+fields. Construction reuses the existing parameter validation and rejects a
+profile whose authority metadata is missing, unless it is a legacy alias;
+failures are `ConfigurationException` / `ValidationException`.
+
+Profile ids: `prayer.profile.<namespace>.<name>.v<int>` (lowercase grammar as in
+§6). The 19 enum cases map to frozen legacy aliases
+`prayer.profile.legacy.<enum value>`. A legacy alias's `parameters->toArray()`
+must equal `CalculationMethod::<case>->defaultParameters()->toArray()`
+byte-for-byte. A profile supplies the *method* layer of adjustments; the caller
+adjustment layer still wins through `PrayerAdjustments::combinedWith()`.
+
+`ProfileRegistry::default()` registers the 19 aliases only. `with($profile)`
+returns a new registry; `get($id)` throws on an unknown id. First step is
+code-defined profiles with no remote loading. Data-defined profiles require a
+separate ADR covering schema validation, trust boundaries and inert data (the
+same gates as §6 and the report's P3 supply-chain workstream).
+
+Each new religious or regional profile requires the §2.6 ADR, a provenance page
+and a compatibility entry. A profile that cannot be distinguished from an
+existing preset stays an extension recipe.
+
+## 8. P1.5 — Convenience facade
+
+### Current seam
+
+Services are independently injectable and `docs/integrations.md` has executable
+plain-`new` recipes. The facade is ergonomics, not a composition root.
+
+### Frozen design
+
+`AlFalaq\AlFalaq\AlFalaq` in `src/AlFalaq.php`: `final`, `default()` and
+`with(...)` factories, no global container, no clock read, no inferred zone,
+profile or authority. It delegates to existing services and returns the same
+value objects.
+
+| Method | Return | Underlying service |
+|---|---|---|
+| `prayerTimes(Coordinates, CivilDate, CalculationParameters\|CalculationProfile)` | `PrayerSchedule` | `PrayerTimesCalculator` |
+| `monthlyPrayerTimes(Coordinates, int, int, ...)` | `list<PrayerSchedule>` | `TimetableService` |
+| `nextPrayer(PrayerSchedule, PrayerSchedule, DateTimeImmutable)` | `NextPrayer` | `NextPrayerResolver` |
+| `qibla(Coordinates)` | `QiblaResult` | `QiblaCalculator` |
+| `crescentVisibility(Coordinates, CivilDate, ?float)` | verdict map | `CrescentCalculator::evaluate()` |
+| `hijriDate(DateTimeImmutable, string\|HijriCalendar, ?LocalDateContext, ?OffsetStore)` | `HijriDate` | `GregorianToHijriConverter` |
+| `convertHijri(HijriDate, string\|HijriCalendar)` | `CivilDate` | `GregorianToHijriConverter` / calendar |
+
+String calendar keys resolve through `CalendarRegistry`; an unknown key throws.
+Opt-in provenance siblings are `prayerTimesWithMetadata()`,
+`monthlyPrayerTimesWithMetadata()`, `qiblaWithMetadata()`,
+`crescentGeometryWithMetadata()`, `crescentEvaluationWithMetadata()` and
+`hijriDateWithMetadata()`. They return the already-frozen outcome envelopes and
+add no new metadata logic.
+
+Advanced operations (custom strategies, model configurations, caches) stay on
+the underlying services so the facade does not become a god class. Tests assert
+facade/service output equality for representative inputs, that an ambiguous
+request without an explicit profile or parameters throws rather than selecting
+a default authority, and that no facade file imports `Astro/`.
+
+## 9. P1.6 — Canonical schemas and serializers
+
+### Current seam
+
+`PrayerSchedule::toArray()` and the outcome envelopes have stable shapes.
+There is no schema identifier, JSON Schema directory, or cross-language
+contract test.
+
+### Frozen design
+
+| Type | Namespace | Status |
+|---|---|---|
+| `SchemaId` | `SharedKernel\ValueObjects` | New value object: `alfalaq.<domain>.<payload>` + version |
+| `SerializesToSchema` | `SharedKernel\Contracts` | New driven capability: `schemaId()`, `toArray()` |
+| `SchemaSerializer` | `SharedKernel\Services` | New `final` service with `default()` |
+
+`toArray()` remains the canonical *payload* serializer. `SchemaSerializer`
+adds a versioned wrapper and nothing else:
+
+```json
+{
+  "schema": "alfalaq.prayer.outcome",
+  "schema_version": "1.0",
+  "data": { "result": {}, "metadata": {} }
+}
+```
+
+Existing `toArray()` shapes are unchanged, so no current consumer breaks. The
+wrapper is opt-in; a second serializer must never redefine payload keys.
+
+Reserved schema ids and first versions (independent of package version):
+
+| Schema id | Version | Owner |
+|---|---|---|
+| `alfalaq.metadata` | `1.1` | P0 (existing common envelope) |
+| `alfalaq.prayer.schedule` | `1.0` | existing legacy payload, now named |
+| `alfalaq.prayer.outcome` | `1.0` | P0 envelope |
+| `alfalaq.prayer.timetable` | `1.0` | monthly sequence |
+| `alfalaq.qibla.outcome` | `1.0` | P0 envelope |
+| `alfalaq.moon.geometry` | `1.0` | P0 geometry payload |
+| `alfalaq.moon.evaluation` | `1.0` | P0 evaluation payload |
+| `alfalaq.hijri.date` | `1.0` | existing date payload |
+| `alfalaq.hijri.outcome` | `1.0` | P0 envelope |
+| `alfalaq.hijri.calendar_manifest` | `1.0` | §6 |
+| `alfalaq.profile` | `1.0` | §7 |
+| `alfalaq.local_context` | `1.0` | §5 |
+| `alfalaq.formatted_labels` | `1.0` | §4 |
+
+Rules: ISO 8601 UTC strings; local values only when a `LocalDateContext` was
+supplied; numeric keys carry units; enums serialize to string values; nullable
+facts are present with `null`; no `DateTimeImmutable`, PHP enum object, internal
+class name or exception message on the wire. JSON Schema documents go under
+`docs/schemas/` with a `docs/README.md` map row. Valid/invalid fixtures,
+round-trip tests where lossless, and a contract test that executes the examples
+in `docs/integrations.md` are mandatory. An additive change is a minor schema
+bump (consumers ignore unknown keys); removing, renaming, changing a unit or
+changing a meaning is a major bump.
+
+P2.6 registers these ids; it does not own or version them.
+
+## 10. P1.7 — Exports, CLI and ecosystem adapters
+
+All units here are optional packages using the P1.6 schemas; none changes core
+numeric behavior.
+
+| Unit | Package | Decisions frozen before code |
+|---|---|---|
+| ICS export | `al-falaq/ics-export` | Event names from `alfalaq.formatted_labels`; UIDs derived from schema id + coordinates + local date + profile/dataset id + schema version; `VTIMEZONE` from the caller-supplied zone only, never inferred; alarms optional; an undefined prayer is skipped with a per-row status, never fabricated; updates preserve UIDs |
+| Tabular export | `al-falaq/timetable-export` | CSV/JSON columns are the P1.6 schema fields with units, status, provenance and schema id; no locale-mangled dates or enum keys |
+| CLI | `al-falaq/cli` | Exit codes; determinism; machine-readable errors; complete input/profile/dataset/library/schema bundle saved for reproduction; human output is secondary |
+| Bridges | `al-falaq/<framework>` | Supported framework versions; configuration and clock wiring only; smoke test or executable snippet; named maintenance owner |
+
+The reproducibility bundle is the same record the report asks a bug report to
+carry: requested inputs, profile id, dataset ids, `LibraryVersion`, schema ids
+and the outcome (`result` plus full `metadata`). No package writes that bundle
+into `src/` or adds a core runtime dependency.
+
+## 11. Frozen register consumed by P2.6
+
+This is the contract between P1 and the compatibility work. P2.6 seeds its
+generated inventory from these rows while the symbols are still absent from
+`src/`. `owner` is the spec that may amend an identity; `p2.6 treatment` says how
+the policy must classify it.
+
+| Identifier family | Grammar / value | First version | Owner | P2.6 treatment |
+|---|---|---|---|---|
+| `AlFalaq\Locale\*` namespace | Reserved optional package | package `0.1.0` | §4 | Reserved; a shipped class is additive minor in that package |
+| `AlFalaq\Data\Hijri\<Authority>\*` namespace | Reserved data packages | data revision `v1` | §6 | Reserved; dataset revisions are immutable identities |
+| `AlFalaq\Export\*`, `AlFalaq\Cli\*`, `AlFalaq\Bridge\*` | Reserved optional packages | package `0.1.0` | §10 | Reserved; no core SemVer impact |
+| `LocaleId`, `LocalDateContext`, `LocalWallTime`, `LocalTimeDisambiguation` | FQCNs in `SharedKernel` | package minor | §4–§5 | New core classes/enum: additive minor |
+| `DayRollover` values | `midnight`, `sunset`, `fajr` | `1.0` | §5 | New enum values: additive; renaming is major |
+| `LocalTimeDisambiguation` values | `reject`, `earlier`, `later` | `1.0` | §5 | Additive enum values |
+| Label domains | `prayer`, `hijri_month`, `criterion`, `warning`, `status`, `method` | `1.0` | §4 | Additive keys; unknown keys must be ignored |
+| `NumberingSystem` values | `latn`, `arab`, `arabext` | `1.0` | §4 | Package-owned additive enum |
+| Dataset id | `hijri.dataset.<family>.<authority-or-none>.v<int>` | `v1` | §6 | Immutable; changed source/range → new revision |
+| Calendar key `uqu` | verbatim string | shipped | §6 | Frozen; cannot be renamed to imply official status |
+| Profile id | `prayer.profile.<namespace>.<name>.v<int>` | `v1` | §7 | Immutable identity; changed rule → new revision |
+| Legacy aliases | `prayer.profile.legacy.<enum value>` (19) | shipped-equivalent | §7 | Must remain byte-for-byte compatible with enum defaults |
+| Facade `AlFalaq\AlFalaq\AlFalaq` | root class + methods in §8 | package minor | §8 | Additive minor; removal is major |
+| Schema ids | table in §9 plus `1.0`/`1.1` versions | as listed | §9 | Independent of Composer version; additive minor, breaking major |
+| Schema wrapper keys | `schema`, `schema_version`, `data` | `1.0` | §9 | Additive wrapper; existing `toArray()` contracts unchanged |
+| Warning codes / statuses | eight codes, five meanings | frozen in Release A | P0 | No new codes or meanings; an ADR is required to amend |
+| Manifest additive keys | `dataset_id`, `effective_date`, `revision` | schema `1.1`-additive | §6 | Reserved; unknown-key tolerance is mandatory |
+
+## 12. Cross-workstream dependency order
+
+P2.6 → P1.6 (schema ids) → P1.4 (profiles) and P1.2 (local context) and P1.3
+(calendar registry) → P1.5 (facade) → P1.1 (formatted labels) → P1.7
+(exports/adapters). P1.1 may proceed in parallel with P1.2 once P1.6 is frozen;
+P1.7 depends on both P1.5 and P1.6. No unit changes an existing numeric output.
+
+## 13. Definition of ready (per workstream)
+
+| Workstream | Policy owner | Evidence gate | Acceptance fixture gate |
+|---|---|---|---|
+| P1.1 | Maintainer + community locale reviewers | Translation source and license chosen; `intl` use opt-in | RTL, `arab`, `arabext`, Latin, missing-locale, mixed ISO/localized, zone-crossed date snapshots |
+| P1.2 | Domain/API team | Written DST gap/fold and rollover policy; no zone inference | NY DST, half-hour, quarter-hour, dateline, historical offset, 1900/2100 edges |
+| P1.3 | Calendar/data team + authority reviewer | Source, license, effective date, digest, generator pin per dataset | Monotonic/duplicate/range/digest rejection, sunset frame, offset precedence, one-day disagreement |
+| P1.4 | Domain/API team + domain reviewer per profile | Primary source, interpretation, scope, dissent, ADR | 19 legacy alias byte-for-byte equality; contradictory-config rejection |
+| P1.5 | Domain/API team | Named user journey and minimum method set agreed | Facade/service equality; ambiguous-request rejection; framework-free smoke test |
+| P1.6 | Domain/API team | Every public payload inventoried; versioning policy agreed | JSON Schema valid/invalid fixtures; round-trip; integration-doc example contract |
+| P1.7 | Release/DevEx team | Package ownership and supported versions stated | ICS UID/rollover/undefined-prayer, CLI bundle, each adapter smoke test |
+
+## 14. Verification plan
+
+Narrow first, then the applicable gate. Mandatory for every shipped slice:
+`composer lint`, `composer cs`, `composer stan`, `composer arch`,
+`composer test-unit`, `composer changelog:check`, `composer validate --strict`.
+Full `composer ci` (coverage 95% ratchet) before merge. Additional per slice:
+
+- P1.1/P1.6: serialization snapshot tests, JSON Schema validation, contract test
+  over `docs/integrations.md` examples.
+- P1.2: DST/dateline boundary tests proving `forZone()` does not recompute.
+- P1.3: calendar data validation tests, digest checks, offline-only fixture reads.
+- P1.4: alias equality and profile immutability tests.
+- P1.5: facade/service equality and no-default-authority tests.
+- P1.7: package smoke tests and reproducibility-bundle round trip.
+- Mutation where a new signal path is introduced; benchmark for facade/cache
+  adjacent work only; no golden row changes expected in P1. Any numeric drift
+  needs a before/after comparison, golden explanation and changelog entry.
+- Documentation and release work travel with the code: API reference, relevant
+  contributor page, migration note, changelog and generated published changelog.
+
+## 15. Acceptance criteria
+
+1. The §11 register is copied into P2.6's inventory before any P1 class exists,
+   with every row marked reserved and linked to this spec.
+2. P1 ships no new warning code, no changed status meaning, no changed legacy
+   result, no core runtime dependency, and no clock/I/O inside `src/`.
+3. Every new identity is stable, namespaced, versioned and documented; every
+   optional package declares its core range and owner.
+4. Formats are presentation-only; the wire stays locale-neutral and every P1.6
+   schema has a document, fixtures and a contract test.
+5. A caller can select a named profile and an explicit calendar without a
+   facade silently choosing an authority or zone.
+6. `composer ci` is green with all floors intact; docs map, API reference,
+   changelog and generated page are synchronized.
+
+## 16. Out of scope
+
+No implementation, plan file, code, changelog edit or release tag is part of
+this document. No solar/atmospheric model options, ΔT provider rewrite, rich
+Moon phase APIs, magnetic declination adapter, cache/batch API, or compatibility
+policy decision belongs here — those are P2 and are specified in the companion
+document.
