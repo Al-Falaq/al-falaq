@@ -193,13 +193,16 @@ that explicitly rather than claiming unverified results.
 - [ ] **Step 2: Verify scope**
 
 ```bash
-git diff --stat
-git status --short
+git diff --stat origin/main...HEAD   # full PR scope, from the merge base
+git status --short                   # uncommitted changes, checked separately
 ```
 
-Check: no `src/` file, no golden, no schema/version/warning/status change; the
-new spec and plan are committed. Commit with a message naming P0.4 and the new
-gates. Do not tag, push or create a PR without an explicit request.
+The three-dot range compares the final tree with the merge base, so it covers
+every commit in the PR; `git status --short` remains a separate check for
+uncommitted work. Check: no `src/` file, no golden, no schema/version/warning/
+status change; the new spec and plan are committed. Commit with a message
+naming P0.4 and the new gates. Do not tag, push or create a PR without an
+explicit request.
 
 ---
 
