@@ -1,0 +1,5327 @@
+{
+    "schema_version": "1.0",
+    "envelope_version": "1.0",
+    "classes": [
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Contracts\\DescribesCalendar",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "calendarProvenance",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Contracts\\HijriCalendar",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "fromGregorian",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "monthLength",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "name",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "shift",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toGregorian",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Contracts\\OffsetStore",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "offsetDaysFor",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Enums\\CalendarCoverage",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Enums\\CalendarFamily",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Enums\\HijriDateFrame",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Enums\\HijriMonth",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "label",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Enums\\MabimsCountry",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "fromString",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "referenceCoordinates",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Exceptions\\HijriDataException",
+            "role": "Exceptions",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Exceptions",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.2.0",
+            "methods": [
+                {
+                    "name": "forMonthStart",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Exceptions\\HijriOutOfRangeException",
+            "role": "Exceptions",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Exceptions",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "forDate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Services\\GregorianToHijriConverter",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "convert",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "convertWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Strategies\\MabimsCalendar",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calendarProvenance",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "country",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "fromGregorian",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "monthLength",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "name",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "shift",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toGregorian",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Strategies\\TabularCalendar",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calendarProvenance",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "fromGregorian",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "monthLength",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "name",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "shift",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toGregorian",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Strategies\\UmmAlQuraCalendar",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "calendarProvenance",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "fromGregorian",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "monthLength",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "name",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "shift",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toGregorian",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Traits\\LooksUpMonthStarts",
+            "role": "Traits",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Traits",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "fromGregorian",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "monthLength",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toGregorian",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Traits\\ShiftsHijriDays",
+            "role": "Traits",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Traits",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "monthLength",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "shift",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\ValueObjects\\CalendarProvenance",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\ValueObjects\\HijriCalculationMetadata",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\ValueObjects\\HijriCalculationOutcome",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\ValueObjects\\HijriDate",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "compareTo",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "equals",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "isoformat",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Contracts\\ConjunctionSearch",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "ageDays",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "separation",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Contracts\\CrescentEvaluator",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "evaluate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\CrescentCalculator",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "atSunset",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "atSunsetWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "evaluate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "evaluateGeometry",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "evaluateGeometryWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "evaluateWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\EphemerisConjunctionSearch",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "ageDays",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "separation",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Strategies\\Mabims1992Evaluator",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "evaluate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Strategies\\NeoMabims2021Evaluator",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "evaluate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Strategies\\OdehEvaluator",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "evaluate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Strategies\\YallopEvaluator",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "evaluate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\ValueObjects\\CrescentEvaluationOutcome",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\ValueObjects\\CrescentGeometry",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "__wakeup",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\ValueObjects\\CrescentGeometryOutcome",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\ValueObjects\\CrescentVerdict",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\ValueObjects\\MoonCalculationMetadata",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Contracts\\HighLatitudeCorrection",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "portions",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Contracts\\IshaRule",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "angle",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "minutesAfterMaghrib",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "validate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Contracts\\MaghribRule",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "angle",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "minutesAfterSunset",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "validate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Contracts\\NextPrayerResolverInterface",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "resolve",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Contracts\\PolarCircleHandler",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "resolve",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Contracts\\PrayerMetadataCalculatorInterface",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "calculateWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Contracts\\PrayerTimesCalculatorInterface",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "calculate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "maghribAt",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Contracts\\TimetableServiceInterface",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "monthly",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Contracts\\TwilightModel",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "seasonalSeconds",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Enums\\CalculationMethod",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "defaultParameters",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Enums\\HighLatitudeRule",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Enums\\Madhab",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "shadowLength",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Enums\\PolarCircleRule",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Enums\\Prayer",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Exceptions\\UndefinedScheduleException",
+            "role": "Exceptions",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Exceptions",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "polar",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Services\\NextPrayerResolver",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "resolve",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Services\\NightResolver",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "resolve",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Services\\PrayerTimesCalculator",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calculate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calculateWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "defaultFor",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "highLatitudeCorrection",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "maghribAt",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "night",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "polarCircleHandler",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "solar",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "twilightModel",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Services\\SunnahCalculator",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calculate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "fromCalculator",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Services\\TimetableService",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "monthly",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "monthlyWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Strategies\\AngleIsha",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "angle",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "minutesAfterMaghrib",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "validate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Strategies\\AngleMaghrib",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "angle",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "minutesAfterSunset",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "validate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Strategies\\IntervalIsha",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "angle",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "minutesAfterMaghrib",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "validate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Strategies\\MakkahHandler",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "resolve",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Strategies\\MiddleOfNightCorrection",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "portions",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Strategies\\MinutesAfterSunsetMaghrib",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "angle",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "minutesAfterSunset",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "validate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Strategies\\NearestDayHandler",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "resolve",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Strategies\\NearestLatitudeHandler",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "resolve",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Strategies\\SeasonAdjustedTwilight",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "seasonalSeconds",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Strategies\\SeventhOfNightCorrection",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "portions",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Strategies\\ThrowHandler",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "resolve",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Strategies\\TwilightAngleCorrection",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "portions",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Traits\\NormalizesCoordinatesInput",
+            "role": "Traits",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Traits",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects\\CalculationParameters",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "create",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withAdjustments",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withDhuhaOffset",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withDhuhrOffset",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withElevationM",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withFajrAngle",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withHighLatitudeRule",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withImsakOffset",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withIshaRule",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withIshraqOffset",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withMadhab",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withMaghribRule",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withMethodAdjustments",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withPolarCircleRule",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withRamadan",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects\\DisplaySchedule",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "all",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "timeFor",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects\\NextPrayer",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects\\NightPortions",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects\\PrayerAdjustments",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "combinedWith",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "empty",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "for",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "with",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects\\PrayerCalculationMetadata",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects\\PrayerCalculationOutcome",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects\\PrayerSchedule",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "all",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "forZone",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "nightLength",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "timeFor",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects\\SunnahTimes",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "forZone",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "nightFraction",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "tahajjudWindow",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\Contracts\\GeodesyCalculator",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "inverse",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\Services\\QiblaCalculator",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calculate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calculateWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "geodesy",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "wgs84",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\Strategies\\SphericalCalculator",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "inverse",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\Strategies\\Wgs84KarneyCalculator",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "inverse",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\Traits\\ClampsMakkahSelf",
+            "role": "Traits",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\Traits",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\QiblaCalculationMetadata",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\QiblaCalculationOutcome",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\QiblaResult",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "magneticHeading",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Contracts\\DomainException",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Contracts\\IdentifiesCalculationSource",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Enums\\ApplicabilityState",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.4.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Enums\\CalculationContext",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Enums\\CalculationStatus",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Enums\\DecisionKind",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.4.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Enums\\SourceKind",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Enums\\WarningCode",
+            "role": "Enums",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Enums",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Exceptions\\AlFalaqException",
+            "role": "Exceptions",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Exceptions",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Exceptions\\AstronomicalException",
+            "role": "Exceptions",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Exceptions",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Exceptions\\ConfigurationException",
+            "role": "Exceptions",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Exceptions",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Exceptions\\InvalidCoordinatesException",
+            "role": "Exceptions",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Exceptions",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "malformedArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "outOfRange",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Exceptions\\ValidationException",
+            "role": "Exceptions",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Exceptions",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Traits\\HasWithersGuard",
+            "role": "Traits",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Traits",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Traits\\ResolvesCalculationSources",
+            "role": "Traits",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Traits",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Traits\\ValidatesFinite",
+            "role": "Traits",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Traits",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\Angle",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "fromDegrees",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "normalized",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toRadians",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\Applicability",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.4.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\CalculationMetadata",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "create",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\CalculationSource",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "algorithm",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "callerInput",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "generatedData",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "officialData",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\CalculationWarning",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\CivilDate",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "compareTo",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "dayOfYear",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "equals",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "fromDateTime",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "fromYmd",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "isoformat",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "plusDays",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toUtcMidnight",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\Coordinates",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "__toString",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "equals",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "fromArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "fromDegrees",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\JulianDay",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "fromCivilDate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toFloat",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\Kaaba",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.2.0",
+            "methods": [
+                {
+                    "name": "coordinates",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\LibraryVersion",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.3.0",
+            "methods": [
+                {
+                    "name": "__toString",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "current",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "fromString",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\Minutes",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.1.0",
+            "methods": [
+                {
+                    "name": "add",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "roundedHalfUp",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\ModelApplicability",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.4.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        }
+    ],
+    "schemas": [
+        {
+            "id": "alfalaq.batch.row",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P2 \u00a710",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.formatted_labels",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.hijri.calendar_manifest",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.hijri.date",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.hijri.outcome",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.local_context",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.magnetic_heading",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P2 \u00a710",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.metadata",
+            "version": "1.1",
+            "status": "shipped",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.moon.conjunction",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P2 \u00a710",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.moon.evaluation",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.moon.geometry",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.moon.moonset_diagnostics",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P2 \u00a710",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.moon.series",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P2 \u00a710",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.moon.sky_position",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P2 \u00a710",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.observation_report",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P2 \u00a710",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.prayer.outcome",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.prayer.schedule",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.prayer.timetable",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.profile",
+            "version": "1.0",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
+            "id": "alfalaq.qibla.outcome",
+            "version": "1.1",
+            "status": "reserved",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79; P2 \u00a710",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true,
+            "notes": "Payload schema; independent of the Composer version."
+        }
+    ],
+    "reserved_identifiers": [
+        {
+            "id": "AlFalaq\\AlFalaq\\AlFalaq",
+            "kind": "class",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a78",
+            "first_version": "unreleased",
+            "notes": "Reserved class; flips to shipped in its implementation commit.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "AlFalaq\\Bridge\\*",
+            "kind": "namespace",
+            "status": "reserved",
+            "scope": "external",
+            "owner_spec": "P1 \u00a73 / P2 \u00a76",
+            "first_version": "package-0.1.0",
+            "notes": "Documentation-only in the core inventory.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "AlFalaq\\Cli\\*",
+            "kind": "namespace",
+            "status": "reserved",
+            "scope": "external",
+            "owner_spec": "P1 \u00a73 / P2 \u00a76",
+            "first_version": "package-0.1.0",
+            "notes": "Documentation-only in the core inventory.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "AlFalaq\\Data\\Hijri\\*",
+            "kind": "namespace",
+            "status": "reserved",
+            "scope": "external",
+            "owner_spec": "P1 \u00a73 / P2 \u00a76",
+            "first_version": "package-0.1.0",
+            "notes": "Documentation-only in the core inventory.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "AlFalaq\\Export\\*",
+            "kind": "namespace",
+            "status": "reserved",
+            "scope": "external",
+            "owner_spec": "P1 \u00a73 / P2 \u00a76",
+            "first_version": "package-0.1.0",
+            "notes": "Documentation-only in the core inventory.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "AlFalaq\\Locale\\*",
+            "kind": "namespace",
+            "status": "reserved",
+            "scope": "external",
+            "owner_spec": "P1 \u00a73 / P2 \u00a76",
+            "first_version": "package-0.1.0",
+            "notes": "Documentation-only in the core inventory.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "AlFalaq\\Magnetic\\*",
+            "kind": "namespace",
+            "status": "reserved",
+            "scope": "external",
+            "owner_spec": "P1 \u00a73 / P2 \u00a76",
+            "first_version": "package-0.1.0",
+            "notes": "Documentation-only in the core inventory.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "BatchRow",
+            "kind": "class",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74\u20135 / P2 \u00a74\u20135 / P2 \u00a78",
+            "first_version": "unreleased",
+            "notes": "Reserved class; flips to shipped in its implementation commit.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "BatchTimetableService",
+            "kind": "class",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74\u20135 / P2 \u00a74\u20135 / P2 \u00a78",
+            "first_version": "unreleased",
+            "notes": "Reserved class; flips to shipped in its implementation commit.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "CacheKey",
+            "kind": "class",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74\u20135 / P2 \u00a74\u20135 / P2 \u00a78",
+            "first_version": "unreleased",
+            "notes": "Reserved class; flips to shipped in its implementation commit.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "CalculationCache",
+            "kind": "class",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74\u20135 / P2 \u00a74\u20135 / P2 \u00a78",
+            "first_version": "unreleased",
+            "notes": "Reserved class; flips to shipped in its implementation commit.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "DeltaTProvider",
+            "kind": "class",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74\u20135 / P2 \u00a74\u20135 / P2 \u00a78",
+            "first_version": "unreleased",
+            "notes": "Reserved class; flips to shipped in its implementation commit.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "DeltaTValue",
+            "kind": "class",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74\u20135 / P2 \u00a74\u20135 / P2 \u00a78",
+            "first_version": "unreleased",
+            "notes": "Reserved class; flips to shipped in its implementation commit.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "LocalDateContext",
+            "kind": "class",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74\u20135 / P2 \u00a74\u20135 / P2 \u00a78",
+            "first_version": "unreleased",
+            "notes": "Reserved class; flips to shipped in its implementation commit.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "LocalTimeDisambiguation",
+            "kind": "class",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74\u20135 / P2 \u00a74\u20135 / P2 \u00a78",
+            "first_version": "unreleased",
+            "notes": "Reserved class; flips to shipped in its implementation commit.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "LocalWallTime",
+            "kind": "class",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74\u20135 / P2 \u00a74\u20135 / P2 \u00a78",
+            "first_version": "unreleased",
+            "notes": "Reserved class; flips to shipped in its implementation commit.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "LocaleId",
+            "kind": "class",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74\u20135 / P2 \u00a74\u20135 / P2 \u00a78",
+            "first_version": "unreleased",
+            "notes": "Reserved class; flips to shipped in its implementation commit.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "ObservationConditions",
+            "kind": "class",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74\u20135 / P2 \u00a74\u20135 / P2 \u00a78",
+            "first_version": "unreleased",
+            "notes": "Reserved class; flips to shipped in its implementation commit.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "RefractionModel",
+            "kind": "class",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74\u20135 / P2 \u00a74\u20135 / P2 \u00a78",
+            "first_version": "unreleased",
+            "notes": "Reserved class; flips to shipped in its implementation commit.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "alfalaq.batch.row",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P2 \u00a710",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.formatted_labels",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.hijri.calendar_manifest",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.hijri.date",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.hijri.outcome",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.local_context",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.magnetic_heading",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P2 \u00a710",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.metadata",
+            "kind": "schema_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "first_version": "1.1",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "alfalaq.moon.conjunction",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P2 \u00a710",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.moon.evaluation",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.moon.geometry",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.moon.moonset_diagnostics",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P2 \u00a710",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.moon.series",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P2 \u00a710",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.moon.sky_position",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P2 \u00a710",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.observation_report",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P2 \u00a710",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.prayer.outcome",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.prayer.schedule",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.prayer.timetable",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.profile",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "alfalaq.qibla.outcome",
+            "kind": "schema_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79; P2 \u00a710",
+            "first_version": "1.1",
+            "notes": "Payload schema id from the frozen register.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "calculation_status.frozen",
+            "kind": "enum_value",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P0 / P1 \u00a711",
+            "first_version": "1.1",
+            "notes": "Five ranked status meanings are frozen.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "compatibility_inventory",
+            "kind": "artifact",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a79",
+            "first_version": "unreleased",
+            "notes": "Generated inventory artefact delivered by P2.6.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "compatibility_policy_page",
+            "kind": "artifact",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a79",
+            "first_version": "unreleased",
+            "notes": "Published policy page delivered by P2.6.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "dataset_id.delta_t",
+            "kind": "dataset_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a76 / P2 \u00a74",
+            "first_version": "v1",
+            "notes": "Immutable dataset identity; a changed source or range needs a new revision.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "dataset_id.hijri",
+            "kind": "dataset_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a76 / P2 \u00a74",
+            "first_version": "v1",
+            "notes": "Immutable dataset identity; a changed source or range needs a new revision.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "day_rollover.fajr",
+            "kind": "enum_value",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a75",
+            "first_version": "1.0",
+            "notes": "Frozen DayRollover value.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "day_rollover.midnight",
+            "kind": "enum_value",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a75",
+            "first_version": "1.0",
+            "notes": "Frozen DayRollover value.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "day_rollover.sunset",
+            "kind": "enum_value",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a75",
+            "first_version": "1.0",
+            "notes": "Frozen DayRollover value.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "label_domain.criterion",
+            "kind": "label_domain",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74",
+            "first_version": "1.0",
+            "notes": "Formatter label domain; unknown keys must be ignored.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "label_domain.hijri_month",
+            "kind": "label_domain",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74",
+            "first_version": "1.0",
+            "notes": "Formatter label domain; unknown keys must be ignored.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "label_domain.method",
+            "kind": "label_domain",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74",
+            "first_version": "1.0",
+            "notes": "Formatter label domain; unknown keys must be ignored.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "label_domain.prayer",
+            "kind": "label_domain",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74",
+            "first_version": "1.0",
+            "notes": "Formatter label domain; unknown keys must be ignored.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "label_domain.status",
+            "kind": "label_domain",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74",
+            "first_version": "1.0",
+            "notes": "Formatter label domain; unknown keys must be ignored.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "label_domain.warning",
+            "kind": "label_domain",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a74",
+            "first_version": "1.0",
+            "notes": "Formatter label domain; unknown keys must be ignored.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "local_time_disambiguation.earlier",
+            "kind": "enum_value",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a75",
+            "first_version": "1.0",
+            "notes": "Frozen LocalTimeDisambiguation value.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "local_time_disambiguation.later",
+            "kind": "enum_value",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a75",
+            "first_version": "1.0",
+            "notes": "Frozen LocalTimeDisambiguation value.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "local_time_disambiguation.reject",
+            "kind": "enum_value",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a75",
+            "first_version": "1.0",
+            "notes": "Frozen LocalTimeDisambiguation value.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "manifest_key.dataset_id",
+            "kind": "schema_key",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a76 / P1 \u00a711",
+            "first_version": "1.1",
+            "notes": "Additive manifest key; consumers ignore unknown keys.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "manifest_key.effective_date",
+            "kind": "schema_key",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a76 / P1 \u00a711",
+            "first_version": "1.1",
+            "notes": "Additive manifest key; consumers ignore unknown keys.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "manifest_key.revision",
+            "kind": "schema_key",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a76 / P1 \u00a711",
+            "first_version": "1.1",
+            "notes": "Derived from the dataset id; never an independent revision.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "method_case.new",
+            "kind": "enum_value",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P2 \u00a77 / P2 \u00a710",
+            "first_version": "unreleased",
+            "notes": "New CalculationMethod cases are forbidden without a major ADR; use a profile revision.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "numbering_system.arab",
+            "kind": "enum_value",
+            "status": "reserved",
+            "scope": "external",
+            "owner_spec": "P1 \u00a74",
+            "first_version": "1.0",
+            "notes": "Optional locale package enum.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "numbering_system.arabext",
+            "kind": "enum_value",
+            "status": "reserved",
+            "scope": "external",
+            "owner_spec": "P1 \u00a74",
+            "first_version": "1.0",
+            "notes": "Optional locale package enum.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "numbering_system.latn",
+            "kind": "enum_value",
+            "status": "reserved",
+            "scope": "external",
+            "owner_spec": "P1 \u00a74",
+            "first_version": "1.0",
+            "notes": "Optional locale package enum.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "prayer.profile.legacy.brunei",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.dubai",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.egyptian",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.jakim",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.karachi",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.kemenag",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.kuwait",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.moon_sighting_committee",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.morocco",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.muis",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.muslim_world_league",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.none",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.north_america",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.qatar",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.singapore",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.tehran",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.turkey",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.umm_al_qura",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "prayer.profile.legacy.uoif",
+            "kind": "profile_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P1 \u00a711",
+            "first_version": "method-defaults-v2",
+            "notes": "Legacy alias; byte-for-byte compatible with the enum defaults.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "profile_id.authority",
+            "kind": "profile_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P2 \u00a77",
+            "first_version": "v1",
+            "notes": "Immutable profile identity.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "profile_id.community",
+            "kind": "profile_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a77 / P2 \u00a77",
+            "first_version": "v1",
+            "notes": "Immutable profile identity.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "schema_key.display",
+            "kind": "schema_key",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79 / P1 \u00a711",
+            "first_version": "1.0",
+            "notes": "Optional wrapper-level key; never a payload key.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "schema_key.envelope",
+            "kind": "schema_key",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P1 \u00a79 / P1 \u00a711",
+            "first_version": "1.0",
+            "notes": "Optional wrapper-level key; never a payload key.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "schema_key.qibla.diagnostics",
+            "kind": "schema_key",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P2 \u00a76 / P2 \u00a710",
+            "first_version": "1.1",
+            "notes": "Additive key bumps alfalaq.qibla.outcome to 1.1; common envelope stays 1.1.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": true,
+            "unknown_key_tolerance": true
+        },
+        {
+            "id": "source_id.model",
+            "kind": "source_id",
+            "status": "reserved",
+            "scope": "core",
+            "owner_spec": "P2 \u00a74 / P2 \u00a710",
+            "first_version": "v1",
+            "notes": "New model source id; changed model gets a new revision.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "uqu",
+            "kind": "calendar_key",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P1 \u00a76 / P1 \u00a711",
+            "first_version": "v0.3.0",
+            "notes": "Generated Umm al-Qura table; never renamed to imply official status.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "warning_codes.frozen",
+            "kind": "warning_code",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P0 / P1 \u00a711",
+            "first_version": "1.1",
+            "notes": "Eight codes are frozen; no new code is added by P1 or P2.",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        }
+    ]
+}

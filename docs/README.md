@@ -30,6 +30,7 @@ that owns it, and link to the other tree instead of repeating it.
 | [integrations.md](integrations.md) | executable plain-`new` wiring | [user/integration.md](user/integration.md) |
 | [applicability.md](applicability.md) | applicability states, per-context ranges, assumptions and decision kinds | [user/applicability.md](user/applicability.md) |
 | [validation.md](validation.md) | independent reference-validation ledger, source categories and tolerances | [user/validation.md](user/validation.md) |
+| — | P2.6 compatibility and deprecation policy (published only) | [user/compatibility.md](user/compatibility.md) |
 
 ## Design specs
 
@@ -71,6 +72,7 @@ still cite the original root filenames; the links above are canonical.
 | [2026-11-28-provenance-a1-a3-delivery-audit.md](artifacts/2026-11-28-provenance-a1-a3-delivery-audit.md) | Read-only delivery audit of A1–A3 against the provenance design spec and the improvement report at merge commit `349ab6e` |
 | [2026-12-01-validation-gaps-adr.md](artifacts/2026-12-01-validation-gaps-adr.md) | C1 record of the four honest evidence gaps before any source was accepted |
 | [2026-12-01-reference-evidence-adr.md](artifacts/2026-12-01-reference-evidence-adr.md) | C2 accepted GeographicLib Qibla family evidence and explicit no-source findings for Prayer, Moon and Hijri |
+| [public-api-inventory.json](artifacts/public-api-inventory.json) | generated public class, schema and reserved-identifier register; regenerate with `php tools/generate_api_inventory.php --out docs/artifacts/public-api-inventory.json` |
 
 ## Editing rules
 

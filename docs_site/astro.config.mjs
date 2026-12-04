@@ -121,6 +121,10 @@ export default defineConfig({
           link: '/api-reference/',
         },
         {
+          label: 'Compatibility',
+          link: '/compatibility/',
+        },
+        {
           label: 'Migration',
           link: '/migration/',
         },

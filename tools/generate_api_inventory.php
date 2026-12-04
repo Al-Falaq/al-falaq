@@ -1,0 +1,393 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Generates the checked-in public API inventory artefact.
+ *
+ * The artefact is a design-time register plus a reflection scan of the public
+ * namespaces. It never reads the clock and never touches the network. Git is
+ * used only to derive a first_version per class from the tag that first
+ * contained the file; that is why the CI quality job fetches full history.
+ *
+ * Usage:
+ *   php tools/generate_api_inventory.php --out <path>   write the artefact
+ *   php tools/generate_api_inventory.php --check        verify it is current
+ */
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+final class ApiInventoryGenerator
+{
+    private const PREFIX = 'AlFalaq\\AlFalaq\\';
+    private const ARTEFACT_SCHEMA = '1.0';
+    private const ENVELOPE_VERSION = '1.0';
+    private const DEFAULT_OUTPUT = 'docs/artifacts/public-api-inventory.json';
+
+    /**
+     * Entry point.
+     *
+     * @param list<string> $argv Process arguments.
+     * @return int Process exit code: 0 on success, 1 on drift or bad usage.
+     */
+    public static function main(array $argv): int
+    {
+        $mode = '--out';
+        $output = self::DEFAULT_OUTPUT;
+
+        if (count($argv) > 1) {
+            $mode = $argv[1];
+        }
+
+        if (count($argv) > 2) {
+            $output = $argv[2];
+        }
+
+        if (! in_array($mode, ['--out', '--check'], true)) {
+            fwrite(STDERR, "Usage: generate_api_inventory.php [--out <path>|--check]\n");
+
+            return 1;
+        }
+
+        $root = dirname(__DIR__);
+        $json = json_encode(
+            self::generate($root),
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
+        ) . "\n";
+        $path = $root . '/' . $output;
+
+        if ($mode === '--check') {
+            $current = is_file($path) ? (string) file_get_contents($path) : '';
+
+            if ($current !== $json) {
+                fwrite(STDERR, sprintf("Public API inventory is stale: %s\n", $output));
+
+                return 1;
+            }
+
+            fwrite(STDOUT, sprintf("Public API inventory is current: %s\n", $output));
+
+            return 0;
+        }
+
+        file_put_contents($path, $json);
+        fwrite(STDOUT, sprintf("Wrote public API inventory: %s\n", $output));
+
+        return 0;
+    }
+
+    /**
+     * Build the full artefact array.
+     *
+     * @param string $root Repository root.
+     * @return array<string, mixed> Deterministic artefact.
+     */
+    private static function generate(string $root): array
+    {
+        return [
+            'schema_version' => self::ARTEFACT_SCHEMA,
+            'envelope_version' => self::ENVELOPE_VERSION,
+            'classes' => self::classes($root),
+            'schemas' => self::schemas(),
+            'reserved_identifiers' => self::reserved(),
+        ];
+    }
+
+    /**
+     * Discover public class-likes by namespace scan, not by a class list.
+     *
+     * @param string $root Repository root.
+     * @return list<array<string, mixed>> Sorted class descriptors.
+     */
+    private static function classes(string $root): array
+    {
+        $classes = [];
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($root . '/src', \FilesystemIterator::SKIP_DOTS),
+        );
+
+        /** @var \SplFileInfo $file */
+        foreach ($iterator as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $pathname = str_replace('\\', '/', $file->getPathname());
+            $relative = substr($pathname, strlen(str_replace('\\', '/', $root) . '/src/'), -4);
+
+            if (str_starts_with($relative, 'Astro/') || str_starts_with($relative, 'Hijri/Data/')) {
+                continue;
+            }
+
+            $fqcn = self::PREFIX . str_replace('/', '\\', $relative);
+            $isClassLike = class_exists($fqcn)
+                || interface_exists($fqcn)
+                || trait_exists($fqcn)
+                || enum_exists($fqcn);
+
+            if (! $isClassLike) {
+                continue;
+            }
+
+            $reflection = new \ReflectionClass($fqcn);
+            $segments = explode('/', $relative);
+            $role = count($segments) > 1 ? $segments[count($segments) - 2] : 'facade';
+            $methods = [];
+
+            foreach ($reflection->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+                if ($method->getDeclaringClass()->getName() !== $fqcn || $method->isInternal()) {
+                    continue;
+                }
+
+                $methods[] = [
+                    'name' => $method->getName(),
+                    'classification' => 'stable',
+                    'deprecated_since' => null,
+                    'migration_note' => null,
+                    'removal_target' => null,
+                    'adr' => null,
+                ];
+            }
+
+            usort($methods, static fn(array $a, array $b): int => strcmp((string) $a['name'], (string) $b['name']));
+
+            $classes[] = [
+                'fqcn' => $fqcn,
+                'role' => $role,
+                'namespace' => $reflection->getNamespaceName(),
+                'classification' => 'stable',
+                'deprecated_since' => null,
+                'migration_note' => null,
+                'removal_target' => null,
+                'adr' => null,
+                'first_version' => self::firstVersion($root, $relative),
+                'methods' => $methods,
+            ];
+        }
+
+        usort($classes, static fn(array $a, array $b): int => strcmp((string) $a['fqcn'], (string) $b['fqcn']));
+
+        return $classes;
+    }
+
+    /**
+     * First released tag that contained a source file.
+     *
+     * @param string $root Repository root.
+     * @param string $relative PSR-4 relative path without extension.
+     * @return string Tag name, or "unreleased" when no tag contains the file.
+     */
+    private static function firstVersion(string $root, string $relative): string
+    {
+        $path = 'src/' . $relative . '.php';
+        $command = 'git -C ' . escapeshellarg($root)
+            . ' log --diff-filter=A --format=%H -- ' . escapeshellarg($path);
+        $commits = [];
+        exec($command, $commits);
+
+        if ($commits === []) {
+            return 'unreleased';
+        }
+
+        $addCommit = trim((string) end($commits));
+        $command = 'git -C ' . escapeshellarg($root)
+            . ' tag --contains ' . escapeshellarg($addCommit) . ' --sort=version:refname';
+        $tags = [];
+        exec($command, $tags);
+
+        if ($tags === []) {
+            return 'unreleased';
+        }
+
+        return trim((string) $tags[0]);
+    }
+
+    /**
+     * Versioned schema ids reserved by the frozen P1/P2 specs.
+     *
+     * @return list<array<string, mixed>> Sorted schema descriptors.
+     */
+    private static function schemas(): array
+    {
+        $schemas = [];
+
+        foreach (self::schemaRows() as [$id, $version, $status, $owner]) {
+            $schemas[] = [
+                'id' => $id,
+                'version' => $version,
+                'status' => $status,
+                'kind' => 'schema_id',
+                'scope' => 'core',
+                'owner_spec' => $owner,
+                'classification' => 'stable',
+                'deprecated_since' => null,
+                'migration_note' => null,
+                'removal_target' => null,
+                'adr' => null,
+                'minor' => $version === '1.1' && $status === 'reserved',
+                'unknown_key_tolerance' => $status === 'reserved',
+                'notes' => 'Payload schema; independent of the Composer version.',
+            ];
+        }
+
+        usort($schemas, static fn(array $a, array $b): int => strcmp((string) $a['id'], (string) $b['id']));
+
+        return $schemas;
+    }
+
+    /**
+     * The frozen schema id/version/owner tuples.
+     *
+     * @return list<array{0: string, 1: string, 2: string, 3: string}>
+     */
+    private static function schemaRows(): array
+    {
+        return [
+            ['alfalaq.metadata', '1.1', 'shipped', 'P1 §9'],
+            ['alfalaq.prayer.schedule', '1.0', 'reserved', 'P1 §9'],
+            ['alfalaq.prayer.outcome', '1.0', 'reserved', 'P1 §9'],
+            ['alfalaq.prayer.timetable', '1.0', 'reserved', 'P1 §9'],
+            ['alfalaq.qibla.outcome', '1.1', 'reserved', 'P1 §9; P2 §10'],
+            ['alfalaq.moon.geometry', '1.0', 'reserved', 'P1 §9'],
+            ['alfalaq.moon.evaluation', '1.0', 'reserved', 'P1 §9'],
+            ['alfalaq.hijri.date', '1.0', 'reserved', 'P1 §9'],
+            ['alfalaq.hijri.outcome', '1.0', 'reserved', 'P1 §9'],
+            ['alfalaq.hijri.calendar_manifest', '1.0', 'reserved', 'P1 §9'],
+            ['alfalaq.profile', '1.0', 'reserved', 'P1 §9'],
+            ['alfalaq.local_context', '1.0', 'reserved', 'P1 §9'],
+            ['alfalaq.formatted_labels', '1.0', 'reserved', 'P1 §9'],
+            ['alfalaq.moon.sky_position', '1.0', 'reserved', 'P2 §10'],
+            ['alfalaq.moon.conjunction', '1.0', 'reserved', 'P2 §10'],
+            ['alfalaq.moon.moonset_diagnostics', '1.0', 'reserved', 'P2 §10'],
+            ['alfalaq.moon.series', '1.0', 'reserved', 'P2 §10'],
+            ['alfalaq.observation_report', '1.0', 'reserved', 'P2 §10'],
+            ['alfalaq.magnetic_heading', '1.0', 'reserved', 'P2 §10'],
+            ['alfalaq.batch.row', '1.0', 'reserved', 'P2 §10'],
+        ];
+    }
+
+    /**
+     * Seed rows from the frozen P1 §11 and P2 §10 registers.
+     *
+     * @return list<array<string, mixed>> Sorted reserved identifiers.
+     */
+    private static function reserved(): array
+    {
+        $rows = [];
+        $add = static function (string $id, string $kind, string $status, string $scope, string $owner, string $version, string $notes, bool $minor = false, bool $unknown = false) use (&$rows): void {
+            $rows[] = [
+                'id' => $id,
+                'kind' => $kind,
+                'status' => $status,
+                'scope' => $scope,
+                'owner_spec' => $owner,
+                'first_version' => $version,
+                'notes' => $notes,
+                'classification' => 'stable',
+                'deprecated_since' => null,
+                'migration_note' => null,
+                'removal_target' => null,
+                'adr' => null,
+                'minor' => $minor,
+                'unknown_key_tolerance' => $unknown,
+            ];
+        };
+
+        foreach (['AlFalaq\\Locale', 'AlFalaq\\Data\\Hijri', 'AlFalaq\\Export', 'AlFalaq\\Cli', 'AlFalaq\\Bridge', 'AlFalaq\\Magnetic'] as $namespace) {
+            $add($namespace . '\\*', 'namespace', 'reserved', 'external', 'P1 §3 / P2 §6', 'package-0.1.0', 'Documentation-only in the core inventory.');
+        }
+
+        foreach (['LocaleId', 'LocalDateContext', 'LocalWallTime', 'LocalTimeDisambiguation', 'ObservationConditions', 'RefractionModel', 'DeltaTProvider', 'DeltaTValue', 'CacheKey', 'CalculationCache', 'BatchTimetableService', 'BatchRow', 'AlFalaq\\AlFalaq\\AlFalaq'] as $class) {
+            $add($class, 'class', 'reserved', 'core', str_contains($class, 'AlFalaq\\AlFalaq\\') ? 'P1 §8' : 'P1 §4–5 / P2 §4–5 / P2 §8', 'unreleased', 'Reserved class; flips to shipped in its implementation commit.');
+        }
+
+        foreach (['midnight', 'sunset', 'fajr'] as $value) {
+            $add('day_rollover.' . $value, 'enum_value', 'reserved', 'core', 'P1 §5', '1.0', 'Frozen DayRollover value.', true, true);
+        }
+
+        foreach (['reject', 'earlier', 'later'] as $value) {
+            $add('local_time_disambiguation.' . $value, 'enum_value', 'reserved', 'core', 'P1 §5', '1.0', 'Frozen LocalTimeDisambiguation value.', true, true);
+        }
+
+        foreach (['latn', 'arab', 'arabext'] as $value) {
+            $add('numbering_system.' . $value, 'enum_value', 'reserved', 'external', 'P1 §4', '1.0', 'Optional locale package enum.', true, true);
+        }
+
+        foreach (['prayer', 'hijri_month', 'criterion', 'warning', 'status', 'method'] as $domain) {
+            $add('label_domain.' . $domain, 'label_domain', 'reserved', 'core', 'P1 §4', '1.0', 'Formatter label domain; unknown keys must be ignored.', true, true);
+        }
+
+        foreach (['dataset_id.hijri', 'dataset_id.delta_t'] as $id) {
+            $add($id, 'dataset_id', 'reserved', 'core', 'P1 §6 / P2 §4', 'v1', 'Immutable dataset identity; a changed source or range needs a new revision.');
+        }
+
+        foreach (['profile_id.community', 'profile_id.authority'] as $id) {
+            $add($id, 'profile_id', 'reserved', 'core', 'P1 §7 / P2 §7', 'v1', 'Immutable profile identity.');
+        }
+
+        // Enum values are frozen; ids are recorded individually so the
+        // transition check can require shipped status for every alias.
+        foreach (self::legacyAliasIds() as $id) {
+            $add($id, 'profile_id', 'shipped', 'core', 'P1 §7 / P1 §11', 'method-defaults-v2', 'Legacy alias; byte-for-byte compatible with the enum defaults.');
+        }
+
+        $add('uqu', 'calendar_key', 'shipped', 'core', 'P1 §6 / P1 §11', 'v0.3.0', 'Generated Umm al-Qura table; never renamed to imply official status.');
+        $add('warning_codes.frozen', 'warning_code', 'shipped', 'core', 'P0 / P1 §11', '1.1', 'Eight codes are frozen; no new code is added by P1 or P2.');
+        $add('calculation_status.frozen', 'enum_value', 'shipped', 'core', 'P0 / P1 §11', '1.1', 'Five ranked status meanings are frozen.');
+
+        foreach (['schema_key.envelope', 'schema_key.display'] as $id) {
+            $add($id, 'schema_key', 'reserved', 'core', 'P1 §9 / P1 §11', '1.0', 'Optional wrapper-level key; never a payload key.', true, true);
+        }
+
+        $add('schema_key.qibla.diagnostics', 'schema_key', 'reserved', 'core', 'P2 §6 / P2 §10', '1.1', 'Additive key bumps alfalaq.qibla.outcome to 1.1; common envelope stays 1.1.', true, true);
+        $add('manifest_key.dataset_id', 'schema_key', 'reserved', 'core', 'P1 §6 / P1 §11', '1.1', 'Additive manifest key; consumers ignore unknown keys.', true, true);
+        $add('manifest_key.effective_date', 'schema_key', 'reserved', 'core', 'P1 §6 / P1 §11', '1.1', 'Additive manifest key; consumers ignore unknown keys.', true, true);
+        $add('manifest_key.revision', 'schema_key', 'reserved', 'core', 'P1 §6 / P1 §11', '1.1', 'Derived from the dataset id; never an independent revision.', true, true);
+        $add('source_id.model', 'source_id', 'reserved', 'core', 'P2 §4 / P2 §10', 'v1', 'New model source id; changed model gets a new revision.');
+        $add('method_case.new', 'enum_value', 'reserved', 'core', 'P2 §7 / P2 §10', 'unreleased', 'New CalculationMethod cases are forbidden without a major ADR; use a profile revision.');
+        $add('compatibility_inventory', 'artifact', 'shipped', 'core', 'P2 §9', 'unreleased', 'Generated inventory artefact delivered by P2.6.');
+        $add('compatibility_policy_page', 'artifact', 'shipped', 'core', 'P2 §9', 'unreleased', 'Published policy page delivered by P2.6.');
+
+        foreach (self::schemaRows() as [$id, $version, $status, $owner]) {
+            $add(
+                $id,
+                'schema_id',
+                $status,
+                'core',
+                $owner,
+                $version,
+                'Payload schema id from the frozen register.',
+                $version === '1.1' && $status === 'reserved',
+                $status === 'reserved',
+            );
+        }
+
+        usort($rows, static fn(array $a, array $b): int => strcmp((string) $a['id'], (string) $b['id']));
+
+        return $rows;
+    }
+
+    /**
+     * The 19 frozen legacy profile alias ids.
+     *
+     * @return list<string> Sorted alias identifiers.
+     */
+    private static function legacyAliasIds(): array
+    {
+        $values = [
+            'muslim_world_league', 'egyptian', 'karachi', 'umm_al_qura', 'dubai',
+            'moon_sighting_committee', 'north_america', 'kuwait', 'qatar', 'singapore',
+            'turkey', 'tehran', 'morocco', 'jakim', 'kemenag', 'muis', 'brunei', 'uoif', 'none',
+        ];
+
+        $ids = array_map(
+            static fn(string $value): string => 'prayer.profile.legacy.' . $value,
+            $values,
+        );
+        sort($ids);
+
+        return $ids;
+    }
+}
+
+exit(ApiInventoryGenerator::main($argv));

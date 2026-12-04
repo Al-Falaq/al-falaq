@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AlFalaq\AlFalaq\Tests;
 
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,6 +25,85 @@ use PHPUnit\Framework\TestCase;
 #[Group('arch')]
 final class ArchApiReferenceTest extends TestCase
 {
+    private const PREFIX = 'AlFalaq\\AlFalaq\\';
+    private const INVENTORY_PATH = 'docs/artifacts/public-api-inventory.json';
+
+    /**
+     * Reserved identifiers carry the status their frozen register assigns.
+     */
+    public function testReservedIdentifiersFollowTheirRegisterStatus(): void
+    {
+        $inventory = self::inventory();
+        $rawRows = $inventory['reserved_identifiers'];
+        self::assertIsArray($rawRows);
+        $rows = [];
+
+        foreach ($rawRows as $rawRow) {
+            self::assertIsArray($rawRow);
+            $row = [];
+
+            foreach ($rawRow as $key => $value) {
+                self::assertIsString($key, 'Reserved row keys must be strings.');
+                $row[$key] = $value;
+            }
+
+            $rows[] = $row;
+        }
+
+        self::assertGreaterThanOrEqual(
+            80,
+            count($rows),
+            'The reserved-identifier scan found too few rows; the rule would pass vacuously.',
+        );
+
+        $reference = (string) file_get_contents(dirname(__DIR__) . '/docs/user/api-reference.md');
+        self::assertReservedStatuses($rows, self::publicClasses(), self::documentedClasses($reference));
+    }
+
+    /**
+     * Probe: a class present in discovery but absent from the reference fails.
+     */
+    public function testReservedRuleDetectsPresentButUndocumentedClass(): void
+    {
+        $fqcn = self::PREFIX . 'Probe\\Undocumented';
+        self::assertRuleFails(
+            [self::reservedRow($fqcn, 'class', 'reserved', 'core')],
+            [$fqcn],
+            [],
+        );
+    }
+
+    /**
+     * Probe: a shipped row for an absent class fails.
+     */
+    public function testReservedRuleDetectsAbsentShippedClass(): void
+    {
+        self::assertRuleFails(
+            [self::reservedRow(self::PREFIX . 'Probe\\Absent', 'class', 'shipped', 'core')],
+            [],
+            [],
+        );
+    }
+
+    /**
+     * Probe: a non-class id is checked against its register, not srcClasses().
+     */
+    public function testReservedRuleChecksNonClassKinds(): void
+    {
+        self::assertRuleFails(
+            [self::reservedRow('alfalaq.probe', 'schema_id', 'shipped', 'core')],
+            [],
+            [],
+        );
+
+        // The shipped register fact must still pass.
+        self::assertReservedStatuses(
+            [self::reservedRow('alfalaq.metadata', 'schema_id', 'shipped', 'core')],
+            [],
+            [],
+        );
+    }
+
     /**
      * Every public class-like appears in the API reference.
      */
@@ -177,5 +257,115 @@ final class ArchApiReferenceTest extends TestCase
         sort($classes);
 
         return $classes;
+    }
+
+    /**
+     * Read the checked-in inventory artefact.
+     *
+     * @return array<string, mixed> Decoded artefact.
+     */
+    private static function inventory(): array
+    {
+        $path = dirname(__DIR__) . '/' . self::INVENTORY_PATH;
+        $decoded = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($decoded, 'The public API inventory must be a JSON object.');
+
+        $result = [];
+
+        foreach ($decoded as $key => $value) {
+            self::assertIsString($key, 'Inventory keys must be strings.');
+            $result[$key] = $value;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Assert that every reserved row carries its register's status.
+     *
+     * Discovery is injectable so a synthetic probe can be seen by the rule;
+     * a class declared in a test file is outside the real src/ scan.
+     *
+     * @param list<array<string, mixed>> $rows Reserved identifier rows.
+     * @param list<string> $discovered Fully-qualified class names found by discovery.
+     * @param array<string, true> $documented Namespace-relative documented names.
+     * @return void
+     */
+    private static function assertReservedStatuses(array $rows, array $discovered, array $documented): void
+    {
+        foreach ($rows as $row) {
+            $id = $row['id'] ?? null;
+            $kind = $row['kind'] ?? null;
+            $scope = $row['scope'] ?? null;
+            $status = $row['status'] ?? null;
+            self::assertIsString($id, 'Reserved rows need a string id.');
+            self::assertIsString($kind, 'Reserved rows need a string kind.');
+            self::assertIsString($scope, 'Reserved rows need a string scope.');
+            self::assertIsString($status, 'Reserved rows need a string status.');
+
+            $expected = match (true) {
+                $scope === 'external' => 'reserved',
+                $kind === 'class' => in_array($id, $discovered, true) ? 'shipped' : 'reserved',
+                $kind === 'schema_id' => $id === 'alfalaq.metadata' ? 'shipped' : 'reserved',
+                $kind === 'calendar_key' => $id === 'uqu' ? 'shipped' : 'reserved',
+                $kind === 'profile_id' => str_starts_with($id, 'prayer.profile.legacy.') ? 'shipped' : 'reserved',
+                $kind === 'warning_code', $kind === 'artifact' => 'shipped',
+                $kind === 'enum_value' => $id === 'calculation_status.frozen' ? 'shipped' : 'reserved',
+                default => 'reserved',
+            };
+
+            self::assertSame(
+                $expected,
+                $status,
+                sprintf('Reserved identifier %s has status %s, expected %s.', $id, $status, $expected),
+            );
+
+            if ($kind === 'class' && $status === 'shipped') {
+                self::assertArrayHasKey(
+                    substr($id, strlen(self::PREFIX)),
+                    $documented,
+                    sprintf('Shipped reserved class %s is missing from the API reference.', $id),
+                );
+            }
+        }
+    }
+
+    /**
+     * Build one reserved row for a probe.
+     *
+     * @param string $id Stable identifier.
+     * @param string $kind Identifier kind.
+     * @param string $status Seed status.
+     * @param string $scope Core or external scope.
+     * @return array<string, string> Probe row.
+     */
+    private static function reservedRow(string $id, string $kind, string $status, string $scope): array
+    {
+        return [
+            'id' => $id,
+            'kind' => $kind,
+            'status' => $status,
+            'scope' => $scope,
+            'notes' => 'synthetic probe',
+        ];
+    }
+
+    /**
+     * Assert that a probe row set is rejected by the reserved rule.
+     *
+     * @param list<array<string, mixed>> $rows Probe rows.
+     * @param list<string> $discovered Injectable discovery result.
+     * @param array<string, true> $documented Injectable reference result.
+     * @return void
+     */
+    private static function assertRuleFails(array $rows, array $discovered, array $documented): void
+    {
+        try {
+            self::assertReservedStatuses($rows, $discovered, $documented);
+        } catch (AssertionFailedError) {
+            return;
+        }
+
+        self::fail('The reserved-identifier rule accepted an invalid row.');
     }
 }
