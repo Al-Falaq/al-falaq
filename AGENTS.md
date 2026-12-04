@@ -28,8 +28,10 @@ schema `1.1`
 meanings, no clock read or I/O inside the domain, and a `php`-only runtime
 `require`. P0.3 landed via C1–C3 (validation ledger, one independent Qibla
 family, three ADR-backed gaps and the published guide), closing the Release A
-validation gap. P0.4, P2.6 and the P1/P2 programmes remain deferred. Canonical
-facts: `docs/applicability.md`; validation contract: `docs/validation.md`.
+validation gap. P0.4 landed via executable strategy/placement/`Astro`-signature
+gates with exact documented exceptions; P2.6 and the P1/P2 programmes remain
+deferred. Canonical facts: `docs/applicability.md`; validation contract:
+`docs/validation.md`.
 Public surface is `src/{SharedKernel,Prayer,Qibla,Moon,Hijri}/`; `src/Astro/`
 is `@internal`.
 
