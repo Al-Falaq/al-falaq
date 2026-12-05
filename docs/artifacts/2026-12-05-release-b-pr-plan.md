@@ -1,0 +1,103 @@
+# Release B — 9-PR delivery plan
+
+**Date:** 2026-12-05
+**Status:** Accepted decomposition of the agreed Release B scope. This is a
+point-in-time record; do not rewrite it in place. Later verification belongs in
+a new artifact or the CHANGELOG.
+**Source:**
+`docs/artifacts/2026-11-11-project-improvement-report.md`,
+"Recommended release roadmap → Release B", workstreams P1.1–P1.4 and P1.6, and
+decisions 2–5.
+**Governing design:**
+`docs/design/2026-12-04-p1-global-support-and-interoperability.md`,
+which freezes the vocabulary, package boundaries, schema ids and the §11
+identifier register. This plan sequences delivery; it changes no decision in
+that spec.
+**PR 1 branch:** `docs/release-b-pr1-plan-and-adr`, split from `main` at `6c66697`.
+
+## Scope and exit gate
+
+Release B delivers the five roadmap items for global edge support:
+
+1. local civil-date / time-zone context (P1.2);
+2. locale/formatting contracts and an optional `intl` adapter (P1.1);
+3. JSON schemas and versioned serializers (P1.6);
+4. an official/generated calendar data model (P1.3);
+5. a profile registry with existing enum compatibility aliases (P1.4).
+
+The exit gate from the report is:
+
+> Representative users can generate localized prayer schedules and Hijri dates
+> for DST, RTL, non-Latin numeral, dateline, and half-hour-zone cases without
+> custom forks.
+
+The convenience facade (P1.5), ICS/CSV exports, CLI and ecosystem adapters
+(P1.7) belong to Release C. Solar/atmospheric models, the ΔT provider seam,
+rich Moon outputs and magnetic declination belong to Release D.
+
+## Why five PRs is not enough
+
+The roadmap lists five workstreams, but the report says they are strategic
+workstreams, not implementation tickets:
+
+- Each workstream's Definition of Done requires implementation **plus** tests,
+  provenance, documentation, API reference, migration guidance and a changelog
+  entry to move together.
+- Decision 2 puts the formatter and frequently updated authority tables in
+  separately versioned packages, so some PRs cannot live in the core repo.
+- Decision 4 requires an ADR with evidence, domain review, scope, dissent and
+  vectors before any new authority or regional policy becomes a core profile.
+- Release A's exit gate forbids silent output changes: the calendar and profile
+  PRs must include before/after output comparisons and byte-for-byte alias
+  proofs, not just green tests.
+
+## The nine PRs, in sequence
+
+| # | PR | Workstream | Repo | Why it is separate |
+|---:|---|---|---|---|
+| 1 | Release B design / ADR gate | Five readiness briefs + the design-gate ADR | core, docs-only | Settles public vocabulary, policy owner, package boundary, data source, compatibility and acceptance fixtures before code, without authorizing implementation. |
+| 2 | Civil-date / time-zone / rollover boundary | P1.2 | core | New `LocalDateContext`, `LocalWallTime`, `DayRollover` and `LocalTimeDisambiguation`; DST gap/fold, dateline, half-/quarter-hour zones, historical offsets and 1900/2100 edges; `forZone()` stays representation-only. |
+| 3 | Calendar manifest + generic table adapter | P1.3 (core half) | core | Stable dataset identity, family, span, source/effective date, generator pin, digest, license, cadence and estimate-vs-official status; inert-data validation; UQ/MABIMS identity exposed without renaming `uqu` or changing outputs. |
+| 4 | Profile registry + enum compatibility aliases | P1.4 | core | Immutable profiles, construction-time validation, code-defined profiles only, all 19 enum cases and serialized values preserved byte-for-byte, provenance page. |
+| 5 | Canonical schemas and serializers | P1.6 | core | Versioned schema ids, `toArray()` ownership, JSON Schema documents, valid/invalid fixtures, lossless round-trips and a contract test over `docs/integrations.md`; the prayer shape stays unchanged. |
+| 6 | Formatter contract + locale-neutral types | P1.1 (core half) | core | BCP 47 subset, script, numbering system, direction and fallback-locale contract; no translated strings in value objects; ISO dates, enum keys, units and machine statuses remain locale-neutral. |
+| 7 | Optional formatting package | P1.1 (edge half) | separate package | Licensed seed label pack, deterministic fallback that works without `intl`, plus an `intl` adapter; RTL, Arabic-Indic, Persian, Latin, missing-locale, mixed ISO/localized and zone-crossed-date snapshots. Keeps ICU out of the core's runtime `require`. |
+| 8 | First official/generated dataset | P1.3 (data half) | data package | A distinct, separately licensed identity with source/license record, digest, span, rollback identity and regeneration command; never a rename of the generated tables. Each further SEA/regional dataset is its own PR (10, 11, …). |
+| 9 | Release B integration and release prep | all five | core, docs-only | API-reference inventory regenerated, contributor and published pages updated, architecture notes synced, migration notes, changelog via `composer changelog`, version/tag, final `composer ci` evidence and an exit-gate demonstration. |
+
+## Dependency order
+
+`1 → {2, 3, 4, 6} → 5 → {7, 8} → 9`
+
+- PR 5 consumes the dataset and profile identities fixed by PRs 3–4 and the
+  formatter contract fixed by PR 6.
+- PR 7 consumes the core contract from PR 6.
+- PR 8 consumes the manifest/adapter from PR 3.
+- PR 9 must be last so it documents the shipped surface.
+
+This implementation order is not the identifier-freeze order in design-spec
+§12: the identifiers were already frozen before P2.6 landed, so P1 code can
+consume them in the order above without renaming anything.
+
+## Gate applied to each PR
+
+Narrow commands first (`composer test-unit`, `composer arch`, `composer cs`,
+`composer stan`, `composer changelog:check`, plus package-specific checks),
+then `composer ci` with the 95% coverage ratchet intact. PRs touching `src/`,
+`tests/` or `tools/` get the mutation gate when labelled `release-readiness`;
+CI groups mutation runs by PR head commit, so a later push cannot cancel an
+in-flight shard. No coverage floor is lowered and no baseline is added. Any
+numeric drift needs a before/after comparison, a golden explanation and a
+changelog entry.
+
+## Count variants
+
+- **9 PRs** — baseline above (7 core, 1 formatter package, 1 data package).
+- **8 PRs** — if the design ADRs and readiness briefs are tracked as GitHub
+  issues instead of PR 1.
+- **7 PRs** — if release prep is also folded into the implementation PRs.
+- **+1 PR per additional authority dataset** (Southeast Asian, South Asian,
+  Turkish, North African or European) beyond the first dataset in PR 8.
+
+The exit gate is only demonstrable after PRs 2, 6 and 7 land. The remaining
+PRs are what make the delivery complete rather than merely demo-able.
