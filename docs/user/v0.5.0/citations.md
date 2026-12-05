@@ -9,12 +9,12 @@ slug: v0.5.0/citations
 Prayer software inherits trust: when your app says Fajr is at 05:42, someone sets an alarm by it. This page records *why* each number is what it is — the books, papers, committees, and official tables behind the code — so you (and your users) can check.
 
 The machine-readable source ids, digests, ranges, and field names emitted in
-provenance output are listed in [Calculation Metadata](calculation-metadata/);
+provenance output are listed in [Calculation Metadata](../calculation-metadata/);
 this page records the underlying sources, not the wire vocabulary. The model
-ids in an [Applicability](applicability/) block reuse the source ids and
+ids in an [Applicability](../applicability/) block reuse the source ids and
 calendar keys already cited here; no new sources are introduced by that block.
 For plain-language meanings of the concepts these sources describe, see
-[Astronomy Fundamentals](fundamentals/).
+[Astronomy Fundamentals](../fundamentals/).
 
 ## What kind of claim each source supports
 
@@ -30,7 +30,7 @@ The entries below are not all evidence of the same kind:
 - **Independently validated** — evidence authored outside that lineage. Today
   the only accepted family is Karney's published geodesic test set for Qibla;
   Prayer, Moon and Hijri have documented no-source findings rather than
-  fabricated vectors. See [Independent Validation](validation/) and the honest
+  fabricated vectors. See [Independent Validation](../validation/) and the honest
   gaps recorded there.
 
 ## Core astronomy
@@ -85,7 +85,7 @@ The entries below are not all evidence of the same kind:
   The independently authored Qibla comparison set behind our published
   validation guide. A reviewed subset is checked in with a verified SHA-256
   digest; Prayer, Moon and Hijri have documented no-source findings rather than
-  fabricated vectors. See [Independent Validation](validation/).
+  fabricated vectors. See [Independent Validation](../validation/).
 
 ## Lineage
 

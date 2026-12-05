@@ -44,7 +44,7 @@ $sunnah = (new SunnahCalculator($today, $tomorrow))->calculate();
 
 ## Why UTC math matters here
 
-A night that spans a DST change (say, in London in October) is an hour longer on the wall clock than in absolute time. By computing fractions on UTC instants and converting to a display zone only at the end, the markers land on the true middle and thirds rather than the clock-face ones. `forZone()` converts every marker while preserving the instants:
+A night that spans a DST change (say, in London in October, when the clocks go back) is an hour shorter on the wall clock than in absolute time. By computing fractions on UTC instants and converting to a display zone only at the end, the markers land on the true middle and thirds rather than the clock-face ones. `forZone()` converts every marker while preserving the instants:
 
 ```php
 $display = $sunnah->forZone(new DateTimeZone('Asia/Kuala_Lumpur'));

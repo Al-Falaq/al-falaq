@@ -47,9 +47,9 @@ $json = json_encode($outcome->toArray(), JSON_THROW_ON_ERROR);
 The result is identical to `calculate()` with the same arguments — the two
 methods share one numeric pipeline. Only the envelope is new.
 
-Here is the shape, with illustrative values for Singapore on 2026-11-15. Note
-that `result` carries UTC instants; 2026-11-14 21:28 UTC is 2026-11-15 05:28
-in Singapore.
+Here is the shape, with illustrative values for Kuala Lumpur on 2026-11-15
+(using the `SINGAPORE` method parameters). Note that `result` carries UTC
+instants; 2026-11-14 21:28 UTC is 2026-11-15 05:28 in Kuala Lumpur (UTC+08:00).
 
 ```json
 {
@@ -630,7 +630,10 @@ Store the request and the outcome together:
 4. `library_version` alongside the payload — schema `1.1` stays compatible with
    results written under `1.0`, but the astronomic engine and preset defaults
    can still change across releases;
-5. optionally `status`, `warnings`, and `sources` as the audit record.
+5. `sources` as the audit record, along with optional `status` and `warnings`.
+   `sources` is required for replay: an empty caller adjustment layer and an
+   explicitly populated zero layer have the same `policy` values but different
+   `sources`, and only the stored list can tell them apart.
 
 To replay, reconstruct `CalculationParameters` from `policy` through
 `create()` and its withers. The rule blocks (`isha_rule`, `maghrib_rule`) carry

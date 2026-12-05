@@ -7,7 +7,7 @@ description: What crescent visibility means, who defined the four criteria and h
 
 Whether the new crescent can be seen on a given evening is one of the oldest applied-astronomy questions. It opens Ramadan, ends it, and starts each Hijri month — and for over a thousand years, the answer came from someone standing on a hill at sunset, looking west. This page explains what that observer was judging, how four published criteria turned that judgement into arithmetic, and only then how to compute them with al-falaq.
 
-If terms such as *elongation*, *ARCV*, *topocentric* or *ΔT* are new, read [Astronomy Fundamentals](fundamentals/) first — it defines every concept here in Al Falaq's own terms, with links back to each API field.
+If terms such as *elongation*, *ARCV*, *topocentric* or *ΔT* are new, read [Astronomy Fundamentals](../fundamentals/) first — it defines every concept here in Al Falaq's own terms, with links back to each API field.
 
 Weather, optics, horizon obstructions, and religious rulings are deliberately out of scope: the library returns geometric scores, never verdicts on practice.
 
@@ -18,9 +18,9 @@ You do not need an astronomy background to use this page, but four ideas make ev
 1. **The question is about one evening, at one place.** al-falaq computes the sky at *local sunset* for the coordinates you pass. There is no global "can the crescent be seen?" answer, because altitude, elongation and lag all depend on where the observer stands.
 2. **Geometry comes first; criteria come second.** One `CrescentGeometry` describes that evening, then four independent criteria score it. Computing all four is cheap once the geometry exists, and storing the geometry lets you re-score it later.
 3. **A criterion is not an observation.** It is a published rule applied to geometry. Weather, horizon obstructions, observer experience and optical aid are not modelled, and the library emits `crescent_criterion_is_not_observation` so a verdict cannot be presented as a sighting.
-4. **A verdict is not a month-start decision.** Religious authorities fold in actual sighting reports and local rulings. The [Hijri Converter](hijri-converter/) page explains how one national-proxy decision is encoded as a table.
+4. **A verdict is not a month-start decision.** Religious authorities fold in actual sighting reports and local rulings. The [Hijri Converter](../hijri-converter/) page explains how one national-proxy decision is encoded as a table.
 
-See [Astronomy Fundamentals](fundamentals/#observation-calculation-and-authority) for the full distinction between geometry, observation and authority.
+See [Astronomy Fundamentals](../fundamentals/#observation-calculation-and-authority) for the full distinction between geometry, observation and authority.
 
 ## The vocabulary first: what are we measuring?
 
@@ -36,7 +36,7 @@ At sunset on the 29th of a Hijri month, the moon is a thin crescent low in the w
 | **Lag** | Minutes between sunset and moonset. A moon that sets 10 minutes after the sun gives you a 10-minute window; one that sets *before* the sun gives you none. |
 | **Width and illumination** | The crescent's thickness (arcminutes) and lit fraction — proxies for contrast against twilight. |
 
-al-falaq bundles all of these into one immutable `CrescentGeometry` per evening. The criteria then score the same bundle differently — which is why you can compute the sky once and ask all four opinions. Full definitions, common confusions and source pointers are in [Astronomy Fundamentals](fundamentals/) — see [angles and the horizon](fundamentals/#angles-and-the-horizon) and [the lunar month](fundamentals/#the-lunar-month).
+al-falaq bundles all of these into one immutable `CrescentGeometry` per evening. The criteria then score the same bundle differently — which is why you can compute the sky once and ask all four opinions. Full definitions, common confusions and source pointers are in [Astronomy Fundamentals](../fundamentals/) — see [angles and the horizon](../fundamentals/#angles-and-the-horizon) and [the lunar month](../fundamentals/#the-lunar-month).
 
 ## Why these four criteria?
 
@@ -49,7 +49,7 @@ They are **four parallel opinions, not one selectable calculation method**. Each
 | MABIMS 1992 | Brunei–Indonesia–Malaysia–Singapore religious-ministers forum | A deliberately simple regional threshold rule that governed official calendars for ~30 years |
 | Neo-MABIMS 2021 | The same forum, after reviewing accumulated sightings | A tightened regional rule replacing thresholds that admitted evenings nobody actually saw |
 
-Yallop and Odeh are fitted curves; the two MABIMS rules are committee thresholds. They are not successive versions of one algorithm and there is no "best" one to select — the library reports all four so a caller can see where they agree and where they diverge. The sources are recorded in [Citations](citations/).
+Yallop and Odeh are fitted curves; the two MABIMS rules are committee thresholds. They are not successive versions of one algorithm and there is no "best" one to select — the library reports all four so a caller can see where they agree and where they diverge. The sources are recorded in [Citations](../citations/).
 
 ## Yallop (1997): the astronomer who catalogued sightings
 
@@ -108,7 +108,7 @@ al-falaq transcribes both exactly (`>=` on every threshold), with the 1992 evalu
 | MABIMS 1992 | `moonAltitude`, `elongationDeg`, `ageAtMoonsetHours` | elongation in degrees | `visible` / `not-visible` | MABIMS 1992 (Labuan rule) |
 | Neo-MABIMS 2021 | `moonAltitude`, `elongationDeg` | elongation in degrees | `visible` / `not-visible` | Neo-MABIMS 2021 |
 
-Yallop's zone boundaries are strict `>`; Odeh's classes and both MABIMS gates are inclusive `>=` — that is faithfully transcribed, not a rounding inconsistency. Odeh's Danjon floor is strict below 6.4°, so an elongation of exactly 6.4° escapes the floor. See [Citations](citations/) for the papers and [API Reference](api-reference/#moon--crescent-geometry-and-criteria) for the evaluator classes.
+Yallop's zone boundaries are strict `>`; Odeh's classes and both MABIMS gates are inclusive `>=` — that is faithfully transcribed, not a rounding inconsistency. Odeh's Danjon floor is strict below 6.4°, so an elongation of exactly 6.4° escapes the floor. See [Citations](../citations/) for the papers and [API Reference](../api-reference/#moon--crescent-geometry-and-criteria) for the evaluator classes.
 
 ## Why the verdicts differ: worked examples
 
@@ -118,12 +118,16 @@ On the Ramadan-eve evening **2025-02-28 in Kuala Lumpur** (3.1390, 101.6869), th
 | --- | --- | --- |
 | Yallop | `F`, `q = −0.5153`, not visible | The crescent width is tiny, so the fitted best-time curve lies far above the measured geocentric ARCV — below the physical possibility curve |
 | Odeh | `D`, `V = −1.4821`, not visible | Elongation 6.1740° is just below the strict 6.4° Danjon floor, so the verdict is D regardless of `V` |
-| MABIMS 1992 | `visible`, score 6.1739° | Altitude ≥ 2° and elongation ≥ 3° both hold, so the OR-gate passes — the old rule is deliberately more permissive |
-| Neo-MABIMS 2021 | `not-visible`, score 6.1739° | Altitude ≥ 3° holds but elongation ≥ 6.4° fails, so the AND-gate fails |
+| MABIMS 1992 | `visible`, score 6.1740° | Altitude ≥ 2° and elongation ≥ 3° both hold, so the OR-gate passes — the old rule is deliberately more permissive |
+| Neo-MABIMS 2021 | `not-visible`, score 6.1740° | Altitude ≥ 3° holds but elongation ≥ 6.4° fails, so the AND-gate fails |
 
 The same evening in **Makkah** (21.4225, 39.8262) scores Yallop `E` (`q = −0.2391`), Odeh `C` (`V = 1.2830`), and `visible` under both MABIMS rules — the moon is higher (6.5258°) and more elongated (8.3559°). The Ramadan-eve pin is often written as the tuple `(F, D, false, true)` for KL and `(E, C, true, true)` for Makkah, in the order *Yallop zone, Odeh class, Neo-MABIMS, MABIMS 1992*; the associative array is keyed `yallop`, `odeh`, `mabims1992`, `neomabims2021`. On the eclipse-day new moon **2025-03-29**, both cities are invisible under all four criteria.
 
-These examples are regression pins, not independent observational evidence — see [Independent Validation](validation/#honest-gaps).
+The numeric vectors above come from the pinned crescent-evening golden
+(Meeus, *Astronomical Algorithms*, 2nd ed., Ch. 47; Python pin
+`a7baa8b202790d3bc84c47a610ac763be6c0b7e7`, evening 2025-02-28) — see
+[Citations](../citations/). They are regression pins, not independent
+observational evidence — see [Independent Validation](../validation/#honest-gaps).
 
 ## Computing it: geometry first, criteria second
 
@@ -168,13 +172,13 @@ On the Ramadan-eve test evening (2025-02-28), Kuala Lumpur scores `(F, D, false,
 
 ## A note on what scores are not
 
-A `visible: true` from Yallop does not declare Ramadan open, and a `false` does not declare it closed. Actual month starts fold in weather, observer experience, horizon quality, and the local authority's ruling — and the per-country MABIMS tables in [Hijri Converter](hijri-converter/) already encode how one such folding is done at national-proxy level. Use crescent scores as *evidence for* a decision process, never as the decision.
+A `visible: true` from Yallop does not declare Ramadan open, and a `false` does not declare it closed. Actual month starts fold in weather, observer experience, horizon quality, and the local authority's ruling — and the per-country MABIMS tables in [Hijri Converter](../hijri-converter/) already encode how one such folding is done at national-proxy level. Use crescent scores as *evidence for* a decision process, never as the decision.
 
 The `score` field is also **not comparable across criteria**. Yallop exposes `q` (normalised by a factor of 10), Odeh exposes `V` (a raw surplus in degrees over its own fitted curve), and both MABIMS evaluators expose elongation in degrees. MABIMS does not have a separate "exposure" value: its score is the same elongation it tests against the threshold. A larger `q` than `V` says nothing about which criterion is more confident; compare the `visible` booleans and read each criterion on its own scale.
 
 ## See also
 
-- [Calculation Metadata](calculation-metadata/#crescent-geometry) — opt-in provenance for geometry and verdicts
-- [Hijri Converter](hijri-converter/) — how Neo-MABIMS becomes month-start tables
-- [Errors](errors/) — `AstronomicalException` when there is no sunset
-- [Citations](citations/) — Yallop (1997), Odeh (2006), MABIMS 1992 / 2021, Meeus ch. 47
+- [Calculation Metadata](../calculation-metadata/#crescent-geometry) — opt-in provenance for geometry and verdicts
+- [Hijri Converter](../hijri-converter/) — how Neo-MABIMS becomes month-start tables
+- [Errors](../errors/) — `AstronomicalException` when there is no sunset
+- [Citations](../citations/) — Yallop (1997), Odeh (2006), MABIMS 1992 / 2021, Meeus ch. 47

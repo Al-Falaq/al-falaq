@@ -16,8 +16,9 @@ The block is present on every successful metadata result. The compact methods
 (`calculate()`, `monthly()`, `atSunset()`, `evaluate()`, `convert()` and their
 Qibla equivalent) keep returning only the numbers and are unchanged.
 
-All examples below show `library_version` as `0.4.1`, the current release.
-Development builds before a final version bump report a `-dev` suffix instead.
+The current release is `0.5.0`. All examples below show `library_version` as
+`0.4.1`, an earlier release. Development builds before a final version bump
+report a `-dev` suffix instead.
 
 ## Reading the block
 

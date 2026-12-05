@@ -6,11 +6,11 @@ slug: v0.5.0/hijri-converter
 
 # Hijri Converter
 
-The Hijri calendar is lunar: months begin with the new crescent, so month lengths alternate 29 and 30 days by observation, not by formula. al-falaq offers three calendar systems behind one interface — an arithmetic approximation and two rule-generated tables — plus a bridge that decides *which civil day an instant belongs to*, including the Islamic convention that days begin at sunset.
+The Hijri calendar is lunar: months begin with the new crescent, so each month has 29 or 30 days by observation, not by formula. al-falaq offers three calendar systems behind one interface — an arithmetic approximation and two rule-generated tables — plus a bridge that decides *which civil day an instant belongs to*, including the Islamic convention that days begin at sunset.
 
 > Tabular dates routinely differ from observed months by ±1–2 days. Never present a tabular date as an observed date, or vice versa.
 
-If you are new to Islamic calendars, start with [Astronomy Fundamentals](fundamentals/) — it defines conjunction, elongation, lunar age, sunset frames and ΔT in Al Falaq's own terms. The rest of this page assumes only those few ideas.
+If you are new to Islamic calendars, start with [Astronomy Fundamentals](../fundamentals/) — it defines conjunction, elongation, lunar age, sunset frames and ΔT in Al Falaq's own terms. The rest of this page assumes only those few ideas.
 
 ## Before you start: from crescent to calendar date
 
@@ -18,16 +18,16 @@ A Gregorian date is solar; a Hijri date is lunar. A lunar month begins with the 
 
 | Event | What happens | Where it appears here |
 | --- | --- | --- |
-| **Conjunction** | Sun and moon share ecliptic longitude; the moon is astronomically new but not yet visible | The lunar-age input behind the month-start rules; see [Moon Sighting](moon-sighting/) |
-| **Computed visibility** | A criterion scores the geometry at sunset — Yallop, Odeh, MABIMS 1992 or Neo-MABIMS 2021 | `CrescentVerdict` in [Moon Sighting](moon-sighting/) |
+| **Conjunction** | Sun and moon share ecliptic longitude; the moon is astronomically new but not yet visible | The lunar-age input behind the month-start rules; see [Moon Sighting](../moon-sighting/) |
+| **Computed visibility** | A criterion scores the geometry at sunset — Yallop, Odeh, MABIMS 1992 or Neo-MABIMS 2021 | `CrescentVerdict` in [Moon Sighting](../moon-sighting/) |
 | **Observation** | Someone actually sees the crescent, with a real horizon and weather | Not modelled by the library |
 | **Announcement** | A community or authority declares the month started | A policy fact, carried by your own `OffsetStore` — never derived here |
 
-A **calculated** date can therefore differ from an **announced** date by a day without either being wrong. The generated tables below encode one national-proxy application of the Neo-MABIMS rule; official announcements fold in zone observations and actual sighting reports.
+A **calculated** date can therefore differ from an **announced** date by a day without either being wrong. The MABIMS table below applies Neo-MABIMS 2021 at one national proxy point; the Umm al-Qura table follows the Makkah rule instead. Official announcements fold in zone observations and actual sighting reports.
 
-Islamic days also begin at **sunset**, not midnight. The converter's `changeAtSunset` flag decides only *which Gregorian civil day the calendar is asked about*: it rolls the UTC date forward at the observer's Maghrib (and backward for instants before the previous Maghrib). It does **not** decide whether the month was 29 or 30 days, does not implement its own Maghrib calculation, and does not apply official corrections. A sunset without a place is meaningless, so the flag requires coordinates and calculation parameters. See [Timezones & Display](timezone/) for the display-side rule.
+Islamic days also begin at **sunset**, not midnight. The converter's `changeAtSunset` flag decides only *which Gregorian civil day the calendar is asked about*: it rolls the UTC date forward at the observer's Maghrib (and backward for instants before the previous Maghrib). It does **not** decide whether the month was 29 or 30 days, does not implement its own Maghrib calculation, and does not apply official corrections. A sunset without a place is meaningless, so the flag requires coordinates and calculation parameters. See [Timezones & Display](../timezone/) for the display-side rule.
 
-Finally, the three calendars answer the month-length question three different ways: an arithmetic rule with no data, and two **rule-generated tables** evaluated once at build time. Calls against the table-backed calendars perform a lookup, not per-call astronomy. Umm al-Qura (1423–1500 AH) applies the Makkah rule; MABIMS (1445–1500 AH) evaluates Neo-MABIMS at each member state's national proxy point — Kuala Lumpur, Jakarta, Bandar Seri Begawan and Singapore — because official rules are applied nationally rather than per prayer zone. The shipped tables are generated data with SHA-256 digests, not official authority datasets; see [Citations](citations/).
+Finally, the three calendars answer the month-length question three different ways: an arithmetic rule with no data, and two **rule-generated tables** evaluated once at build time. Calls against the table-backed calendars perform a lookup, not per-call astronomy. Umm al-Qura (1423–1500 AH) applies the Makkah rule; MABIMS (1445–1500 AH) evaluates Neo-MABIMS at each member state's national proxy point — Kuala Lumpur, Jakarta, Bandar Seri Begawan and Singapore — because official rules are applied nationally rather than per prayer zone. The shipped tables are generated data with SHA-256 digests, not official authority datasets; see [Citations](../citations/).
 
 ## Choosing a calendar
 
@@ -35,7 +35,7 @@ A Hijri calendar answers a deceptively simple question — *was this month 29 or
 
 - **Tabular (arithmetic Type IIa, "Kuwaiti" pattern).** The oldest approach: no observation at all, just arithmetic. A fixed 30-year cycle with 11 leap years (remainders {2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29} mod 30), odd months 30 days, even months 29, Dhu al-Hijjah 30 in leap years, anchored at 1 Muharram 1 AH = Julian Date 1948439.5 (19 July 622, proleptic Gregorian). It has been used for centuries for planning and conversion precisely because it needs no sky — and it drifts ±1–2 days from real sightings by construction. Never present it as observed.
 - **Umm al-Qura (Makkah rule, 1423H scheme).** The shipped `uqu` calendar implements the pin's 1423H Makkah rule (in its current form dating to 1423H / 2002): on the 29th evening at Makkah, the month completes 29 days when the geocentric conjunction has already occurred by sunset and the moon sets after the sun, else 30. The table's generator tests those two conditions as a positive moonset lag and a moon age under 15 days — the age being a *side* test separating "just after conjunction" from "not yet", not a visibility threshold. This is a rule-generated table, **not** the official Saudi 1356–1500 AH Umm al-Qura table (that table is deferred and would ship under its own key, e.g. `uqu-official`). Earlier variants (the 1392H scheme, the 1420–1422H interim criteria) are out of scope — inputs before 1 Muharram 1423H raise rather than return a wrong date.
-- **Neo-MABIMS (2021, per-country).** The current rule of the MABIMS ministerial forum (Brunei, Indonesia, Malaysia, Singapore): at each country's national proxy point, the crescent counts if altitude ≥ 3° and elongation ≥ 6.4° at sunset. It replaced the looser 1992 Labuan rule (2°/3° or 8-hour age) after sighting records showed the old thresholds admitted evenings nobody ever saw. See [Moon Sighting](moon-sighting/) for both committees' full stories.
+- **Neo-MABIMS (2021, per-country).** The current rule of the MABIMS ministerial forum (Brunei, Indonesia, Malaysia, Singapore): at each country's national proxy point, the crescent counts if altitude ≥ 3° and elongation ≥ 6.4° at sunset. It replaced the looser 1992 Labuan rule (2°/3° or 8-hour age) after sighting records showed the old thresholds admitted evenings nobody ever saw. See [Moon Sighting](../moon-sighting/) for both committees' full stories.
 
 | Calendar | Class | Key | Coverage | Character |
 | --- | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ A Hijri calendar answers a deceptively simple question — *was this month 29 or
 | Umm al-Qura | `UmmAlQuraCalendar` | `uqu` | 1423–1500 AH | Makkah crescent rule evaluated once at build time; conversion is a table lookup. |
 | Neo-MABIMS | `MabimsCalendar` | `mabims` | 1445–1500 AH | Per-country rule (MY/ID/SG/BN) evaluated once at build time; conversion is a lookup. |
 
-The observational calendars ship **tables, not rules**. Their crescent criteria were evaluated month by month by the pinned reference implementation when the tables were built; your calls perform a binary search, not per-call astronomy. That makes conversion fast, deterministic, and byte-for-byte reproducible — see the provenance notes in [Citations](citations/).
+The observational calendars ship **tables, not rules**. Their crescent criteria were evaluated month by month by the pinned reference implementation when the tables were built; your calls perform a binary search, not per-call astronomy. That makes conversion fast, deterministic, and byte-for-byte reproducible — see the provenance notes in [Citations](../citations/).
 
 ```php
 use AlFalaq\AlFalaq\Hijri\Services\GregorianToHijriConverter;
@@ -104,7 +104,7 @@ The Maghrib instant comes through the real prayer pipeline (never a reimplementa
 
 ## MABIMS countries and proxies
 
-The four country references are **national proxies**, not per-zone truth: Kuala Lumpur, Jakarta, Bandar Seri Begawan, and Singapore stand in for countries that span many prayer zones (Malaysia alone has 60+; Indonesia spans three time zones). Official announcements fold in zone observations and actual sighting reports, so computed dates may differ from announced dates by ±1 day. On 2025-03-01, for example, the KL proxy still reads Shaban 30th while tabular and Umm al-Qura already read Ramadan 1st — an expected one-day proxy spread, not a bug. The superseded 1992 Labuan rule is not implemented; only Neo-MABIMS 2021 (altitude ≥ 3°, elongation ≥ 6.4°) ships.
+The four country references are **national proxies**, not per-zone truth: Kuala Lumpur, Jakarta, Bandar Seri Begawan, and Singapore stand in for countries that span many prayer zones (Malaysia alone has 60+; Indonesia spans three time zones). Official announcements fold in zone observations and actual sighting reports, so computed dates may differ from announced dates by ±1 day. On 2025-03-01, for example, the KL proxy still reads Shaban 30th while tabular and Umm al-Qura already read Ramadan 1st — an expected one-day proxy spread, not a bug. MABIMS 1992 remains a supported crescent-visibility criterion in the Moon context, but the shipped MABIMS *calendar table* was generated from Neo-MABIMS 2021 only (altitude ≥ 3°, elongation ≥ 6.4°); no 1992-based table ships.
 
 ## Official day corrections
 
@@ -155,8 +155,8 @@ compact, non-deprecated path.
 
 ## See also
 
-- [Astronomy Fundamentals](fundamentals/) — the concepts behind month starts and sunset frames
-- [Moon Sighting](moon-sighting/) — the crescent geometry behind the tables
-- [Timezones & Display](timezone/) — civil-date frames and the sunset edge
-- [Errors](errors/) — catching range failures gracefully
-- [API Reference](api-reference/) — `GregorianToHijriConverter`, the three calendars, `HijriDate`
+- [Astronomy Fundamentals](../fundamentals/) — the concepts behind month starts and sunset frames
+- [Moon Sighting](../moon-sighting/) — the crescent geometry behind the tables
+- [Timezones & Display](../timezone/) — civil-date frames and the sunset edge
+- [Errors](../errors/) — catching range failures gracefully
+- [API Reference](../api-reference/) — `GregorianToHijriConverter`, the three calendars, `HijriDate`

@@ -70,13 +70,13 @@ No extensions beyond `date`, no network — it runs on the most restricted share
 
 ## Laravel
 
-Bind the calculator once, inject it where you need it. Because parameters are immutable values, keep them out of the container and build them per request (per user preference, per mosque setting):
+Build the calculator from the same parameters you pass to `calculate()`. `PrayerTimesCalculator::default()` always wires `NearestLatitudeHandler` for polar days; `defaultFor($params)` selects the handler named by your parameters. Because parameters are immutable values, build them per request (per user preference, per mosque setting) and derive the calculator from them. A shared singleton is safe only when every call uses the same polar rule:
 
 ```php
-// AppServiceProvider::register()
 use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
 
-$this->app->singleton(PrayerTimesCalculator::class, fn () => PrayerTimesCalculator::default());
+$params = CalculationMethod::JAKIM->defaultParameters(); // from user/mosque settings
+$calculator = PrayerTimesCalculator::defaultFor($params);
 ```
 
 ```php
@@ -86,10 +86,11 @@ use AlFalaq\AlFalaq\Prayer\Enums\Prayer;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 
-public function show(PrayerTimesCalculator $calculator)
+public function show()
 {
     $zone = new DateTimeZone($this->mosque->timezone);
     $params = CalculationMethod::JAKIM->defaultParameters();
+    $calculator = PrayerTimesCalculator::defaultFor($params);
     $schedule = $calculator->calculate(
         Coordinates::fromDegrees((float) $this->mosque->lat, (float) $this->mosque->lng),
         CivilDate::fromDateTime(now($zone)->toImmutable()), // today *at the mosque*, not in the app's zone
@@ -109,20 +110,11 @@ $nowUtc = now('UTC')->toImmutable();
 $next = (new NextPrayerResolver())->resolve($today, $tomorrow, $nowUtc);
 ```
 
-Cache monthly timetables (they are deterministic), keyed by the *complete* input — coordinates, year, month, and every field of `CalculationParameters` (method, madhab, high-latitude rule, polar rule, elevation, per-prayer adjustments) — or by a hash of those values. A changed input is a new cache key, so a seasonal rule tweak or a corrected method can never serve a stale row, and no TTL is needed.
+Cache monthly timetables (they are deterministic), keyed by the *complete* input — coordinates, year, month, and every field of `CalculationParameters` (method, madhab, high-latitude rule, polar rule, elevation, per-prayer adjustments) — **plus the calculation version** (`LibraryVersion::CURRENT` and `CalculationMethod::SOURCE_VERSION`). A changed input or a library upgrade that changes the algorithm is a new cache key, so a seasonal rule tweak or a corrected method can never serve a stale row. Without the version in the key, invalidate the cache on every upgrade; otherwise a TTL is unnecessary.
 
 ## Symfony
 
-Same shape, autowiring-friendly. Register the default as a service and let constructor injection carry it:
-
-```yaml
-# config/services.yaml
-services:
-    AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator:
-        factory: ['AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator', 'default']
-```
-
-Then type-hint `PrayerTimesCalculator` in your service or controller, build `CalculationParameters` from the user's settings entity, and render with `forZone()`. For `psr/clock` users, Symfony's clock service plugs straight into the edge pattern: `$clock->now()` → normalise to UTC → pass in.
+Same shape, autowiring-friendly. Build `CalculationParameters` from the user's settings entity and derive the calculator from those same parameters with `PrayerTimesCalculator::defaultFor($params)`; registering a single `default()` service would ignore a per-request polar rule. A shared service is fine only when all calls use the same rule. Inject the calculator in your service or controller and render with `forZone()`. For `psr/clock` users, Symfony's clock service plugs straight into the edge pattern: `$clock->now()` → normalise to UTC → pass in.
 
 ## WordPress
 

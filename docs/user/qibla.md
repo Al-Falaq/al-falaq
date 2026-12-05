@@ -5,7 +5,7 @@ description: Find the direction to Makkah from anywhere, choose between spherica
 
 # Qibla Direction
 
-The Qibla is the direction to the Kaaba in Makkah — the direction Muslims face in prayer. Before touching code, it helps to understand the one decision that shapes every Qibla number: *what shape do we assume the Earth is?* If *geodesic*, *great circle*, *initial bearing* or *true north* are new terms, read [Astronomy Fundamentals](fundamentals/#earth-shape-and-direction) first.
+The Qibla is the direction to the Kaaba in Makkah — the direction Muslims face in prayer. Before touching code, it helps to understand the one decision that shapes every Qibla number: *what shape do we assume the Earth is?* If *geodesic*, *great circle*, *initial bearing* or *true north* are new terms, read [Astronomy Fundamentals](../fundamentals/#earth-shape-and-direction) first.
 
 ## How we model the Earth: spheres vs ellipsoids
 
@@ -63,14 +63,14 @@ The sign convention follows NOAA: declination is positive east of true north, an
 Two places on Earth have no meaningful bearing, and the library refuses to pretend otherwise:
 
 - **At Makkah itself** (within 1 metre of the Kaaba), every bearing is equally valid. The result clamps to direction `0.0` and distance `0.0` rather than leaking a construction-defined angle.
-- **At the true antipode** (~21.42°S, 140.17°W), every bearing is equidistant. The result stays finite with a distance near 20,000 km; the bearing is a reference point, not a golden value — never navigate by it.
+- **At the true antipode** (~21.42°S, 140.17°W), every bearing is equally short on a *sphere* — there are infinitely many great-circle paths to that point. The WGS84 ellipsoid has no such symmetry, so do not carry that claim over to `wgs84()`. The result stays finite with a distance near 20,000 km; the bearing is a reference point, not a golden value — never navigate by it.
 
 Qibla never raises polar or high-latitude errors (those are a prayer-times concern); Tromsø is an ordinary city here. The Kaaba coordinates (`21.4225241, 39.8261818`) live on the strategy seam, never in the astronomy engine, and 4 decimal places (`21.4225, 39.8262`, ~11 m) are canonical.
 
 ## See also
 
-- [Astronomy Fundamentals](fundamentals/) — geodesics, bearings and true north explained
-- [Timezones & Display](timezone/) — Qibla has no timezone; bearings are pure geometry
-- [Calculation Metadata](calculation-metadata/#qibla) — opt-in provenance for a stored Qibla result
-- [API Reference](api-reference/) — `QiblaCalculator`, `QiblaResult::magneticHeading()`
-- [Citations](citations/) — Karney (2013), Todhunter, IUGG radius
+- [Astronomy Fundamentals](../fundamentals/) — geodesics, bearings and true north explained
+- [Timezones & Display](../timezone/) — Qibla has no timezone; bearings are pure geometry
+- [Calculation Metadata](../calculation-metadata/#qibla) — opt-in provenance for a stored Qibla result
+- [API Reference](../api-reference/) — `QiblaCalculator`, `QiblaResult::magneticHeading()`
+- [Citations](../citations/) — Karney (2013), Todhunter, IUGG radius

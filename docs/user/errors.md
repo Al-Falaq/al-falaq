@@ -84,7 +84,7 @@ Three habits cover nearly every app:
 2. **Catch narrow first.** `HijriOutOfRangeException` before `ValidationException`; `UndefinedScheduleException` before `AstronomicalException`; framework catch-alls last.
 3. **Never catch to guess.** If Maghrib is undefined inside the Hijri sunset bridge, the exception propagates unchanged — mirror that discipline and propagate rather than substituting a neighbouring day's times silently.
 
-Non-integer arguments to typed parameters surface as PHP `TypeError`, not library exceptions — a programming error, not a domain failure. Let it bubble to your error tracker.
+Non-integer arguments to typed parameters surface as PHP `TypeError`, not library exceptions — a programming error, not a domain failure. In a caller that does not declare `strict_types=1`, PHP may coerce a numeric string such as `"2025"` to `int` instead, so a `TypeError` is not guaranteed for every non-integer value. Let genuine type errors bubble to your error tracker.
 
 ## See also
 
