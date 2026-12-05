@@ -75,9 +75,10 @@ the current class count and do not raise the arch floors of 80.
 Copy every row of P1 §11 and P2 §10 into `reserved_identifiers` with fields
 `id`, `kind`, `status`, `scope: core|external`, `owner_spec`, `first_version`,
 `notes`. Seed `status` from the register, **not uniformly `reserved`**:
-`uqu`, `alfalaq.metadata` and the 18 legacy profile aliases (`NONE` has no
-defaults and no alias) are `shipped` on day one; every other row is `reserved`
-and flips in the commit that implements it. External-package namespaces (`AlFalaq\Locale\*`, `AlFalaq\Data\Hijri\*`,
+`uqu`, `alfalaq.metadata`, `warning_codes.frozen`, `calculation_status.frozen`
+and the 18 legacy profile aliases (`NONE` has no defaults and no alias) are
+`shipped` on day one; every other row is `reserved` and flips in the commit
+that implements it. External-package namespaces (`AlFalaq\Locale\*`, `AlFalaq\Data\Hijri\*`,
 `AlFalaq\Export\*`, `AlFalaq\Cli\*`, `AlFalaq\Bridge\*`,
 `AlFalaq\Magnetic\*`) are `scope: external` and never discovered from core
 `src/`, so a missing optional package cannot fail a core gate. The `notes` on
@@ -312,9 +313,10 @@ docs map and changelog together. The reserved rows seeded from P1 §11 and P2
 ## Acceptance criteria
 
 1. The committed inventory seeds every P1 §11 and P2 §10 row with the status
-   its register assigns — `uqu`, `alfalaq.metadata` and the 18 legacy aliases
-   (`NONE` has no default and no alias) `shipped` from day one, all others
-   `reserved` — with the correct `kind`,
+   its register assigns — `uqu`, `alfalaq.metadata`, `warning_codes.frozen`,
+   `calculation_status.frozen` and the 18 legacy aliases (`NONE` has no default
+   and no alias) `shipped` from day one, all others `reserved` — with the
+   correct `kind`,
    `scope` and classification fields; external namespaces never fail a core gate.
 2. `composer api-inventory:check` is wired into both `composer ci` and the CI
    quality job, and detects a stale artefact with a non-zero exit.

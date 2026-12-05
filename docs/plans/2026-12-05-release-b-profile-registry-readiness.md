@@ -1,6 +1,7 @@
 # Release B — P1.4 extensible calculation profiles readiness
 
-**Status:** Ready for implementation PR 4. This brief settles readiness only;
+**Status:** Design-ready for PR 4; P1 remains deferred in the current `0.5.0`
+project status until Release B is approved. This brief settles readiness only;
 it does not authorize code or accept a new religious/regional policy.
 **Sequence:** PR 4 of 9 in
 `docs/artifacts/2026-12-05-release-b-pr-plan.md`.
@@ -60,10 +61,12 @@ Narrow first: 18 alias equality tests, a `NONE`-has-no-alias test,
 missing-authority metadata rejection, immutability tests, `composer lint`,
 `composer test-unit`, `composer cs`, `composer stan`, `composer arch`,
 `composer changelog:check`, `composer validate --strict`, and
-`composer api-inventory:check` after flipping this PR's reserved rows
-(`CalculationProfile`, `ProfileRegistry` and `alfalaq.profile`) to `shipped`
-with a `shipped_in` version in `tools/generate_api_inventory.php` and
-regenerating `docs/artifacts/public-api-inventory.json` in the same commit;
+`composer api-inventory:check` after flipping this PR's core-scope reserved
+rows (`CalculationProfile` and `ProfileRegistry`) to `shipped` with a
+`shipped_in` version in `tools/generate_api_inventory.php` and regenerating
+`docs/artifacts/public-api-inventory.json` in the same commit. The
+`alfalaq.profile` schema id and the `profile_id.community`/`profile_id.authority`
+family rows stay `reserved` until a profile actually ships (schema id in PR 5).
 `composer arch` only asserts the documented↔discovered and reserved-status
 rules. Then `composer ci`. No golden changes expected; any drift needs a
 before/after comparison and changelog entry.

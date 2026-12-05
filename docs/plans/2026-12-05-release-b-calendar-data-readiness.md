@@ -1,7 +1,8 @@
 # Release B — P1.3 calendar data and policy readiness
 
-**Status:** Ready for implementation PRs 3 and 8. This brief settles readiness
-only; it does not authorize code or adopt an authority dataset.
+**Status:** Design-ready for PRs 3 and 8; P1 remains deferred in the current
+`0.5.0` project status until Release B is approved. This brief settles
+readiness only; it does not authorize code or adopt an authority dataset.
 **Sequence:** PR 3 (core model) and PR 8 (first data package) of 9 in
 `docs/artifacts/2026-12-05-release-b-pr-plan.md`.
 **Design:** §6, §11, §13 and §14 of
@@ -36,9 +37,12 @@ no executable code from the data author.
 
 `uqu` stays `uqu` and `generated_table`; the identities assigned to the shipped
 generated tables — introduced as manifest data by PR 3 — are
-`hijri.dataset.umm_al_qura.none.v1` and
-`hijri.dataset.mabims.<my|id|sg|bn>.v1`, with the MABIMS segment lowercased
-(`strtolower($country->value)`, e.g. `MY` → `my`), never the raw enum value.
+`hijri.dataset.umm_al_qura.none.v1` and the four MABIMS ids
+`hijri.dataset.mabims.my.v1`, `hijri.dataset.mabims.id.v1`,
+`hijri.dataset.mabims.sg.v1`, `hijri.dataset.mabims.bn.v1` — five concrete rows
+registered as reserved before PR 3. The segment is
+lowercased (`strtolower($country->value)`, e.g. `MY` → `my`), never the raw enum
+value.
 Manifest keys `dataset_id`,
 `effective_date` and `revision` appear only through the P1.6 schema path;
 `HijriCalculationOutcome::toArray()` stays byte-for-byte unchanged. A changed
@@ -62,12 +66,15 @@ forward and reverse range tests, sunset-frame and offset-precedence tests,
 one-day disagreement examples, `composer lint`, `composer test-unit`, `composer
 cs`, `composer stan`, `composer arch`, `composer changelog:check`, `composer
 validate --strict`, and `composer api-inventory:check` after flipping this PR's
-reserved rows (`CalendarManifest`, `MonthStartTable`, `MonthStartTableCalendar`,
-`CalendarRegistry`, the dataset ids it ships and `alfalaq.hijri.calendar_manifest`)
-to `shipped` with a `shipped_in` version in `tools/generate_api_inventory.php`
-and regenerating `docs/artifacts/public-api-inventory.json` in the same commit;
-`composer arch` only asserts the documented↔discovered and reserved-status
-rules. Then `composer ci`. No golden row changes; a disagreement with an
+core-scope reserved rows — `CalendarManifest`, `MonthStartTable`,
+`MonthStartTableCalendar`, `CalendarRegistry` and the five concrete
+generated-table dataset identities `hijri.dataset.umm_al_qura.none.v1` and
+`hijri.dataset.mabims.{my,id,sg,bn}.v1` — to `shipped` with a `shipped_in`
+version in `tools/generate_api_inventory.php` and regenerating
+`docs/artifacts/public-api-inventory.json` in the same commit. The
+`alfalaq.hijri.calendar_manifest` schema id and the `manifest_key.*` rows stay
+`reserved` until PR 5 delivers the schemas and serializer. `composer arch` only
+asserts the documented↔discovered and reserved-status rules. Then `composer ci`. No golden row changes; a disagreement with an
 authority is recorded as a policy fact, not a tolerance failure.
 
 ## 7. Documentation and release work

@@ -63,9 +63,9 @@ workstreams, not implementation tickets:
 | 4 | Profile registry + enum compatibility aliases | P1.4 | core | Immutable profiles, construction-time validation, code-defined profiles only, 18 legacy aliases byte-for-byte equal to their enum defaults (`NONE` stays an explicit `CalculationParameters::create()` recipe), serialized values preserved, provenance page. |
 | 5 | Canonical schemas and serializers | P1.6 | core | Versioned schema ids (including `alfalaq.schema-envelope`), `toArray()` ownership, JSON Schema documents, valid/invalid fixtures, lossless round-trips and a contract test over `docs/integrations.md`; the prayer shape stays unchanged. |
 | 6 | Formatter contract + locale-neutral types | P1.1 (core half) | core | BCP 47 subset, script, numbering system, direction and fallback-locale contract; no translated strings in value objects; ISO dates, enum keys, units and machine statuses remain locale-neutral. |
-| 7 | Optional formatting package | P1.1 (edge half) | separate package | Licensed seed label pack, deterministic fallback that works without `intl`, plus an `intl` adapter; RTL, Arabic-Indic, Persian, Latin, missing-locale, mixed ISO/localized and zone-crossed-date snapshots. Keeps ICU out of the core's runtime `require`. |
-| 8 | First official/generated dataset | P1.3 (data half) | data package | A distinct, separately licensed identity with source/license record, digest, span and regeneration command; rollback identity is a P3 supply-chain record, not a PR 8 deliverable; never a rename of the generated tables. Each further SEA/regional dataset is its own PR (10, 11, …). |
-| 9 | Release B integration and release prep | all five | core (docs + version bump) | Final inventory verification (each implementation PR flips its own reserved rows in the same commit), contributor and published pages updated, architecture notes synced, migration notes, changelog via `composer changelog`, `LibraryVersion` bump/tag, final `composer ci` evidence and an exit-gate demonstration. |
+| 7 | Optional formatting package | P1.1 (edge half) | separate package | Licensed seed label pack, deterministic fallback that works without `intl`, plus an `intl` adapter; RTL, Arabic-Indic, Persian, Latin, missing-locale, mixed ISO/localized and zone-crossed-date snapshots. Keeps ICU out of the core's runtime `require`. Exempt from the core same-commit inventory flip: declares its own version/owner in the package manifest; core identity integration happens in a core-repository step. |
+| 8 | First official/generated dataset | P1.3 (data half) | data package | A distinct, separately licensed identity with source/license record, digest, span and regeneration command; rollback identity is a P3 supply-chain record, not a PR 8 deliverable; never a rename of the generated tables. Exempt from the core same-commit inventory flip: declares its own version/owner in the package manifest; core identity integration happens in a core-repository step. Each further SEA/regional dataset is its own PR (10, 11, …). |
+| 9 | Release B integration and release prep | all five | core (docs + version bump) | Final inventory verification (each core implementation PR flips its own reserved rows in the same commit), external-package identity integration, post-tag inventory regeneration, contributor and published pages updated, architecture notes synced, migration notes, changelog via `composer changelog`, `LibraryVersion` bump/tag, final `composer ci` evidence and an exit-gate demonstration. |
 
 ## Dependency order
 
@@ -95,15 +95,34 @@ Narrow commands first (`composer lint`, `composer test-unit`, `composer cs`,
 `composer stan`, `composer arch`, `composer changelog:check`,
 `composer validate --strict`, `composer api-inventory:check`, plus
 package-specific checks), then `composer ci` with the 95% coverage ratchet
-intact. Every PR that adds a reserved class, schema id or identity also, in the
-**same commit**: (a) flips its row(s) from `reserved` to `shipped` with a
-`shipped_in` version in `tools/generate_api_inventory.php`, (b) regenerates
-`docs/artifacts/public-api-inventory.json` with
+intact. **Core-repository PRs** that add a reserved class, schema id or identity
+also, in the **same commit**: (a) flip their core-scope row(s) from `reserved` to
+`shipped` with a `shipped_in` version in `tools/generate_api_inventory.php`,
+(b) regenerate `docs/artifacts/public-api-inventory.json` with
 `php tools/generate_api_inventory.php --out docs/artifacts/public-api-inventory.json`,
-and (c) adds its `docs/user/api-reference.md` entry. `composer arch` only
-asserts the documented↔discovered and reserved-status rules; it does not add
-types to the inventory. PR 9 verifies the accumulated result; it is not the
-first place the inventory is regenerated. PRs touching `src/`,
+and (c) add the `docs/user/api-reference.md` entry. `composer arch` only asserts
+the documented↔discovered and reserved-status rules; it does not add types to
+the inventory, and `composer api-inventory:check` only compares the generated
+artifact — neither enforces (c) for non-class rows. PR 5 therefore extends
+`ArchApiReferenceTest` to require API-reference coverage for every shipped
+identity, including non-class rows.
+
+PRs 7 and 8 are delivered from their own package repositories and cannot edit
+core files in the same commit. They are exempt: external-scope rows
+(`AlFalaq\Locale\*`, `AlFalaq\Data\Hijri\*`, `numbering_system.*`, and any row
+whose `scope` is `external`) stay `reserved` in the core inventory by design,
+and the core gate never fails because an optional package is absent. Each
+package declares its own version, owner and identities in its manifest; a
+core-repository integration step (part of PR 9 or a dedicated core PR)
+documents those identities in the API reference and adds any new core-scope row.
+
+`first_version` for a discovered class is tag-derived
+(`ApiInventoryGenerator::firstVersion()`): a class added before the release tag
+reports `unreleased`, then reports the tag once the tag contains it. PR 9
+regenerates and commits the inventory **after** the version/tag step and before
+the final `composer ci`, so later tag-aware checks do not see a stale artifact.
+PR 9 otherwise verifies the accumulated result; it is not the first place the
+inventory is regenerated. PRs touching `src/`,
 `tests/` or `tools/` get the mutation gate when labelled `release-readiness`;
 CI groups mutation runs by PR head commit, so a later push cannot cancel an
 in-flight shard. No coverage floor is lowered and no baseline is added. Any
