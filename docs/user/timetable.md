@@ -36,6 +36,12 @@ The service builds its calculator via `defaultFor($parameters)`, so your high-la
 
 Badges and notifications need a pure function of three things: today's schedule, tomorrow's schedule, and the current instant. The resolver walks both days in canonical order and returns the first *marker* after now — not the first obligatory prayer. Because `all()` carries all ten entries, the answer can be an auxiliary marker (`imsak`, `sunrise`, `syuruk`, `ishraq`, `dhuha`) or one of the five prayers, so check `$next->prayer` and decide what your UI should show. That is usually a feature: "Ishraq in 20 minutes" is exactly what a sunrise widget wants:
 
+> **Canonical order is not time order.** `resolve()` returns the first marker
+> after now in `all()`'s canonical order, not the earliest marker by instant.
+> Standard schedules are ordered, but adjustments or a caller-built
+> `PrayerSchedule` can put instants out of order. If you need the earliest
+> upcoming marker for an adjusted schedule, compare instants yourself.
+
 ```php
 use AlFalaq\AlFalaq\Prayer\Services\NextPrayerResolver;
 
@@ -58,10 +64,10 @@ $nowUtc = $clock->now(); // must already be UTC
 $next = (new NextPrayerResolver())->resolve($today, $tomorrow, $nowUtc);
 ```
 
-Why this discipline? Because a library that secretly calls "now" cannot be tested deterministically, cannot replay yesterday's bug, and cannot render a timetable for a traveller's future date. Explicit instants make every calculation reproducible: same inputs, same outputs, forever. The [Framework Integration](integration/) page shows where this line lives in Laravel and Symfony request lifecycles.
+Why this discipline? Because a library that secretly calls "now" cannot be tested deterministically, cannot replay yesterday's bug, and cannot render a timetable for a traveller's future date. Explicit instants make every calculation reproducible: same inputs, same outputs, forever. The [Framework Integration](../integration/) page shows where this line lives in Laravel and Symfony request lifecycles.
 
 ## See also
 
-- [Prayer Times](prayer-times/) — the single-day pipeline both services reuse
-- [Timezones & Display](timezone/) — why `$nowUtc` must be UTC and rendering happens last
-- [Framework Integration](integration/) — scheduling timetable refreshes and prayer notifications
+- [Prayer Times](../prayer-times/) — the single-day pipeline both services reuse
+- [Timezones & Display](../timezone/) — why `$nowUtc` must be UTC and rendering happens last
+- [Framework Integration](../integration/) — scheduling timetable refreshes and prayer notifications

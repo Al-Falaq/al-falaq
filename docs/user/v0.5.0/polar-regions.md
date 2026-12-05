@@ -38,6 +38,7 @@ use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
 use AlFalaq\AlFalaq\Prayer\Enums\PolarCircleRule;
 use AlFalaq\AlFalaq\Prayer\Exceptions\UndefinedScheduleException;
 use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
+use AlFalaq\AlFalaq\SharedKernel\Exceptions\AstronomicalException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 
@@ -52,10 +53,16 @@ try {
     );
 } catch (UndefinedScheduleException $e) {
     // No solar day — show "no times today", or offer a strategy switcher.
+} catch (AstronomicalException $e) {
+    // NEAREST_DAY exhausted its ±366-day scan (exactly at a geographic pole).
 }
 ```
 
-The exception message names the active rule and points at this guide, so logs stay actionable. Qibla never raises polar errors — bearings exist everywhere — and the Hijri sunset-rollover bridge propagates an undefined Maghrib unchanged rather than guessing (see [Hijri Converter](hijri-converter/)).
+`NEAREST_DAY` throws the base `AstronomicalException` when its scan finds no
+solvable date — the calculator does not wrap it in `UndefinedScheduleException`.
+Catch `AstronomicalException` too if your parameters allow that rule. The
+exception message names the active rule and points at this guide, so logs stay
+actionable. Qibla never raises polar errors — bearings exist everywhere — and the Hijri sunset-rollover bridge propagates an undefined Maghrib unchanged rather than guessing (see [Hijri Converter](hijri-converter/)).
 
 ## A note on honesty
 
