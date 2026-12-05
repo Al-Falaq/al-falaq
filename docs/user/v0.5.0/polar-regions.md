@@ -22,9 +22,11 @@ al-falaq makes that decision explicit and configurable. There are four strategie
 ```php
 use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
 use AlFalaq\AlFalaq\Prayer\Enums\PolarCircleRule;
+use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
 
 $params = CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters()
     ->withPolarCircleRule(PolarCircleRule::MAKKAH);
+$calculator = PrayerTimesCalculator::defaultFor($params);
 ```
 
 `NearestLatitude` works by 60-iteration bisection toward the equator: it walks your latitude south (or north, in the southern hemisphere) until sunrise exists, then steps 0.5° back so the substitute day is safely solvable rather than knife-edge. `NearestDay` scans day offsets outward from your date, testing the earlier date before the later one at each distance (`−1`, then `+1`, then `−2`, `+2`, up to ±366 days), so the substitute is always the nearest solvable date. `Makkah` substitutes the canonical Kaaba coordinates verbatim and keeps your date. `None` short-circuits before any dispatch and echoes your inputs into the exception, so the error message can name the rule that refused.
@@ -60,9 +62,10 @@ try {
 
 `NEAREST_DAY` throws the base `AstronomicalException` when its scan finds no
 solvable date — the calculator does not wrap it in `UndefinedScheduleException`.
-Catch `AstronomicalException` too if your parameters allow that rule. The
-exception message names the active rule and points at this guide, so logs stay
-actionable. Qibla never raises polar errors — bearings exist everywhere — and the Hijri sunset-rollover bridge propagates an undefined Maghrib unchanged rather than guessing (see [Hijri Converter](hijri-converter/)).
+Catch `AstronomicalException` too if your parameters allow that rule. An
+`UndefinedScheduleException` from `NONE` names the active rule and points at
+this guide; the `NEAREST_DAY` exhaustion message instead describes the failed
+scan and recommends `PolarCircleRule.NEAREST_LATITUDE` or `MAKKAH`. Qibla never raises polar errors — bearings exist everywhere — and the Hijri sunset-rollover bridge propagates an undefined Maghrib unchanged rather than guessing (see [Hijri Converter](hijri-converter/)).
 
 ## A note on honesty
 
