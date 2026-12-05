@@ -39,10 +39,11 @@ accepted as an IANA name or `DateTimeZone` at the edge, never inferred from
 coordinates, and the system clock is never read. `LocalDateContext` carries no
 coordinates and no `CalculationParameters`. `DayRollover::MIDNIGHT` preserves
 today's behavior; `SUNSET` is the existing Maghrib-probe frame and requires
-explicit coordinates and parameters; `FAJR` is opt-in and runs through a named
-underlying orchestration service that takes explicit today/tomorrow
-`PrayerSchedule`s — the facade supports `MIDNIGHT` and `SUNSET` only and throws
-rather than selecting a Fajr boundary. Disambiguation
+explicit coordinates and parameters; `FAJR` is opt-in through the additive
+`GregorianToHijriConverter::convertAtFajr(\DateTimeImmutable, HijriCalendar,
+PrayerSchedule, PrayerSchedule, ?OffsetStore): HijriDate`, whose two schedules
+supply the Fajr instants — the facade supports `MIDNIGHT` and `SUNSET` only and
+throws rather than selecting a Fajr boundary. Disambiguation
 defaults to `REJECT` for both a spring gap and a fall fold; `EARLIER`/`LATER`
 select a deterministic round-tripped UTC instant. `CivilDate` stays 1900–2100.
 
@@ -171,9 +172,10 @@ internally inconsistent. They are recorded here and applied to the spec in this
 PR. The changes are exactly those listed below; no other frozen identity is
 touched, and the `NONE` alias is removed because it never had a default set.
 
-- **§5/§8/§11/§15.7 — FAJR rollover** is a named-service operation with explicit
-  today/tomorrow `PrayerSchedule`s; the facade supports `MIDNIGHT`/`SUNSET`.
-  The frozen facade signature cannot receive a Fajr boundary.
+- **§5/§8/§11/§15.7 — FAJR rollover** has the named, registered entry point
+  `GregorianToHijriConverter::convertAtFajr()` taking explicit today/tomorrow
+  `PrayerSchedule`s; the facade supports `MIDNIGHT`/`SUNSET`. The frozen facade
+  signature cannot receive a Fajr boundary.
 - **§7/§11/§13 — legacy aliases are 18, not 19.** `CalculationMethod::NONE`
   throws from `defaultParameters()`, so no alias can equal it; inventing a
   canonical set would be new policy. `NONE` stays an explicit-create recipe.

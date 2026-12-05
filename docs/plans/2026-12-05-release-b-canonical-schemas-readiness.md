@@ -1,6 +1,7 @@
 # Release B — P1.6 canonical schemas and serializers readiness
 
-**Status:** Ready for implementation PR 5. This brief settles readiness only;
+**Status:** Design-ready for PR 5; P1 remains deferred in the current `0.5.0`
+project status until Release B is approved. This brief settles readiness only;
 it does not authorize code.
 **Sequence:** PR 5 of 9 in
 `docs/artifacts/2026-12-05-release-b-pr-plan.md`.
@@ -54,13 +55,20 @@ Narrow first: JSON Schema validation of valid/invalid fixtures, round-trip
 tests where lossless, a contract test executing `docs/integrations.md`
 examples, `composer lint`, `composer test-unit`, `composer cs`, `composer
 stan`, `composer arch`, `composer changelog:check`, `composer validate --strict`,
-and `composer api-inventory:check` after flipping this PR's reserved rows
-(`SchemaId`, `SerializesToSchema`, `SchemaSerializer`, `alfalaq.schema-envelope`
-and every §9 schema id it ships) to `shipped` with a `shipped_in` version in
+and `composer api-inventory:check` after flipping this PR's core-scope reserved
+rows — `SchemaId`, `SerializesToSchema`, `SchemaSerializer`, every §9 schema id
+(including `alfalaq.schema-envelope`, `alfalaq.local_context`, `alfalaq.profile`,
+`alfalaq.formatted_labels` and `alfalaq.hijri.calendar_manifest`), the wrapper
+keys `schema_key.envelope`, `schema_key.envelope_version`, `schema_key.schema`,
+`schema_key.schema_version`, `schema_key.data`, `schema_key.display`, and the
+manifest keys `manifest_key.dataset_id`, `manifest_key.effective_date`,
+`manifest_key.revision` — to `shipped` with a `shipped_in` version in
 `tools/generate_api_inventory.php` and regenerating
 `docs/artifacts/public-api-inventory.json` in the same commit; `composer arch`
-only asserts the documented↔discovered and reserved-status rules. Then
-`composer ci`. No golden changes expected.
+only asserts the documented↔discovered and reserved-status rules. This PR also
+extends `ArchApiReferenceTest` to require API-reference coverage for **every**
+shipped identity, including non-class rows, since `api-inventory:check` only
+compares the generated artifact. Then `composer ci`. No golden changes expected.
 
 ## 7. Documentation and release work
 

@@ -1,7 +1,8 @@
 # Release B — P1.1 locale and formatting readiness
 
-**Status:** Ready for implementation PRs 6–7. This brief settles readiness
-only; it does not authorize code.
+**Status:** Design-ready for PRs 6–7; P1 remains deferred in the current
+`0.5.0` project status until Release B is approved. This brief settles
+readiness only; it does not authorize code.
 **Sequence:** PR 6 (core contract) and PR 7 (optional package) of 9 in
 `docs/artifacts/2026-12-05-release-b-pr-plan.md`.
 **Design:** §4, §11, §13 and §14 of
@@ -54,12 +55,18 @@ core tests.
 
 Core PR: `composer lint`, `composer test-unit`, `composer cs`, `composer stan`,
 `composer arch`, `composer changelog:check`, `composer validate --strict`, and
-`composer api-inventory:check` after flipping this PR's reserved rows
-(`LocaleId`, `FormatsLabels`) to `shipped` with a `shipped_in` version in
+`composer api-inventory:check` after flipping this PR's core-scope reserved
+rows — `LocaleId`, `FormatsLabels` and the six separately registered label
+domains `label_domain.prayer`, `label_domain.hijri_month`,
+`label_domain.criterion`, `label_domain.warning`, `label_domain.status` and
+`label_domain.method` — to `shipped` with a `shipped_in` version in
 `tools/generate_api_inventory.php` and regenerating
-`docs/artifacts/public-api-inventory.json` in the same commit; `composer arch`
-only asserts the documented↔discovered and reserved-status rules. Then
-`composer ci`. Package PR: snapshot tests for Arabic RTL,
+`docs/artifacts/public-api-inventory.json` in the same commit. The
+`alfalaq.formatted_labels` schema id stays `reserved` until PR 5; the
+`AlFalaq\Locale\*` namespace and `numbering_system.*` rows are `scope: external`
+and stay `reserved` in the core inventory by design (the package carries its
+own version). `composer arch` only asserts the documented↔discovered and
+reserved-status rules. Then `composer ci`. Package PR: snapshot tests for Arabic RTL,
 Arabic-Indic digits, Persian digits, a Latin locale, missing-locale fallback,
 mixed localized/ISO output and a zone offset that crosses the displayed date;
 a no-`intl` run must pass; package smoke test plus its own CI. No core golden

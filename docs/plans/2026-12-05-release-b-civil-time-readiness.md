@@ -1,6 +1,7 @@
 # Release B — P1.2 civil time and rollover readiness
 
-**Status:** Ready for implementation PR 2. This brief settles readiness only;
+**Status:** Design-ready for PR 2; P1 remains deferred in the current `0.5.0`
+project status until Release B is approved. This brief settles readiness only;
 it does not authorize code.
 **Sequence:** PR 2 of 9 in
 `docs/artifacts/2026-12-05-release-b-pr-plan.md`.
@@ -51,12 +52,17 @@ external retrieval in tests.
 Narrow first: boundary tests for gap/fold/rollover/dateline, `composer lint`,
 `composer test-unit`, `composer cs`, `composer stan`, `composer arch`,
 `composer changelog:check`, `composer validate --strict`, and
-`composer api-inventory:check` after flipping this PR's reserved rows
-(`LocalDateContext`, `LocalWallTime`, `LocalTimeDisambiguation`, `DayRollover`)
-to `shipped` with a `shipped_in` version in `tools/generate_api_inventory.php`
-and regenerating `docs/artifacts/public-api-inventory.json` in the same commit;
-`composer arch` only asserts the documented↔discovered and reserved-status
-rules. Then `composer ci` with the 95% coverage ratchet. Mutation when the new
+`composer api-inventory:check` after flipping this PR's core-scope reserved
+rows — `LocalDateContext`, `LocalWallTime`, `LocalTimeDisambiguation`,
+`DayRollover`, plus the separately registered enum values
+`day_rollover.midnight`, `day_rollover.sunset`, `day_rollover.fajr`,
+`local_time_disambiguation.reject`, `local_time_disambiguation.earlier` and
+`local_time_disambiguation.later` — to `shipped` with a `shipped_in` version in
+`tools/generate_api_inventory.php` and regenerating
+`docs/artifacts/public-api-inventory.json` in the same commit. The
+`alfalaq.local_context` schema id stays `reserved` until PR 5 ships the
+serializer. `composer arch` only asserts the documented↔discovered and
+reserved-status rules. Then `composer ci` with the 95% coverage ratchet. Mutation when the new
 disambiguation path is introduced.
 No golden changes are expected; any drift needs a before/after comparison and
 changelog entry.
@@ -74,6 +80,6 @@ contributor page is needed unless the design spec is amended.
 DST gap rejected by default and resolved by `EARLIER`/`LATER`; fold resolved
 deterministically; `SUNSET` rollover at the facade requires explicit coordinates
 and parameters; `FAJR` rollover requires explicit today/tomorrow
-`PrayerSchedule`s through a named orchestration service; a zone is never
-inferred from coordinates; `forZone()` provably does not recompute astronomy;
+`PrayerSchedule`s through `GregorianToHijriConverter::convertAtFajr()`; a zone
+is never inferred from coordinates; `forZone()` provably does not recompute astronomy;
 all six fixture families pass offline.

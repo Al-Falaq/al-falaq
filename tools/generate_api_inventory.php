@@ -255,9 +255,11 @@ final class ApiInventoryGenerator
                 'adr' => null,
                 'minor' => $version === '1.1' && $status === 'reserved',
                 'unknown_key_tolerance' => $status === 'reserved',
-                'notes' => $id === 'alfalaq.schema-envelope'
-                    ? 'Wrapper envelope schema; independent of the Composer version.'
-                    : 'Payload schema; independent of the Composer version.',
+                'notes' => match ($id) {
+                    'alfalaq.schema-envelope' => 'Wrapper envelope schema; independent of the Composer version.',
+                    'alfalaq.metadata' => 'Common metadata envelope; independent of the Composer version.',
+                    default => 'Payload schema; independent of the Composer version.',
+                },
             ];
         }
 
@@ -330,8 +332,35 @@ final class ApiInventoryGenerator
             $add($namespace . '\\*', 'namespace', 'reserved', 'external', 'P1 §3 / P2 §6', 'package-0.1.0', 'Documentation-only in the core inventory.');
         }
 
-        foreach (['LocaleId', 'LocalDateContext', 'LocalWallTime', 'LocalTimeDisambiguation', 'DayRollover', 'FormatsLabels', 'SchemaId', 'SerializesToSchema', 'SchemaSerializer', 'CalculationProfile', 'ProfileRegistry', 'CalendarManifest', 'MonthStartTable', 'MonthStartTableCalendar', 'CalendarRegistry', 'ObservationConditions', 'RefractionModel', 'DeltaTProvider', 'DeltaTValue', 'CacheKey', 'CalculationCache', 'BatchTimetableService', 'BatchRow', 'AlFalaq\\AlFalaq\\AlFalaq'] as $class) {
-            $add($class, 'class', 'reserved', 'core', str_contains($class, 'AlFalaq\\AlFalaq\\') ? 'P1 §8' : 'P1 §4–5 / P2 §4–5 / P2 §8', 'unreleased', 'Reserved class; flips to shipped in its implementation commit.');
+        $classOwners = [
+            'LocaleId' => 'P1 §4',
+            'FormatsLabels' => 'P1 §4',
+            'LocalDateContext' => 'P1 §5',
+            'LocalWallTime' => 'P1 §5',
+            'LocalTimeDisambiguation' => 'P1 §5',
+            'DayRollover' => 'P1 §5',
+            'SchemaId' => 'P1 §9',
+            'SerializesToSchema' => 'P1 §9',
+            'SchemaSerializer' => 'P1 §9',
+            'CalculationProfile' => 'P1 §7',
+            'ProfileRegistry' => 'P1 §7',
+            'CalendarManifest' => 'P1 §6',
+            'MonthStartTable' => 'P1 §6',
+            'MonthStartTableCalendar' => 'P1 §6',
+            'CalendarRegistry' => 'P1 §6',
+            'AlFalaq\\AlFalaq\\AlFalaq' => 'P1 §8',
+            'ObservationConditions' => 'P2 §4',
+            'RefractionModel' => 'P2 §4',
+            'DeltaTProvider' => 'P2 §4',
+            'DeltaTValue' => 'P2 §4',
+            'CacheKey' => 'P2 §8',
+            'CalculationCache' => 'P2 §8',
+            'BatchTimetableService' => 'P2 §8',
+            'BatchRow' => 'P2 §8',
+        ];
+
+        foreach (array_keys($classOwners) as $class) {
+            $add($class, 'class', 'reserved', 'core', $classOwners[$class], 'unreleased', 'Reserved class; flips to shipped in its implementation commit.');
         }
 
         foreach (['midnight', 'sunset', 'fajr'] as $value) {
@@ -352,6 +381,16 @@ final class ApiInventoryGenerator
 
         foreach (['dataset_id.hijri', 'dataset_id.delta_t'] as $id) {
             $add($id, 'dataset_id', 'reserved', 'core', 'P1 §6 / P2 §4', 'v1', 'Immutable dataset identity; a changed source or range needs a new revision.');
+        }
+
+        foreach ([
+            'hijri.dataset.umm_al_qura.none.v1',
+            'hijri.dataset.mabims.my.v1',
+            'hijri.dataset.mabims.id.v1',
+            'hijri.dataset.mabims.sg.v1',
+            'hijri.dataset.mabims.bn.v1',
+        ] as $id) {
+            $add($id, 'dataset_id', 'reserved', 'core', 'P1 §6', 'v1', 'Generated-table dataset identity; PR 3 flips it to shipped with the manifest adapter.');
         }
 
         foreach (['profile_id.community', 'profile_id.authority'] as $id) {
@@ -393,9 +432,11 @@ final class ApiInventoryGenerator
                 'core',
                 $owner,
                 $version,
-                $id === 'alfalaq.schema-envelope'
-                    ? 'Wrapper envelope schema id from the frozen register.'
-                    : 'Payload schema id from the frozen register.',
+                match ($id) {
+                    'alfalaq.schema-envelope' => 'Wrapper envelope schema id from the frozen register.',
+                    'alfalaq.metadata' => 'Common metadata envelope id from the frozen register.',
+                    default => 'Payload schema id from the frozen register.',
+                },
                 $version === '1.1' && $status === 'reserved',
                 $status === 'reserved',
             );

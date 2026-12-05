@@ -182,9 +182,10 @@ zone. `DayRollover::MIDNIGHT` is the default and
 preserves today's civil-date behavior; `SUNSET` is the existing Maghrib-probe
 frame; `FAJR` is opt-in and requires explicit today/tomorrow schedules at the
 orchestration boundary. The facade (§8) supports `MIDNIGHT` and `SUNSET` only;
-`FAJR` is exposed through a named underlying orchestration service that takes
-both schedules explicitly, so no layer silently selects a Fajr boundary. No
-default changes.
+`FAJR` is exposed by `GregorianToHijriConverter::convertAtFajr()` (§8), an
+additive opt-in sibling of `convert()` that takes explicit today/tomorrow
+`PrayerSchedule`s, so no layer silently selects a Fajr boundary. No default
+changes.
 
 `LocalWallTime` combines a `CivilDate`, a wall-clock hour/minute and a zone, and
 `resolveUtc()` applies `LocalTimeDisambiguation`:
@@ -340,11 +341,15 @@ value objects.
 `HijriCalculationMetadata` reject a sunset frame without both. The facade
 mirrors those arguments and throws `ValidationException` when a `SUNSET`
 rollover is requested without them; it never derives coordinates from a zone.
-`FAJR` rollover is not a facade operation: coordinates and parameters alone
-cannot identify a Fajr boundary, so it runs through a named underlying
-orchestration service that receives explicit today/tomorrow `PrayerSchedule`s.
-A facade call requesting `FAJR` throws `ValidationException` rather than
-choosing a frame. `LocalDateContext` stays zone/date/rollover only (§5).
+Coordinates and parameters are the `SUNSET` boundary inputs only — they are
+**not** Fajr boundary inputs. `FAJR` rollover is not a facade operation; its
+public entry point is the additive sibling
+`GregorianToHijriConverter::convertAtFajr(\DateTimeImmutable $instant,
+HijriCalendar $calendar, PrayerSchedule $todayFajr, PrayerSchedule $tomorrowFajr,
+?OffsetStore $offsets = null): HijriDate`, where the two schedules supply the
+Fajr instants. A facade call requesting `FAJR` throws `ValidationException`
+rather than choosing a frame. `LocalDateContext` stays zone/date/rollover only
+(§5).
 
 The optional `?LocalDateContext` on `prayerTimes()` is a **display** input. The
 requested zone and local date are recorded in the P1.6 schema envelope's
@@ -394,7 +399,7 @@ adds a wrapper and nothing else:
   "envelope_version": "1.0",
   "schema": "alfalaq.prayer.outcome",
   "schema_version": "1.0",
-  "display": { "zone": "America/New_York", "local_date": "2026-12-04" },
+  "display": { "zone": "America/New_York", "local_date": "2026-12-04", "rollover": "midnight" },
   "data": { "result": {}, "metadata": {} }
 }
 ```
@@ -492,6 +497,7 @@ the policy must classify it.
 | Schema wrapper keys | `envelope`, `envelope_version`, `schema`, `schema_version`, `data` | `1.0` | §9 | Additive wrapper; existing `toArray()` contracts unchanged |
 | `display` wrapper block | optional `zone`, `local_date`, `rollover` in `alfalaq.schema-envelope` | `1.0` | §8–§9 | Wrapper-level only; emits all three keys when a context was supplied; never a payload key or a metadata shape change |
 | Facade rollover inputs | `?Coordinates`, `?CalculationParameters` on `hijriDate()`; `?LocalDateContext` on `prayerTimes()` | package minor | §8 | Additive facade arguments; `SUNSET` without them throws; `FAJR` is not a facade operation (§5, §8) |
+| Fajr rollover entry point | `GregorianToHijriConverter::convertAtFajr(\DateTimeImmutable, HijriCalendar, PrayerSchedule, PrayerSchedule, ?OffsetStore): HijriDate` | package minor | §5, §8 | Additive opt-in sibling of `convert()`; explicit today/tomorrow Fajr schedules; never derives a boundary or reads the clock |
 | Warning codes / statuses | eight codes, five meanings | frozen in Release A | P0 | No new codes or meanings; an ADR is required to amend |
 | Manifest additive keys | `dataset_id`, `effective_date`, `revision` | schema `1.1`-additive | §6 | Reserved; unknown-key tolerance is mandatory |
 
@@ -543,9 +549,11 @@ Full `composer ci` (coverage 95% ratchet) before merge. Additional per slice:
 ## 15. Acceptance criteria
 
 1. The §11 register is copied into P2.6's inventory before any P1 class exists,
-   with already-shipped facts (`uqu`, `alfalaq.metadata`, the 18 legacy aliases)
-   marked `shipped` and every other row marked `reserved`, each linked to this
-   spec. A shipped workstream flips its rows to `shipped` in the same commit.
+   with already-shipped facts (`uqu`, `alfalaq.metadata`, the 18 legacy aliases,
+   `warning_codes.frozen`, `calculation_status.frozen`) marked `shipped` and
+   every other row marked `reserved`, each linked to this spec. A shipped
+   workstream flips its rows to `shipped` in the same commit. External-scope rows
+   stay `reserved` in the core inventory by design.
 2. P1 ships no new warning code, no changed status meaning, no changed legacy
    result, no core runtime dependency, and no clock/I/O inside `src/`.
 3. Every new identity is stable, namespaced, versioned and documented; every
@@ -557,10 +565,10 @@ Full `composer ci` (coverage 95% ratchet) before merge. Additional per slice:
 6. `composer ci` is green with all floors intact; docs map, API reference,
    changelog and generated page are synchronized.
 7. A sunset rollover through the facade carries explicit coordinates and
-   parameters; a Fajr rollover runs through a named orchestration service with
-   explicit today/tomorrow schedules; the requested display zone is recorded
-   only at wrapper level; no shipped `toArray()` shape, warning code or status
-   meaning changes.
+   parameters; a Fajr rollover uses `GregorianToHijriConverter::convertAtFajr()`
+   with explicit today/tomorrow schedules; the requested display zone is
+   recorded only at wrapper level; no shipped `toArray()` shape, warning code or
+   status meaning changes.
 
 ## 16. Out of scope
 
