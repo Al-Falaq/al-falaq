@@ -11,8 +11,10 @@ decisions 2–5.
 **Governing design:**
 `docs/design/2026-12-04-p1-global-support-and-interoperability.md`,
 which freezes the vocabulary, package boundaries, schema ids and the §11
-identifier register. This plan sequences delivery; it changes no decision in
-that spec.
+identifier register. This plan defines the delivery/commit order; §12 of the
+spec defines the design-level dependency order. The narrow spec amendments made
+alongside it are recorded in the design-gate ADR — every §11 identity is
+unchanged.
 **PR 1 branch:** `docs/release-b-pr1-plan-and-adr`, split from `main` at `6c66697`.
 
 ## Scope and exit gate
@@ -55,35 +57,53 @@ workstreams, not implementation tickets:
 
 | # | PR | Workstream | Repo | Why it is separate |
 |---:|---|---|---|---|
-| 1 | Release B design / ADR gate | Five readiness briefs + the design-gate ADR | core, docs-only | Settles public vocabulary, policy owner, package boundary, data source, compatibility and acceptance fixtures before code, without authorizing implementation. |
+| 1 | Release B design / ADR gate | The design-gate ADR, the 9-PR plan artifact, five readiness briefs and `docs/README.md` map rows | core (docs + inventory regen) | Settles public vocabulary, policy owner, package boundary, data source, compatibility and acceptance fixtures before code, without authorizing implementation. Records the narrow spec amendments and regenerates the inventory with its generator. |
 | 2 | Civil-date / time-zone / rollover boundary | P1.2 | core | New `LocalDateContext`, `LocalWallTime`, `DayRollover` and `LocalTimeDisambiguation`; DST gap/fold, dateline, half-/quarter-hour zones, historical offsets and 1900/2100 edges; `forZone()` stays representation-only. |
 | 3 | Calendar manifest + generic table adapter | P1.3 (core half) | core | Stable dataset identity, family, span, source/effective date, generator pin, digest, license, cadence and estimate-vs-official status; inert-data validation; UQ/MABIMS identity exposed without renaming `uqu` or changing outputs. |
-| 4 | Profile registry + enum compatibility aliases | P1.4 | core | Immutable profiles, construction-time validation, code-defined profiles only, all 19 enum cases and serialized values preserved byte-for-byte, provenance page. |
-| 5 | Canonical schemas and serializers | P1.6 | core | Versioned schema ids, `toArray()` ownership, JSON Schema documents, valid/invalid fixtures, lossless round-trips and a contract test over `docs/integrations.md`; the prayer shape stays unchanged. |
+| 4 | Profile registry + enum compatibility aliases | P1.4 | core | Immutable profiles, construction-time validation, code-defined profiles only, 18 legacy aliases byte-for-byte equal to their enum defaults (`NONE` stays an explicit `CalculationParameters::create()` recipe), serialized values preserved, provenance page. |
+| 5 | Canonical schemas and serializers | P1.6 | core | Versioned schema ids (including `alfalaq.schema-envelope`), `toArray()` ownership, JSON Schema documents, valid/invalid fixtures, lossless round-trips and a contract test over `docs/integrations.md`; the prayer shape stays unchanged. |
 | 6 | Formatter contract + locale-neutral types | P1.1 (core half) | core | BCP 47 subset, script, numbering system, direction and fallback-locale contract; no translated strings in value objects; ISO dates, enum keys, units and machine statuses remain locale-neutral. |
 | 7 | Optional formatting package | P1.1 (edge half) | separate package | Licensed seed label pack, deterministic fallback that works without `intl`, plus an `intl` adapter; RTL, Arabic-Indic, Persian, Latin, missing-locale, mixed ISO/localized and zone-crossed-date snapshots. Keeps ICU out of the core's runtime `require`. |
-| 8 | First official/generated dataset | P1.3 (data half) | data package | A distinct, separately licensed identity with source/license record, digest, span, rollback identity and regeneration command; never a rename of the generated tables. Each further SEA/regional dataset is its own PR (10, 11, …). |
-| 9 | Release B integration and release prep | all five | core, docs-only | API-reference inventory regenerated, contributor and published pages updated, architecture notes synced, migration notes, changelog via `composer changelog`, version/tag, final `composer ci` evidence and an exit-gate demonstration. |
+| 8 | First official/generated dataset | P1.3 (data half) | data package | A distinct, separately licensed identity with source/license record, digest, span and regeneration command; rollback identity is a P3 supply-chain record, not a PR 8 deliverable; never a rename of the generated tables. Each further SEA/regional dataset is its own PR (10, 11, …). |
+| 9 | Release B integration and release prep | all five | core (docs + version bump) | Final inventory verification (each implementation PR flips its own reserved rows in the same commit), contributor and published pages updated, architecture notes synced, migration notes, changelog via `composer changelog`, `LibraryVersion` bump/tag, final `composer ci` evidence and an exit-gate demonstration. |
 
 ## Dependency order
 
 `1 → {2, 3, 4, 6} → 5 → {7, 8} → 9`
 
-- PR 5 consumes the dataset and profile identities fixed by PRs 3–4 and the
-  formatter contract fixed by PR 6.
-- PR 7 consumes the core contract from PR 6.
-- PR 8 consumes the manifest/adapter from PR 3.
-- PR 9 must be last so it documents the shipped surface.
+- PR 5 consumes the local-context, dataset, profile and formatter identities
+  fixed by PRs 2, 3, 4 and 6 (the §11 ids were frozen before P2.6 landed, so
+  nothing is renamed).
+- PR 7 consumes the core contract from PR 6 and the `alfalaq.formatted_labels`
+  schema from PR 5.
+- PR 8 consumes the manifest/adapter from PR 3 and the
+  `alfalaq.hijri.calendar_manifest` schema from PR 5.
+- PR 9 must be last so it verifies the final inventory and documents the
+  shipped surface.
 
-This implementation order is not the identifier-freeze order in design-spec
-§12: the identifiers were already frozen before P2.6 landed, so P1 code can
-consume them in the order above without renaming anything.
+This is the concrete **delivery order**. Design-spec §12 is the **design-level
+dependency order**: it freezes vocabulary, identifiers and contracts and is not
+a commit schedule. Release B deliberately lands the core types (PRs 2–4, 6)
+before the P1.6 JSON Schema documents (PR 5), because those documents validate
+the shipped payload shapes; the §11 identities themselves never change. The
+facade (P1.5) and adapters (P1.7) stay in Release C per the spec's release
+target, so their later numbering is release scoping, not a dependency inversion.
 
 ## Gate applied to each PR
 
-Narrow commands first (`composer test-unit`, `composer arch`, `composer cs`,
-`composer stan`, `composer changelog:check`, plus package-specific checks),
-then `composer ci` with the 95% coverage ratchet intact. PRs touching `src/`,
+Narrow commands first (`composer lint`, `composer test-unit`, `composer cs`,
+`composer stan`, `composer arch`, `composer changelog:check`,
+`composer validate --strict`, `composer api-inventory:check`, plus
+package-specific checks), then `composer ci` with the 95% coverage ratchet
+intact. Every PR that adds a reserved class, schema id or identity also, in the
+**same commit**: (a) flips its row(s) from `reserved` to `shipped` with a
+`shipped_in` version in `tools/generate_api_inventory.php`, (b) regenerates
+`docs/artifacts/public-api-inventory.json` with
+`php tools/generate_api_inventory.php --out docs/artifacts/public-api-inventory.json`,
+and (c) adds its `docs/user/api-reference.md` entry. `composer arch` only
+asserts the documented↔discovered and reserved-status rules; it does not add
+types to the inventory. PR 9 verifies the accumulated result; it is not the
+first place the inventory is regenerated. PRs touching `src/`,
 `tests/` or `tools/` get the mutation gate when labelled `release-readiness`;
 CI groups mutation runs by PR head commit, so a later push cannot cancel an
 in-flight shard. No coverage floor is lowered and no baseline is added. Any

@@ -29,8 +29,10 @@ Core: `LocaleId` in `SharedKernel\ValueObjects`, `FormatsLabels` in
 `SharedKernel\Contracts`; no translated strings in astronomical value objects
 and no `intl` requirement in `composer.json`. Optional package
 `al-falaq/locale` (`AlFalaq\Locale\*`) owns `FallbackLabelFormatter`,
-`IntlLabelFormatter` and `NumberingSystem`, each with its own SemVer and
-maintenance owner. Seed labels are project-authored `en`/`ar`/`fa` under MIT;
+`IntlLabelFormatter` and `NumberingSystem`; the package declares its own SemVer
+and a maintenance owner for its contents. This package holds the design spec's
+"deterministic core pack" — the seed labels are project-authored `en`/`ar`/`fa`
+under MIT and live in this package, not in `src/`;
 other scripts are community packs with a declared compatible license.
 
 ## 4. Compatibility plan
@@ -50,8 +52,14 @@ core tests.
 
 ## 6. Verification plan
 
-Core PR: `composer arch` (new public types in the inventory), `composer
-test-unit`, `composer ci`. Package PR: snapshot tests for Arabic RTL,
+Core PR: `composer lint`, `composer test-unit`, `composer cs`, `composer stan`,
+`composer arch`, `composer changelog:check`, `composer validate --strict`, and
+`composer api-inventory:check` after flipping this PR's reserved rows
+(`LocaleId`, `FormatsLabels`) to `shipped` with a `shipped_in` version in
+`tools/generate_api_inventory.php` and regenerating
+`docs/artifacts/public-api-inventory.json` in the same commit; `composer arch`
+only asserts the documented↔discovered and reserved-status rules. Then
+`composer ci`. Package PR: snapshot tests for Arabic RTL,
 Arabic-Indic digits, Persian digits, a Latin locale, missing-locale fallback,
 mixed localized/ISO output and a zone offset that crosses the displayed date;
 a no-`intl` run must pass; package smoke test plus its own CI. No core golden

@@ -32,10 +32,12 @@ Framework types, I/O and network stay outside the core.
 
 ## 4. Compatibility plan
 
-Every existing enum case and serialized value keeps working. The 19 legacy
-aliases `prayer.profile.legacy.<enum value>` must produce
-`parameters->toArray()` byte-for-byte equal to the corresponding
-`CalculationMethod` defaults. New ids follow
+Every existing enum case and serialized value keeps working. The 18 legacy
+aliases `prayer.profile.legacy.<enum value>` — one per case with defaults — must
+produce `parameters->toArray()` byte-for-byte equal to the corresponding
+`CalculationMethod::<case>->defaultParameters()->toArray()`;
+`CalculationMethod::NONE` has no defaults and no alias, and stays an explicit
+`CalculationParameters::create()` recipe. New ids follow
 `prayer.profile.<namespace>.<name>.v<int>` and are immutable: a changed rule
 gets a new revision. No signature, golden row, warning code or status meaning
 changes. A profile supplies the method layer; caller adjustments still win via
@@ -43,20 +45,28 @@ changes. A profile supplies the method layer; caller adjustments still win via
 
 ## 5. Evidence plan
 
-Profile construction reuses existing parameter validation and rejects
-contradictory Fajr/Isha/Maghrib, Madhab, high-latitude, polar, Ramadan or
-adjustment choices with typed exceptions. Any *new* religious or regional
+Profile construction reuses existing `CalculationParameters` validation — the
+report's "contradictory configurations" are its Ramadan/method compatibility and
+`dhuha >= ishraq` checks — and rejects a non-legacy profile with missing
+authority metadata with `ConfigurationException`/`ValidationException`; no new
+contradiction rule is invented beyond those checks. Any *new* religious or regional
 profile needs a primary source, dated interpretation, geographic/effective
 scope, disputed alternatives, test vectors, a domain reviewer, a provenance
 page and an ADR before it can be a core profile. None is accepted in PR 1.
 
 ## 6. Verification plan
 
-Narrow first: 19 alias equality tests, contradictory-configuration rejection,
-immutability tests, `composer arch` (new public types in the inventory),
-`composer test-unit`, `composer cs`, `composer stan`, `composer
-changelog:check`; then `composer ci`. No golden changes expected; any drift
-needs a before/after comparison and changelog entry.
+Narrow first: 18 alias equality tests, a `NONE`-has-no-alias test,
+missing-authority metadata rejection, immutability tests, `composer lint`,
+`composer test-unit`, `composer cs`, `composer stan`, `composer arch`,
+`composer changelog:check`, `composer validate --strict`, and
+`composer api-inventory:check` after flipping this PR's reserved rows
+(`CalculationProfile`, `ProfileRegistry` and `alfalaq.profile`) to `shipped`
+with a `shipped_in` version in `tools/generate_api_inventory.php` and
+regenerating `docs/artifacts/public-api-inventory.json` in the same commit;
+`composer arch` only asserts the documented↔discovered and reserved-status
+rules. Then `composer ci`. No golden changes expected; any drift needs a
+before/after comparison and changelog entry.
 
 ## 7. Documentation and release work
 
@@ -67,6 +77,7 @@ a documented extension recipe rather than a core default.
 
 ## Acceptance fixtures
 
-All 19 aliases match enum defaults byte-for-byte; unknown ids throw; a profile
-cannot override caller adjustments; contradictory configurations are rejected
-at construction; `ProfileRegistry::default()` registers only the 19 aliases.
+All 18 aliases match enum defaults byte-for-byte; `NONE` has no alias; unknown
+ids throw; a profile cannot override caller adjustments; a non-legacy profile
+with missing authority metadata is rejected at construction;
+`ProfileRegistry::default()` registers only the 18 aliases.

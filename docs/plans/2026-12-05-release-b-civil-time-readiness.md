@@ -48,23 +48,32 @@ external retrieval in tests.
 
 ## 6. Verification plan
 
-Narrow first: boundary tests for gap/fold/rollover/dateline, `composer arch`
-(new public types in the generated inventory), `composer test-unit`, `composer
-cs`, `composer stan`, `composer changelog:check`; then `composer ci` with the
-95% coverage ratchet. Mutation when the new disambiguation path is introduced.
+Narrow first: boundary tests for gap/fold/rollover/dateline, `composer lint`,
+`composer test-unit`, `composer cs`, `composer stan`, `composer arch`,
+`composer changelog:check`, `composer validate --strict`, and
+`composer api-inventory:check` after flipping this PR's reserved rows
+(`LocalDateContext`, `LocalWallTime`, `LocalTimeDisambiguation`, `DayRollover`)
+to `shipped` with a `shipped_in` version in `tools/generate_api_inventory.php`
+and regenerating `docs/artifacts/public-api-inventory.json` in the same commit;
+`composer arch` only asserts the documented↔discovered and reserved-status
+rules. Then `composer ci` with the 95% coverage ratchet. Mutation when the new
+disambiguation path is introduced.
 No golden changes are expected; any drift needs a before/after comparison and
 changelog entry.
 
 ## 7. Documentation and release work
 
-Update the contributor civil-time note and the published integration page, the
-API reference, the migration note, `CHANGELOG.md` and the generated published
-changelog via `composer changelog`. No new top-level contributor page is needed
-unless the design spec is amended.
+Update the civil-time section of `docs/hijri.md` and the published
+`docs/user/timezone.md` page, the API reference (adding the newly shipped types
+in the same commit as the inventory flip), the migration note, `CHANGELOG.md`
+and the generated published changelog via `composer changelog`. No new top-level
+contributor page is needed unless the design spec is amended.
 
 ## Acceptance fixtures
 
 DST gap rejected by default and resolved by `EARLIER`/`LATER`; fold resolved
-deterministically; sunset and Fajr rollover require explicit inputs; a zone is
-never inferred from coordinates; `forZone()` provably does not recompute
-astronomy; all six fixture families pass offline.
+deterministically; `SUNSET` rollover at the facade requires explicit coordinates
+and parameters; `FAJR` rollover requires explicit today/tomorrow
+`PrayerSchedule`s through a named orchestration service; a zone is never
+inferred from coordinates; `forZone()` provably does not recompute astronomy;
+all six fixture families pass offline.
