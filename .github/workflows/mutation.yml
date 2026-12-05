@@ -12,7 +12,10 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
 
 concurrency:
-  group: mutation-${{ github.ref }}
+  # Group by the PR head commit, not the ref: a later push creates a new group
+  # and can no longer cancel an in-flight (expensive) shard. Re-runs of the
+  # same commit still supersede each other.
+  group: mutation-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: true
 
 jobs:

@@ -82,7 +82,9 @@ is `@internal`.
   Infection per `src/` context (`Astro`, `Hijri`, `Moon`, `Prayer`, `Qibla`,
   `SharedKernel`) so each job stays under the runner limit, and a stable
   aggregate `mutation` job fails when change detection or a shard fails.
-  Removing an unrelated label does not clear the gate; only removing
+  Runs are grouped by PR head commit, not by ref, so a later push cannot cancel
+  an in-flight shard; only repeated runs of the same commit supersede each
+  other. Removing an unrelated label does not clear the gate; only removing
   `release-readiness` does. `pull_request_target`
   is deliberately not used — it would run untrusted PR code with elevated
   permissions. Direct pushes to `main` bypass the gate by design; if that
