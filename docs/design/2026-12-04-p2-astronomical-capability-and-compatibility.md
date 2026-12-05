@@ -313,7 +313,8 @@ The inventory has three sections:
 3. `reserved_identifiers` — seeded from P1 §11 and P2 §10 with `owner_spec`,
    `first_version`, `kind`, `scope` and a note, and with the **status the
    register actually assigns**: already-shipped facts (`uqu`, `alfalaq.metadata`,
-   the 19 legacy profile aliases) are `shipped` from day one; every other row is
+   the 18 legacy profile aliases; `NONE` has no defaults and no alias) are
+   `shipped` from day one; every other row is
    `reserved`. When a workstream ships, the same commit flips its rows to
    `shipped` and adds the class/schema entries.
 

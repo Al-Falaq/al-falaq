@@ -181,7 +181,10 @@ explicitly to the orchestration entry point (§8); no layer derives them from a
 zone. `DayRollover::MIDNIGHT` is the default and
 preserves today's civil-date behavior; `SUNSET` is the existing Maghrib-probe
 frame; `FAJR` is opt-in and requires explicit today/tomorrow schedules at the
-orchestration boundary. No default changes.
+orchestration boundary. The facade (§8) supports `MIDNIGHT` and `SUNSET` only;
+`FAJR` is exposed through a named underlying orchestration service that takes
+both schedules explicitly, so no layer silently selects a Fajr boundary. No
+default changes.
 
 `LocalWallTime` combines a `CivilDate`, a wall-clock hour/minute and a zone, and
 `resolveUtc()` applies `LocalTimeDisambiguation`:
@@ -230,10 +233,14 @@ keys).
 
 Dataset ids: `hijri.dataset.<family>.<authority-or-none>.v<int>`; lowercase
 `[a-z0-9][a-z0-9._-]*`; a changed source, range or rule requires a new revision.
-The shipped generated identities are `hijri.dataset.umm_al_qura.none.v1` and
-`hijri.dataset.mabims.<my|id|sg|bn>.v1`. The current calendar key `uqu` stays
-`uqu` and stays `generated_table`; it must never be renamed to imply official
-status.
+The identities assigned to the shipped generated tables are
+`hijri.dataset.umm_al_qura.none.v1` and
+`hijri.dataset.mabims.<my|id|sg|bn>.v1`; they are introduced as manifest data by
+P1.3 and are not a change to the shipped converters. The MABIMS country segment
+is the lowercase ISO code: `strtolower($country->value)` (the enum `value` is
+uppercase, e.g. `MY` → `my`); the raw enum value is never interpolated. The
+current calendar key `uqu` stays `uqu` and stays `generated_table`; it must
+never be renamed to imply official status.
 
 `MonthStartTable` exposes `key()`, `manifest()` and `starts(): list<CivilDate>`.
 `MonthStartTableCalendar` implements `HijriCalendar` and `DescribesCalendar` and
@@ -266,8 +273,8 @@ never a tolerance failure.
 ### Current seam
 
 `CalculationMethod` has 19 frozen cases; `defaultParameters()` builds validated
-`CalculationParameters`; custom behavior is already possible through strategy
-contracts.
+`CalculationParameters` for 18 of them (`NONE` has no defaults and throws);
+custom behavior is already possible through strategy contracts.
 
 ### Frozen design
 
@@ -285,13 +292,16 @@ profile whose authority metadata is missing, unless it is a legacy alias;
 failures are `ConfigurationException` / `ValidationException`.
 
 Profile ids: `prayer.profile.<namespace>.<name>.v<int>` (lowercase grammar as in
-§6). The 19 enum cases map to frozen legacy aliases
-`prayer.profile.legacy.<enum value>`. A legacy alias's `parameters->toArray()`
-must equal `CalculationMethod::<case>->defaultParameters()->toArray()`
-byte-for-byte. A profile supplies the *method* layer of adjustments; the caller
-adjustment layer still wins through `PrayerAdjustments::combinedWith()`.
+§6). The 18 enum cases with a default parameter set map to frozen legacy aliases
+`prayer.profile.legacy.<enum value>`; `CalculationMethod::NONE` has no defaults
+(`defaultParameters()` throws `ConfigurationException`) and therefore has **no**
+alias — it remains an explicit `CalculationParameters::create()` recipe. A
+legacy alias's `parameters->toArray()` must equal
+`CalculationMethod::<case>->defaultParameters()->toArray()` byte-for-byte. A
+profile supplies the *method* layer of adjustments; the caller adjustment layer
+still wins through `PrayerAdjustments::combinedWith()`.
 
-`ProfileRegistry::default()` registers the 19 aliases only. `with($profile)`
+`ProfileRegistry::default()` registers the 18 aliases only. `with($profile)`
 returns a new registry; `get($id)` throws on an unknown id. First step is
 code-defined profiles with no remote loading. Data-defined profiles require a
 separate ADR covering schema validation, trust boundaries and inert data (the
@@ -325,17 +335,24 @@ value objects.
 | `hijriDate(DateTimeImmutable, string\|HijriCalendar, ?Coordinates, ?CalculationParameters, ?LocalDateContext, ?OffsetStore)` | `HijriDate` | `GregorianToHijriConverter` |
 | `convertHijri(HijriDate, string\|HijriCalendar)` | `CivilDate` | `GregorianToHijriConverter` / calendar |
 
-`SUNSET` or `FAJR` rollover requires explicit `?Coordinates` and
+`SUNSET` rollover requires explicit `?Coordinates` and
 `?CalculationParameters`: the shipped `convertWithMetadata()` and
 `HijriCalculationMetadata` reject a sunset frame without both. The facade
-mirrors those arguments and throws `ValidationException` when a non-midnight
+mirrors those arguments and throws `ValidationException` when a `SUNSET`
 rollover is requested without them; it never derives coordinates from a zone.
-`LocalDateContext` stays zone/date/rollover only (§5).
+`FAJR` rollover is not a facade operation: coordinates and parameters alone
+cannot identify a Fajr boundary, so it runs through a named underlying
+orchestration service that receives explicit today/tomorrow `PrayerSchedule`s.
+A facade call requesting `FAJR` throws `ValidationException` rather than
+choosing a frame. `LocalDateContext` stays zone/date/rollover only (§5).
 
 The optional `?LocalDateContext` on `prayerTimes()` is a **display** input. The
 requested zone and local date are recorded in the P1.6 schema envelope's
 `display` block (§9), never in the frozen `PrayerCalculationMetadata::toArray()`;
 `forZone()` still changes representation only and no astronomy is recomputed.
+When a context was supplied the block emits all three keys — `zone`,
+`local_date` and `rollover` (the context's `DayRollover` value); with no context
+the block is absent.
 This closes the report's "requested time zone" audit field without changing a
 shipped shape.
 
@@ -391,15 +408,17 @@ adds a wrapper and nothing else:
   envelope, `CalculationMetadata::SCHEMA_VERSION = '1.1'`, and does not move.
 
 `display` is an optional wrapper-level block, present only when a
-`LocalDateContext` was supplied (§8); it is not a payload key, so it never
-changes a shipped `toArray()` shape. Existing `toArray()` shapes are unchanged,
-so no current consumer breaks. The wrapper is opt-in; a second serializer must
-never redefine payload keys.
+`LocalDateContext` was supplied (§8); when present it emits all three keys —
+`zone`, `local_date` and `rollover` (the context's `DayRollover` value). It is
+not a payload key, so it never changes a shipped `toArray()` shape. Existing
+`toArray()` shapes are unchanged, so no current consumer breaks. The wrapper is
+opt-in; a second serializer must never redefine payload keys.
 
 Reserved schema ids and first versions (independent of package version):
 
 | Schema id | Version | Owner |
 |---|---|---|
+| `alfalaq.schema-envelope` | `1.0` | §9 wrapper envelope (fixed wrapper literal) |
 | `alfalaq.metadata` | `1.1` | P0 (existing common envelope) |
 | `alfalaq.prayer.schedule` | `1.0` | existing legacy payload, now named |
 | `alfalaq.prayer.outcome` | `1.0` | P0 envelope |
@@ -459,6 +478,7 @@ the policy must classify it.
 | `AlFalaq\Data\Hijri\<Authority>\*` namespace | Reserved data packages | data revision `v1` | §6 | Reserved; dataset revisions are immutable identities |
 | `AlFalaq\Export\*`, `AlFalaq\Cli\*`, `AlFalaq\Bridge\*` | Reserved optional packages | package `0.1.0` | §10 | Reserved; no core SemVer impact |
 | `LocaleId`, `LocalDateContext`, `LocalWallTime`, `LocalTimeDisambiguation` | FQCNs in `SharedKernel` | package minor | §4–§5 | New core classes/enum: additive minor |
+| `FormatsLabels`, `SchemaId`, `SerializesToSchema`, `SchemaSerializer`, `CalculationProfile`, `ProfileRegistry`, `CalendarManifest`, `MonthStartTable`, `MonthStartTableCalendar`, `CalendarRegistry`, `DayRollover` | FQCNs in `SharedKernel`/`Prayer`/`Hijri` per §4–§9 | package minor | §4–§9 | New core classes/enum: additive minor |
 | `DayRollover` values | `midnight`, `sunset`, `fajr` | `1.0` | §5 | New enum values: additive; renaming is major |
 | `LocalTimeDisambiguation` values | `reject`, `earlier`, `later` | `1.0` | §5 | Additive enum values |
 | Label domains | `prayer`, `hijri_month`, `criterion`, `warning`, `status`, `method` | `1.0` | §4 | Additive keys; unknown keys must be ignored |
@@ -466,16 +486,22 @@ the policy must classify it.
 | Dataset id | `hijri.dataset.<family>.<authority-or-none>.v<int>` | `v1` | §6 | Immutable; changed source/range → new revision |
 | Calendar key `uqu` | verbatim string | shipped | §6 | Frozen; cannot be renamed to imply official status |
 | Profile id | `prayer.profile.<namespace>.<name>.v<int>` | `v1` | §7 | Immutable identity; changed rule → new revision |
-| Legacy aliases | `prayer.profile.legacy.<enum value>` (19) | shipped-equivalent | §7 | Must remain byte-for-byte compatible with enum defaults |
+| Legacy aliases | `prayer.profile.legacy.<enum value>` (18; `NONE` has no defaults and no alias) | shipped-equivalent | §7 | Must remain byte-for-byte compatible with enum defaults |
 | Facade `AlFalaq\AlFalaq\AlFalaq` | root class + methods in §8 | package minor | §8 | Additive minor; removal is major |
-| Schema ids | table in §9 plus `1.0`/`1.1` versions | as listed | §9 | Independent of Composer version; additive minor, breaking major; `alfalaq.metadata` `1.1` is already `shipped` |
+| Schema ids | table in §9 plus `1.0`/`1.1` versions | as listed | §9 | Independent of Composer version; additive minor, breaking major; `alfalaq.metadata` `1.1` is already `shipped`; every §9 payload is `1.0` |
 | Schema wrapper keys | `envelope`, `envelope_version`, `schema`, `schema_version`, `data` | `1.0` | §9 | Additive wrapper; existing `toArray()` contracts unchanged |
-| `display` wrapper block | optional `zone`, `local_date`, `rollover` in `alfalaq.schema-envelope` | `1.0` | §8–§9 | Wrapper-level only; never a payload key or a metadata shape change |
-| Facade rollover inputs | `?Coordinates`, `?CalculationParameters` on `hijriDate()`; `?LocalDateContext` on `prayerTimes()` | package minor | §8 | Additive facade arguments; sunset frame without them throws |
+| `display` wrapper block | optional `zone`, `local_date`, `rollover` in `alfalaq.schema-envelope` | `1.0` | §8–§9 | Wrapper-level only; emits all three keys when a context was supplied; never a payload key or a metadata shape change |
+| Facade rollover inputs | `?Coordinates`, `?CalculationParameters` on `hijriDate()`; `?LocalDateContext` on `prayerTimes()` | package minor | §8 | Additive facade arguments; `SUNSET` without them throws; `FAJR` is not a facade operation (§5, §8) |
 | Warning codes / statuses | eight codes, five meanings | frozen in Release A | P0 | No new codes or meanings; an ADR is required to amend |
 | Manifest additive keys | `dataset_id`, `effective_date`, `revision` | schema `1.1`-additive | §6 | Reserved; unknown-key tolerance is mandatory |
 
 ## 12. Cross-workstream dependency order
+
+This is the **design-level dependency order** for freezing vocabulary,
+identifiers and contracts. It is not the delivery/commit order: that is defined
+by `docs/artifacts/2026-12-05-release-b-pr-plan.md`, which lands the core types
+(PRs 2–4 and 6) before the P1.6 JSON Schema documents (PR 5) because those
+documents validate the shipped payload shapes. Every §11 identity is unchanged.
 
 P2.6 → P1.6 (schema ids) → P1.4 (profiles) and P1.2 (local context) and P1.3
 (calendar registry) → P1.5 (facade) → P1.1 (formatted labels) → P1.7
@@ -489,7 +515,7 @@ P1.7 depends on both P1.5 and P1.6. No unit changes an existing numeric output.
 | P1.1 | Maintainer + community locale reviewers | Translation source and license chosen; `intl` use opt-in | RTL, `arab`, `arabext`, Latin, missing-locale, mixed ISO/localized, zone-crossed date snapshots |
 | P1.2 | Domain/API team | Written DST gap/fold and rollover policy; no zone inference | NY DST, half-hour, quarter-hour, dateline, historical offset, 1900/2100 edges |
 | P1.3 | Calendar/data team + authority reviewer | Source, license, effective date, digest, generator pin per dataset | Monotonic/duplicate/range/digest rejection, sunset frame, offset precedence, one-day disagreement |
-| P1.4 | Domain/API team + domain reviewer per profile | Primary source, interpretation, scope, dissent, ADR | 19 legacy alias byte-for-byte equality; contradictory-config rejection |
+| P1.4 | Domain/API team + domain reviewer per profile | Primary source, interpretation, scope, dissent, ADR | 18 legacy alias byte-for-byte equality; `NONE` has no alias; missing-authority metadata rejection |
 | P1.5 | Domain/API team | Named user journey and minimum method set agreed | Facade/service equality; ambiguous-request rejection; framework-free smoke test |
 | P1.6 | Domain/API team | Every public payload inventoried; versioning policy agreed | JSON Schema valid/invalid fixtures; round-trip; integration-doc example contract |
 | P1.7 | Release/DevEx team | Package ownership and supported versions stated | ICS UID/rollover/undefined-prayer, CLI bundle, each adapter smoke test |
@@ -517,7 +543,9 @@ Full `composer ci` (coverage 95% ratchet) before merge. Additional per slice:
 ## 15. Acceptance criteria
 
 1. The §11 register is copied into P2.6's inventory before any P1 class exists,
-   with every row marked reserved and linked to this spec.
+   with already-shipped facts (`uqu`, `alfalaq.metadata`, the 18 legacy aliases)
+   marked `shipped` and every other row marked `reserved`, each linked to this
+   spec. A shipped workstream flips its rows to `shipped` in the same commit.
 2. P1 ships no new warning code, no changed status meaning, no changed legacy
    result, no core runtime dependency, and no clock/I/O inside `src/`.
 3. Every new identity is stable, namespaced, versioned and documented; every
@@ -528,9 +556,11 @@ Full `composer ci` (coverage 95% ratchet) before merge. Additional per slice:
    facade silently choosing an authority or zone.
 6. `composer ci` is green with all floors intact; docs map, API reference,
    changelog and generated page are synchronized.
-7. A sunset/fajr rollover through the facade carries explicit coordinates and
-   parameters; the requested display zone is recorded only at wrapper level;
-   no shipped `toArray()` shape, warning code or status meaning changes.
+7. A sunset rollover through the facade carries explicit coordinates and
+   parameters; a Fajr rollover runs through a named orchestration service with
+   explicit today/tomorrow schedules; the requested display zone is recorded
+   only at wrapper level; no shipped `toArray()` shape, warning code or status
+   meaning changes.
 
 ## 16. Out of scope
 

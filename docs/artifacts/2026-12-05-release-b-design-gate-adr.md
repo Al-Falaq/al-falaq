@@ -3,7 +3,9 @@
 **Date:** 2026-12-05
 **Status:** Accepted for Release B planning. It authorizes no implementation
 code, no new warning code, no changed status meaning and no change to an
-existing result.
+existing result. It records the narrow amendments to the frozen design spec
+listed in "Gate amendments to the frozen design spec" below; those are the only
+spec changes this PR makes.
 **Governing design:**
 `docs/design/2026-12-04-p1-global-support-and-interoperability.md`
 (frozen vocabulary, package boundaries, §9 schema ids, §11 identifier register,
@@ -21,8 +23,9 @@ its Definition of Ready settled: policy owner, package boundary, evidence
 source, compatibility approach and acceptance fixtures. Without that gate, the
 calendar and profile work could acquire silent authority claims, the formatter
 could pull ICU into the core, and the schema work could drift from the frozen
-identifiers. This ADR records the five readiness decisions; it does not reopen
-the design spec.
+identifiers. This ADR records the five readiness decisions and the narrow
+amendments to the frozen spec that the gate required; it does not authorize
+implementation.
 
 ## 1. Civil-time and rollover policy (P1.2, PR 2)
 
@@ -35,8 +38,11 @@ an explicit sunset frame. DST gaps/folds and day rollover are implicit.
 accepted as an IANA name or `DateTimeZone` at the edge, never inferred from
 coordinates, and the system clock is never read. `LocalDateContext` carries no
 coordinates and no `CalculationParameters`. `DayRollover::MIDNIGHT` preserves
-today's behavior; `SUNSET` is the existing Maghrib-probe frame; `FAJR` is opt-in
-and needs explicit schedules at the orchestration boundary. Disambiguation
+today's behavior; `SUNSET` is the existing Maghrib-probe frame and requires
+explicit coordinates and parameters; `FAJR` is opt-in and runs through a named
+underlying orchestration service that takes explicit today/tomorrow
+`PrayerSchedule`s — the facade supports `MIDNIGHT` and `SUNSET` only and throws
+rather than selecting a Fajr boundary. Disambiguation
 defaults to `REJECT` for both a spring gap and a fall fold; `EARLIER`/`LATER`
 select a deterministic round-tripped UTC instant. `CivilDate` stays 1900–2100.
 
@@ -54,7 +60,9 @@ Decision 2 keeps ICU out of the core.
 **Decision.** The core owns only `LocaleId`, `FormatsLabels` and the
 presentation-only wire rule. The deterministic seed labels for `en`, `ar` and
 `fa` are authored in the optional `al-falaq/locale` package (`AlFalaq\Locale\*`)
-under that package's MIT license. No CLDR/ICU data and no third-party
+under that package's MIT license — this is the design spec's "deterministic
+core pack" (the default pack shipped with that optional package), not data in
+`src/`. No CLDR/ICU data and no third-party
 translation catalogue is copied into the core or the seed pack in Release B.
 Urdu, Malay, Indonesian, Turkish, Bengali and other scripts are
 community-pack-only, each with a declared MIT-compatible license and a named
@@ -77,8 +85,11 @@ spec §9 already reserves every schema id and version.
 **Decision.** `toArray()` remains the canonical *payload* serializer.
 `SchemaSerializer` adds an opt-in wrapper (`envelope`, `envelope_version`,
 `schema`, `schema_version`, `data`, optional `display`) and nothing else; a
-second serializer must never redefine payload keys. Three version namespaces
-stay independent: wrapper `1.0`, payload schema versions from §9, and the
+second serializer must never redefine payload keys. The wrapper id
+`alfalaq.schema-envelope` (`1.0`) is a registered §9 schema id; when a
+`LocalDateContext` was supplied the `display` block emits all three keys —
+`zone`, `local_date` and `rollover`. Three version namespaces stay independent:
+wrapper `1.0`, payload schema versions from §9 (every payload is `1.0`), and the
 shipped `CalculationMetadata::SCHEMA_VERSION = '1.1'` nested metadata envelope.
 Adding a payload key is a minor schema bump; removal, rename, unit or meaning
 change is major and needs an ADR. JSON Schema documents go under
@@ -99,19 +110,24 @@ manifest or generic inert table adapter, and no official dataset.
 **Decision.** `CalendarManifest` is a data-package descriptor, not a
 replacement for per-result `CalendarProvenance`. Dataset ids follow
 `hijri.dataset.<family>.<authority-or-none>.v<int>`; a changed source, range or
-rule requires a new revision. The shipped identities stay
-`hijri.dataset.umm_al_qura.none.v1` and `hijri.dataset.mabims.<my|id|sg|bn>.v1`,
-and the calendar key `uqu` stays `uqu` with `generated_table` status — never
-renamed to imply official status. `MonthStartTable` carries inert `readonly`
-arrays only; the adapter validates strictly increasing contiguous starts,
-29/30-day lengths, no duplicates, non-empty range and digest consistency, and
-performs no I/O. The digest is an integrity check against data supplied by the
-same package, **not** proof of authenticity; signing and release verification
-belong to the P3 supply-chain workstream. An official Saudi dataset (or any
-other authority) must be a separately named, separately licensed dataset
-selected explicitly by the caller, with source, effective date, range, digest
-and rollback identity reviewed before code. No authority has been selected in
-PR 1.
+rule requires a new revision. The identities assigned to the shipped generated
+tables — introduced as manifest data by PR 3, not by changing the converters —
+are `hijri.dataset.umm_al_qura.none.v1` and
+`hijri.dataset.mabims.<my|id|sg|bn>.v1`; the MABIMS segment is the lowercase
+country code (`strtolower($country->value)`, e.g. `MY` → `my`). The calendar key
+`uqu` stays `uqu` with `generated_table` status — never renamed to imply
+official status. `MonthStartTable` implementations supply inert `readonly`
+arrays through `key()`, `manifest()` and `starts(): list<CivilDate>`; the
+adapter validates strictly increasing starts, contiguous Hijri months 1–12,
+29/30-day lengths, no duplicates, non-empty range, non-empty version/revision
+and digest consistency, and performs no I/O. The digest is an integrity check
+against data supplied by the same package, **not** proof of authenticity;
+signing, release verification and rollback identity belong to the P3
+supply-chain workstream. An official Saudi dataset (or any other authority)
+must be a separately named, separately licensed dataset selected explicitly by
+the caller, with source, effective date, range and digest reviewed before code;
+PR 8 records its source/license review and regeneration command, not P3's
+rollback identity. No authority has been selected in PR 1.
 
 **Consequences.** No silent fallback from generated `uqu` to an official table
 and no silent extrapolation of an authority table. Forward/reverse range,
@@ -121,15 +137,19 @@ team plus an authority reviewer per dataset.
 
 ## 5. Profile aliases and immutable policy IDs (P1.4, PR 4)
 
-**Context.** `CalculationMethod` has 19 frozen cases and `defaultParameters()`
-builds validated parameters. A registry must not turn those enum values into
-mutable configuration.
+**Context.** `CalculationMethod` has 19 frozen cases; `defaultParameters()`
+builds validated parameters for 18 of them (`NONE` has no defaults). A registry
+must not turn those enum values into mutable configuration.
 
 **Decision.** `CalculationProfile` holds identity and metadata only; policy
 values live in `CalculationParameters`, which continues to own validation.
-`ProfileRegistry::default()` registers exactly the 19 legacy aliases
-`prayer.profile.legacy.<enum value>`; each alias's `parameters->toArray()` must
-equal the corresponding `CalculationMethod` case byte-for-byte. New profile ids
+`ProfileRegistry::default()` registers exactly 18 legacy aliases
+`prayer.profile.legacy.<enum value>` — one per case with defaults; `NONE` has no
+alias and remains an explicit `CalculationParameters::create()` recipe. Each
+alias's `parameters->toArray()` must equal the corresponding
+`CalculationMethod::<case>->defaultParameters()->toArray()` byte-for-byte. A
+non-legacy profile with missing authority metadata is rejected with
+`ConfigurationException`/`ValidationException`. New profile ids
 follow `prayer.profile.<namespace>.<name>.v<int>` and are immutable: a changed
 rule gets a new revision. Profiles are code-defined only in Release B; no
 remote loading, and data-defined profiles need a separate ADR. A profile
@@ -144,17 +164,46 @@ dissent, domain review, a provenance page and a compatibility entry; a profile
 indistinguishable from an existing preset stays an extension recipe. Owners:
 Domain/API team plus a domain reviewer per profile.
 
+## Gate amendments to the frozen design spec
+
+The readiness gate found six places where the frozen spec was unexecutable or
+internally inconsistent. They are recorded here and applied to the spec in this
+PR. The changes are exactly those listed below; no other frozen identity is
+touched, and the `NONE` alias is removed because it never had a default set.
+
+- **§5/§8/§11/§15.7 — FAJR rollover** is a named-service operation with explicit
+  today/tomorrow `PrayerSchedule`s; the facade supports `MIDNIGHT`/`SUNSET`.
+  The frozen facade signature cannot receive a Fajr boundary.
+- **§7/§11/§13 — legacy aliases are 18, not 19.** `CalculationMethod::NONE`
+  throws from `defaultParameters()`, so no alias can equal it; inventing a
+  canonical set would be new policy. `NONE` stays an explicit-create recipe.
+- **§9 — `alfalaq.schema-envelope` (`1.0`)** is registered so the §9 fixture
+  covers the wrapper id; `display` emits `zone`, `local_date` and `rollover`
+  together when a `LocalDateContext` was supplied.
+- **§11 — eleven further core types** (`FormatsLabels`, `SchemaId`,
+  `SerializesToSchema`, `SchemaSerializer`, `CalculationProfile`,
+  `ProfileRegistry`, `CalendarManifest`, `MonthStartTable`,
+  `MonthStartTableCalendar`, `CalendarRegistry`, `DayRollover`) join the register
+  so P2.6 classifies them; the generator and its artifact are updated together.
+- **§12 — design dependency vs delivery order.** §12 is the design-level freeze
+  order; the PR plan defines the delivery order (core types before the P1.6
+  documents that describe them).
+- **§6/§15.1 — dataset identity wording.** Dataset ids are introduced by PR 3,
+  the MABIMS segment is lowercased, and §15.1 records shipped-vs-reserved
+  statuses correctly.
+
 ## Cross-cutting consequences
 
-- PR 1 changes no `src/` file, no generated inventory, no golden, no warning
-  code, no status meaning and no published page. It adds this ADR, the 9-PR
-  plan artifact, five readiness briefs under `docs/plans/` and `docs/README.md`
-  map rows only.
+- PR 1 changes no `src/` file, no golden, no warning code, no status meaning and
+  no published page. It adds this ADR, the 9-PR plan artifact, five readiness
+  briefs under `docs/plans/`, `docs/README.md` map rows, and the narrow
+  spec/inventory amendments listed above (the generator and its generated
+  artifact are regenerated together).
 - Each implementation PR repeats the narrow-then-full gate from the plan
   artifact and carries its own docs, API reference, migration note and
   changelog entry.
-- No implementation is authorized by this ADR. The existing frozen P1 design
-  spec remains the authority for any later identity change.
+- No implementation is authorized by this ADR. The P1 design spec, as amended
+  above, remains the authority for any later identity change.
 
 ## Explicitly not decided here
 

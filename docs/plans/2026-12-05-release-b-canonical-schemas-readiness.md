@@ -33,8 +33,10 @@ No runtime dependency and no internal engine object serialized.
 
 `toArray()` remains the canonical *payload* serializer; the wrapper is opt-in
 and adds no payload key. Design-spec §9 fixes schema ids and first versions.
-Wrapper `1.0`, payload versions (`1.0`/`1.1` as listed) and nested metadata
-`1.1` are three independent namespaces. Existing `toArray()` shapes — notably
+Wrapper `1.0`, payload versions (`1.0` for every §9 payload) and nested metadata
+`1.1` are three independent namespaces; `alfalaq.metadata` `1.1` is the nested
+metadata envelope, not a payload version. The wrapper id `alfalaq.schema-envelope`
+(`1.0`) is itself a registered §9 id. Existing `toArray()` shapes — notably
 the prayer shape in `docs/integrations.md` — stay byte-for-byte unchanged.
 Additive key: minor bump; removal, rename, unit or meaning change: major bump
 plus ADR.
@@ -50,9 +52,15 @@ are checked in and CI-checked offline.
 
 Narrow first: JSON Schema validation of valid/invalid fixtures, round-trip
 tests where lossless, a contract test executing `docs/integrations.md`
-examples, `composer arch` (new serializable types in the inventory),
-`composer test-unit`, `composer cs`, `composer stan`, `composer
-changelog:check`; then `composer ci`. No golden changes expected.
+examples, `composer lint`, `composer test-unit`, `composer cs`, `composer
+stan`, `composer arch`, `composer changelog:check`, `composer validate --strict`,
+and `composer api-inventory:check` after flipping this PR's reserved rows
+(`SchemaId`, `SerializesToSchema`, `SchemaSerializer`, `alfalaq.schema-envelope`
+and every §9 schema id it ships) to `shipped` with a `shipped_in` version in
+`tools/generate_api_inventory.php` and regenerating
+`docs/artifacts/public-api-inventory.json` in the same commit; `composer arch`
+only asserts the documented↔discovered and reserved-status rules. Then
+`composer ci`. No golden changes expected.
 
 ## 7. Documentation and release work
 
@@ -63,8 +71,9 @@ compatibility classification and changelog entry.
 
 ## Acceptance fixtures
 
-All reserved schema ids from §9 have documents and valid/invalid fixtures;
-ISO 8601 UTC strings, explicit units, nullable fields present with `null`,
-locale-neutral enum keys and no internal class names on the wire; the wrapper
-`display` block appears only when a `LocalDateContext` was supplied and never
-inside a payload.
+All reserved schema ids from §9 — including the `alfalaq.schema-envelope` (`1.0`)
+wrapper id — have documents and valid/invalid fixtures; ISO 8601 UTC strings,
+explicit units, nullable fields present with `null`, locale-neutral enum keys and
+no internal class names on the wire; the wrapper `display` block appears only
+when a `LocalDateContext` was supplied, emits `zone`, `local_date` and `rollover`
+together, and never appears inside a payload.

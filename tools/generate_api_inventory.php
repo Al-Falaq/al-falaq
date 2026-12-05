@@ -255,7 +255,9 @@ final class ApiInventoryGenerator
                 'adr' => null,
                 'minor' => $version === '1.1' && $status === 'reserved',
                 'unknown_key_tolerance' => $status === 'reserved',
-                'notes' => 'Payload schema; independent of the Composer version.',
+                'notes' => $id === 'alfalaq.schema-envelope'
+                    ? 'Wrapper envelope schema; independent of the Composer version.'
+                    : 'Payload schema; independent of the Composer version.',
             ];
         }
 
@@ -272,6 +274,7 @@ final class ApiInventoryGenerator
     private static function schemaRows(): array
     {
         return [
+            ['alfalaq.schema-envelope', '1.0', 'reserved', 'P1 §9'],
             ['alfalaq.metadata', '1.1', 'shipped', 'P1 §9'],
             ['alfalaq.prayer.schedule', '1.0', 'reserved', 'P1 §9'],
             ['alfalaq.prayer.outcome', '1.0', 'reserved', 'P1 §9'],
@@ -327,7 +330,7 @@ final class ApiInventoryGenerator
             $add($namespace . '\\*', 'namespace', 'reserved', 'external', 'P1 §3 / P2 §6', 'package-0.1.0', 'Documentation-only in the core inventory.');
         }
 
-        foreach (['LocaleId', 'LocalDateContext', 'LocalWallTime', 'LocalTimeDisambiguation', 'ObservationConditions', 'RefractionModel', 'DeltaTProvider', 'DeltaTValue', 'CacheKey', 'CalculationCache', 'BatchTimetableService', 'BatchRow', 'AlFalaq\\AlFalaq\\AlFalaq'] as $class) {
+        foreach (['LocaleId', 'LocalDateContext', 'LocalWallTime', 'LocalTimeDisambiguation', 'DayRollover', 'FormatsLabels', 'SchemaId', 'SerializesToSchema', 'SchemaSerializer', 'CalculationProfile', 'ProfileRegistry', 'CalendarManifest', 'MonthStartTable', 'MonthStartTableCalendar', 'CalendarRegistry', 'ObservationConditions', 'RefractionModel', 'DeltaTProvider', 'DeltaTValue', 'CacheKey', 'CalculationCache', 'BatchTimetableService', 'BatchRow', 'AlFalaq\\AlFalaq\\AlFalaq'] as $class) {
             $add($class, 'class', 'reserved', 'core', str_contains($class, 'AlFalaq\\AlFalaq\\') ? 'P1 §8' : 'P1 §4–5 / P2 §4–5 / P2 §8', 'unreleased', 'Reserved class; flips to shipped in its implementation commit.');
         }
 
@@ -390,7 +393,9 @@ final class ApiInventoryGenerator
                 'core',
                 $owner,
                 $version,
-                'Payload schema id from the frozen register.',
+                $id === 'alfalaq.schema-envelope'
+                    ? 'Wrapper envelope schema id from the frozen register.'
+                    : 'Payload schema id from the frozen register.',
                 $version === '1.1' && $status === 'reserved',
                 $status === 'reserved',
             );
@@ -402,7 +407,8 @@ final class ApiInventoryGenerator
     }
 
     /**
-     * The 19 frozen legacy profile alias ids.
+     * The 18 frozen legacy profile alias ids. NONE has no default parameter set
+     * and therefore no alias (P1 §7).
      *
      * @return list<string> Sorted alias identifiers.
      */
@@ -411,7 +417,7 @@ final class ApiInventoryGenerator
         $values = [
             'muslim_world_league', 'egyptian', 'karachi', 'umm_al_qura', 'dubai',
             'moon_sighting_committee', 'north_america', 'kuwait', 'qatar', 'singapore',
-            'turkey', 'tehran', 'morocco', 'jakim', 'kemenag', 'muis', 'brunei', 'uoif', 'none',
+            'turkey', 'tehran', 'morocco', 'jakim', 'kemenag', 'muis', 'brunei', 'uoif',
         ];
 
         $ids = array_map(
