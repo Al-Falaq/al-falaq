@@ -1,6 +1,7 @@
 ---
 description: CodeRabbit-grade, read-only reviewer for al-falaq PRs — whole-system reasoning, docs/code drift, test strength, provenance invariants, CI safety
 mode: subagent
+model: opencode/deepseek-v4.1-flash-free
 permissions:
   - action: edit
     resource: "*"
