@@ -154,9 +154,10 @@ non-legacy profile with missing authority metadata is rejected with
 follow `prayer.profile.<namespace>.<name>.v<int>` and are immutable: a changed
 rule gets a new revision. Profiles are code-defined only in Release B; no
 remote loading, and data-defined profiles need a separate ADR. A profile
-supplies the method layer only — caller adjustments still win through
-`PrayerAdjustments::combinedWith()`. No profile silently selects an authority
-or overrides a caller's jurisdiction.
+supplies the method layer only; `PrayerAdjustments::combinedWith()` sums the
+method and caller offsets per prayer (+5 plus +3 yields +8, not an override),
+within the `[-60, 60]` bound. No profile silently selects an authority or
+overrides a caller's jurisdiction.
 
 **Consequences.** Additive classes only, with no change to enum cases,
 serialized values, golden rows or exception behavior. Each new religious or
