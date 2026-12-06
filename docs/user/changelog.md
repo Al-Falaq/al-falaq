@@ -11,7 +11,15 @@ Versioned snapshots of the whole documentation site are kept per release — use
 
 ## [Unreleased]
 
-No changes yet.
+### Added
+
+- P1.2 civil-time boundary (Release B, PR 2): opt-in `LocalDateContext`,
+  `LocalWallTime`, `DayRollover` and `LocalTimeDisambiguation` in `SharedKernel`.
+  A local date carries a caller's zone and rollover policy without coordinates,
+  parameters or a clock read; wall-clock resolution round-trips through the zone
+  and rejects DST gaps and folds by default, with deterministic `EARLIER`/`LATER`
+  UTC choices. No signature, result, golden row, warning code, status meaning,
+  metadata schema or runtime dependency changed.
 
 ## [0.5.0] - 2026-12-05
 

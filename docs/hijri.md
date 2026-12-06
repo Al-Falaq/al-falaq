@@ -61,6 +61,13 @@ on who is asking. `convert()` exposes exactly two frames:
   Greenwich). Requires both `$coordinates` and `$parameters`; omitting either
   raises `ConfigurationException`.
 
+`LocalDateContext` records a caller's zone, local date and `DayRollover` policy;
+it is a civil-time fact, not an astronomy input. It never infers a zone from
+coordinates and carries no `CalculationParameters`, so a `SUNSET` or `FAJR`
+rollover still needs those supplied explicitly at the orchestration boundary.
+`LocalWallTime::resolveUtc()` resolves a wall clock in that zone: DST gaps and
+folds are rejected by default, with opt-in `EARLIER`/`LATER` UTC choices.
+
 ```php
 $converter = GregorianToHijriConverter::default();
 $instant = new DateTimeImmutable('2025-03-01 12:00:00', new DateTimeZone('UTC'));

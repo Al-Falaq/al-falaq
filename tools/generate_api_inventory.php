@@ -399,16 +399,34 @@ final class ApiInventoryGenerator
             'BatchRow' => 'P2 §8',
         ];
 
+        $shippedClasses = [
+            'LocalDateContext' => 'v0.6.0',
+            'LocalWallTime' => 'v0.6.0',
+            'LocalTimeDisambiguation' => 'v0.6.0',
+            'DayRollover' => 'v0.6.0',
+        ];
+
         foreach (array_keys($classOwners) as $class) {
-            $add($class, 'class', 'reserved', 'core', $classOwners[$class], 'unreleased', 'Reserved class; flips to shipped in its implementation commit.');
+            $shippedIn = $shippedClasses[$class] ?? null;
+            $add(
+                $class,
+                'class',
+                $shippedIn === null ? 'reserved' : 'shipped',
+                'core',
+                $classOwners[$class],
+                $shippedIn ?? 'unreleased',
+                $shippedIn === null
+                    ? 'Reserved class; flips to shipped in its implementation commit.'
+                    : 'Shipped by P1.2 (PR 2); immutable additive core type.',
+            );
         }
 
         foreach (['midnight', 'sunset', 'fajr'] as $value) {
-            $add('day_rollover.' . $value, 'enum_value', 'reserved', 'core', 'P1 §5', '1.0', 'Frozen DayRollover value.', true, true);
+            $add('day_rollover.' . $value, 'enum_value', 'shipped', 'core', 'P1 §5', '1.0', 'Frozen DayRollover value; shipped by P1.2.', true, true);
         }
 
         foreach (['reject', 'earlier', 'later'] as $value) {
-            $add('local_time_disambiguation.' . $value, 'enum_value', 'reserved', 'core', 'P1 §5', '1.0', 'Frozen LocalTimeDisambiguation value.', true, true);
+            $add('local_time_disambiguation.' . $value, 'enum_value', 'shipped', 'core', 'P1 §5', '1.0', 'Frozen LocalTimeDisambiguation value; shipped by P1.2.', true, true);
         }
 
         foreach (['latn', 'arab', 'arabext'] as $value) {

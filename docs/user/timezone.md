@@ -66,6 +66,45 @@ The Hijri bridge takes an instant too, but it is looser by design: it accepts an
 
 The Hijri bridge's two frames are timezone decisions in disguise: the default frame reads the civil date in the instant's own zone (wall-clock semantics), while `changeAtSunset: true` reads it in UTC and rolls at the observer's Maghrib. If your datetimes arrive naive (no zone), give them the zone they were written in — PHP otherwise stamps them with `date.timezone`, and a local wall-clock time silently treated as UTC misplaces the rollover by your UTC offset. Prefer aware datetimes everywhere; the [Hijri Converter](hijri-converter/) page has examples.
 
+## Local civil time and DST edges
+
+When your application supplies a civil date in the user's zone, `LocalDateContext`
+carries the zone, the local date and the day-boundary policy. It never infers a
+zone from coordinates and never reads the clock:
+
+```php
+use AlFalaq\AlFalaq\SharedKernel\Enums\DayRollover;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocalDateContext;
+
+$context = LocalDateContext::fromZone(
+    'America/New_York',
+    CivilDate::fromYmd(2026, 11, 1),
+    DayRollover::MIDNIGHT, // default; preserves existing behavior
+);
+```
+
+For a wall-clock time you must interpret in that zone, `LocalWallTime::resolveUtc()`
+performs a deterministic round-trip check. A time that exists once resolves the
+same way under every policy. A spring-forward gap or fall-back fold is rejected
+by default, so no silent hour shift can leak into your data:
+
+```php
+use AlFalaq\AlFalaq\SharedKernel\Enums\LocalTimeDisambiguation;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocalWallTime;
+
+$fold = LocalWallTime::fromTime(CivilDate::fromYmd(2026, 11, 1), 1, 30, 'America/New_York');
+$fold->resolveUtc(); // ValidationException: ambiguous fall-back fold
+$fold->resolveUtc(LocalTimeDisambiguation::EARLIER); // 2026-11-01T05:30:00+00:00 (EDT, first)
+$fold->resolveUtc(LocalTimeDisambiguation::LATER);   // 2026-11-01T06:30:00+00:00 (EST, second)
+```
+
+`EARLIER` and `LATER` name the resulting UTC instants: for a gap they select the
+post-transition and pre-transition offsets; for a fold they select the first and
+second occurrence. `SUNSET` and `FAJR` rollover are caller decisions recorded in
+`DayRollover`, never derived from a zone. They require explicit astronomy inputs
+at the orchestration boundary; the facade supports only `MIDNIGHT` and `SUNSET`.
+
 ## See also
 
 - [Prayer Times](prayer-times/) — `forZone()` and the single-rounding pipeline

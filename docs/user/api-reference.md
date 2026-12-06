@@ -19,6 +19,10 @@ Conventions: public services are `final` with explicit constructor injection and
 | `SharedKernel\ValueObjects\Minutes` | `add(DateTimeImmutable, int): DateTimeImmutable`; `roundedHalfUp(DateTimeImmutable $utc): DateTimeImmutable` (zero-offset UTC; normalized to named UTC, half-up) |
 | `SharedKernel\ValueObjects\JulianDay` | `fromCivilDate(CivilDate): self` (Fliegel–Van Flandern, day number at 00:00 UTC); `day` (raw float); `toFloat(): float` (astronomy internals) |
 | `SharedKernel\ValueObjects\Kaaba` | `LATITUDE = 21.4225241`, `LONGITUDE = 39.8261818`; `coordinates(): Coordinates` — the single owner of the Kaaba position (the Qibla contract constants reference it) |
+| `SharedKernel\ValueObjects\LocalDateContext` | `fromZone(DateTimeZone\|string $zone, CivilDate $localDate, DayRollover $rollover = MIDNIGHT): self` (IANA name or resolved zone; invalid name throws `ValidationException`); public `zone`, `localDate`, `rollover`; no coordinates, no parameters, no clock read |
+| `SharedKernel\ValueObjects\LocalWallTime` | `fromTime(CivilDate $date, int $hour, int $minute, DateTimeZone\|string $zone): self`; `resolveUtc(LocalTimeDisambiguation $policy = REJECT): DateTimeImmutable` — round-trip gap/fold resolution; default rejects both |
+| `SharedKernel\Enums\DayRollover` | `midnight`, `sunset`, `fajr` — caller's civil-day boundary policy; the library never derives it from a zone |
+| `SharedKernel\Enums\LocalTimeDisambiguation` | `reject`, `earlier`, `later` — gap/fold policy; EARLIER/LATER name the resulting UTC instants (gap: post/pre-transition offset; fold: first/second occurrence) |
 | `SharedKernel\Enums\CalculationContext` | `prayer`, `qibla`, `moon`, `hijri` — the context a metadata envelope describes |
 | `SharedKernel\Enums\CalculationStatus` | `complete`, `extrapolated`, `fallback_applied`, `indeterminate`, `decision_required` (ranked in that order; derived, never supplied) |
 | `SharedKernel\Enums\WarningCode` | Stable warning identifiers (`polar_fallback_applied`, `delta_t_extrapolated`, …); human messages are not part of the contract |
