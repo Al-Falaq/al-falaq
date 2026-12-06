@@ -299,8 +299,10 @@ Profile ids: `prayer.profile.<namespace>.<name>.v<int>` (lowercase grammar as in
 alias — it remains an explicit `CalculationParameters::create()` recipe. A
 legacy alias's `parameters->toArray()` must equal
 `CalculationMethod::<case>->defaultParameters()->toArray()` byte-for-byte. A
-profile supplies the *method* layer of adjustments; the caller adjustment layer
-still wins through `PrayerAdjustments::combinedWith()`.
+profile supplies the *method* layer of adjustments;
+`PrayerAdjustments::combinedWith()` sums the method and caller offsets per
+prayer (a +5 method offset plus a +3 caller offset yields +8, not an override),
+enforcing the per-prayer `[-60, 60]` bound on the sum.
 
 `ProfileRegistry::default()` registers the 18 aliases only. `with($profile)`
 returns a new registry; `get($id)` throws on an unknown id. First step is

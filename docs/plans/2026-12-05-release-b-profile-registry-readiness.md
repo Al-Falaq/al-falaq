@@ -44,8 +44,9 @@ produce `parameters->toArray()` byte-for-byte equal to the corresponding
 `CalculationParameters::create()` recipe. New ids follow
 `prayer.profile.<namespace>.<name>.v<int>` and are immutable: a changed rule
 gets a new revision. No signature, golden row, warning code or status meaning
-changes. A profile supplies the method layer; caller adjustments still win via
-`PrayerAdjustments::combinedWith()`.
+changes. A profile supplies the method layer;
+`PrayerAdjustments::combinedWith()` sums the method and caller offsets per
+prayer (+5 method plus +3 caller yields +8, not an override).
 
 ## 5. Evidence plan
 
