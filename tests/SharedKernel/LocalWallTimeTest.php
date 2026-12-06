@@ -4,13 +4,9 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Tests\SharedKernel;
 
-use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
-use AlFalaq\AlFalaq\Prayer\Enums\Prayer;
-use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
 use AlFalaq\AlFalaq\SharedKernel\Enums\LocalTimeDisambiguation;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
-use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocalWallTime;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -33,12 +29,37 @@ final class LocalWallTimeTest extends TestCase
         LocalWallTime::fromTime(CivilDate::fromYmd(2026, 6, 1), 12, 60, 'UTC');
     }
 
-    public function testRejectsInvalidZone(): void
+    public function testRejectsNegativeHour(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('Invalid wall hour -1');
+
+        LocalWallTime::fromTime(CivilDate::fromYmd(2026, 6, 1), -1, 0, 'UTC');
+    }
+
+    public function testRejectsNegativeMinute(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('Invalid wall minute -1');
+
+        LocalWallTime::fromTime(CivilDate::fromYmd(2026, 6, 1), 12, -1, 'UTC');
+    }
+
+    /**
+     * @return list<array{string}>
+     */
+    public static function nonIanaZoneProvider(): array
+    {
+        return [['Not/A_Zone'], ['EST'], ['CET'], ['+05:00'], ['US/Eastern']];
+    }
+
+    #[DataProvider('nonIanaZoneProvider')]
+    public function testRejectsNonIanaZone(string $zone): void
     {
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessage('Invalid IANA time zone');
 
-        LocalWallTime::fromTime(CivilDate::fromYmd(2026, 6, 1), 12, 0, 'Not/A_Zone');
+        LocalWallTime::fromTime(CivilDate::fromYmd(2026, 6, 1), 12, 0, $zone);
     }
 
     public function testAcceptsResolvedZone(): void
@@ -61,6 +82,9 @@ final class LocalWallTimeTest extends TestCase
             'utc plus fourteen crosses date line' => ['Pacific/Kiritimati', 2026, 6, 1, 10, 0, '2026-05-31T20:00:00+00:00'],
             'utc minus twelve' => ['Etc/GMT+12', 2026, 6, 1, 10, 0, '2026-06-01T22:00:00+00:00'],
             'historical quarter-hour change' => ['Asia/Kathmandu', 1986, 1, 1, 10, 0, '1986-01-01T04:15:00+00:00'],
+            'sub-minute LMT change is not a fold' => ['Africa/Blantyre', 1914, 6, 29, 0, 0, '1914-06-28T21:38:50+00:00'],
+            'sub-minute Rwandan change is not a fold' => ['Africa/Kigali', 1935, 5, 31, 0, 0, '1935-05-30T21:59:44+00:00'],
+            'sub-minute Chadian change is not a fold' => ['Africa/Ndjamena', 1911, 12, 31, 12, 0, '1911-12-31T10:59:48+00:00'],
             'first representable year' => ['UTC', 1900, 1, 1, 0, 0, '1900-01-01T00:00:00+00:00'],
             'last representable year' => ['UTC', 2100, 12, 31, 23, 59, '2100-12-31T23:59:00+00:00'],
         ];
@@ -162,18 +186,5 @@ final class LocalWallTimeTest extends TestCase
 
         self::assertSame('2011-12-29T22:00:00+00:00', $wall->resolveUtc(LocalTimeDisambiguation::EARLIER)->format('c'));
         self::assertSame('2011-12-30T22:00:00+00:00', $wall->resolveUtc(LocalTimeDisambiguation::LATER)->format('c'));
-    }
-
-    public function testForZoneDoesNotRecomputeAstronomy(): void
-    {
-        $schedule = PrayerTimesCalculator::default()->calculate(
-            Coordinates::fromDegrees(3.1390, 101.6869),
-            CivilDate::fromYmd(2026, 6, 1),
-            CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters(),
-        );
-        $utc = $schedule->timeFor(Prayer::FAJR);
-        $display = $schedule->forZone(new \DateTimeZone('Asia/Kuala_Lumpur'));
-
-        self::assertSame($utc->getTimestamp(), $display->timeFor(Prayer::FAJR)->getTimestamp());
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AlFalaq\AlFalaq\SharedKernel\ValueObjects;
 
 use AlFalaq\AlFalaq\SharedKernel\Enums\DayRollover;
-use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
+use AlFalaq\AlFalaq\SharedKernel\Traits\ResolvesIanaZone;
 
 /**
  * Caller-supplied civil-time context: a zone, a local date and a rollover policy.
@@ -17,6 +17,8 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
  */
 final readonly class LocalDateContext
 {
+    use ResolvesIanaZone;
+
     /**
      * @param \DateTimeZone $zone Caller's IANA zone.
      * @param CivilDate $localDate Civil date in that zone.
@@ -41,28 +43,6 @@ final readonly class LocalDateContext
         CivilDate $localDate,
         DayRollover $rollover = DayRollover::MIDNIGHT,
     ): self {
-        return new self(self::resolveZone($zone), $localDate, $rollover);
-    }
-
-    /**
-     * Resolve a zone at the edge without consulting coordinates or the clock.
-     *
-     * @param \DateTimeZone|string $zone IANA name or zone instance.
-     * @return \DateTimeZone Resolved zone.
-     */
-    private static function resolveZone(\DateTimeZone|string $zone): \DateTimeZone
-    {
-        if ($zone instanceof \DateTimeZone) {
-            return $zone;
-        }
-
-        try {
-            return new \DateTimeZone($zone);
-        } catch (\Exception) {
-            throw new ValidationException(sprintf(
-                'Invalid IANA time zone "%s"; pass a valid identifier, see docs/user/timezone.md.',
-                $zone,
-            ));
-        }
+        return new self(self::ianaZone($zone), $localDate, $rollover);
     }
 }

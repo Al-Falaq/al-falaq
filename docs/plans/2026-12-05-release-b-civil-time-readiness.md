@@ -82,7 +82,9 @@ deterministically; a sunset frame at the `GregorianToHijriConverter` boundary
 requires explicit coordinates and parameters (this is the shipped
 `convertWithMetadata()` rule, not a facade fixture); `FAJR` rollover requires
 explicit today/tomorrow `PrayerSchedule`s through
-`GregorianToHijriConverter::convertAtFajr()`; a zone is never inferred from
+`GregorianToHijriConverter::convertAtFajr()` — that entry point is **out of PR 2
+scope** and belongs to the later Hijri-converter/facade workstream, which must
+add it before this fixture can run; a zone is never inferred from
 coordinates; `forZone()` provably does not recompute astronomy; all six fixture
 families pass offline. The facade sunset/rollover fixture belongs to the
 Release C facade workstream (P1.5), not to PR 2.

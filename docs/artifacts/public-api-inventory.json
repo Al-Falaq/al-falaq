@@ -3250,6 +3250,18 @@
             "methods": []
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Traits\\ResolvesIanaZone",
+            "role": "Traits",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Traits",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "unreleased",
+            "methods": []
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Traits\\ValidatesFinite",
             "role": "Traits",
             "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Traits",

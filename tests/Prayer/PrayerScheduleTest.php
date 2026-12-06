@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Tests\Prayer;
 
+use AlFalaq\AlFalaq\Astro\Contracts\SolarDayEngine;
+use AlFalaq\AlFalaq\Astro\Services\MeanSolarCalculator;
+use AlFalaq\AlFalaq\Astro\ValueObjects\SolarTime;
 use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
 use AlFalaq\AlFalaq\Prayer\Enums\Prayer;
 use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\DisplaySchedule;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerSchedule;
+use AlFalaq\AlFalaq\Prayer\Strategies\MiddleOfNightCorrection;
+use AlFalaq\AlFalaq\Prayer\Strategies\NearestLatitudeHandler;
+use AlFalaq\AlFalaq\Prayer\Strategies\SeasonAdjustedTwilight;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
@@ -119,6 +125,82 @@ final class PrayerScheduleTest extends TestCase
 
         self::assertInstanceOf(DisplaySchedule::class, $view);
         self::assertSame('Asia/Kuala_Lumpur', $view->zone->getName());
+    }
+
+    public function testForZoneDoesNotRecomputeAstronomy(): void
+    {
+        $engine = new class (new MeanSolarCalculator()) implements SolarDayEngine {
+            public int $calls = 0;
+
+            public function __construct(private readonly SolarDayEngine $inner) {}
+
+            public function solarTime(Coordinates $coordinates, CivilDate $date, mixed $elevationM): SolarTime
+            {
+                ++$this->calls;
+
+                return $this->inner->solarTime($coordinates, $date, $elevationM);
+            }
+
+            public function hourAngleFloat(
+                Coordinates $coordinates,
+                CivilDate $date,
+                mixed $elevationM,
+                float $angleDeg,
+                bool $afterTransit,
+            ): ?float {
+                ++$this->calls;
+
+                return $this->inner->hourAngleFloat($coordinates, $date, $elevationM, $angleDeg, $afterTransit);
+            }
+
+            public function hourAngle(
+                Coordinates $coordinates,
+                CivilDate $date,
+                mixed $elevationM,
+                float $angleDeg,
+                bool $afterTransit,
+            ): ?\DateTimeImmutable {
+                ++$this->calls;
+
+                return $this->inner->hourAngle($coordinates, $date, $elevationM, $angleDeg, $afterTransit);
+            }
+
+            public function afternoon(
+                Coordinates $coordinates,
+                CivilDate $date,
+                mixed $elevationM,
+                mixed $shadowLength,
+            ): ?\DateTimeImmutable {
+                ++$this->calls;
+
+                return $this->inner->afternoon($coordinates, $date, $elevationM, $shadowLength);
+            }
+
+            public function isSolarDefined(Coordinates $coordinates, CivilDate $date, mixed $elevationM): bool
+            {
+                ++$this->calls;
+
+                return $this->inner->isSolarDefined($coordinates, $date, $elevationM);
+            }
+        };
+
+        $calculator = new PrayerTimesCalculator(
+            $engine,
+            new MiddleOfNightCorrection(),
+            new NearestLatitudeHandler(),
+            new SeasonAdjustedTwilight(),
+        );
+        $schedule = $calculator->calculate(
+            Coordinates::fromDegrees(3.1390, 101.6869),
+            CivilDate::fromYmd(2025, 1, 15),
+            CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters(),
+        );
+        $callsBeforeDisplay = $engine->calls;
+
+        $view = $schedule->forZone(new \DateTimeZone('Asia/Kuala_Lumpur'));
+
+        self::assertSame($callsBeforeDisplay, $engine->calls);
+        self::assertInstanceOf(DisplaySchedule::class, $view);
     }
 
     public function testDisplayTimeForConvertsOneInstant(): void
