@@ -193,6 +193,12 @@ touched, and the `NONE` alias is removed because it never had a default set.
 - **§6/§15.1 — dataset identity wording.** Dataset ids are introduced by PR 3,
   the MABIMS segment is lowercased, and §15.1 records shipped-vs-reserved
   statuses correctly.
+- **Executed plans stay historical.** `docs/plans/2026-12-04-p2-6-compatibility-inventory.md`
+  is not edited: its 19-alias wording and original seed list record what P2.6
+  executed. The 18-alias correction, the two additional frozen shipped
+  identifiers (`warning_codes.frozen`, `calculation_status.frozen`) and the
+  concrete generated-table dataset ids are recorded here and applied to the
+  design spec and the generated inventory instead.
 
 ## Cross-cutting consequences
 

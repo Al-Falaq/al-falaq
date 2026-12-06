@@ -78,8 +78,11 @@ contributor page is needed unless the design spec is amended.
 ## Acceptance fixtures
 
 DST gap rejected by default and resolved by `EARLIER`/`LATER`; fold resolved
-deterministically; `SUNSET` rollover at the facade requires explicit coordinates
-and parameters; `FAJR` rollover requires explicit today/tomorrow
-`PrayerSchedule`s through `GregorianToHijriConverter::convertAtFajr()`; a zone
-is never inferred from coordinates; `forZone()` provably does not recompute astronomy;
-all six fixture families pass offline.
+deterministically; a sunset frame at the `GregorianToHijriConverter` boundary
+requires explicit coordinates and parameters (this is the shipped
+`convertWithMetadata()` rule, not a facade fixture); `FAJR` rollover requires
+explicit today/tomorrow `PrayerSchedule`s through
+`GregorianToHijriConverter::convertAtFajr()`; a zone is never inferred from
+coordinates; `forZone()` provably does not recompute astronomy; all six fixture
+families pass offline. The facade sunset/rollover fixture belongs to the
+Release C facade workstream (P1.5), not to PR 2.
