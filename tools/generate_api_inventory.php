@@ -115,19 +115,57 @@ final class ApiInventoryGenerator
         return [
             'schema_version' => self::ARTEFACT_SCHEMA,
             'envelope_version' => self::ENVELOPE_VERSION,
-            'classes' => self::classes($root),
+            'classes' => self::classes($root, self::shippedClassVersions()),
             'schemas' => self::schemas(),
             'reserved_identifiers' => self::reserved(),
         ];
     }
 
     /**
+     * First versions pinned by shipped reserved class rows.
+     *
+     * A class that ships through a reserved row records its release tag in
+     * `shipped_in`. Using that pin instead of a live tag lookup makes generation
+     * identical before and after the tag is created, so a checkout of the tagged
+     * commit passes `api-inventory:check`. Historical classes without a pin keep
+     * their tag-derived first version, which no longer changes once released.
+     *
+     * @return array<string, string> Reserved class id to pinned first version.
+     */
+    private static function shippedClassVersions(): array
+    {
+        $out = [];
+
+        foreach (self::reserved() as $row) {
+            if ($row['kind'] === 'class' && $row['status'] === 'shipped' && $row['shipped_in'] !== null) {
+                $out[$row['id']] = (string) $row['shipped_in'];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Short class id used by the frozen reserved register.
+     *
+     * @param string $fqcn Fully-qualified class name.
+     * @return string Trailing segment.
+     */
+    private static function shortClassId(string $fqcn): string
+    {
+        $position = strrpos($fqcn, '\\');
+
+        return $position === false ? $fqcn : substr($fqcn, $position + 1);
+    }
+
+    /**
      * Discover public class-likes by namespace scan, not by a class list.
      *
      * @param string $root Repository root.
+     * @param array<string, string> $shippedVersions Pinned first versions for shipped reserved classes.
      * @return list<array<string, mixed>> Sorted class descriptors.
      */
-    private static function classes(string $root): array
+    private static function classes(string $root, array $shippedVersions = []): array
     {
         $classes = [];
         $iterator = new \RecursiveIteratorIterator(
@@ -189,7 +227,9 @@ final class ApiInventoryGenerator
                 'migration_note' => null,
                 'removal_target' => null,
                 'adr' => null,
-                'first_version' => self::firstVersion($root, $relative),
+                'first_version' => $shippedVersions[$fqcn]
+                    ?? $shippedVersions[self::shortClassId($fqcn)]
+                    ?? self::firstVersion($root, $relative),
                 'methods' => $methods,
             ];
         }

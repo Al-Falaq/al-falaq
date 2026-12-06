@@ -60,17 +60,19 @@ workstreams, not implementation tickets:
 | 1 | Release B design / ADR gate | The design-gate ADR, the 9-PR plan artifact, five readiness briefs and `docs/README.md` map rows | core (docs + inventory regen) | Settles public vocabulary, policy owner, package boundary, data source, compatibility and acceptance fixtures before code, without authorizing implementation. Records the narrow spec amendments and regenerates the inventory with its generator. |
 | 2 | Civil-date / time-zone / rollover boundary | P1.2 | core | New `LocalDateContext`, `LocalWallTime`, `DayRollover` and `LocalTimeDisambiguation`; DST gap/fold, dateline, half-/quarter-hour zones, historical offsets and 1900/2100 edges; `forZone()` stays representation-only. |
 | 3 | Calendar manifest + generic table adapter | P1.3 (core half) | core | Stable dataset identity, family, span, source/effective date, generator pin, digest, license, cadence and estimate-vs-official status; inert-data validation; UQ/MABIMS identity exposed without renaming `uqu` or changing outputs. |
-| 4 | Profile registry + enum compatibility aliases | P1.4 | core | Immutable profiles, construction-time validation, code-defined profiles only, 18 legacy aliases byte-for-byte equal to their enum defaults (`NONE` stays an explicit `CalculationParameters::create()` recipe), serialized values preserved, provenance page. |
+| 4 | Profile registry + enum compatibility aliases | P1.4 | core | Immutable profiles, construction-time validation, code-defined profiles only, 18 legacy aliases byte-for-byte equal to their enum defaults (`NONE` stays an explicit `CalculationParameters::create()` recipe), serialized values preserved, provenance page. Follows PR 6, which delivers `LocaleId` for `CalculationProfile::language`. |
 | 5 | Canonical schemas and serializers | P1.6 | core | Versioned schema ids (including `alfalaq.schema-envelope`), `toArray()` ownership, JSON Schema documents, valid/invalid fixtures, lossless round-trips and a contract test over `docs/integrations.md`; the prayer shape stays unchanged. |
 | 6 | Formatter contract + locale-neutral types | P1.1 (core half) | core | BCP 47 subset, script, numbering system, direction and fallback-locale contract; no translated strings in value objects; ISO dates, enum keys, units and machine statuses remain locale-neutral. |
 | 7 | Optional formatting package | P1.1 (edge half) | separate package | Licensed seed label pack, deterministic fallback that works without `intl`, plus an `intl` adapter; RTL, Arabic-Indic, Persian, Latin, missing-locale, mixed ISO/localized and zone-crossed-date snapshots. Keeps ICU out of the core's runtime `require`. Exempt from the core same-commit inventory flip: declares its own version/owner in the package manifest; core identity integration happens in a core-repository step. |
 | 8 | First official/generated dataset | P1.3 (data half) | data package | A distinct, separately licensed identity with source/license record, digest, span and regeneration command; rollback identity is a P3 supply-chain record, not a PR 8 deliverable; never a rename of the generated tables. Exempt from the core same-commit inventory flip: declares its own version/owner in the package manifest; core identity integration happens in a core-repository step. Each further SEA/regional dataset is its own PR (10, 11, …). |
-| 9 | Release B integration and release prep | all five | core (docs + version bump) | Final inventory verification (each core implementation PR flips its own reserved rows in the same commit), external-package identity integration, post-tag inventory regeneration, contributor and published pages updated, architecture notes synced, migration notes, changelog via `composer changelog`, `LibraryVersion` bump/tag, final `composer ci` evidence and an exit-gate demonstration. |
+| 9 | Release B integration and release prep | all five | core (docs + version bump) | Final inventory verification (each core implementation PR flips its own reserved rows in the same commit), external-package identity integration, inventory regeneration with the version bump (the tag points at that commit), contributor and published pages updated, architecture notes synced, migration notes, changelog via `composer changelog`, `LibraryVersion` bump/tag, final `composer ci` evidence and an exit-gate demonstration. |
 
 ## Dependency order
 
-`1 → {2, 3, 4, 6} → 5 → {7, 8} → 9`
+`1 → {2, 3, 6} → 4 → 5 → {7, 8} → 9`
 
+- PR 4 consumes `LocaleId` from PR 6 (`CalculationProfile::language: ?LocaleId`),
+  so PR 6 precedes PR 4 — otherwise static analysis sees an undefined type.
 - PR 5 consumes the local-context, dataset, profile and formatter identities
   fixed by PRs 2, 3, 4 and 6 (the §11 ids were frozen before P2.6 landed, so
   nothing is renamed).
@@ -116,12 +118,14 @@ package declares its own version, owner and identities in its manifest; a
 core-repository integration step (part of PR 9 or a dedicated core PR)
 documents those identities in the API reference and adds any new core-scope row.
 
-`first_version` for a discovered class is tag-derived
-(`ApiInventoryGenerator::firstVersion()`): a class added before the release tag
-reports `unreleased`, then reports the tag once the tag contains it. PR 9
-regenerates and commits the inventory **after** the version/tag step and before
-the final `composer ci`, so later tag-aware checks do not see a stale artifact.
-PR 9 otherwise verifies the accumulated result; it is not the first place the
+`first_version` for a newly shipped reserved class is pinned by that row's
+`shipped_in` value, set to the release tag name (for example `v0.6.0`). The
+generator reads the pin instead of a live tag lookup, so generation is identical
+before and after the tag is created and a checkout of the tagged commit passes
+`composer api-inventory:check`. Historical classes without a pin keep their
+tag-derived first version, which no longer changes once released. PR 9
+regenerates the inventory with the version bump, the release tag points at that
+commit, and PR 9 verifies the accumulated result; it is not the first place the
 inventory is regenerated. PRs touching `src/`,
 `tests/` or `tools/` get the mutation gate when labelled `release-readiness`;
 CI groups mutation runs by PR head commit, so a later push cannot cancel an

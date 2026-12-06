@@ -4,7 +4,8 @@
 project status until Release B is approved. This brief settles readiness only;
 it does not authorize code or accept a new religious/regional policy.
 **Sequence:** PR 4 of 9 in
-`docs/artifacts/2026-12-05-release-b-pr-plan.md`.
+`docs/artifacts/2026-12-05-release-b-pr-plan.md`, after PR 6 (which delivers the
+`LocaleId` used by `CalculationProfile::language: ?LocaleId`).
 **Design:** §7, §11, §13 and §14 of
 `docs/design/2026-12-04-p1-global-support-and-interoperability.md`.
 **Decision record:** §5 of
@@ -27,8 +28,10 @@ metadata, not a second copy of policy values.
 ## 3. Boundary and package decision
 
 Zero-dependency core: `CalculationProfile` in `Prayer\ValueObjects` and
-`ProfileRegistry` in `Prayer\Services`. Code-defined profiles only in Release
-B; no remote loading and no data-defined profiles without a separate ADR.
+`ProfileRegistry` in `Prayer\Services`. `CalculationProfile::language` is a
+`?LocaleId` from PR 6, so PR 4 must not land before PR 6. Code-defined profiles
+only in Release B; no remote loading and no data-defined profiles without a
+separate ADR.
 Framework types, I/O and network stay outside the core.
 
 ## 4. Compatibility plan
