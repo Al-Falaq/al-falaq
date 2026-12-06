@@ -6,19 +6,23 @@ namespace AlFalaq\AlFalaq\SharedKernel\ValueObjects;
 
 use AlFalaq\AlFalaq\SharedKernel\Enums\LocalTimeDisambiguation;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
+use AlFalaq\AlFalaq\SharedKernel\Traits\ResolvesIanaZone;
 
 /**
  * A wall-clock hour/minute on a civil date in a caller's zone.
  *
  * Resolution is a deterministic round-trip check: the wall components are
  * treated as UTC, the offsets just before and just after the local day are
- * probed through DateTimeZone, and each candidate instant is converted back to
- * the zone and compared with the requested wall components. A single match is
- * an ordinary time; two matches are a fall-back fold; none is a spring gap.
- * The clock is never read and no timezone data is carried in this value object.
+ * probed through DateTimeZone, and each candidate instant is accepted only when
+ * that offset is a fixed point at the candidate and the zone renders the exact
+ * requested second. A single match is an ordinary time; two matches are a
+ * fall-back fold; none is a spring gap. The clock is never read and no timezone
+ * data is carried in this value object.
  */
 final readonly class LocalWallTime
 {
+    use ResolvesIanaZone;
+
     /**
      * @param CivilDate $date Local civil date.
      * @param int $hour Wall-clock hour (0–23).
@@ -55,18 +59,7 @@ final readonly class LocalWallTime
             throw new ValidationException(sprintf('Invalid wall minute %d: expected 0–59.', $minute));
         }
 
-        if ($zone instanceof \DateTimeZone) {
-            return new self($date, $hour, $minute, $zone);
-        }
-
-        try {
-            return new self($date, $hour, $minute, new \DateTimeZone($zone));
-        } catch (\Exception) {
-            throw new ValidationException(sprintf(
-                'Invalid IANA time zone "%s"; pass a valid identifier, see docs/user/timezone.md.',
-                $zone,
-            ));
-        }
+        return new self($date, $hour, $minute, self::ianaZone($zone));
     }
 
     /**
@@ -92,20 +85,26 @@ final readonly class LocalWallTime
         $after = $naive->modify('+24 hours')->setTimezone($this->zone)->getOffset();
 
         $candidates = [
-            $this->candidateUtc($naive, $before),
-            $this->candidateUtc($naive, $after),
+            ['utc' => $this->candidateUtc($naive, $before), 'offset' => $before],
+            ['utc' => $this->candidateUtc($naive, $after), 'offset' => $after],
         ];
         $matches = [];
 
         foreach ($candidates as $candidate) {
-            if ($candidate->setTimezone($this->zone)->format('Y-m-d H:i') === $wall) {
-                $matches[$candidate->getTimestamp()] = $candidate;
+            $utc = $candidate['utc'];
+
+            if ($this->zone->getOffset($utc) === $candidate['offset']
+                && $utc->setTimezone($this->zone)->format('Y-m-d H:i:s') === $wall . ':00'
+            ) {
+                $matches[$utc->getTimestamp()] = $utc;
             }
         }
 
         if (count($matches) === 1) {
             return reset($matches);
         }
+
+        $instants = array_map(static fn(array $candidate): \DateTimeImmutable => $candidate['utc'], $candidates);
 
         if ($matches === []) {
             return match ($disambiguation) {
@@ -114,8 +113,8 @@ final readonly class LocalWallTime
                     $wall,
                     $this->zone->getName(),
                 )),
-                LocalTimeDisambiguation::EARLIER => min($candidates),
-                LocalTimeDisambiguation::LATER => max($candidates),
+                LocalTimeDisambiguation::EARLIER => min($instants),
+                LocalTimeDisambiguation::LATER => max($instants),
             };
         }
 
@@ -125,8 +124,8 @@ final readonly class LocalWallTime
                 $wall,
                 $this->zone->getName(),
             )),
-            LocalTimeDisambiguation::EARLIER => min($candidates),
-            LocalTimeDisambiguation::LATER => max($candidates),
+            LocalTimeDisambiguation::EARLIER => min($instants),
+            LocalTimeDisambiguation::LATER => max($instants),
         };
     }
 
@@ -139,6 +138,6 @@ final readonly class LocalWallTime
      */
     private function candidateUtc(\DateTimeImmutable $naive, int $offset): \DateTimeImmutable
     {
-        return $naive->modify(sprintf('-%d seconds', $offset));
+        return $naive->modify(sprintf('%d seconds', -$offset));
     }
 }

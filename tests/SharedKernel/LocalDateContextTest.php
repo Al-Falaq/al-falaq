@@ -39,6 +39,18 @@ final class LocalDateContextTest extends TestCase
         LocalDateContext::fromZone('Not/A_Zone', CivilDate::fromYmd(2026, 6, 1));
     }
 
+    public function testRejectsAbbreviationAndRawOffset(): void
+    {
+        foreach (['EST', '+05:00'] as $zone) {
+            try {
+                LocalDateContext::fromZone($zone, CivilDate::fromYmd(2026, 6, 1));
+                self::fail(sprintf('Expected %s to be rejected.', $zone));
+            } catch (ValidationException $exception) {
+                self::assertStringContainsString('Invalid IANA time zone', $exception->getMessage());
+            }
+        }
+    }
+
     public function testCarriesOnlyCivilFacts(): void
     {
         $properties = array_map(

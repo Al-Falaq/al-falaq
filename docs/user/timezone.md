@@ -91,6 +91,7 @@ by default, so no silent hour shift can leak into your data:
 
 ```php
 use AlFalaq\AlFalaq\SharedKernel\Enums\LocalTimeDisambiguation;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocalWallTime;
 
 $fold = LocalWallTime::fromTime(CivilDate::fromYmd(2026, 11, 1), 1, 30, 'America/New_York');
@@ -102,8 +103,10 @@ $fold->resolveUtc(LocalTimeDisambiguation::LATER);   // 2026-11-01T06:30:00+00:0
 `EARLIER` and `LATER` name the resulting UTC instants: for a gap they select the
 post-transition and pre-transition offsets; for a fold they select the first and
 second occurrence. `SUNSET` and `FAJR` rollover are caller decisions recorded in
-`DayRollover`, never derived from a zone. They require explicit astronomy inputs
-at the orchestration boundary; the facade supports only `MIDNIGHT` and `SUNSET`.
+`DayRollover`, never derived from a zone. `LocalDateContext` records the policy
+but performs no astronomy; a `SUNSET` or `FAJR` boundary must be resolved by the
+caller (or by the planned `AlFalaq` facade, which does not ship in `0.5.0`).
+Only `MIDNIGHT` preserves today's behavior.
 
 ## See also
 
