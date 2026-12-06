@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AlFalaq\AlFalaq\Tests\SharedKernel;
+
+use AlFalaq\AlFalaq\SharedKernel\Enums\DayRollover;
+use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocalDateContext;
+use PHPUnit\Framework\TestCase;
+
+final class LocalDateContextTest extends TestCase
+{
+    public function testAcceptsIanaNameAndDefaultsToMidnight(): void
+    {
+        $date = CivilDate::fromYmd(2026, 3, 8);
+        $context = LocalDateContext::fromZone('America/New_York', $date);
+
+        self::assertSame('America/New_York', $context->zone->getName());
+        self::assertSame($date, $context->localDate);
+        self::assertSame(DayRollover::MIDNIGHT, $context->rollover);
+    }
+
+    public function testAcceptsResolvedZoneAndExplicitRollover(): void
+    {
+        $zone = new \DateTimeZone('Asia/Kathmandu');
+        $context = LocalDateContext::fromZone($zone, CivilDate::fromYmd(2026, 6, 1), DayRollover::SUNSET);
+
+        self::assertSame($zone, $context->zone);
+        self::assertSame(DayRollover::SUNSET, $context->rollover);
+    }
+
+    public function testRejectsInvalidIanaName(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('Invalid IANA time zone');
+
+        LocalDateContext::fromZone('Not/A_Zone', CivilDate::fromYmd(2026, 6, 1));
+    }
+
+    public function testCarriesOnlyCivilFacts(): void
+    {
+        $properties = array_map(
+            static fn(\ReflectionProperty $property): string => $property->getName(),
+            (new \ReflectionClass(LocalDateContext::class))->getProperties(),
+        );
+
+        self::assertSame(['zone', 'localDate', 'rollover'], $properties);
+    }
+}

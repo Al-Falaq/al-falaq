@@ -7,6 +7,18 @@ description: Upgrade between al-falaq versions — what changed, what breaks, an
 
 This page collects the changes that require your attention when upgrading.
 
+## 0.6.0 (Release B, in progress)
+
+### Additive civil-time types — no migration required
+
+`LocalDateContext`, `LocalWallTime`, `DayRollover` and
+`LocalTimeDisambiguation` are opt-in additions in `SharedKernel`. They let a
+caller supply a zone, local civil date and day-boundary policy without changing
+any existing signature, result, golden row, warning code, status meaning or
+metadata schema. Wall-clock resolution rejects DST gaps and folds by default;
+existing calls keep the same behavior. See
+[Timezones & Display](timezone/) for examples.
+
 ## 0.4.1
 
 ### JAKIM Subuh now uses the official 18° angle — review stored schedules
