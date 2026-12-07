@@ -152,6 +152,14 @@ identity, frame, offsets, and any maghrib-only fallback; see
 [Calculation Metadata](../calculation-metadata/#hijri). `convert()` remains the
 compact, non-deprecated path.
 
+### Choosing a dataset explicitly
+
+`CalendarRegistry::default()` resolves the shipped calendar keys and the
+immutable dataset ids `hijri.dataset.umm_al_qura.none.v1` and
+`hijri.dataset.mabims.{my,id,sg,bn}.v1`. There is no generic `mabims` entry:
+selecting a member state is the caller's authority decision. The `uqu` key is
+unchanged and remains a generated table, not an official Saudi dataset.
+
 ## See also
 
 - [Astronomy Fundamentals](../fundamentals/) — the concepts behind month starts and sunset frames

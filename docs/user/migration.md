@@ -19,6 +19,13 @@ metadata schema. Wall-clock resolution rejects DST gaps and folds by default;
 existing calls keep the same behavior. See
 [Timezones & Display](../timezone/) for examples.
 
+### Calendar dataset identities — no migration required
+
+- P1.3 (PR 3) adds `CalendarManifest`, `MonthStartTable`,
+  `MonthStartTableCalendar` and `CalendarRegistry`. Existing calendar keys,
+  conversions, metadata and `HijriCalculationOutcome::toArray()` are unchanged;
+  the new dataset ids are additive.
+
 ## 0.4.1
 
 ### JAKIM Subuh now uses the official 18° angle — review stored schedules

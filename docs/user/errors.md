@@ -74,7 +74,15 @@ try {
 
 **`HijriOutOfRangeException` — the calendar edge.** Extends `ValidationException`, so existing `catch (ValidationException)` blocks keep working; catch it first when the distinction matters (e.g. to show "this calendar starts in 2002" instead of a generic validation error).
 
-**`HijriDataException` — "the shipped table is corrupt."** This is not caller input: a generated month-start entry failed its `YYYY-MM-DD` round-trip (for example `2023-02-30`, which PHP would otherwise normalize to March 2). It extends `AlFalaqException` directly, not `ValidationException`, because retrying with different input cannot fix it — regenerate the tables with `tools/gen_hijri.py` or report the defect.
+**`HijriDataException` — "the table data is corrupt."** The table failed
+construction-time validation: a month start did not round-trip `YYYY-MM-DD`
+(for example `2023-02-30`, which PHP would otherwise normalize to March 2),
+starts did not strictly ascend, a month was not 29 or 30 days, the digest
+disagreed with the manifest, or the anchor was not day 1. Both shipped
+generated tables and caller-supplied `MonthStartTable` packages are validated.
+It extends `AlFalaqException` directly, not `ValidationException`, because
+retrying with different input cannot fix the data — regenerate shipped tables
+with `tools/gen_hijri.py`, or correct the data package.
 
 ## Catching well
 

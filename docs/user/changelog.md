@@ -21,6 +21,15 @@ Versioned snapshots of the whole documentation site are kept per release — use
   UTC choices. No signature, result, golden row, warning code, status meaning,
   metadata schema or runtime dependency changed.
 
+- P1.3 calendar manifest and generic table adapter (Release B, PR 3):
+  `CalendarManifest`, the inert `MonthStartTable` port, the validating
+  `MonthStartTableCalendar` adapter and `CalendarRegistry` in `Hijri`. The
+  shipped generated tables gain the immutable identities
+  `hijri.dataset.umm_al_qura.none.v1` and
+  `hijri.dataset.mabims.{my,id,sg,bn}.v1`; `uqu` keeps its key and
+  `generated_table` status. No conversion, metadata shape, warning code,
+  status meaning, golden row or runtime dependency changed.
+
 ## [0.5.0] - 2026-12-05
 
 > **Release A — Trust foundation, complete.** All six roadmap items are
