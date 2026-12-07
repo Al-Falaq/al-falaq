@@ -51,6 +51,50 @@ final class LocalDateContextTest extends TestCase
         }
     }
 
+    public function testRejectsTzdbFileNames(): void
+    {
+        foreach (['localtime', 'posixrules'] as $zone) {
+            try {
+                LocalDateContext::fromZone($zone, CivilDate::fromYmd(2026, 6, 1));
+                self::fail(sprintf('Expected %s to be rejected.', $zone));
+            } catch (ValidationException $exception) {
+                self::assertStringContainsString('Invalid IANA time zone', $exception->getMessage());
+            }
+        }
+    }
+
+    public function testRejectsTzdbFileNamesAsResolvedZones(): void
+    {
+        foreach (['localtime', 'posixrules'] as $zone) {
+            try {
+                LocalDateContext::fromZone(new \DateTimeZone($zone), CivilDate::fromYmd(2026, 6, 1));
+                self::fail(sprintf('Expected %s to be rejected.', $zone));
+            } catch (ValidationException $exception) {
+                self::assertStringContainsString('Invalid IANA time zone', $exception->getMessage());
+            }
+        }
+    }
+
+    public function testAcceptsGmtLinkAsNameAndInstance(): void
+    {
+        $date = CivilDate::fromYmd(2026, 6, 1);
+
+        self::assertSame('GMT', LocalDateContext::fromZone('GMT', $date)->zone->getName());
+        self::assertSame('GMT', LocalDateContext::fromZone(new \DateTimeZone('GMT'), $date)->zone->getName());
+    }
+
+    public function testRejectsAbbreviationAndRawOffsetInstances(): void
+    {
+        foreach (['EST', '+05:00'] as $zone) {
+            try {
+                LocalDateContext::fromZone(new \DateTimeZone($zone), CivilDate::fromYmd(2026, 6, 1));
+                self::fail(sprintf('Expected %s to be rejected.', $zone));
+            } catch (ValidationException $exception) {
+                self::assertStringContainsString('Invalid IANA time zone', $exception->getMessage());
+            }
+        }
+    }
+
     public function testCarriesOnlyCivilFacts(): void
     {
         $properties = array_map(

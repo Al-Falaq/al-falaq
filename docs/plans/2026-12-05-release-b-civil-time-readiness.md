@@ -1,8 +1,7 @@
 # Release B — P1.2 civil time and rollover readiness
 
-**Status:** Design-ready for PR 2; P1 remains deferred in the current `0.5.0`
-project status until Release B is approved. This brief settles readiness only;
-it does not authorize code.
+**Status:** Implemented on `impl/p1-2-civil-time` (unreleased, targets `0.6.0`);
+the rest of P1 stays deferred.
 **Sequence:** PR 2 of 9 in
 `docs/artifacts/2026-12-05-release-b-pr-plan.md`.
 **Design:** §5, §11, §13 and §14 of

@@ -348,7 +348,7 @@ final class ApiInventoryGenerator
     private static function reserved(): array
     {
         $rows = [];
-        $add = static function (string $id, string $kind, string $status, string $scope, string $owner, string $version, string $notes, bool $minor = false, bool $unknown = false) use (&$rows): void {
+        $add = static function (string $id, string $kind, string $status, string $scope, string $owner, string $version, string $notes, bool $minor = false, bool $unknown = false, ?string $shippedIn = null) use (&$rows): void {
             $rows[] = [
                 'id' => $id,
                 'kind' => $kind,
@@ -357,7 +357,7 @@ final class ApiInventoryGenerator
                 'owner_spec' => $owner,
                 'first_version' => $version,
                 'notes' => $notes,
-                'shipped_in' => $status === 'shipped' ? $version : null,
+                'shipped_in' => $status === 'shipped' ? ($shippedIn ?? $version) : null,
                 'classification' => 'stable',
                 'deprecated_since' => null,
                 'migration_note' => null,
@@ -377,6 +377,7 @@ final class ApiInventoryGenerator
             'FormatsLabels' => 'P1 §4',
             'LocalDateContext' => 'P1 §5',
             'LocalWallTime' => 'P1 §5',
+            'ResolvesIanaZone' => 'P1 §5',
             'LocalTimeDisambiguation' => 'P1 §5',
             'DayRollover' => 'P1 §5',
             'SchemaId' => 'P1 §9',
@@ -402,6 +403,7 @@ final class ApiInventoryGenerator
         $shippedClasses = [
             'LocalDateContext' => 'v0.6.0',
             'LocalWallTime' => 'v0.6.0',
+            'ResolvesIanaZone' => 'v0.6.0',
             'LocalTimeDisambiguation' => 'v0.6.0',
             'DayRollover' => 'v0.6.0',
         ];
@@ -422,11 +424,11 @@ final class ApiInventoryGenerator
         }
 
         foreach (['midnight', 'sunset', 'fajr'] as $value) {
-            $add('day_rollover.' . $value, 'enum_value', 'shipped', 'core', 'P1 §5', '1.0', 'Frozen DayRollover value; shipped by P1.2.', true, true);
+            $add('day_rollover.' . $value, 'enum_value', 'shipped', 'core', 'P1 §5', '1.0', 'Frozen DayRollover value; shipped by P1.2.', true, true, 'v0.6.0');
         }
 
         foreach (['reject', 'earlier', 'later'] as $value) {
-            $add('local_time_disambiguation.' . $value, 'enum_value', 'shipped', 'core', 'P1 §5', '1.0', 'Frozen LocalTimeDisambiguation value; shipped by P1.2.', true, true);
+            $add('local_time_disambiguation.' . $value, 'enum_value', 'shipped', 'core', 'P1 §5', '1.0', 'Frozen LocalTimeDisambiguation value; shipped by P1.2.', true, true, 'v0.6.0');
         }
 
         foreach (['latn', 'arab', 'arabext'] as $value) {

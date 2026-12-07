@@ -18,5 +18,8 @@ final class LocalTimeDisambiguationTest extends TestCase
 
         self::assertSame(['reject', 'earlier', 'later'], $values);
         self::assertSame(LocalTimeDisambiguation::REJECT, LocalTimeDisambiguation::from('reject'));
+        self::assertSame(LocalTimeDisambiguation::EARLIER, LocalTimeDisambiguation::from('earlier'));
+        self::assertSame(LocalTimeDisambiguation::LATER, LocalTimeDisambiguation::from('later'));
+        self::assertNull(LocalTimeDisambiguation::tryFrom('fold'));
     }
 }

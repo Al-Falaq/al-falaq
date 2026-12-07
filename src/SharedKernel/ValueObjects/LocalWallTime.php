@@ -12,12 +12,12 @@ use AlFalaq\AlFalaq\SharedKernel\Traits\ResolvesIanaZone;
  * A wall-clock hour/minute on a civil date in a caller's zone.
  *
  * Resolution is a deterministic round-trip check: the wall components are
- * treated as UTC, the offsets just before and just after the local day are
- * probed through DateTimeZone, and each candidate instant is accepted only when
- * that offset is a fixed point at the candidate and the zone renders the exact
+ * treated as UTC, the offsets 24 hours before and after that instant are probed
+ * through DateTimeZone, and each candidate instant is accepted only when that
+ * offset is a fixed point at the candidate and the zone renders the exact
  * requested second. A single match is an ordinary time; two matches are a
- * fall-back fold; none is a spring gap. The clock is never read and no timezone
- * data is carried in this value object.
+ * fall-back fold; none is a gap. Only the caller's zone is held (no offsets or
+ * transition data), and the clock is never read.
  */
 final readonly class LocalWallTime
 {
@@ -109,7 +109,7 @@ final readonly class LocalWallTime
         if ($matches === []) {
             return match ($disambiguation) {
                 LocalTimeDisambiguation::REJECT => throw new ValidationException(sprintf(
-                    'Local time %s does not exist in %s (spring-forward gap); use EARLIER or LATER.',
+                    'Local time %s does not exist in %s (gap in the zone\'s offset); use EARLIER or LATER.',
                     $wall,
                     $this->zone->getName(),
                 )),
