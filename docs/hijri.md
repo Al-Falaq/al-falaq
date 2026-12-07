@@ -218,6 +218,34 @@ Two consecutive runs must produce no diff; that is the determinism gate.
 Trailing-zero and rounding conventions are the generator's, and the committed
 CSVs are its output — if parity fails, fix the calendar, never the golden.
 
+## Calendar manifests and dataset identity
+
+A table-backed calendar dataset is identified by
+`hijri.dataset.<family>.<authority-or-none>.v<int>`. The family segment is the
+provenance family value; the authority segment is the lowercased authority code
+or `none`; the trailing revision is the only revision fact. A changed source,
+range or rule requires a new revision, never a silent rewrite.
+
+The shipped generated tables carry:
+
+- `hijri.dataset.umm_al_qura.none.v1` (key `uqu`, still `generated_table`);
+- `hijri.dataset.mabims.my.v1`, `.id.v1`, `.sg.v1`, `.bn.v1` (key `mabims`,
+  authority is the uppercase member-state code).
+
+`CalendarManifest` is a data-package descriptor; per-result identity is still
+`CalendarProvenance`. `MonthStartTable` supplies inert data only: `key()`,
+`manifest()`, `hijriStart()` and `starts()` (month starts plus a sentinel).
+`MonthStartTableCalendar` validates the whole table at construction and throws
+`HijriDataException` for malformed data. The canonical digest is
+`sha256("\n".join(starts))` over every entry including the sentinel, with no
+trailing newline.
+
+The digest check is integrity against data supplied by the same package, not
+authenticity: signing, release verification and rollback identity belong to the
+P3 supply-chain workstream. `CalendarRegistry::default()` resolves `tabular`,
+`uqu` and the five dataset ids; the generic `mabims` key is absent because it
+cannot choose a member state.
+
 ## See also
 
 - [Hijri Converter](user/hijri-converter.md) — the published user guide

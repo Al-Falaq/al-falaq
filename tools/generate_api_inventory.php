@@ -406,6 +406,22 @@ final class ApiInventoryGenerator
             'ResolvesIanaZone' => 'v0.6.0',
             'LocalTimeDisambiguation' => 'v0.6.0',
             'DayRollover' => 'v0.6.0',
+            'CalendarManifest' => 'v0.6.0',
+            'MonthStartTable' => 'v0.6.0',
+            'MonthStartTableCalendar' => 'v0.6.0',
+            'CalendarRegistry' => 'v0.6.0',
+        ];
+
+        $shippedNotes = [
+            'LocalDateContext' => 'Shipped by P1.2 (PR 2); immutable additive core type.',
+            'LocalWallTime' => 'Shipped by P1.2 (PR 2); immutable additive core type.',
+            'ResolvesIanaZone' => 'Shipped by P1.2 (PR 2); immutable additive core type.',
+            'LocalTimeDisambiguation' => 'Shipped by P1.2 (PR 2); immutable additive core type.',
+            'DayRollover' => 'Shipped by P1.2 (PR 2); immutable additive core type.',
+            'CalendarManifest' => 'Shipped by P1.3 (PR 3); immutable dataset descriptor.',
+            'MonthStartTable' => 'Shipped by P1.3 (PR 3); inert data port.',
+            'MonthStartTableCalendar' => 'Shipped by P1.3 (PR 3); validating table adapter.',
+            'CalendarRegistry' => 'Shipped by P1.3 (PR 3); keyed calendar lookup.',
         ];
 
         foreach (array_keys($classOwners) as $class) {
@@ -419,7 +435,7 @@ final class ApiInventoryGenerator
                 $shippedIn ?? 'unreleased',
                 $shippedIn === null
                     ? 'Reserved class; flips to shipped in its implementation commit.'
-                    : 'Shipped by P1.2 (PR 2); immutable additive core type.',
+                    : ($shippedNotes[$class] ?? 'Shipped by its implementation commit; immutable additive core type.'),
             );
         }
 
@@ -450,7 +466,18 @@ final class ApiInventoryGenerator
             'hijri.dataset.mabims.sg.v1',
             'hijri.dataset.mabims.bn.v1',
         ] as $id) {
-            $add($id, 'dataset_id', 'reserved', 'core', 'P1 §6', 'v1', 'Generated-table dataset identity; PR 3 flips it to shipped with the manifest adapter.');
+            $add(
+                $id,
+                'dataset_id',
+                'shipped',
+                'core',
+                'P1 §6',
+                'v1',
+                'Generated-table dataset identity shipped by P1.3 (PR 3).',
+                false,
+                false,
+                'v0.6.0',
+            );
         }
 
         foreach (['profile_id.community', 'profile_id.authority'] as $id) {

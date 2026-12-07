@@ -207,6 +207,51 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Contracts\\MonthStartTable",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.6.0",
+            "methods": [
+                {
+                    "name": "hijriStart",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "key",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "manifest",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "starts",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Contracts\\OffsetStore",
             "role": "Contracts",
             "namespace": "AlFalaq\\AlFalaq\\Hijri\\Contracts",
@@ -325,7 +370,47 @@
             "first_version": "v0.2.0",
             "methods": [
                 {
+                    "name": "forDigestMismatch",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "forEmptyTable",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "forInvalidHijriStart",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "forInvalidMonthLength",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
                     "name": "forMonthStart",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "forNonAscendingStarts",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -355,6 +440,51 @@
                 },
                 {
                     "name": "forDate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Services\\CalendarRegistry",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.6.0",
+            "methods": [
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "get",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "keys",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "with",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -437,6 +567,75 @@
                 },
                 {
                     "name": "country",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "fromGregorian",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "monthLength",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "name",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "shift",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toGregorian",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Strategies\\MonthStartTableCalendar",
+            "role": "Strategies",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\Strategies",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.6.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "calendarProvenance",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -673,6 +872,27 @@
                 },
                 {
                     "name": "shift",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Hijri\\ValueObjects\\CalendarManifest",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Hijri\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.6.0",
+            "methods": [
+                {
+                    "name": "__construct",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -4322,12 +4542,12 @@
         {
             "id": "CalendarManifest",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a76",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.6.0",
+            "notes": "Shipped by P1.3 (PR 3); immutable dataset descriptor.",
+            "shipped_in": "v0.6.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -4339,12 +4559,12 @@
         {
             "id": "CalendarRegistry",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a76",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.6.0",
+            "notes": "Shipped by P1.3 (PR 3); keyed calendar lookup.",
+            "shipped_in": "v0.6.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -4492,12 +4712,12 @@
         {
             "id": "MonthStartTable",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a76",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.6.0",
+            "notes": "Shipped by P1.3 (PR 3); inert data port.",
+            "shipped_in": "v0.6.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -4509,12 +4729,12 @@
         {
             "id": "MonthStartTableCalendar",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a76",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.6.0",
+            "notes": "Shipped by P1.3 (PR 3); validating table adapter.",
+            "shipped_in": "v0.6.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -5138,12 +5358,12 @@
         {
             "id": "hijri.dataset.mabims.bn.v1",
             "kind": "dataset_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a76",
             "first_version": "v1",
-            "notes": "Generated-table dataset identity; PR 3 flips it to shipped with the manifest adapter.",
-            "shipped_in": null,
+            "notes": "Generated-table dataset identity shipped by P1.3 (PR 3).",
+            "shipped_in": "v0.6.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -5155,12 +5375,12 @@
         {
             "id": "hijri.dataset.mabims.id.v1",
             "kind": "dataset_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a76",
             "first_version": "v1",
-            "notes": "Generated-table dataset identity; PR 3 flips it to shipped with the manifest adapter.",
-            "shipped_in": null,
+            "notes": "Generated-table dataset identity shipped by P1.3 (PR 3).",
+            "shipped_in": "v0.6.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -5172,12 +5392,12 @@
         {
             "id": "hijri.dataset.mabims.my.v1",
             "kind": "dataset_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a76",
             "first_version": "v1",
-            "notes": "Generated-table dataset identity; PR 3 flips it to shipped with the manifest adapter.",
-            "shipped_in": null,
+            "notes": "Generated-table dataset identity shipped by P1.3 (PR 3).",
+            "shipped_in": "v0.6.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -5189,12 +5409,12 @@
         {
             "id": "hijri.dataset.mabims.sg.v1",
             "kind": "dataset_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a76",
             "first_version": "v1",
-            "notes": "Generated-table dataset identity; PR 3 flips it to shipped with the manifest adapter.",
-            "shipped_in": null,
+            "notes": "Generated-table dataset identity shipped by P1.3 (PR 3).",
+            "shipped_in": "v0.6.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -5206,12 +5426,12 @@
         {
             "id": "hijri.dataset.umm_al_qura.none.v1",
             "kind": "dataset_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a76",
             "first_version": "v1",
-            "notes": "Generated-table dataset identity; PR 3 flips it to shipped with the manifest adapter.",
-            "shipped_in": null,
+            "notes": "Generated-table dataset identity shipped by P1.3 (PR 3).",
+            "shipped_in": "v0.6.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
