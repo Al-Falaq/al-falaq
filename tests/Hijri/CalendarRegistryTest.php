@@ -101,6 +101,38 @@ final class CalendarRegistryTest extends TestCase
     }
 
     /**
+     * Numeric aliases remain valid but are exported as strings.
+     *
+     * @return void
+     */
+    public function testNumericAliasesAreReturnedAsStrings(): void
+    {
+        $registry = CalendarRegistry::default()->with('2025', new TabularCalendar());
+        $keys = $registry->keys();
+
+        self::assertSame('2025', $keys[count($keys) - 1]);
+        self::assertInstanceOf(TabularCalendar::class, $registry->get('2025'));
+    }
+
+    /**
+     * Resolution and later registrations do not reorder registered keys.
+     *
+     * @return void
+     */
+    public function testRegistrationOrderIsStableAcrossResolution(): void
+    {
+        $registry = CalendarRegistry::default();
+        $expected = $registry->keys();
+
+        $registry->get('hijri.dataset.mabims.bn.v1');
+        $registry->get('hijri.dataset.umm_al_qura.none.v1');
+        $copy = $registry->with('custom', new TabularCalendar());
+
+        self::assertSame($expected, $registry->keys());
+        self::assertSame([...$expected, 'custom'], $copy->keys());
+    }
+
+    /**
      * A blank key cannot become a registry identity.
      *
      * @return void

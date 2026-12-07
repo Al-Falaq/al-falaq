@@ -13,15 +13,13 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
  * Immutable descriptor of one Hijri calendar dataset revision.
  *
  * The dataset id is the identity: `hijri.dataset.<family>.<authority-or-none>.v<int>`.
- * Its trailing revision is the single revision fact; there is no independent
- * revision input to drift. This is a data-package descriptor, not a replacement
- * for the per-result `CalendarProvenance`.
+ * The family segment must match the provenance family; the authority segment
+ * may contain dots. Its trailing revision is the single revision fact, must fit
+ * in an int, and has no independent input to drift. This is a data-package
+ * descriptor, not a replacement for the per-result `CalendarProvenance`.
  */
 final readonly class CalendarManifest
 {
-    /** Dataset id: lowercase family and authority segments plus a positive revision. */
-    private const DATASET_ID_PATTERN = '/\Ahijri\.dataset\.([a-z0-9][a-z0-9._-]*)\.([a-z0-9][a-z0-9._-]*)\.v([1-9][0-9]*)\z/';
-
     /** Revision derived from the dataset id's trailing `.v<int>`. */
     public int $revision;
 
@@ -37,18 +35,24 @@ final readonly class CalendarManifest
         public CalendarProvenance $provenance,
         public ?CivilDate $effectiveDate = null,
     ) {
-        if (preg_match(self::DATASET_ID_PATTERN, $datasetId, $matches) !== 1) {
-            throw new ValidationException(sprintf(
-                "Calendar manifest dataset id '%s' must match hijri.dataset.<family>.<authority-or-none>.v<int>.",
-                $datasetId,
-            ));
-        }
-
         $family = $provenance->family;
         $coverage = $provenance->coverage;
 
         if ($family === null || $coverage === null) {
             throw new ValidationException('Calendar manifest requires a provenance with family and coverage.');
+        }
+
+        // Anchor the family segment before parsing the authority: a greedy
+        // family capture would consume dotted authorities such as `saudi.east`.
+        $pattern = '/\Ahijri\.dataset\.' . preg_quote($family->value, '/')
+            . '\.([a-z0-9][a-z0-9._-]*)\.v([1-9][0-9]*)\z/';
+
+        if (preg_match($pattern, $datasetId, $matches) !== 1) {
+            throw new ValidationException(sprintf(
+                "Calendar manifest dataset id '%s' must match hijri.dataset.%s.<authority-or-none>.v<int>.",
+                $datasetId,
+                $family->value,
+            ));
         }
 
         if ($family === CalendarFamily::TABULAR
@@ -58,7 +62,7 @@ final readonly class CalendarManifest
 
         $authority = $provenance->authority === null ? 'none' : strtolower($provenance->authority);
 
-        if ($matches[1] !== $family->value || $matches[2] !== $authority) {
+        if ($matches[1] !== $authority) {
             throw new ValidationException(sprintf(
                 "Calendar manifest dataset id '%s' must carry family '%s' and authority segment '%s'.",
                 $datasetId,
@@ -71,6 +75,17 @@ final readonly class CalendarManifest
             throw new ValidationException('Official table manifests require an effective date.');
         }
 
-        $this->revision = (int) $matches[3];
+        $revision = $matches[2];
+        $maximum = (string) PHP_INT_MAX;
+
+        if (strlen($revision) > strlen($maximum)
+            || (strlen($revision) === strlen($maximum) && strcmp($revision, $maximum) > 0)) {
+            throw new ValidationException(sprintf(
+                "Calendar manifest revision '%s' exceeds PHP_INT_MAX.",
+                $revision,
+            ));
+        }
+
+        $this->revision = (int) $revision;
     }
 }

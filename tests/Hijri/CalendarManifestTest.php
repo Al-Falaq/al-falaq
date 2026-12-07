@@ -83,6 +83,42 @@ final class CalendarManifestTest extends TestCase
     }
 
     /**
+     * A dotted authority is parsed after the provenance family prefix.
+     *
+     * @return void
+     */
+    public function testDottedAuthorityIsAccepted(): void
+    {
+        $manifest = new CalendarManifest(
+            'hijri.dataset.umm_al_qura.saudi.east.v2',
+            new CalendarProvenance(
+                'uqu',
+                CalendarFamily::UMM_AL_QURA,
+                CalendarCoverage::OFFICIAL_TABLE,
+                authority: 'Saudi.East',
+                range: '1445-01..1446-12 AH',
+                digest: str_repeat('a', 64),
+                source: 'Saudi authority dataset',
+                license: 'Restricted',
+            ),
+            CivilDate::fromYmd(2025, 6, 26),
+        );
+
+        self::assertSame(2, $manifest->revision);
+    }
+
+    /**
+     * A revision beyond PHP_INT_MAX is rejected, not truncated by the cast.
+     *
+     * @return void
+     */
+    public function testRevisionBeyondPhpIntMaxIsRejected(): void
+    {
+        $this->expectException(ValidationException::class);
+        self::manifest('hijri.dataset.umm_al_qura.none.v9223372036854775808');
+    }
+
+    /**
      * A tabular family cannot describe a table-backed dataset.
      *
      * @return void

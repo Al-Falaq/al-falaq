@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- P1.3 PR review follow-up: dataset ids match the provenance family as an
+  explicit prefix so dotted authorities are preserved, revisions beyond
+  `PHP_INT_MAX` are rejected, `CalendarRegistry::keys()` preserves registration
+  order independently of lazy resolution and exports numeric aliases as
+  strings, and the `MonthStartTable` contract states the whole-year layout the
+  adapter enforces.
 - P1.3 review closure: `CalendarRegistry::default()` now resolves shipped
   datasets lazily, so one request parses one table; `with()` rejects blank keys
   and dataset ids bound to another identity. `MonthStartTableCalendar` exposes

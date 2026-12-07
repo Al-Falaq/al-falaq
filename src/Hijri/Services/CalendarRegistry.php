@@ -26,15 +26,19 @@ use Closure;
  */
 final class CalendarRegistry
 {
-    /** @var array<string, HijriCalendar> Resolved calendars, keyed as registered. */
+    /** @var array<array-key, HijriCalendar> Resolved calendars, keyed as registered. */
     private array $calendars;
 
     /**
-     * @param array<string, HijriCalendar> $calendars Eager calendars keyed by calendar key or dataset id.
+     * @param array<array-key, HijriCalendar> $calendars Eager calendars keyed by calendar key or dataset id.
      * @param array<string, Closure(): HijriCalendar> $factories Deferred calendar builders keyed by dataset id.
+     * @param list<string> $order Registration order, unaffected by lazy resolution.
      */
-    private function __construct(array $calendars, private readonly array $factories = [])
-    {
+    private function __construct(
+        array $calendars,
+        private readonly array $factories,
+        private readonly array $order,
+    ) {
         $this->calendars = $calendars;
     }
 
@@ -56,7 +60,10 @@ final class CalendarRegistry
             $factories[$table->manifest()->datasetId] = static fn(): HijriCalendar => new MonthStartTableCalendar($table);
         }
 
-        return new self($calendars, $factories);
+        return new self($calendars, $factories, array_merge(
+            array_map('strval', array_keys($calendars)),
+            array_keys($factories),
+        ));
     }
 
     /**
@@ -82,8 +89,13 @@ final class CalendarRegistry
 
         $calendars = $this->calendars;
         $calendars[$key] = $calendar;
+        $order = $this->order;
 
-        return new self($calendars, $this->factories);
+        if (! in_array($key, $order, true)) {
+            $order[] = $key;
+        }
+
+        return new self($calendars, $this->factories, $order);
     }
 
     /**
@@ -116,7 +128,7 @@ final class CalendarRegistry
      */
     public function keys(): array
     {
-        return array_keys($this->calendars + $this->factories);
+        return $this->order;
     }
 
     /**
