@@ -66,8 +66,13 @@ final class LocalDateContextTest extends TestCase
     public function testRejectsTzdbFileNamesAsResolvedZones(): void
     {
         foreach (['localtime', 'posixrules'] as $zone) {
+            $resolved = self::constructZone($zone);
+            if ($resolved === null) {
+                continue;
+            }
+
             try {
-                LocalDateContext::fromZone(new \DateTimeZone($zone), CivilDate::fromYmd(2026, 6, 1));
+                LocalDateContext::fromZone($resolved, CivilDate::fromYmd(2026, 6, 1));
                 self::fail(sprintf('Expected %s to be rejected.', $zone));
             } catch (ValidationException $exception) {
                 self::assertStringContainsString('Invalid IANA time zone', $exception->getMessage());
@@ -103,5 +108,20 @@ final class LocalDateContextTest extends TestCase
         );
 
         self::assertSame(['zone', 'localDate', 'rollover'], $properties);
+    }
+
+    /**
+     * Build a zone when the host accepts the file name, otherwise skip it.
+     *
+     * PHP 8.2 throws \Exception here; 8.3+ throws the narrower
+     * DateInvalidTimeZoneException, which extends \Exception.
+     */
+    private static function constructZone(string $name): ?\DateTimeZone
+    {
+        try {
+            return new \DateTimeZone($name);
+        } catch (\Exception) {
+            return null;
+        }
     }
 }

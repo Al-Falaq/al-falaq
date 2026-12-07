@@ -15,8 +15,9 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
  * transition data, rather than trusting the host's listIdentifiers() registry
  * (which also contains file names such as `localtime`). Those file names are
  * rejected in string and instance form because their meaning follows the
- * machine's /etc/localtime or the bundled POSIX rules. `UTC`, `GMT` and
- * `Etc/GMT±N` are zero-offset IANA names and pass.
+ * machine's /etc/localtime or the bundled POSIX rules. `UTC` and `GMT` are
+ * zero-offset IANA names; `Etc/GMT±N` are fixed-offset IANA names using the
+ * POSIX reversed-sign convention (`Etc/GMT+12` is UTC-12). All pass.
  */
 trait ResolvesIanaZone
 {

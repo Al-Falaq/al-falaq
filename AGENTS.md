@@ -136,7 +136,10 @@ is `@internal`.
   adapter is constructed with `new`). `Strategies/`: `final`, one
   `Contracts/` interface each. `ValueObjects/`: `final readonly`, validated
   ctor, UTC math only (the stateless static holders `Kaaba` and `Minutes`
-  stay plain `final`). `Traits/` (named `Traits/`, not `Concerns/`):
+  stay plain `final`; documented exception: the civil-time edge types
+  `LocalDateContext` and `LocalWallTime` carry a caller zone to interpret
+  caller-local wall clocks and never feed astronomy). `Traits/` (named
+  `Traits/`, not `Concerns/`):
   stateless, `private` helpers (the two Hijri calendar traits contribute
   public `HijriCalendar` methods by design).
   `Exceptions/`: `*Exception` suffix, extend `AlFalaqException`; `*Error`

@@ -82,10 +82,18 @@ final class LocalWallTimeTest extends TestCase
     #[DataProvider('nonIanaZoneInstanceProvider')]
     public function testRejectsNonIanaZoneInstance(string $zone): void
     {
+        // PHP 8.2 throws \Exception here; 8.3+ throws the narrower
+        // DateInvalidTimeZoneException, which extends \Exception.
+        try {
+            $resolved = new \DateTimeZone($zone);
+        } catch (\Exception) {
+            self::markTestSkipped(sprintf('DateTimeZone "%s" is not constructible on this PHP build.', $zone));
+        }
+
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessage('Invalid IANA time zone');
 
-        LocalWallTime::fromTime(CivilDate::fromYmd(2026, 6, 1), 12, 0, new \DateTimeZone($zone));
+        LocalWallTime::fromTime(CivilDate::fromYmd(2026, 6, 1), 12, 0, $resolved);
     }
 
     /**
