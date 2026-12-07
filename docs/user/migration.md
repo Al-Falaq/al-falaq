@@ -17,7 +17,7 @@ caller supply a zone, local civil date and day-boundary policy without changing
 any existing signature, result, golden row, warning code, status meaning or
 metadata schema. Wall-clock resolution rejects DST gaps and folds by default;
 existing calls keep the same behavior. See
-[Timezones & Display](timezone/) for examples.
+[Timezones & Display](../timezone/) for examples.
 
 ## 0.4.1
 
