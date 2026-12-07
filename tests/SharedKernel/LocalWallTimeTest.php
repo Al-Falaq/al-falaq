@@ -50,7 +50,7 @@ final class LocalWallTimeTest extends TestCase
      */
     public static function nonIanaZoneProvider(): array
     {
-        return [['Not/A_Zone'], ['EST'], ['CET'], ['+05:00'], ['US/Eastern']];
+        return [['Not/A_Zone'], ['EST'], ['CET'], ['+05:00'], ['localtime'], ['posixrules']];
     }
 
     #[DataProvider('nonIanaZoneProvider')]
@@ -72,6 +72,23 @@ final class LocalWallTimeTest extends TestCase
     }
 
     /**
+     * @return list<array{string}>
+     */
+    public static function nonIanaZoneInstanceProvider(): array
+    {
+        return [['EST'], ['+05:00'], ['localtime'], ['posixrules']];
+    }
+
+    #[DataProvider('nonIanaZoneInstanceProvider')]
+    public function testRejectsNonIanaZoneInstance(string $zone): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('Invalid IANA time zone');
+
+        LocalWallTime::fromTime(CivilDate::fromYmd(2026, 6, 1), 12, 0, new \DateTimeZone($zone));
+    }
+
+    /**
      * @return array<string, array{string, int, int, int, int, int, string}>
      */
     public static function ordinaryTimeProvider(): array
@@ -81,10 +98,8 @@ final class LocalWallTimeTest extends TestCase
             'kathmandu quarter hour' => ['Asia/Kathmandu', 2026, 6, 1, 10, 0, '2026-06-01T04:15:00+00:00'],
             'utc plus fourteen crosses date line' => ['Pacific/Kiritimati', 2026, 6, 1, 10, 0, '2026-05-31T20:00:00+00:00'],
             'utc minus twelve' => ['Etc/GMT+12', 2026, 6, 1, 10, 0, '2026-06-01T22:00:00+00:00'],
+            'gmt iana link' => ['GMT', 2026, 6, 1, 10, 0, '2026-06-01T10:00:00+00:00'],
             'historical quarter-hour change' => ['Asia/Kathmandu', 1986, 1, 1, 10, 0, '1986-01-01T04:15:00+00:00'],
-            'sub-minute LMT change is not a fold' => ['Africa/Blantyre', 1914, 6, 29, 0, 0, '1914-06-28T21:38:50+00:00'],
-            'sub-minute Rwandan change is not a fold' => ['Africa/Kigali', 1935, 5, 31, 0, 0, '1935-05-30T21:59:44+00:00'],
-            'sub-minute Chadian change is not a fold' => ['Africa/Ndjamena', 1911, 12, 31, 12, 0, '1911-12-31T10:59:48+00:00'],
             'first representable year' => ['UTC', 1900, 1, 1, 0, 0, '1900-01-01T00:00:00+00:00'],
             'last representable year' => ['UTC', 2100, 12, 31, 23, 59, '2100-12-31T23:59:00+00:00'],
         ];
@@ -111,12 +126,38 @@ final class LocalWallTimeTest extends TestCase
         );
     }
 
+    /**
+     * A sub-minute offset change must not be mistaken for a fold.
+     *
+     * The absolute historical offset depends on the host tzdb's optional
+     * pre-1970 (packrat) data, so assert the property — exactly one resolution
+     * under every policy — and the round trip, not a release-specific instant.
+     */
+    public function testSubMinuteOffsetChangeIsNotAFold(): void
+    {
+        foreach ([
+            ['Africa/Blantyre', 1914, 6, 29, 0, 0],
+            ['Africa/Kigali', 1935, 5, 31, 0, 0],
+            ['Africa/Ndjamena', 1911, 12, 31, 12, 0],
+        ] as [$zone, $year, $month, $day, $hour, $minute]) {
+            $wall = LocalWallTime::fromTime(CivilDate::fromYmd($year, $month, $day), $hour, $minute, $zone);
+            $resolved = $wall->resolveUtc();
+
+            self::assertSame($resolved->getTimestamp(), $wall->resolveUtc(LocalTimeDisambiguation::EARLIER)->getTimestamp());
+            self::assertSame($resolved->getTimestamp(), $wall->resolveUtc(LocalTimeDisambiguation::LATER)->getTimestamp());
+            self::assertSame(
+                sprintf('%04d-%02d-%02d %02d:%02d', $year, $month, $day, $hour, $minute),
+                $resolved->setTimezone(new \DateTimeZone($zone))->format('Y-m-d H:i'),
+            );
+        }
+    }
+
     public function testSpringGapIsRejectedByDefault(): void
     {
         $wall = LocalWallTime::fromTime(CivilDate::fromYmd(2026, 3, 8), 2, 30, 'America/New_York');
 
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('spring-forward gap');
+        $this->expectExceptionMessage("gap in the zone's offset");
 
         $wall->resolveUtc();
     }

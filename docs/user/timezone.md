@@ -95,18 +95,21 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocalWallTime;
 
 $fold = LocalWallTime::fromTime(CivilDate::fromYmd(2026, 11, 1), 1, 30, 'America/New_York');
-$fold->resolveUtc(); // ValidationException: ambiguous fall-back fold
-$fold->resolveUtc(LocalTimeDisambiguation::EARLIER); // 2026-11-01T05:30:00+00:00 (EDT, first)
-$fold->resolveUtc(LocalTimeDisambiguation::LATER);   // 2026-11-01T06:30:00+00:00 (EST, second)
+$fold->resolveUtc(LocalTimeDisambiguation::EARLIER)->format('c'); // 2026-11-01T05:30:00+00:00 (EDT, first)
+$fold->resolveUtc(LocalTimeDisambiguation::LATER)->format('c');   // 2026-11-01T06:30:00+00:00 (EST, second)
+
+$fold->resolveUtc(); // throws ValidationException: ambiguous fall-back fold
 ```
 
 `EARLIER` and `LATER` name the resulting UTC instants: for a gap they select the
 post-transition and pre-transition offsets; for a fold they select the first and
 second occurrence. `SUNSET` and `FAJR` rollover are caller decisions recorded in
 `DayRollover`, never derived from a zone. `LocalDateContext` records the policy
-but performs no astronomy; a `SUNSET` or `FAJR` boundary must be resolved by the
-caller (or by the planned `AlFalaq` facade, which does not ship in `0.5.0`).
-Only `MIDNIGHT` preserves today's behavior.
+but performs no astronomy. The planned `AlFalaq` facade (not shipped yet) will
+support `MIDNIGHT` and `SUNSET` only; `FAJR` rollover is not a facade operation
+and will be an explicit `GregorianToHijriConverter::convertAtFajr()` call with
+today/tomorrow schedules when that entry point lands. Only `MIDNIGHT` preserves
+today's behavior.
 
 ## See also
 

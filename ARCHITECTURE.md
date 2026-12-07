@@ -89,7 +89,7 @@ same role layout:
 | `Contracts/` | Interfaces only | Driving ports (`*Interface` suffix) and driven ports (short strategy names). Never business logic. |
 | `Services/` | `final`, one command method, explicit ctor injection, `default()` factory | Orchestration only. No trigonometry here. |
 | `Strategies/` | `final`, one `Contracts/` interface each | Swappable policy: one rule, one algorithm. |
-| `ValueObjects/` | `final readonly`, validated ctor, UTC math only | Immutable inputs and outputs (`Coordinates`, `CivilDate`, `PrayerSchedule`, `HijriDate`, …). |
+| `ValueObjects/` | `final readonly`, validated ctor, UTC math only | Immutable inputs and outputs (`Coordinates`, `CivilDate`, `PrayerSchedule`, `HijriDate`, …). Documented exception: the civil-time edge types (`LocalDateContext`, `LocalWallTime`) carry a caller zone because they interpret caller-local wall clocks; they never feed astronomy. |
 | `Enums/` | Backed enums | Closed option sets (`CalculationMethod`, `Madhab`, `Prayer`, …) plus method-default factories. |
 | `Traits/` | Stateless, `private` helpers | Shared construction/lookup helpers. Never `Concerns/` or `Util/`. |
 | `Exceptions/` | `*Exception` suffix, extend `AlFalaqException` | Typed failures. `*Error` names are forbidden. |
@@ -116,11 +116,13 @@ flowchart TB
 ```
 
 - `src/SharedKernel/` — cross-context foundation. `ValueObjects/`
-  (`Coordinates`, `CivilDate`, `Angle`, `Minutes`, `JulianDay`, `Kaaba`),
+  (`Coordinates`, `CivilDate`, `Angle`, `Minutes`, `JulianDay`, `Kaaba`,
+  `LocalDateContext`, `LocalWallTime`), `Enums/` (`DayRollover`,
+  `LocalTimeDisambiguation`, …),
   `Exceptions/` (`AlFalaqException` base, `ValidationException`,
   `AstronomicalException`, `ConfigurationException`, …),
   `Contracts/` (`DomainException`), `Traits/`
-  (`HasWithersGuard`, `ValidatesFinite`).
+  (`HasWithersGuard`, `ValidatesFinite`, `ResolvesIanaZone`).
 - `src/Prayer/` — the largest context. `PrayerTimesCalculator` (single-day
   pipeline), `TimetableService` (monthly loop), `NextPrayerResolver`
   (today/tomorrow badge), `SunnahCalculator` (night fractions).

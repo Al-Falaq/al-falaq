@@ -199,8 +199,16 @@ final class PrayerScheduleTest extends TestCase
 
         $view = $schedule->forZone(new \DateTimeZone('Asia/Kuala_Lumpur'));
 
+        self::assertGreaterThan(
+            0,
+            $callsBeforeDisplay,
+            'calculate() must exercise the engine; otherwise the guard is vacuous.',
+        );
         self::assertSame($callsBeforeDisplay, $engine->calls);
-        self::assertInstanceOf(DisplaySchedule::class, $view);
+        self::assertSame(
+            $schedule->timeFor(Prayer::MAGHRIB)->setTimezone(new \DateTimeZone('Asia/Kuala_Lumpur'))->format('c'),
+            $view->timeFor(Prayer::MAGHRIB)->format('c'),
+        );
     }
 
     public function testDisplayTimeForConvertsOneInstant(): void

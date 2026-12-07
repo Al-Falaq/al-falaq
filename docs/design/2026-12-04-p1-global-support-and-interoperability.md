@@ -485,6 +485,7 @@ the policy must classify it.
 | `AlFalaq\Data\Hijri\<Authority>\*` namespace | Reserved data packages | data revision `v1` | §6 | Reserved; dataset revisions are immutable identities |
 | `AlFalaq\Export\*`, `AlFalaq\Cli\*`, `AlFalaq\Bridge\*` | Reserved optional packages | package `0.1.0` | §10 | Reserved; no core SemVer impact |
 | `LocaleId`, `LocalDateContext`, `LocalWallTime`, `LocalTimeDisambiguation` | FQCNs in `SharedKernel` | package minor | §4–§5 | New core classes/enum: additive minor |
+| `ResolvesIanaZone` | FQCN in `SharedKernel\Traits` | package minor | §5 | New stateless trait for civil-time callers: additive minor |
 | `FormatsLabels`, `SchemaId`, `SerializesToSchema`, `SchemaSerializer`, `CalculationProfile`, `ProfileRegistry`, `CalendarManifest`, `MonthStartTable`, `MonthStartTableCalendar`, `CalendarRegistry`, `DayRollover` | FQCNs in `SharedKernel`/`Prayer`/`Hijri` per §4–§9 | package minor | §4–§9 | New core classes/enum: additive minor |
 | `DayRollover` values | `midnight`, `sunset`, `fajr` | `1.0` | §5 | New enum values: additive; renaming is major |
 | `LocalTimeDisambiguation` values | `reject`, `earlier`, `later` | `1.0` | §5 | Additive enum values |
