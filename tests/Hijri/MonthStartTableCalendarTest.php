@@ -9,6 +9,7 @@ use AlFalaq\AlFalaq\Hijri\Enums\CalendarCoverage;
 use AlFalaq\AlFalaq\Hijri\Enums\CalendarFamily;
 use AlFalaq\AlFalaq\Hijri\Exceptions\HijriDataException;
 use AlFalaq\AlFalaq\Hijri\Exceptions\HijriOutOfRangeException;
+use AlFalaq\AlFalaq\Hijri\Services\CalendarRegistry;
 use AlFalaq\AlFalaq\Hijri\Strategies\MonthStartTableCalendar;
 use AlFalaq\AlFalaq\Hijri\ValueObjects\CalendarManifest;
 use AlFalaq\AlFalaq\Hijri\ValueObjects\CalendarProvenance;
@@ -24,8 +25,12 @@ use PHPUnit\Framework\TestCase;
  */
 final class MonthStartTableCalendarTest extends TestCase
 {
-    /** @var non-empty-list<string> Three months plus a sentinel. */
-    private const STARTS = ['2023-07-19', '2023-08-18', '2023-09-16', '2023-10-16'];
+    /** @var non-empty-list<string> Twelve whole Hijri months plus a sentinel. */
+    private const STARTS = [
+        '2023-07-19', '2023-08-18', '2023-09-16', '2023-10-16', '2023-11-14', '2023-12-14',
+        '2024-01-12', '2024-02-11', '2024-03-11', '2024-04-10', '2024-05-09', '2024-06-08',
+        '2024-07-07',
+    ];
 
     /**
      * Every supported month converts both ways.
@@ -65,13 +70,71 @@ final class MonthStartTableCalendarTest extends TestCase
     {
         $calendar = self::calendar();
 
-        foreach ([CivilDate::fromYmd(2023, 7, 18), CivilDate::fromYmd(2023, 10, 16)] as $date) {
+        foreach ([CivilDate::fromYmd(2023, 7, 18), CivilDate::fromYmd(2024, 7, 7)] as $date) {
             try {
                 $calendar->fromGregorian($date);
                 self::fail('expected HijriOutOfRangeException');
             } catch (HijriOutOfRangeException $exception) {
-                self::assertStringContainsString('uqu', $exception->getMessage());
+                self::assertStringContainsString('hijri.dataset.umm_al_qura.none.v1', $exception->getMessage());
             }
+        }
+    }
+
+    /**
+     * The reverse direction enforces both the span and the month length.
+     *
+     * @return void
+     */
+    public function testReverseDirectionEnforcesSpanAndMonthLength(): void
+    {
+        $calendar = self::calendar();
+
+        foreach ([new HijriDate(1444, 12, 1), new HijriDate(1446, 1, 1)] as $date) {
+            try {
+                $calendar->toGregorian($date);
+                self::fail('expected HijriOutOfRangeException');
+            } catch (HijriOutOfRangeException $exception) {
+                self::assertStringContainsString('hijri.dataset.umm_al_qura.none.v1', $exception->getMessage());
+            }
+        }
+
+        $this->expectException(ValidationException::class);
+        $calendar->toGregorian(new HijriDate(1445, 2, 30));
+    }
+
+    /**
+     * The manifest identity and authority survive the adapter boundary.
+     *
+     * @return void
+     */
+    public function testManifestAndAuthorityAreReachable(): void
+    {
+        $calendar = self::calendar();
+
+        self::assertSame('hijri.dataset.umm_al_qura.none.v1', $calendar->manifest()->datasetId);
+        self::assertSame(1, $calendar->manifest()->revision);
+        self::assertNull($calendar->authority());
+
+        $bn = CalendarRegistry::default()->get('hijri.dataset.mabims.bn.v1');
+
+        self::assertInstanceOf(MonthStartTableCalendar::class, $bn);
+        self::assertSame('BN', $bn->authority());
+    }
+
+    /**
+     * Out-of-range errors name the dataset, not the generic family key.
+     *
+     * @return void
+     */
+    public function testRangeErrorNamesTheDataset(): void
+    {
+        $calendar = CalendarRegistry::default()->get('hijri.dataset.mabims.bn.v1');
+
+        try {
+            $calendar->fromGregorian(CivilDate::fromYmd(1970, 1, 1));
+            self::fail('expected HijriOutOfRangeException');
+        } catch (HijriOutOfRangeException $exception) {
+            self::assertStringContainsString('hijri.dataset.mabims.bn.v1', $exception->getMessage());
         }
     }
 
@@ -108,7 +171,11 @@ final class MonthStartTableCalendarTest extends TestCase
     public function testNonAscendingStartsAreRejected(): void
     {
         $this->expectException(HijriDataException::class);
-        new MonthStartTableCalendar(self::table(['2023-07-19', '2023-07-19', '2023-08-18', '2023-09-17']));
+        new MonthStartTableCalendar(self::table([
+            '2023-07-19', '2023-08-18', '2023-08-18', '2023-10-16', '2023-11-14', '2023-12-14',
+            '2024-01-12', '2024-02-11', '2024-03-11', '2024-04-10', '2024-05-09', '2024-06-08',
+            '2024-07-07',
+        ]));
     }
 
     /**
@@ -119,7 +186,11 @@ final class MonthStartTableCalendarTest extends TestCase
     public function testInvalidMonthLengthIsRejected(): void
     {
         $this->expectException(HijriDataException::class);
-        new MonthStartTableCalendar(self::table(['2023-07-19', '2023-08-16', '2023-09-15', '2023-10-15']));
+        new MonthStartTableCalendar(self::table([
+            '2023-07-19', '2023-08-18', '2023-09-15', '2023-10-16', '2023-11-14', '2023-12-14',
+            '2024-01-12', '2024-02-11', '2024-03-11', '2024-04-10', '2024-05-09', '2024-06-08',
+            '2024-07-07',
+        ]));
     }
 
     /**
@@ -153,6 +224,30 @@ final class MonthStartTableCalendarTest extends TestCase
     {
         $this->expectException(HijriDataException::class);
         new MonthStartTableCalendar(self::table(self::STARTS, anchor: new HijriDate(1445, 1, 2)));
+    }
+
+    /**
+     * A table must be anchored at month 1, not part-way through a Hijri year.
+     *
+     * @return void
+     */
+    public function testMidYearAnchorIsRejected(): void
+    {
+        $this->expectException(HijriDataException::class);
+        new MonthStartTableCalendar(self::table(self::STARTS, anchor: new HijriDate(1445, 6, 1)));
+    }
+
+    /**
+     * A table must cover whole Hijri years plus one sentinel.
+     *
+     * @return void
+     */
+    public function testPartialYearIsRejected(): void
+    {
+        $this->expectException(HijriDataException::class);
+        new MonthStartTableCalendar(self::table([
+            self::STARTS[0], self::STARTS[1], self::STARTS[2], self::STARTS[3],
+        ]));
     }
 
     /**

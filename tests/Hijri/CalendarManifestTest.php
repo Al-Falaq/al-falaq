@@ -83,6 +83,40 @@ final class CalendarManifestTest extends TestCase
     }
 
     /**
+     * A tabular family cannot describe a table-backed dataset.
+     *
+     * @return void
+     */
+    public function testTabularFamilyIsRejected(): void
+    {
+        $this->expectException(ValidationException::class);
+        new CalendarManifest(
+            'hijri.dataset.tabular.none.v1',
+            new CalendarProvenance(
+                'tabular',
+                CalendarFamily::TABULAR,
+                CalendarCoverage::GENERATED_TABLE,
+                range: '1900-01-01..2100-12-31 CE',
+                digest: str_repeat('a', 64),
+            ),
+        );
+    }
+
+    /**
+     * Provenance without family and coverage cannot describe a dataset.
+     *
+     * @return void
+     */
+    public function testUndescribedProvenanceIsRejected(): void
+    {
+        $this->expectException(ValidationException::class);
+        new CalendarManifest(
+            'hijri.dataset.umm_al_qura.none.v1',
+            new CalendarProvenance('uqu', null, null),
+        );
+    }
+
+    /**
      * An official table must state when its revision takes effect.
      *
      * @return void

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Hijri\Traits;
 
-use AlFalaq\AlFalaq\Hijri\Exceptions\HijriDataException;
+use AlFalaq\AlFalaq\Hijri\Data\MonthStartData;
 use AlFalaq\AlFalaq\Hijri\Exceptions\HijriOutOfRangeException;
 use AlFalaq\AlFalaq\Hijri\ValueObjects\HijriDate;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
@@ -14,8 +14,10 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
  * Table-backed Hijri conversion shared by the observational calendars.
  *
  * The using class supplies one generated month-start table (plus its key and
- * range label); this trait owns the binary search, day indexing and month
- * lengths, so both observational calendars behave identically at every edge.
+ * range label); this trait owns the binary search and month lengths, while
+ * ISO parsing and range-checked indexing are shared with the manifest adapter
+ * through `MonthStartData`, so both observational calendars behave identically
+ * at every edge.
  *
  * Table layout: `starts[i]` is the first Gregorian day of month `i`, and the
  * final entry is a sentinel one month past the last supported month. Dates
@@ -93,7 +95,7 @@ trait LooksUpMonthStarts
             ));
         }
 
-        return self::parseIso($starts[$index])->plusDays($date->day - 1);
+        return MonthStartData::parseIso($starts[$index])->plusDays($date->day - 1);
     }
 
     /**
@@ -126,17 +128,16 @@ trait LooksUpMonthStarts
     private function tableIndex(int $year, int $month): int
     {
         $table = $this->monthStartTable();
-        $index = ($year - $table['firstYear']) * 12 + ($month - $table['firstMonth']);
 
-        if ($index < 0 || $index >= count($table['starts']) - 1) {
-            throw HijriOutOfRangeException::forDate(
-                $table['name'],
-                sprintf('%04d-%02d', $year, $month),
-                $table['range'],
-            );
-        }
-
-        return $index;
+        return MonthStartData::indexFor(
+            $table['firstYear'],
+            $table['firstMonth'],
+            count($table['starts']) - 1,
+            $year,
+            $month,
+            $table['name'],
+            $table['range'],
+        );
     }
 
     /**
@@ -148,23 +149,7 @@ trait LooksUpMonthStarts
      */
     private static function daysBetween(string $fromIso, string $toIso): int
     {
-        return (int) self::parseIso($fromIso)->toUtcMidnight()->diff(self::parseIso($toIso)->toUtcMidnight())->days;
-    }
-
-    /**
-     * Parse one stored table day.
-     *
-     * @param string $iso Stored day, YYYY-MM-DD.
-     * @return CivilDate Parsed Gregorian day.
-     */
-    private static function parseIso(string $iso): CivilDate
-    {
-        $dateTime = \DateTimeImmutable::createFromFormat('!Y-m-d', $iso, new \DateTimeZone('UTC'));
-
-        if ($dateTime === false || $dateTime->format('Y-m-d') !== $iso) {
-            throw HijriDataException::forMonthStart($iso);
-        }
-
-        return CivilDate::fromDateTime($dateTime);
+        return (int) MonthStartData::parseIso($fromIso)->toUtcMidnight()
+            ->diff(MonthStartData::parseIso($toIso)->toUtcMidnight())->days;
     }
 }

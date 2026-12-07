@@ -331,13 +331,15 @@ published example is
 | `offsets` | `days` (`null` when no store answered) and `applied` (`days !== null`) |
 | `fallback` | `applied` and `kind` (`maghrib_only` or null) |
 
-The three built-in calendars describe themselves through `DescribesCalendar`:
+The built-in calendars describe themselves through `DescribesCalendar`; the
+manifest adapter reports the same eight fields for the dataset it wraps:
 
 | Calendar | `key` | `family` | `coverage` | `authority` | `range` | `digest` | `source` | `license` |
 |---|---|---|---|---|---|---|---|---|
 | `TabularCalendar` | `tabular` | `tabular` | `arithmetic_rule` | `null` | `1900-01-01..2100-12-31 CE` | `null` | `null` | `null` |
 | `UmmAlQuraCalendar` | `uqu` | `umm_al_qura` | `generated_table` | `null` | `1423-01..1500-12 AH` | `21903bf9442b546908ab18a62f173e2011c760d1247a6cfcf46bb8f7584c0f9f` | `tools/gen_hijri.py @ a7baa8b202790d3bc84c47a610ac763be6c0b7e7` | `MIT` |
 | `MabimsCalendar` | `mabims` | `mabims` | `generated_table` | `MY`, `ID`, `SG`, or `BN` | `1445-01..1500-12 AH` | per-country SHA-256 (below) | `tools/gen_hijri.py @ a7baa8b202790d3bc84c47a610ac763be6c0b7e7` | `MIT` |
+| `MonthStartTableCalendar` (registry dataset ids) | wrapped table's key | wrapped table's family | wrapped table's coverage | wrapped table's authority | wrapped table's range | wrapped table's digest | wrapped table's source | wrapped table's license |
 
 MABIMS per-country digests (`MabimsMonthStarts::digestFor($country)`):
 

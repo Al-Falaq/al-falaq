@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AlFalaq\AlFalaq\Hijri\ValueObjects;
 
 use AlFalaq\AlFalaq\Hijri\Enums\CalendarCoverage;
+use AlFalaq\AlFalaq\Hijri\Enums\CalendarFamily;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 
@@ -50,7 +51,8 @@ final readonly class CalendarManifest
             throw new ValidationException('Calendar manifest requires a provenance with family and coverage.');
         }
 
-        if ($coverage !== CalendarCoverage::GENERATED_TABLE && $coverage !== CalendarCoverage::OFFICIAL_TABLE) {
+        if ($family === CalendarFamily::TABULAR
+            || ($coverage !== CalendarCoverage::GENERATED_TABLE && $coverage !== CalendarCoverage::OFFICIAL_TABLE)) {
             throw new ValidationException('Calendar manifest requires table-backed coverage.');
         }
 

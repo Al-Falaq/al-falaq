@@ -30,6 +30,17 @@ Versioned snapshots of the whole documentation site are kept per release — use
   `generated_table` status. No conversion, metadata shape, warning code,
   status meaning, golden row or runtime dependency changed.
 
+### Changed
+
+- P1.3 review closure: `CalendarRegistry::default()` now resolves shipped
+  datasets lazily, so one request parses one table; `with()` rejects blank keys
+  and dataset ids bound to another identity. `MonthStartTableCalendar` exposes
+  `manifest()` / `authority()`, names the dataset id in range errors, and
+  validates whole Hijri years with a month-1/day-1 anchor. `CalendarManifest`
+  rejects the tabular family, and month-start parsing plus range-checked
+  indexing are shared with the legacy lookup trait. Additive only: no
+  conversion, metadata shape, golden row or runtime dependency changed.
+
 ## [0.5.0] - 2026-12-05
 
 > **Release A — Trust foundation, complete.** All six roadmap items are

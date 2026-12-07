@@ -435,7 +435,9 @@ final class ApiInventoryGenerator
                 $shippedIn ?? 'unreleased',
                 $shippedIn === null
                     ? 'Reserved class; flips to shipped in its implementation commit.'
-                    : ($shippedNotes[$class] ?? 'Shipped by its implementation commit; immutable additive core type.'),
+                    : ($shippedNotes[$class] ?? throw new \LogicException(
+                        sprintf('Missing shipped note for %s; add it to $shippedNotes.', $class),
+                    )),
             );
         }
 

@@ -21,10 +21,12 @@ existing calls keep the same behavior. See
 
 ### Calendar dataset identities — no migration required
 
-- P1.3 (PR 3) adds `CalendarManifest`, `MonthStartTable`,
-  `MonthStartTableCalendar` and `CalendarRegistry`. Existing calendar keys,
-  conversions, metadata and `HijriCalculationOutcome::toArray()` are unchanged;
-  the new dataset ids are additive.
+`CalendarManifest`, `MonthStartTable`, `MonthStartTableCalendar` and
+`CalendarRegistry` are opt-in additions in `Hijri`. Existing calendar keys,
+conversions, metadata and `HijriCalculationOutcome::toArray()` are unchanged;
+the five dataset ids are additive. See
+[Hijri Converter](../hijri-converter/#choosing-a-dataset-explicitly) for dataset
+selection.
 
 ## 0.4.1
 
