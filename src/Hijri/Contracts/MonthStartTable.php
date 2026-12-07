@@ -14,7 +14,10 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
  * Implementations return plain readonly data only: no I/O, no network, no
  * autoload side effects and no executable code from the data author. `starts()`
  * follows the shipped table convention: one Gregorian day per supported Hijri
- * month plus a final sentinel one month past the last supported month.
+ * month plus a final sentinel one month past the last supported month. Tables
+ * must anchor at month 1/day 1 and cover whole Hijri years: `starts()` holds
+ * 12n + 1 entries for n >= 1. `MonthStartTableCalendar` rejects any other
+ * layout at construction.
  */
 interface MonthStartTable
 {
@@ -38,14 +41,14 @@ interface MonthStartTable
      * The adapter needs this anchor to validate contiguous Hijri months and
      * 29/30-day lengths without parsing a human-readable range label.
      *
-     * @return HijriDate Hijri year, month 1-12 and day 1.
+     * @return HijriDate Hijri year, month 1 and day 1.
      */
     public function hijriStart(): HijriDate;
 
     /**
      * Month starts plus one sentinel, ascending.
      *
-     * @return non-empty-list<CivilDate> At least two entries (one month plus sentinel).
+     * @return non-empty-list<CivilDate> Whole Hijri years of month starts plus one sentinel: 12n + 1 entries for n >= 1.
      */
     public function starts(): array;
 }

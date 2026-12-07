@@ -227,16 +227,14 @@ provenance family value; the authority segment is the lowercased authority code
 uppercase code; the trailing revision is the only revision fact. A changed
 source, range or rule requires a new revision, never a silent rewrite.
 
-The shipped generated tables carry:
-
-- `hijri.dataset.umm_al_qura.none.v1` (key `uqu`, still `generated_table`);
-- `hijri.dataset.mabims.my.v1`, `.id.v1`, `.sg.v1`, `.bn.v1` (key `mabims`;
-  the id segment is lowercase, while `CalendarProvenance::authority` keeps the
-  uppercase member-state code, e.g. `MY`).
+The shipped dataset ids, their keys and the member-state authority codes are
+listed in
+[Hijri Converter](user/hijri-converter.md#choosing-a-dataset-explicitly).
 
 `CalendarManifest` is a data-package descriptor; per-result identity is still
 `CalendarProvenance`. `MonthStartTable` supplies inert data only: `key()`,
-`manifest()`, `hijriStart()` and `starts()` (month starts plus a sentinel).
+`manifest()`, `hijriStart()` and `starts()` (whole Hijri years of starts plus
+one sentinel).
 `MonthStartTableCalendar` validates the whole table at construction — whole
 Hijri years, a month-1/day-1 anchor, ascending 29/30-day months and the
 canonical digest defined above — and throws `HijriDataException` for malformed
