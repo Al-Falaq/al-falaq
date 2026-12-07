@@ -13,6 +13,7 @@ use AlFalaq\AlFalaq\Hijri\Strategies\MonthStartTableCalendar;
 use AlFalaq\AlFalaq\Hijri\Strategies\TabularCalendar;
 use AlFalaq\AlFalaq\Hijri\Strategies\UmmAlQuraCalendar;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
+use Closure;
 
 /**
  * Keyed lookup of Hijri calendars by calendar key or immutable dataset id.
@@ -20,14 +21,22 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
  * The default registry keeps the shipped keys (`tabular`, `uqu`) and adds the
  * five generated-table dataset identities. It deliberately has no generic
  * `mabims` key: choosing a member state is an authority decision the library
- * must not make silently.
+ * must not make silently. Generated tables are built on first resolution and
+ * memoised, so asking for one dataset does not validate all five.
  */
 final class CalendarRegistry
 {
+    /** @var array<string, HijriCalendar> Resolved calendars, keyed as registered. */
+    private array $calendars;
+
     /**
-     * @param array<string, HijriCalendar> $calendars Calendars keyed by calendar key or dataset id.
+     * @param array<string, HijriCalendar> $calendars Eager calendars keyed by calendar key or dataset id.
+     * @param array<string, Closure(): HijriCalendar> $factories Deferred calendar builders keyed by dataset id.
      */
-    private function __construct(private readonly array $calendars) {}
+    private function __construct(array $calendars, private readonly array $factories = [])
+    {
+        $this->calendars = $calendars;
+    }
 
     /**
      * Built-in registry: legacy keys plus the five shipped dataset identities.
@@ -41,11 +50,13 @@ final class CalendarRegistry
             'uqu' => new UmmAlQuraCalendar(),
         ];
 
+        $factories = [];
+
         foreach (self::defaultTables() as $table) {
-            $calendars[$table->manifest()->datasetId] = new MonthStartTableCalendar($table);
+            $factories[$table->manifest()->datasetId] = static fn(): HijriCalendar => new MonthStartTableCalendar($table);
         }
 
-        return new self($calendars);
+        return new self($calendars, $factories);
     }
 
     /**
@@ -57,10 +68,22 @@ final class CalendarRegistry
      */
     public function with(string $key, HijriCalendar $calendar): self
     {
+        if (trim($key) === '') {
+            throw new ValidationException('Calendar registry key must not be blank.');
+        }
+
+        if (str_starts_with($key, 'hijri.dataset.')
+            && (! $calendar instanceof MonthStartTableCalendar || $calendar->manifest()->datasetId !== $key)) {
+            throw new ValidationException(sprintf(
+                "Calendar dataset id '%s' cannot be bound to a calendar with a different identity.",
+                $key,
+            ));
+        }
+
         $calendars = $this->calendars;
         $calendars[$key] = $calendar;
 
-        return new self($calendars);
+        return new self($calendars, $this->factories);
     }
 
     /**
@@ -72,11 +95,15 @@ final class CalendarRegistry
     public function get(string $key): HijriCalendar
     {
         if (! isset($this->calendars[$key])) {
-            throw new ValidationException(sprintf(
-                "Unknown calendar key '%s'; known keys: %s.",
-                $key,
-                implode(', ', $this->keys()),
-            ));
+            if (! isset($this->factories[$key])) {
+                throw new ValidationException(sprintf(
+                    "Unknown calendar key '%s'; known keys: %s.",
+                    $key,
+                    implode(', ', $this->keys()),
+                ));
+            }
+
+            $this->calendars[$key] = ($this->factories[$key])();
         }
 
         return $this->calendars[$key];
@@ -89,7 +116,7 @@ final class CalendarRegistry
      */
     public function keys(): array
     {
-        return array_keys($this->calendars);
+        return array_keys($this->calendars + $this->factories);
     }
 
     /**

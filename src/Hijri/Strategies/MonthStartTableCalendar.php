@@ -7,9 +7,11 @@ namespace AlFalaq\AlFalaq\Hijri\Strategies;
 use AlFalaq\AlFalaq\Hijri\Contracts\DescribesCalendar;
 use AlFalaq\AlFalaq\Hijri\Contracts\HijriCalendar;
 use AlFalaq\AlFalaq\Hijri\Contracts\MonthStartTable;
+use AlFalaq\AlFalaq\Hijri\Data\MonthStartData;
 use AlFalaq\AlFalaq\Hijri\Exceptions\HijriDataException;
 use AlFalaq\AlFalaq\Hijri\Exceptions\HijriOutOfRangeException;
 use AlFalaq\AlFalaq\Hijri\Traits\ShiftsHijriDays;
+use AlFalaq\AlFalaq\Hijri\ValueObjects\CalendarManifest;
 use AlFalaq\AlFalaq\Hijri\ValueObjects\CalendarProvenance;
 use AlFalaq\AlFalaq\Hijri\ValueObjects\HijriDate;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
@@ -18,10 +20,10 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 /**
  * Generic Hijri calendar backed by one inert month-start table.
  *
- * The constructor validates the whole table once: at least one month plus a
+ * The constructor validates the whole table once: whole Hijri years plus a
  * sentinel, strictly ascending starts, 29/30-day months, a digest matching the
- * manifest, and a valid Hijri anchor. Conversion then performs no I/O and
- * reuses only the validated list.
+ * manifest, and a month-1 day-1 Hijri anchor. Conversion then performs no I/O
+ * and reuses only the validated list.
  */
 final class MonthStartTableCalendar implements HijriCalendar, DescribesCalendar
 {
@@ -29,6 +31,9 @@ final class MonthStartTableCalendar implements HijriCalendar, DescribesCalendar
 
     /** @var non-empty-list<CivilDate> Validated starts including the sentinel. */
     private readonly array $starts;
+
+    /** @var CalendarManifest Immutable dataset identity this adapter carries. */
+    private readonly CalendarManifest $manifest;
 
     /** @var CalendarProvenance Described identity from the manifest. */
     private readonly CalendarProvenance $provenance;
@@ -50,6 +55,10 @@ final class MonthStartTableCalendar implements HijriCalendar, DescribesCalendar
 
         if (count($starts) < 2) {
             throw HijriDataException::forEmptyTable($key);
+        }
+
+        if (count($starts) % 12 !== 1) {
+            throw HijriDataException::forPartialHijriYear($key, count($starts) - 1);
         }
 
         $previous = $starts[0];
@@ -91,7 +100,12 @@ final class MonthStartTableCalendar implements HijriCalendar, DescribesCalendar
             throw HijriDataException::forInvalidHijriStart($key, $hijriStart->isoformat());
         }
 
+        if ($hijriStart->month !== 1) {
+            throw HijriDataException::forInvalidHijriStartMonth($key, $hijriStart->isoformat());
+        }
+
         $this->starts = $starts;
+        $this->manifest = $manifest;
         $this->provenance = $provenance;
         $this->hijriStart = $hijriStart;
     }
@@ -117,6 +131,26 @@ final class MonthStartTableCalendar implements HijriCalendar, DescribesCalendar
     }
 
     /**
+     * Dataset identity of the wrapped table.
+     *
+     * @return CalendarManifest Immutable id, revision and effective date.
+     */
+    public function manifest(): CalendarManifest
+    {
+        return $this->manifest;
+    }
+
+    /**
+     * Member-state or publishing authority of the wrapped dataset.
+     *
+     * @return string|null Provenance authority, or null when the dataset has none.
+     */
+    public function authority(): ?string
+    {
+        return $this->provenance->authority;
+    }
+
+    /**
      * Convert a Gregorian day to its Hijri date by table lookup.
      *
      * @param CivilDate $date Gregorian day.
@@ -128,7 +162,7 @@ final class MonthStartTableCalendar implements HijriCalendar, DescribesCalendar
 
         if ($date->compareTo($this->starts[0]) < 0 || $date->compareTo($this->starts[$count - 1]) >= 0) {
             throw HijriOutOfRangeException::forDate(
-                $this->name(),
+                $this->manifest->datasetId,
                 $date->isoformat(),
                 (string) $this->provenance->range,
             );
@@ -172,7 +206,7 @@ final class MonthStartTableCalendar implements HijriCalendar, DescribesCalendar
             throw new ValidationException(sprintf(
                 'Invalid Hijri day %d for %s %s: month has %d days.',
                 $date->day,
-                $this->name(),
+                $this->manifest->datasetId,
                 $date->isoformat(),
                 $length,
             ));
@@ -193,7 +227,7 @@ final class MonthStartTableCalendar implements HijriCalendar, DescribesCalendar
         if ($month < 1 || $month > 12) {
             throw new ValidationException(sprintf(
                 '%s month must be within [1, 12], got %d.',
-                $this->name(),
+                $this->manifest->datasetId,
                 $month,
             ));
         }
@@ -213,16 +247,14 @@ final class MonthStartTableCalendar implements HijriCalendar, DescribesCalendar
      */
     private function tableIndex(int $year, int $month): int
     {
-        $index = ($year - $this->hijriStart->year) * 12 + ($month - $this->hijriStart->month);
-
-        if ($index < 0 || $index >= count($this->starts) - 1) {
-            throw HijriOutOfRangeException::forDate(
-                $this->name(),
-                sprintf('%04d-%02d', $year, $month),
-                (string) $this->provenance->range,
-            );
-        }
-
-        return $index;
+        return MonthStartData::indexFor(
+            $this->hijriStart->year,
+            $this->hijriStart->month,
+            count($this->starts) - 1,
+            $year,
+            $month,
+            $this->manifest->datasetId,
+            (string) $this->provenance->range,
+        );
     }
 }

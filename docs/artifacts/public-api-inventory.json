@@ -394,6 +394,14 @@
                     "adr": null
                 },
                 {
+                    "name": "forInvalidHijriStartMonth",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
                     "name": "forInvalidMonthLength",
                     "classification": "stable",
                     "deprecated_since": null,
@@ -411,6 +419,14 @@
                 },
                 {
                     "name": "forNonAscendingStarts",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "forPartialHijriYear",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -635,6 +651,14 @@
                     "adr": null
                 },
                 {
+                    "name": "authority",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
                     "name": "calendarProvenance",
                     "classification": "stable",
                     "deprecated_since": null,
@@ -644,6 +668,14 @@
                 },
                 {
                     "name": "fromGregorian",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "manifest",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,

@@ -13,6 +13,7 @@ use AlFalaq\AlFalaq\Hijri\Strategies\UmmAlQuraCalendar;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 
 /**
  * Keyed calendar lookup: legacy keys, dataset identities, no silent authority.
@@ -26,18 +27,15 @@ final class CalendarRegistryTest extends TestCase
      */
     public function testDefaultRegistersLegacyKeysAndEveryDatasetIdentity(): void
     {
-        $keys = CalendarRegistry::default()->keys();
-
-        self::assertContains('tabular', $keys);
-        self::assertContains('uqu', $keys);
-        self::assertContains('hijri.dataset.umm_al_qura.none.v1', $keys);
-
-        foreach (MabimsCountry::cases() as $country) {
-            self::assertContains(
-                sprintf('hijri.dataset.mabims.%s.v1', strtolower($country->value)),
-                $keys,
-            );
-        }
+        self::assertSame([
+            'tabular',
+            'uqu',
+            'hijri.dataset.umm_al_qura.none.v1',
+            'hijri.dataset.mabims.my.v1',
+            'hijri.dataset.mabims.id.v1',
+            'hijri.dataset.mabims.sg.v1',
+            'hijri.dataset.mabims.bn.v1',
+        ], CalendarRegistry::default()->keys());
     }
 
     /**
@@ -82,6 +80,62 @@ final class CalendarRegistryTest extends TestCase
     }
 
     /**
+     * Resolving one dataset builds only that dataset and memoises it.
+     *
+     * @return void
+     */
+    public function testResolvingOneDatasetDoesNotConstructTheOthers(): void
+    {
+        $registry = CalendarRegistry::default();
+
+        self::assertSame(['tabular', 'uqu'], self::builtKeys($registry));
+
+        $calendar = $registry->get('hijri.dataset.mabims.bn.v1');
+
+        self::assertInstanceOf(MonthStartTableCalendar::class, $calendar);
+        self::assertSame(
+            ['tabular', 'uqu', 'hijri.dataset.mabims.bn.v1'],
+            self::builtKeys($registry),
+        );
+        self::assertSame($calendar, $registry->get('hijri.dataset.mabims.bn.v1'));
+    }
+
+    /**
+     * A blank key cannot become a registry identity.
+     *
+     * @return void
+     */
+    public function testWithRejectsABlankKey(): void
+    {
+        $this->expectException(ValidationException::class);
+        CalendarRegistry::default()->with('', new TabularCalendar());
+    }
+
+    /**
+     * A dataset id cannot be rebound to a calendar with another identity.
+     *
+     * @return void
+     */
+    public function testWithRejectsADatasetIdRebind(): void
+    {
+        $this->expectException(ValidationException::class);
+        CalendarRegistry::default()->with('hijri.dataset.umm_al_qura.none.v1', new TabularCalendar());
+    }
+
+    /**
+     * A matching manifest adapter can be registered under its dataset id.
+     *
+     * @return void
+     */
+    public function testWithAcceptsAMatchingManifestAdapter(): void
+    {
+        $adapter = CalendarRegistry::default()->get('hijri.dataset.mabims.bn.v1');
+        $copy = CalendarRegistry::default()->with('hijri.dataset.mabims.bn.v1', $adapter);
+
+        self::assertSame($adapter, $copy->get('hijri.dataset.mabims.bn.v1'));
+    }
+
+    /**
      * `with()` copies; the original registry is unchanged.
      *
      * @return void
@@ -110,5 +164,21 @@ final class CalendarRegistryTest extends TestCase
             self::assertStringContainsString('nope', $exception->getMessage());
             self::assertStringContainsString('tabular', $exception->getMessage());
         }
+    }
+
+    /**
+     * Keys whose calendars have actually been constructed.
+     *
+     * @param CalendarRegistry $registry Registry under test.
+     * @return list<string> Built calendar keys.
+     */
+    private static function builtKeys(CalendarRegistry $registry): array
+    {
+        $property = new ReflectionProperty(CalendarRegistry::class, 'calendars');
+
+        /** @var array<string, mixed> $calendars */
+        $calendars = $property->getValue($registry);
+
+        return array_keys($calendars);
     }
 }

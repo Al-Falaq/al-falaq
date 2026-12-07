@@ -152,13 +152,23 @@ identity, frame, offsets, and any maghrib-only fallback; see
 [Calculation Metadata](../calculation-metadata/#hijri). `convert()` remains the
 compact, non-deprecated path.
 
-### Choosing a dataset explicitly
+## Choosing a dataset explicitly
 
-`CalendarRegistry::default()` resolves the shipped calendar keys and the
-immutable dataset ids `hijri.dataset.umm_al_qura.none.v1` and
-`hijri.dataset.mabims.{my,id,sg,bn}.v1`. There is no generic `mabims` entry:
+`CalendarRegistry::default()` resolves the legacy `tabular` and `uqu` keys plus
+the immutable dataset ids `hijri.dataset.umm_al_qura.none.v1` and
+`hijri.dataset.mabims.{my,id,sg,bn}.v1`. There is no generic `mabims` key:
 selecting a member state is the caller's authority decision. The `uqu` key is
 unchanged and remains a generated table, not an official Saudi dataset.
+
+```php
+use AlFalaq\AlFalaq\Hijri\Services\CalendarRegistry;
+
+$calendar = CalendarRegistry::default()->get('hijri.dataset.mabims.my.v1');
+```
+
+The adapter's `name()` is still the generic `mabims`; use `authority()` (or the
+dataset id from `manifest()->datasetId`) to identify the member state in stored
+results. Only one dataset is parsed and validated when you ask for it.
 
 ## See also
 
@@ -166,4 +176,4 @@ unchanged and remains a generated table, not an official Saudi dataset.
 - [Moon Sighting](../moon-sighting/) — the crescent geometry behind the tables
 - [Timezones & Display](../timezone/) — civil-date frames and the sunset edge
 - [Errors](../errors/) — catching range failures gracefully
-- [API Reference](../api-reference/) — `GregorianToHijriConverter`, the three calendars, `HijriDate`
+- [API Reference](../api-reference/) — `GregorianToHijriConverter`, the calendars and dataset registry, `HijriDate`

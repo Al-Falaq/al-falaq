@@ -14,9 +14,9 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\AlFalaqException;
  * Both the shipped generated tables and caller-supplied `MonthStartTable`
  * packages are validated by `MonthStartTableCalendar` at construction. A
  * shipped-data defect is fixed by regenerating with `tools/gen_hijri.py`; a
- * custom package must be corrected by its author. This extends
- * `AlFalaqException`, not `ValidationException`: retrying the same call with
- * different input cannot fix broken table data.
+ * custom package must be corrected by its author. It extends
+ * `AlFalaqException`, not `ValidationException`, because the rejected value is
+ * data, not a caller argument: for shipped data the remedy is regeneration.
  */
 final class HijriDataException extends AlFalaqException
 {
@@ -113,6 +113,38 @@ final class HijriDataException extends AlFalaqException
             'Calendar %s Hijri anchor %s must be the first day of a month.',
             $calendar,
             $iso,
+        ));
+    }
+
+    /**
+     * A table must be anchored at month 1, not part-way through a Hijri year.
+     *
+     * @param string $calendar Calendar key.
+     * @param string $iso Rejected anchor date.
+     * @return self Ready to throw.
+     */
+    public static function forInvalidHijriStartMonth(string $calendar, string $iso): self
+    {
+        return new self(sprintf(
+            'Calendar %s Hijri anchor %s must start at month 1.',
+            $calendar,
+            $iso,
+        ));
+    }
+
+    /**
+     * A table must cover whole Hijri years plus one sentinel.
+     *
+     * @param string $calendar Calendar key.
+     * @param int $months Number of covered months (without the sentinel).
+     * @return self Ready to throw.
+     */
+    public static function forPartialHijriYear(string $calendar, int $months): self
+    {
+        return new self(sprintf(
+            'Calendar %s must cover whole Hijri years: got %d months.',
+            $calendar,
+            $months,
         ));
     }
 }

@@ -594,7 +594,9 @@ is reported against the effective (current UTC) day.
 `MabimsCalendar::name()` is the generic `mabims` for every member state, so
 `calendar.key` does not distinguish Malaysia from Indonesia, Singapore, or
 Brunei. Key per-country corrections and comparisons by `calendar.authority`
-(`MY`, `ID`, `SG`, `BN`), never by `calendar.key`.
+(`MY`, `ID`, `SG`, `BN`), never by `calendar.key`. The registry's
+`MonthStartTableCalendar` keeps that generic `name()` too: identify its dataset
+by `manifest()->datasetId` or `authority()`; range errors name the dataset id.
 
 ### Generated and official tables
 

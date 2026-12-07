@@ -12,13 +12,17 @@ use AlFalaq\AlFalaq\Hijri\Enums\MabimsCountry;
 use AlFalaq\AlFalaq\Hijri\Strategies\MabimsCalendar;
 use AlFalaq\AlFalaq\Hijri\Strategies\MonthStartTableCalendar;
 use AlFalaq\AlFalaq\Hijri\Strategies\UmmAlQuraCalendar;
+use AlFalaq\AlFalaq\Hijri\ValueObjects\HijriDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The manifest-backed adapters reproduce the shipped calendars byte-for-byte.
+ * The adapters reproduce the shipped calendars' provenance and conversions at
+ * every stored month start and mid-month day. Exception labels differ by
+ * design: the adapter reports its dataset id and provenance range, while the
+ * legacy calendar uses its display label.
  */
 final class MonthStartTableEquivalenceTest extends TestCase
 {
@@ -78,10 +82,21 @@ final class MonthStartTableEquivalenceTest extends TestCase
 
         self::assertTrue($adapter->fromGregorian($date)->equals($hijri), $label . ' ' . $iso);
         self::assertTrue($adapter->toGregorian($hijri)->equals($date), $label . ' ' . $iso);
-        self::assertSame(
-            $legacy->monthLength($hijri->year, $hijri->month),
-            $adapter->monthLength($hijri->year, $hijri->month),
-            $label . ' ' . $iso,
-        );
+        $length = $legacy->monthLength($hijri->year, $hijri->month);
+
+        self::assertSame($length, $adapter->monthLength($hijri->year, $hijri->month), $label . ' ' . $iso);
+
+        foreach ([15, $length] as $day) {
+            $midMonth = new HijriDate($hijri->year, $hijri->month, $day);
+
+            self::assertTrue(
+                $adapter->toGregorian($midMonth)->equals($legacy->toGregorian($midMonth)),
+                $label . ' day ' . $day . ' of ' . $iso,
+            );
+            self::assertTrue(
+                $adapter->shift($midMonth, -1)->equals($legacy->shift($midMonth, -1)),
+                $label . ' shift of ' . $iso,
+            );
+        }
     }
 }

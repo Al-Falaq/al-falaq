@@ -16,7 +16,7 @@ DomainException (marker interface — catch this for everything)
     │   ├── InvalidCoordinatesException
     │   └── HijriOutOfRangeException
     ├── ConfigurationException   — well-typed but inconsistent wiring: fix the setup
-    ├── HijriDataException       — shipped table data is corrupt: report a library defect
+    ├── HijriDataException       — table data is corrupt: regenerate shipped data, fix a custom table
     └── AstronomicalException    — the sky has no answer: choose a strategy
         └── UndefinedScheduleException
 ```
@@ -74,23 +74,16 @@ try {
 
 **`HijriOutOfRangeException` — the calendar edge.** Extends `ValidationException`, so existing `catch (ValidationException)` blocks keep working; catch it first when the distinction matters (e.g. to show "this calendar starts in 2002" instead of a generic validation error).
 
-**`HijriDataException` — "the table data is corrupt."** The table failed
-construction-time validation: a month start did not round-trip `YYYY-MM-DD`
-(for example `2023-02-30`, which PHP would otherwise normalize to March 2),
-starts did not strictly ascend, a month was not 29 or 30 days, the digest
-disagreed with the manifest, or the anchor was not day 1. Both shipped
-generated tables and caller-supplied `MonthStartTable` packages are validated.
-It extends `AlFalaqException` directly, not `ValidationException`, because
-retrying with different input cannot fix the data — regenerate shipped tables
-with `tools/gen_hijri.py`, or correct the data package.
+**`HijriDataException` — "the table data is corrupt."** The table failed construction-time validation: a month start did not round-trip `YYYY-MM-DD` (for example `2023-02-30`, which PHP would otherwise normalize to March 2), starts did not strictly ascend, a month was not 29 or 30 days, the digest disagreed with the manifest, or the anchor was not month 1/day 1 over whole Hijri years. Both shipped generated tables and caller-supplied `MonthStartTable` packages are validated. It extends `AlFalaqException` directly, not `ValidationException`, because the rejected value is data rather than a caller argument: regenerate shipped tables with `tools/gen_hijri.py`, or correct your own data package and build the calendar again.
 
 ## Catching well
 
-Three habits cover nearly every app:
+Four habits cover nearly every app:
 
 1. **Validate at your boundary, catch typed at theirs.** Let `Coordinates::fromDegrees()` reject bad request data with a 422; let `UndefinedScheduleException` drive a polar UI state, not a 500.
 2. **Catch narrow first.** `HijriOutOfRangeException` before `ValidationException`; `UndefinedScheduleException` before `AstronomicalException`; framework catch-alls last.
 3. **Never catch to guess.** If Maghrib is undefined inside the Hijri sunset bridge, the exception propagates unchanged — mirror that discipline and propagate rather than substituting a neighbouring day's times silently.
+4. **Validate your own table before release.** If `MonthStartTableCalendar` raises `HijriDataException` for a caller-supplied `MonthStartTable`, fix the data package and rebuild; retrying the same table cannot help.
 
 Non-integer arguments to typed parameters surface as PHP `TypeError`, not library exceptions — a programming error, not a domain failure. In a caller that does not declare `strict_types=1`, PHP may coerce a numeric string such as `"2025"` to `int` instead, so a `TypeError` is not guaranteed for every non-integer value. Let genuine type errors bubble to your error tracker.
 
