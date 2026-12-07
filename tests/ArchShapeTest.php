@@ -204,7 +204,9 @@ final class ArchShapeTest extends ArchSupport
      *
      * `MeanSolarCalculator` is internal Astro engine wiring;
      * `EphemerisConjunctionSearch` is a Moon service that owns the conjunction
-     * search. Both names are exact so a new exception needs an explicit reason.
+     * search; the two `Hijri\Data` tables are inert generated data, not
+     * strategies. Every name is exact so a new exception needs an explicit
+     * reason.
      *
      * @var array<class-string, class-string>
      */
@@ -213,6 +215,10 @@ final class ArchShapeTest extends ArchSupport
             => 'AlFalaq\\AlFalaq\\Astro\\Contracts\\SolarDayEngine',
         'AlFalaq\\AlFalaq\\Moon\\Services\\EphemerisConjunctionSearch'
             => 'AlFalaq\\AlFalaq\\Moon\\Contracts\\ConjunctionSearch',
+        'AlFalaq\\AlFalaq\\Hijri\\Data\\UmmAlQuraMonthStartTable'
+            => 'AlFalaq\\AlFalaq\\Hijri\\Contracts\\MonthStartTable',
+        'AlFalaq\\AlFalaq\\Hijri\\Data\\MabimsMonthStartTable'
+            => 'AlFalaq\\AlFalaq\\Hijri\\Contracts\\MonthStartTable',
     ];
 
     public function testContractsContainInterfacesOnly(): void
@@ -772,7 +778,7 @@ PHP;
 
     /**
      * Context driven ports are implemented only by Strategies/ classes,
-     * except for the two exact, documented seams in PLACEMENT_EXCEPTIONS.
+     * except for the exact, documented seams in PLACEMENT_EXCEPTIONS.
      */
     public function testContextPortsAreImplementedInStrategies(): void
     {
@@ -802,7 +808,7 @@ PHP;
     }
 
     /**
-     * Both placement exceptions must still be needed and correctly named.
+     * The placement exceptions must still be needed and correctly named.
      */
     public function testPlacementAllowListsDoNotRot(): void
     {
