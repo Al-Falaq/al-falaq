@@ -28,6 +28,13 @@ the five dataset ids are additive. See
 [Hijri Converter](../hijri-converter/#choosing-a-dataset-explicitly) for dataset
 selection.
 
+### Locale identity and formatter contract — no migration required
+
+`LocaleId` and `FormatsLabels` are opt-in additions in `SharedKernel`. They
+carry a validated BCP 47 identity and a key-based presentation port; no
+translated string, numbering system, `intl` requirement, calculation output,
+`toArray()` shape or wire field changed. See [Localization](../localization/).
+
 ## 0.4.1
 
 ### JAKIM Subuh now uses the official 18° angle — review stored schedules

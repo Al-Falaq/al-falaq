@@ -25,7 +25,7 @@ Catch `AlFalaqException` (or the `DomainException` marker) as your catch-all at 
 
 ## When each one fires
 
-**`ValidationException` — "you gave me bad data."** Out-of-range coordinates, impossible dates (`CivilDate` covers 1900–2100), non-UTC instants where UTC is required, per-prayer adjustments outside ±60 minutes, degenerate Sunnah nights, non-finite geometry. The message names the value and the valid range:
+**`ValidationException` — "you gave me bad data."** Out-of-range coordinates, impossible dates (`CivilDate` covers 1900–2100), non-UTC instants where UTC is required, per-prayer adjustments outside ±60 minutes, degenerate Sunnah nights, non-finite geometry, or a locale tag outside the restricted BCP 47 subset. For numeric inputs the message names the value and the valid range:
 
 ```php
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\InvalidCoordinatesException;
@@ -37,6 +37,9 @@ try {
     // $e->getMessage() names the axis ('lat' vs 'lon') and the received value.
 }
 ```
+
+For an invalid locale tag, `LocaleId::fromString()` throws `ValidationException`
+naming the tag and the supported grammar; see [Localization](../localization/).
 
 **`ConfigurationException` — "your wiring contradicts itself."** Several flavours. `CalculationMethod::NONE->defaultParameters()` (NONE has no defaults — build `CalculationParameters::create()` by hand) and `isRamadan` on any method but Umm al-Qura throw while you *build* the parameters, before any astronomy runs. `changeAtSunset: true` without coordinates *and* parameters throws when you call `GregorianToHijriConverter::convert()`, which is the earliest it can be detected — the call itself supplies the place. A custom `MaghribRule` or `IshaRule` that reports neither an angle nor an interval throws when the pipeline reaches it; that is a wiring error, not an astronomical one. Either way the failure lands in your setup or request edge, never at dawn:
 

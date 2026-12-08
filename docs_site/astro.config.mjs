@@ -113,6 +113,10 @@ export default defineConfig({
           link: '/timezone/',
         },
         {
+          label: 'Localization',
+          link: '/localization/',
+        },
+        {
           label: 'Framework Integration',
           link: '/integration/',
         },
