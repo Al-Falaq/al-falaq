@@ -1,0 +1,65 @@
+---
+title: Localization
+description: Locale identities and the formatter contract — localized labels stay out of calculation and wire payloads.
+---
+
+# Localization
+
+al-falaq computes in UTC and returns typed values. Presentation labels are a
+separate concern: the core provides a locale identity and a formatter contract,
+while an optional `al-falaq/locale` package supplies the actual formatters.
+No translation string, `intl` extension or CLDR/ICU data is part of the core
+runtime.
+
+## Locale identities
+
+`LocaleId::fromString()` accepts a deliberately restricted BCP 47 subset: a
+two- or three-letter language, an optional four-letter script and an optional
+two-letter or three-digit region. Subtags are normalised to BCP 47 casing.
+
+```php
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocaleId;
+
+$locale = LocaleId::fromString('EN-latn-us'); // "en-Latn-US"
+$locale->language();                          // "en"
+$locale->script();                            // "Latn"
+$locale->region();                            // "US"
+(string) LocaleId::fromString('ar-EG')->parent(); // "ar"
+```
+
+Variants, extensions, private-use subtags and grandfathered tags are rejected
+with a `ValidationException`. `parent()` is strict BCP 47 truncation only; it
+does not choose a fallback locale and never reads the clock or infers a locale
+from coordinates.
+
+## Formatter contract
+
+`FormatsLabels` is a key-based driven port. It declares four operations:
+`locale(): LocaleId` (the validated locale), `direction(): string` (`ltr` or
+`rtl`), `number(int|float $value): string` (localised digits) and
+`label(string $domain, string $key): string` (returns the key unchanged when it
+has no translation). Implementations live in the optional `al-falaq/locale`
+package; do not redeclare the interface in application code.
+
+The frozen domains are `prayer`, `hijri_month`, `criterion`, `warning`,
+`status` and `method`. An implementation returns the key unchanged when it has
+no translation; it never invents one. The key sets are fixed by the design
+spec: prayer markers, Hijri months 1–12, the four criterion names, the eight
+warning codes, the five statuses and the 19 method values.
+
+## Fallback boundary
+
+The formatter owns fallback, not `LocaleId`: `ar-EG → ar → en`, `fa-IR → fa → en`,
+and `ms-MY → en` with machine keys unchanged for any label not supplied by a
+community pack. Default numbering is `latn` for `en`, `arab` for `ar` and
+`arabext` for `fa`, and an implementation may override it explicitly. Unknown
+label keys return the key unchanged in every numbering system. The
+deterministic seed pack covers `en`, `ar` and `fa`; Urdu,
+Malay, Indonesian, Turkish, Bengali and other scripts are community-pack-only,
+each with a declared MIT-compatible license and a named owner. The fallback
+formatter works without `intl`; `IntlLabelFormatter` is opt-in.
+
+Formatted strings are presentation output only. Outcome schemas keep ISO dates,
+enum values, units and machine statuses locale-neutral, so a mixed
+localized/ISO output is a formatter concern, not a schema change. No formatted
+string is written into an astronomical value object.
