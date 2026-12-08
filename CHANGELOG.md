@@ -26,6 +26,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `generated_table` status. No conversion, metadata shape, warning code,
   status meaning, golden row or runtime dependency changed.
 
+- P1.1 core formatter contract (Release B, PR 6): `LocaleId` and
+  `FormatsLabels` in `SharedKernel`. `LocaleId` validates and normalises a
+  restricted BCP 47 subset with strict parent truncation; `FormatsLabels` is a
+  key-based presentation port with six frozen label domains. Formatting remains
+  presentation-only, the optional locale package is a separate delivery, and
+  no calculation, golden row, warning code, status meaning, metadata schema,
+  `toArray()` shape or runtime dependency changed.
+
 ### Changed
 
 - P1.3 PR review follow-up: dataset ids match the provenance family as an
