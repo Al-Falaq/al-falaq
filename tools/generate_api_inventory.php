@@ -401,6 +401,8 @@ final class ApiInventoryGenerator
         ];
 
         $shippedClasses = [
+            'LocaleId' => 'v0.6.0',
+            'FormatsLabels' => 'v0.6.0',
             'LocalDateContext' => 'v0.6.0',
             'LocalWallTime' => 'v0.6.0',
             'ResolvesIanaZone' => 'v0.6.0',
@@ -413,6 +415,8 @@ final class ApiInventoryGenerator
         ];
 
         $shippedNotes = [
+            'LocaleId' => 'Shipped by P1.1 (PR 6); restricted BCP 47 locale identity.',
+            'FormatsLabels' => 'Shipped by P1.1 (PR 6); key-based presentation port.',
             'LocalDateContext' => 'Shipped by P1.2 (PR 2); immutable additive core type.',
             'LocalWallTime' => 'Shipped by P1.2 (PR 2); immutable additive core type.',
             'ResolvesIanaZone' => 'Shipped by P1.2 (PR 2); immutable additive core type.',
@@ -454,7 +458,7 @@ final class ApiInventoryGenerator
         }
 
         foreach (['prayer', 'hijri_month', 'criterion', 'warning', 'status', 'method'] as $domain) {
-            $add('label_domain.' . $domain, 'label_domain', 'reserved', 'core', 'P1 §4', '1.0', 'Formatter label domain; unknown keys must be ignored.', true, true);
+            $add('label_domain.' . $domain, 'label_domain', 'shipped', 'core', 'P1 §4', '1.0', 'Shipped by P1.1 (PR 6); formatter label domain; unknown keys must be ignored.', true, true, 'v0.6.0');
         }
 
         foreach (['dataset_id.hijri', 'dataset_id.delta_t'] as $id) {

@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AlFalaq\AlFalaq\Tests\SharedKernel;
+
+use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocaleId;
+use PHPUnit\Framework\TestCase;
+
+final class LocaleIdTest extends TestCase
+{
+    public function testParsesAndNormalisesSupportedSubsets(): void
+    {
+        foreach ([
+            'ar' => 'ar',
+            'ar-EG' => 'ar-EG',
+            'ar-Arab-EG' => 'ar-Arab-EG',
+            'EN-latn-us' => 'en-Latn-US',
+            'en-LATN-us' => 'en-Latn-US',
+            'ms-419' => 'ms-419',
+            'fil-PH' => 'fil-PH',
+        ] as $input => $expected) {
+            self::assertSame($expected, (string) LocaleId::fromString($input));
+        }
+    }
+
+    public function testExposesNormalisedSubtags(): void
+    {
+        $id = LocaleId::fromString('FA-IR');
+
+        self::assertSame('fa', $id->language());
+        self::assertNull($id->script());
+        self::assertSame('IR', $id->region());
+    }
+
+    public function testParentUsesStrictBcp47Truncation(): void
+    {
+        self::assertNull(LocaleId::fromString('en')->parent());
+        self::assertSame('ar', LocaleId::fromString('ar-EG')->parent()?->__toString());
+        self::assertSame('ar-Latn', LocaleId::fromString('ar-Latn-EG')->parent()?->__toString());
+        self::assertSame('ar', LocaleId::fromString('ar-Latn')->parent()?->__toString());
+    }
+
+    public function testRejectsTagsOutsideTheSupportedSubset(): void
+    {
+        foreach ([
+            '',
+            'e',
+            'engl',
+            '123',
+            'en-Latnx',
+            'en-U',
+            'en-1',
+            'en-ABC',
+            'en--US',
+            'en-US-',
+            'en-US-u-ca-islamic',
+            'en-US-x-private',
+            'en-US-POSIX',
+            'en-US-Latn',
+            'en-Latn-US-EG',
+        ] as $tag) {
+            try {
+                LocaleId::fromString($tag);
+                self::fail(sprintf('Expected locale tag "%s" to be rejected.', $tag));
+            } catch (ValidationException $exception) {
+                self::assertStringContainsString('Invalid locale tag', $exception->getMessage());
+            }
+        }
+    }
+
+    public function testPublicSurfaceIsFrozen(): void
+    {
+        $methods = array_map(
+            static fn(\ReflectionMethod $method): string => $method->getName(),
+            (new \ReflectionClass(LocaleId::class))->getMethods(\ReflectionMethod::IS_PUBLIC),
+        );
+        sort($methods);
+
+        self::assertSame(['__toString', 'fromString', 'language', 'parent', 'region', 'script'], $methods);
+    }
+}
