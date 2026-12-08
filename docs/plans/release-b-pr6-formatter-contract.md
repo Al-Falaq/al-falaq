@@ -31,9 +31,9 @@ This plan is committed on `impl/p1-6-formatter-contract` before implementation; 
 1. **`LocaleId` exposes exactly six public operations**: `fromString`, `language`, `script`, `region`, `parent`, `__toString`. The §11 register freezes the class identity, not its method list; these are the minimum needed by PR 4 (`CalculationProfile::language: ?LocaleId`) and PR 7 (formatter construction).
 2. **Normalisation is canonical BCP 47 casing** (language lowercase, script title case, region uppercase), and mixed-case input is accepted. Rejecting non-canonical input would contradict "accepts any well-formed tag in the supported subset".
 3. **Region accepts two ASCII letters or three ASCII digits** (UN M49 numeric region); script is exactly four ASCII letters; variants, extensions, private use and grandfathered tags are rejected. The single regex is the whole grammar, so there is no second source of truth.
-4. **`parent()` is strict BCP-47 truncation only**: drop region first, then script. `ar-EG → ar`, `ar-Latn-EG → ar-Latn → ar`, `ar → null`. The formatter's `ar-EG → ar → en` fallback is explicitly a separate policy and is not implemented here.
+4. **`parent()` is strict BCP 47 truncation only**: drop region first, then script. `ar-EG → ar`, `ar-Latn-EG → ar-Latn → ar`, `ar → null`. The formatter's `ar-EG → ar → en` fallback is explicitly a separate policy and is not implemented here.
 5. **`FormatsLabels` has no constants and no implementation in core**. Direction and domain/key strings are documented values, and an unknown key is returned unchanged by *implementors* (PR 7); the core does not implement the port, so no `ArchShapeTest` placement exception is needed (`SharedKernel\Contracts` is already excluded from that gate).
-6. **Core validation uses the existing `ValidationException`**, with a message naming the rejected tag and pointing at `docs/user/localization.md`; no new exception class, warning code or status.
+6. **Core validation uses the existing `ValidationException`**, with a message naming the rejected tag and pointing at the published Localization guide by title (not an unvalidated `docs/...` path); no new exception class, warning code or status.
 7. **First version pin for all flipped reserved rows is `v0.6.0`**, matching the shipped P1.2/P1.3 rows; generation is identical before and after the tag.
 
 ## File structure
@@ -91,7 +91,9 @@ final class LocaleIdTest extends TestCase
             'ar-EG' => 'ar-EG',
             'ar-Arab-EG' => 'ar-Arab-EG',
             'EN-latn-us' => 'en-Latn-US',
+            'en-LATN-us' => 'en-Latn-US',
             'ms-419' => 'ms-419',
+            'fil-PH' => 'fil-PH',
         ] as $input => $expected) {
             self::assertSame($expected, (string) LocaleId::fromString($input));
         }
@@ -99,7 +101,7 @@ final class LocaleIdTest extends TestCase
 
     public function testExposesNormalisedSubtags(): void
     {
-        $id = LocaleId::fromString('FA-iran');
+        $id = LocaleId::fromString('FA-IR');
 
         self::assertSame('fa', $id->language());
         self::assertNull($id->script());
@@ -180,7 +182,7 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
  * rejected. Subtags are normalised to BCP 47 casing: language lowercase,
  * script title case, region uppercase. This object never consults CLDR or ICU,
  * never reads the clock and never infers a locale from coordinates; fallback
- * order is a formatter policy documented in docs/user/localization.md.
+ * order is a formatter policy documented in the published Localization guide.
  */
 final readonly class LocaleId
 {
@@ -208,16 +210,16 @@ final readonly class LocaleId
      */
     public static function fromString(string $tag): self
     {
-        if (preg_match(self::TAG_PATTERN, $tag, $matches) !== 1) {
+        if (preg_match(self::TAG_PATTERN, $tag, $matches, PREG_UNMATCHED_AS_NULL) !== 1) {
             throw new ValidationException(sprintf(
-                'Invalid locale tag "%s": expected 2-3 letter language, optional 4-letter script, optional 2-letter or 3-digit region. See docs/user/localization.md.',
+                'Invalid locale tag "%s": expected 2-3 letter language, optional 4-letter script, optional 2-letter or 3-digit region. See the Localization guide.',
                 $tag,
             ));
         }
 
         $language = strtolower($matches[1]);
-        $script = isset($matches[2]) && $matches[2] !== '' ? ucfirst(strtolower($matches[2])) : null;
-        $region = isset($matches[3]) && $matches[3] !== '' ? strtoupper($matches[3]) : null;
+        $script = $matches[2] !== null ? ucfirst(strtolower($matches[2])) : null;
+        $region = $matches[3] !== null ? strtoupper($matches[3]) : null;
 
         return new self($language, $script, $region);
     }
@@ -297,12 +299,11 @@ final readonly class LocaleId
 Run: `vendor/bin/phpunit --no-coverage tests/SharedKernel/LocaleIdTest.php`
 Expected: PASS (5 tests).
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 5: Do not commit yet**
 
-```bash
-git add src/SharedKernel/ValueObjects/LocaleId.php tests/SharedKernel/LocaleIdTest.php
-git commit -m "feat(shared-kernel): add restricted BCP 47 LocaleId"
-```
+The PR plan requires the reserved-row flip, regenerated inventory and API-reference
+row in the same commit as a newly discovered class. Leave these files uncommitted
+and continue to Task 2; the single commit happens at Task 3 Step 6.
 
 ## Task 2: `FormatsLabels` driven port
 
@@ -371,6 +372,14 @@ final class FormatsLabelsTest extends TestCase
                 $reflection->getMethod('label')->getParameters(),
             ),
         );
+
+        $labelTypes = [];
+        foreach ($reflection->getMethod('label')->getParameters() as $parameter) {
+            $type = $parameter->getType();
+            self::assertInstanceOf(\ReflectionNamedType::class, $type);
+            $labelTypes[] = $type->getName();
+        }
+        self::assertSame(['string', 'string'], $labelTypes);
     }
 }
 ```
@@ -378,7 +387,7 @@ final class FormatsLabelsTest extends TestCase
 - [ ] **Step 2: Run the test to verify it fails**
 
 Run: `vendor/bin/phpunit --no-coverage tests/SharedKernel/FormatsLabelsTest.php`
-Expected: FAIL with `Interface "AlFalaq\AlFalaq\SharedKernel\Contracts\FormatsLabels" not found`.
+Expected: ERROR with `ReflectionException: Class "AlFalaq\AlFalaq\SharedKernel\Contracts\FormatsLabels" does not exist`.
 
 - [ ] **Step 3: Write the minimal implementation**
 
@@ -419,6 +428,9 @@ interface FormatsLabels
     /**
      * Render a number in the configured numbering system.
      *
+     * The package defaults are `latn` for `en`, `arab` for `ar` and
+     * `arabext` for `fa`; an implementor may override the system explicitly.
+     *
      * @param int|float $value Finite numeric value.
      * @return string Localised digit string, never a numeric type.
      */
@@ -440,17 +452,15 @@ interface FormatsLabels
 Run: `vendor/bin/phpunit --no-coverage tests/SharedKernel/LocaleIdTest.php tests/SharedKernel/FormatsLabelsTest.php`
 Expected: PASS (7 tests).
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 5: Do not commit yet**
 
-```bash
-git add src/SharedKernel/Contracts/FormatsLabels.php tests/SharedKernel/FormatsLabelsTest.php
-git commit -m "feat(shared-kernel): add key-based label formatter port"
-```
+As with `LocaleId`, the inventory and reference changes must be in the same
+commit. Leave these files uncommitted and continue to Task 3.
 
 ## Task 3: Flip the reserved inventory rows and document the public surface
 
 **Files:**
-- Modify: `tools/generate_api_inventory.php`, `docs/artifacts/public-api-inventory.json` (generated), `docs/user/api-reference.md`, `ARCHITECTURE.md`, `docs/README.md`
+- Modify: `tools/generate_api_inventory.php`, `docs/artifacts/public-api-inventory.json` (generated), `docs/user/api-reference.md`, `ARCHITECTURE.md`, `docs/README.md`, `CONTEXT.md`, `AGENTS.md`
 
 - [ ] **Step 1: Flip this PR's reserved rows in the generator**
 
@@ -492,13 +502,13 @@ Expected: `Wrote public API inventory: docs/artifacts/public-api-inventory.json`
 Add this row after the `LocalWallTime` row in the SharedKernel table (`docs/user/api-reference.md`):
 
 ```markdown
-| `SharedKernel\ValueObjects\LocaleId` | `fromString(string $tag): self` (restricted BCP 47: 2–3 letter language, optional 4-letter script, optional 2-letter or 3-digit region; canonical casing; invalid tags throw `ValidationException`); `language()`, `script()`, `region()`, `parent(): ?self` (strict BCP-47 truncation); `__toString()` |
+| `SharedKernel\ValueObjects\LocaleId` | `fromString(string $tag): self` (restricted BCP 47: 2–3 letter language, optional 4-letter script, optional 2-letter or 3-digit region; canonical casing; invalid tags throw `ValidationException`); `language()`, `script()`, `region()`, `parent(): ?self` (strict BCP 47 truncation); `__toString()` |
 ```
 
 Add this row after the `IdentifiesCalculationSource` row in the same table:
 
 ```markdown
-| `SharedKernel\Contracts\FormatsLabels` | Key-based presentation port for the optional locale package: `locale(): LocaleId`, `direction(): string` (`ltr`/`rtl`), `number(int\|float): string`, `label(string $domain, string $key): string`; frozen domains `prayer`, `hijri_month`, `criterion`, `warning`, `status`, `method`; unknown keys return the key unchanged. Never called by calculation or serialization |
+| `SharedKernel\Contracts\FormatsLabels` | Key-based presentation port for the optional locale package: `locale(): LocaleId`, `direction(): string` (`ltr`/`rtl`), `number(int\|float $value): string`, `label(string $domain, string $key): string`; frozen domains `prayer`, `hijri_month`, `criterion`, `warning`, `status`, `method`; unknown keys return the key unchanged. Never called by calculation or serialization |
 ```
 
 - [ ] **Step 4: Update the architecture and contributor map**
@@ -512,23 +522,56 @@ In `ARCHITECTURE.md`, replace the SharedKernel bullet (lines 118–125) with:
   `LocalTimeDisambiguation`, …),
   `Exceptions/` (`AlFalaqException` base, `ValidationException`,
   `AstronomicalException`, `ConfigurationException`, …),
-  `Contracts/` (`DomainException`, `FormatsLabels` — the presentation port
-  implemented by the optional locale package), `Traits/`
-  (`HasWithersGuard`, `ValidatesFinite`, `ResolvesIanaZone`).
+  `Contracts/` (`DomainException`, `IdentifiesCalculationSource`,
+  `FormatsLabels` — the presentation port implemented by the optional locale
+  package), `Traits/` (`HasWithersGuard`, `ResolvesCalculationSources`,
+  `ValidatesFinite`, `ResolvesIanaZone`).
 ```
 
-In `docs/README.md`, replace the P1 row (line 48) with the same row plus this status clause after the existing P1.2/P1.3 sentence and add the plan link:
+In `docs/README.md` line 48, make two sentence-level edits and change nothing else in the row:
+
+1. After `P1.2 civil-time types and P1.3 calendar manifest/registry have landed on the \`0.6.0\` line;` insert exactly: `P1.1 core contract (\`LocaleId\`, \`FormatsLabels\`) has also landed; the formatter package remains pending.`
+2. Replace `Implementation: [P1.3 plan](plans/2026-12-07-release-b-pr3-calendar-manifest.md).` with `Implementation: [P1.3 plan](plans/2026-12-07-release-b-pr3-calendar-manifest.md), [P1.1 core plan](plans/release-b-pr6-formatter-contract.md).`
+
+Keep the scope description, the `§11` sentence, and all five Release B readiness links unchanged.
+
+- [ ] **Step 5: Update the project-status sentences**
+
+In `CONTEXT.md`, replace lines 61–65 with:
 
 ```markdown
-P1.1 core contract (`LocaleId`, `FormatsLabels`) has also landed on the `0.6.0` line; the formatter package and the remaining P1 workstreams are pending. Implementation: [P1.3 plan](plans/2026-12-07-release-b-pr3-calendar-manifest.md), [P1.1 core plan](plans/release-b-pr6-formatter-contract.md).
+versioned as `0.5.0`**. On the `0.6.0` line P1.2 civil-time types, the P1.3
+calendar manifest, `MonthStartTable` port, `MonthStartTableCalendar` adapter,
+`CalendarRegistry`, and the P1.1 core contract (`LocaleId`, `FormatsLabels`)
+have landed. Still deferred:
+P1.1 edge formatter package, P1.6 JSON Schema, and
+P2.x configurable models, observation reports, magnetic model and caches.
 ```
 
-- [ ] **Step 5: Commit**
+In `AGENTS.md`, replace the Release B sentence (lines 36–41) with:
+
+```markdown
+complete and versioned as `0.5.0`**. Release B is in progress: P1.2 added the
+opt-in civil-time types (`LocalDateContext`, `LocalWallTime`, `DayRollover`,
+`LocalTimeDisambiguation`), P1.3 added the calendar manifest, `MonthStartTable`
+port, `MonthStartTableCalendar` adapter and `CalendarRegistry`, and P1.1 added
+`LocaleId` and `FormatsLabels` on the `0.6.0` line; the rest of P1 and the
+remaining P2 programme stay deferred. Canonical facts: `docs/applicability.md`; validation
+contract: `docs/validation.md`.
+```
+
+- [ ] **Step 6: Commit the whole core slice, then check the gate at this commit**
 
 ```bash
-git add tools/generate_api_inventory.php docs/artifacts/public-api-inventory.json docs/user/api-reference.md ARCHITECTURE.md docs/README.md
-git commit -m "docs(formatting): ship PR 6 inventory rows and API reference"
+git add src/SharedKernel/ValueObjects/LocaleId.php tests/SharedKernel/LocaleIdTest.php src/SharedKernel/Contracts/FormatsLabels.php tests/SharedKernel/FormatsLabelsTest.php tools/generate_api_inventory.php docs/artifacts/public-api-inventory.json docs/user/api-reference.md ARCHITECTURE.md docs/README.md CONTEXT.md AGENTS.md
+git commit -m "feat(shared-kernel): add locale identity and formatter contract"
+composer arch
 ```
+
+Expected: `composer arch` is green at this commit — both new classes are
+discovered, `shipped` in the inventory and documented in the API reference,
+and the six `label_domain.*` rows are shipped. No earlier commit contains a
+discovered-but-reserved new class.
 
 ## Task 4: Published localization page, docs-site wiring, migration and errors
 
@@ -571,36 +614,33 @@ $locale->region();                            // "US"
 ```
 
 Variants, extensions, private-use subtags and grandfathered tags are rejected
-with a `ValidationException`. `parent()` is strict BCP-47 truncation only; it
+with a `ValidationException`. `parent()` is strict BCP 47 truncation only; it
 does not choose a fallback locale and never reads the clock or infers a locale
 from coordinates.
 
 ## Formatter contract
 
-`FormatsLabels` is a key-based driven port:
-
-```php
-use AlFalaq\AlFalaq\SharedKernel\Contracts\FormatsLabels;
-use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocaleId;
-
-interface FormatsLabels
-{
-    public function locale(): LocaleId;
-    public function direction(): string; // 'ltr' | 'rtl'
-    public function number(int|float $value): string;
-    public function label(string $domain, string $key): string;
-}
-```
+`FormatsLabels` is a key-based driven port. It declares four operations:
+`locale(): LocaleId` (the validated locale), `direction(): string` (`ltr` or
+`rtl`), `number(int|float $value): string` (localised digits) and
+`label(string $domain, string $key): string` (returns the key unchanged when it
+has no translation). Implementations live in the optional `al-falaq/locale`
+package; do not redeclare the interface in application code.
 
 The frozen domains are `prayer`, `hijri_month`, `criterion`, `warning`,
 `status` and `method`. An implementation returns the key unchanged when it has
-no translation; it never invents one.
+no translation; it never invents one. The key sets are fixed by the design
+spec: prayer markers, Hijri months 1–12, the four criterion names, the eight
+warning codes, the five statuses and the 19 method values.
 
 ## Fallback boundary
 
 The formatter owns fallback, not `LocaleId`: `ar-EG → ar → en`, `fa-IR → fa → en`,
 and `ms-MY → en` with machine keys unchanged for any label not supplied by a
-community pack. The deterministic seed pack covers `en`, `ar` and `fa`; Urdu,
+community pack. Default numbering is `latn` for `en`, `arab` for `ar` and
+`arabext` for `fa`, and an implementation may override it explicitly. Unknown
+label keys return the key unchanged in every numbering system. The
+deterministic seed pack covers `en`, `ar` and `fa`; Urdu,
 Malay, Indonesian, Turkish, Bengali and other scripts are community-pack-only,
 each with a declared MIT-compatible license and a named owner. The fallback
 formatter works without `intl`; `IntlLabelFormatter` is opt-in.
@@ -639,7 +679,7 @@ translated string, numbering system, `intl` requirement, calculation output,
 
 - [ ] **Step 4: Add the validation-error note**
 
-In `docs/user/errors.md`, change the `ValidationException` paragraph (line 28) from `non-finite geometry. The message names the value and the valid range:` to `non-finite geometry, or a locale tag outside the restricted BCP 47 subset. The message names the value and the valid range:`.
+In `docs/user/errors.md`, change the `ValidationException` paragraph (line 28) from `non-finite geometry. The message names the value and the valid range:` to `non-finite geometry, or a locale tag outside the restricted BCP 47 subset. For numeric inputs the message names the value and the valid range:`.
 
 Then insert this sentence after the paragraph's code block closes at line 39:
 
