@@ -530,7 +530,7 @@ In `ARCHITECTURE.md`, replace the SharedKernel bullet (lines 118–125) with:
 
 In `docs/README.md` line 48, make two sentence-level edits and change nothing else in the row:
 
-1. After `P1.2 civil-time types and P1.3 calendar manifest/registry have landed on the \`0.6.0\` line;` insert exactly: `P1.1 core contract (\`LocaleId\`, \`FormatsLabels\`) has also landed; the formatter package remains pending.`
+1. After `P1.2 civil-time types and P1.3 calendar manifest/registry have landed on the \`0.6.0\` line;` insert exactly: `P1.1 core contract (\`LocaleId\`, \`FormatsLabels\`) has also landed.` The existing `the remaining P1 workstreams are pending.` clause then covers the formatter package.
 2. Replace `Implementation: [P1.3 plan](plans/2026-12-07-release-b-pr3-calendar-manifest.md).` with `Implementation: [P1.3 plan](plans/2026-12-07-release-b-pr3-calendar-manifest.md), [P1.1 core plan](plans/release-b-pr6-formatter-contract.md).`
 
 Keep the scope description, the `§11` sentence, and all five Release B readiness links unchanged.
