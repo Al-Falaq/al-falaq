@@ -117,12 +117,14 @@ flowchart TB
 
 - `src/SharedKernel/` — cross-context foundation. `ValueObjects/`
   (`Coordinates`, `CivilDate`, `Angle`, `Minutes`, `JulianDay`, `Kaaba`,
-  `LocalDateContext`, `LocalWallTime`), `Enums/` (`DayRollover`,
+  `LocalDateContext`, `LocalWallTime`, `LocaleId`), `Enums/` (`DayRollover`,
   `LocalTimeDisambiguation`, …),
   `Exceptions/` (`AlFalaqException` base, `ValidationException`,
   `AstronomicalException`, `ConfigurationException`, …),
-  `Contracts/` (`DomainException`), `Traits/`
-  (`HasWithersGuard`, `ValidatesFinite`, `ResolvesIanaZone`).
+  `Contracts/` (`DomainException`, `IdentifiesCalculationSource`,
+  `FormatsLabels` — the presentation port implemented by the optional locale
+  package), `Traits/` (`HasWithersGuard`, `ResolvesCalculationSources`,
+  `ValidatesFinite`, `ResolvesIanaZone`).
 - `src/Prayer/` — the largest context. `PrayerTimesCalculator` (single-day
   pipeline), `TimetableService` (monthly loop), `NextPrayerResolver`
   (today/tomorrow badge), `SunnahCalculator` (night fractions).
