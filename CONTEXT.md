@@ -60,8 +60,9 @@ status, independent validation, generated API inventory, architecture gates,
 compatibility policy) are delivered, so **Release A is formally complete and
 versioned as `0.5.0`**. On the `0.6.0` line P1.2 civil-time types, the P1.3
 calendar manifest, `MonthStartTable` port, `MonthStartTableCalendar` adapter,
-`CalendarRegistry`, and the P1.1 core contract (`LocaleId`, `FormatsLabels`)
-have landed. Still deferred:
+`CalendarRegistry`, the P1.1 core contract (`LocaleId`, `FormatsLabels`), and
+the P1.4 profile registry (`CalculationProfile`, `ProfileRegistry`) have
+landed. Still deferred:
 P1.1 edge formatter package, P1.6 JSON Schema, and
 P2.x configurable models, observation reports, magnetic model and caches.
 See `docs/applicability.md` (canonical facts), `docs/validation.md`

@@ -36,9 +36,10 @@ canonical gate. With P0.1–P0.4 and P2.6 delivered, **Release A is formally
 complete and versioned as `0.5.0`**. Release B is in progress: P1.2 added the
 opt-in civil-time types (`LocalDateContext`, `LocalWallTime`, `DayRollover`,
 `LocalTimeDisambiguation`), P1.3 added the calendar manifest, `MonthStartTable`
-port, `MonthStartTableCalendar` adapter and `CalendarRegistry`, and P1.1 added
-`LocaleId` and `FormatsLabels` on the `0.6.0` line; the rest of P1 and the
-remaining P2 programme stay deferred. Canonical facts: `docs/applicability.md`; validation
+port, `MonthStartTableCalendar` adapter and `CalendarRegistry`, P1.1 added
+`LocaleId` and `FormatsLabels`, and P1.4 added the profile registry
+(`CalculationProfile`, `ProfileRegistry`) on the `0.6.0` line; the rest of P1
+and the remaining P2 programme stay deferred. Canonical facts: `docs/applicability.md`; validation
 contract: `docs/validation.md`.
 Public surface is `src/{SharedKernel,Prayer,Qibla,Moon,Hijri}/`; `src/Astro/`
 is `@internal`.
@@ -130,12 +131,13 @@ is `@internal`.
   `*Interface` suffix) and driven ports (strategy SPIs, short names).
   Never add an `Interface` suffix outside service contracts; never strip one.
 - `Services/`: `final`, explicit ctor injection, `default()` factory, single
-  command method. Three documented exceptions: `NightResolver` is an internal
+  command method. Four documented exceptions: `NightResolver` is an internal
   step wired by `PrayerTimesCalculator::default()` (no standalone factory),
   `SunnahCalculator` needs the day's schedules, so it is built through
-  `fromCalculator()`, and `Hijri\Services\CalendarRegistry` is an immutable
-  keyed registry whose `with()`/`get()`/`keys()` are queries over an injected
-  map rather than a single command. `Astro/Services/` is internal engine wiring and is
+  `fromCalculator()`, and `Hijri\Services\CalendarRegistry` and
+  `Prayer\Services\ProfileRegistry` are immutable keyed registries whose
+  `with()`/`get()`/`keys()` are queries over an injected map rather than a
+  single command. `Astro/Services/` is internal engine wiring and is
   exempt from the factory convention (the stable `MeanSolarCalculator`
   adapter is constructed with `new`). `Strategies/`: `final`, one
   `Contracts/` interface each. `ValueObjects/`: `final readonly`, validated

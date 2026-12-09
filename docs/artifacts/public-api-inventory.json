@@ -2018,6 +2018,51 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Services\\ProfileRegistry",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.6.0",
+            "methods": [
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "get",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "keys",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "with",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Services\\SunnahCalculator",
             "role": "Services",
             "namespace": "AlFalaq\\AlFalaq\\Prayer\\Services",
@@ -2688,6 +2733,35 @@
                 },
                 {
                     "name": "withRamadan",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects\\CalculationProfile",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.6.0",
+            "methods": [
+                {
+                    "name": "create",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "legacyAlias",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -4663,12 +4737,12 @@
         {
             "id": "CalculationProfile",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a77",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.6.0",
+            "notes": "Shipped by P1.4 (PR 4); immutable named policy identity over CalculationParameters.",
+            "shipped_in": "v0.6.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -4901,12 +4975,12 @@
         {
             "id": "ProfileRegistry",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a77",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.6.0",
+            "notes": "Shipped by P1.4 (PR 4); keyed lookup of the 18 legacy profile aliases.",
+            "shipped_in": "v0.6.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
