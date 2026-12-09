@@ -70,6 +70,31 @@ final class LocaleIdTest extends TestCase
         }
     }
 
+    public function testRejectedTagCannotForgeLogLines(): void
+    {
+        try {
+            LocaleId::fromString("en-US\nINJECT=1\r\nX\x00Y\x7F");
+            self::fail('Expected the tag to be rejected.');
+        } catch (ValidationException $exception) {
+            $message = $exception->getMessage();
+            self::assertStringNotContainsString("\n", $message);
+            self::assertStringNotContainsString("\r", $message);
+            self::assertStringContainsString('en-US?INJECT=1??X?Y?', $message);
+        }
+    }
+
+    public function testRejectedTagIsBoundedInTheMessage(): void
+    {
+        try {
+            LocaleId::fromString(str_repeat('A', 200));
+            self::fail('Expected the tag to be rejected.');
+        } catch (ValidationException $exception) {
+            $message = $exception->getMessage();
+            self::assertStringContainsString(str_repeat('A', 64), $message);
+            self::assertStringNotContainsString(str_repeat('A', 65), $message);
+        }
+    }
+
     public function testPublicSurfaceIsFrozen(): void
     {
         $methods = array_map(
