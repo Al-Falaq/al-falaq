@@ -39,17 +39,19 @@ final readonly class LocaleId
     ) {}
 
     /**
-     * Escape control characters and non-ASCII bytes, then bound the tag.
+     * Bound the raw tag, escape control characters and non-ASCII bytes, then cap the result.
      *
-     * Escaping high bytes first makes the result ASCII-only, so byte-wise
-     * truncation cannot leave a half-written UTF-8 character in the message.
+     * Bounding the input first avoids escaping an arbitrarily large rejected
+     * value. Escaping high bytes makes the result ASCII-only, so the final
+     * byte-wise truncation cannot leave a half-written UTF-8 character.
      *
      * @param string $tag Rejected caller input.
      * @return string Safe, bounded, valid UTF-8 representation of the tag.
      */
     private static function printableTag(string $tag): string
     {
-        $escaped = (string) preg_replace('/[\x00-\x1F\x7F]/', '?', $tag);
+        $bounded = substr($tag, 0, self::MESSAGE_TAG_LIMIT);
+        $escaped = (string) preg_replace('/[\x00-\x1F\x7F]/', '?', $bounded);
         $ascii = (string) preg_replace_callback(
             '/[\x80-\xFF]/',
             static fn(array $matches): string => sprintf('\\x%02X', ord($matches[0])),
