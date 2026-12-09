@@ -95,6 +95,21 @@ final class LocaleIdTest extends TestCase
         }
     }
 
+    public function testRejectedMultibyteTagStaysValidUtf8InTheMessage(): void
+    {
+        $tag = str_repeat('a', 56) . "\u{00E9}" . str_repeat('b', 20);
+
+        try {
+            LocaleId::fromString($tag);
+            self::fail('Expected the tag to be rejected.');
+        } catch (ValidationException $exception) {
+            $message = $exception->getMessage();
+            self::assertSame(1, preg_match('//u', $message));
+            self::assertStringNotContainsString("\u{00E9}", $message);
+            self::assertStringContainsString(str_repeat('a', 56) . '\\xC3\\xA9', $message);
+        }
+    }
+
     public function testPublicSurfaceIsFrozen(): void
     {
         $methods = array_map(
