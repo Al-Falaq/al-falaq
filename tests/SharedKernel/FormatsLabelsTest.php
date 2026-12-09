@@ -26,6 +26,7 @@ final class FormatsLabelsTest extends TestCase
             $returnType = $reflection->getMethod($method)->getReturnType();
             self::assertInstanceOf(\ReflectionNamedType::class, $returnType);
             self::assertSame($expected, $returnType->getName());
+            self::assertFalse($returnType->allowsNull());
         }
     }
 

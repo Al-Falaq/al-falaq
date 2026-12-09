@@ -6,10 +6,12 @@ description: Locale identities and the formatter contract — localized labels s
 # Localization
 
 al-falaq computes in UTC and returns typed values. Presentation labels are a
-separate concern: the core provides a locale identity and a formatter contract,
-while an optional `al-falaq/locale` package supplies the actual formatters.
-No translation string, `intl` extension or CLDR/ICU data is part of the core
-runtime.
+separate concern: the core provides a locale identity and a formatter contract.
+An optional `al-falaq/locale` package is planned for a later Release B delivery
+and will supply the actual formatters. This PR adds no translated string, `intl`
+requirement or CLDR/ICU data to the core runtime; the existing
+`HijriMonth::label()` seam stays frozen and still provides the in-core `en`/`ar`
+Hijri month labels.
 
 ## Locale identities
 
@@ -38,14 +40,19 @@ from coordinates.
 `locale(): LocaleId` (the validated locale), `direction(): string` (`ltr` or
 `rtl`), `number(int|float $value): string` (localised digits) and
 `label(string $domain, string $key): string` (returns the key unchanged when it
-has no translation). Implementations live in the optional `al-falaq/locale`
-package; do not redeclare the interface in application code.
+has no translation, including for an unknown domain). Implementations are
+planned for the optional `al-falaq/locale` package in a later Release B
+delivery; the core ships no implementation. Do not redeclare the interface in
+application code.
 
 The frozen domains are `prayer`, `hijri_month`, `criterion`, `warning`,
 `status` and `method`. An implementation returns the key unchanged when it has
 no translation; it never invents one. The key sets are fixed by the design
 spec: prayer markers, Hijri months 1–12, the four criterion names, the eight
-warning codes, the five statuses and the 19 method values.
+warning codes, the five statuses and the 19 method values. An unrecognised
+domain is treated exactly like an unknown key: the key is returned unchanged,
+never thrown. The frozen in-core `HijriMonth::label()` seam is unchanged and
+remains the only shipped `en`/`ar` month-label path.
 
 ## Fallback boundary
 
@@ -54,10 +61,11 @@ and `ms-MY → en` with machine keys unchanged for any label not supplied by a
 community pack. Default numbering is `latn` for `en`, `arab` for `ar` and
 `arabext` for `fa`, and an implementation may override it explicitly. Unknown
 label keys return the key unchanged in every numbering system. The
-deterministic seed pack covers `en`, `ar` and `fa`; Urdu,
+planned seed pack will cover `en`, `ar` and `fa`; Urdu,
 Malay, Indonesian, Turkish, Bengali and other scripts are community-pack-only,
-each with a declared MIT-compatible license and a named owner. The fallback
-formatter works without `intl`; `IntlLabelFormatter` is opt-in.
+each with a declared MIT-compatible license and a named owner. The planned
+fallback formatter will work without `intl`; an opt-in `IntlLabelFormatter`
+adapter is planned for the same later delivery.
 
 Formatted strings are presentation output only. Outcome schemas keep ISO dates,
 enum values, units and machine statuses locale-neutral, so a mixed
