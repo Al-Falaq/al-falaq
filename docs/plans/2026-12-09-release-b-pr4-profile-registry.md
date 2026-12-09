@@ -815,14 +815,14 @@ Expected: all tests PASS (registry contributes 8). Run `composer cs-fix` if PER 
 
 - [ ] **Step 1: Flip this PR's reserved class rows in the generator**
 
-In `tools/generate_api_inventory.php`, extend `$shippedClasses` (currently lines 411–415) with:
+In `tools/generate_api_inventory.php`, extend `$shippedClasses` (currently lines 403–415) with:
 
 ```php
             'CalculationProfile' => 'v0.6.0',
             'ProfileRegistry' => 'v0.6.0',
 ```
 
-and extend `$shippedNotes` (currently lines 425–429) with:
+and extend `$shippedNotes` (currently lines 417–429) with:
 
 ```php
             'CalculationProfile' => 'Shipped by P1.4 (PR 4); immutable named policy identity over CalculationParameters.',
@@ -866,12 +866,9 @@ In `ARCHITECTURE.md`, append one sentence to the Prayer bullet (lines 128–137)
   its policy values.
 ```
 
-In `docs/README.md` line 48, make two sentence-level edits and change nothing else in the row:
+In `docs/README.md` line 48, make one sentence-level edit and change nothing else in the row: after `P1.1 core contract (\`LocaleId\`, \`FormatsLabels\`) has also landed.` insert exactly `P1.4 profile registry (\`CalculationProfile\`, \`ProfileRegistry\`) has also landed.`
 
-1. After `P1.1 core contract (\`LocaleId\`, \`FormatsLabels\`) has also landed.` insert exactly: `P1.4 profile registry (\`CalculationProfile\`, \`ProfileRegistry\`) has also landed.`
-2. Extend the implementation list: after `[P1.1 core plan](plans/release-b-pr6-formatter-contract.md)` insert `, [P1.4 core plan](plans/2026-12-09-release-b-pr4-profile-registry.md)`.
-
-Keep the scope description, the `§11` sentence, and all five Release B readiness links unchanged.
+The implementation list already links this plan (`[P1.4 core plan](plans/2026-12-09-release-b-pr4-profile-registry.md)`) — do not add it again. Keep the scope description, the `§11` sentence, the implementation list, and all five Release B readiness links unchanged.
 
 - [ ] **Step 5: Update the project-status sentences**
 
@@ -887,7 +884,7 @@ P1.1 edge formatter package, P1.6 JSON Schema, and
 P2.x configurable models, observation reports, magnetic model and caches.
 ```
 
-In `AGENTS.md`, replace the Release B sentence (lines 36–41) with:
+In `AGENTS.md`, replace the Release B sentence (lines 36–42) with:
 
 ```markdown
 complete and versioned as `0.5.0`**. Release B is in progress: P1.2 added the
@@ -900,10 +897,23 @@ and the remaining P2 programme stay deferred. Canonical facts: `docs/applicabili
 contract: `docs/validation.md`.
 ```
 
-In `AGENTS.md`, replace the Services exception sentence ending `` `Hijri\Services\CalendarRegistry` is an immutable keyed registry whose `with()`/`get()`/`keys()` are queries over an injected map rather than a single command. `` with:
+In `AGENTS.md`, make two edits in the `Services/` bullet:
+
+1. Change `Three documented exceptions:` to `Four documented exceptions:`.
+2. Replace the wrapped clause at lines 136–138:
 
 ```markdown
-`Hijri\Services\CalendarRegistry` and `Prayer\Services\ProfileRegistry` are immutable keyed registries whose `with()`/`get()`/`keys()` are queries over an injected map rather than a single command.
+`Hijri\Services\CalendarRegistry` is an immutable
+  keyed registry whose `with()`/`get()`/`keys()` are queries over an injected
+  map rather than a single command.
+```
+
+with:
+
+```markdown
+`Hijri\Services\CalendarRegistry` and `Prayer\Services\ProfileRegistry` are
+  immutable keyed registries whose `with()`/`get()`/`keys()` are queries over
+  an injected map rather than a single command.
 ```
 
 - [ ] **Step 6: Commit the whole core slice, then check the gate at this commit**
@@ -953,8 +963,12 @@ explicit `CalculationParameters::create()` recipe, as before.
 ```php
 use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
 use AlFalaq\AlFalaq\Prayer\Services\ProfileRegistry;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 
 $profile = ProfileRegistry::default()->get('prayer.profile.legacy.jakim');
+$coords = Coordinates::fromDegrees(3.1390, 101.6869); // Kuala Lumpur
+$date = CivilDate::fromYmd(2025, 3, 1);
 $schedule = PrayerTimesCalculator::defaultFor($profile->parameters)
     ->calculate($coords, $date, $profile->parameters);
 ```
@@ -1114,7 +1128,7 @@ git add CHANGELOG.md docs/user/changelog.md
 git commit -m "docs(changelog): record P1.4 profile registry"
 ```
 
-Expected: `composer ci` green with the 95% coverage floor intact (lint + cs + stan + changelog:check + test). If `composer ci` surfaces a coverage dip in the new files, add the missing branch tests from Tasks 1–2 (blank-field, country, overflow and duplicate-id paths are the likely candidates) rather than lowering any floor.
+Expected: `composer ci` green with the 95% coverage floor intact (lint + cs + stan + changelog:check + api-inventory:check + test). If `composer ci` surfaces a coverage dip in the new files, add the missing branch tests from Tasks 1–2 (blank-field, country, overflow and duplicate-id paths are the likely candidates) rather than lowering any floor.
 
 Note for the pull request: this PR touches `src/`, `tests/` and `tools/`, so it is a signal path — add the `release-readiness` label when opening it so the sharded mutation gate runs; do not force-run mutation locally (~20 min) unless the user asks.
 
