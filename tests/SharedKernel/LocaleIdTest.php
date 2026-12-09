@@ -79,5 +79,6 @@ final class LocaleIdTest extends TestCase
         sort($methods);
 
         self::assertSame(['__toString', 'fromString', 'language', 'parent', 'region', 'script'], $methods);
+        self::assertTrue((new \ReflectionMethod(LocaleId::class, 'fromString'))->isStatic());
     }
 }

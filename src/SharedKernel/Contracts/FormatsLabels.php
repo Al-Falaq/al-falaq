@@ -13,7 +13,9 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocaleId;
  * `status` and `method`; an implementation returns the key unchanged when it
  * has no translation. Formatted strings are presentation only: ISO dates,
  * enum values, units, machine statuses and calculation results stay
- * locale-neutral. This port never feeds astronomy and never reads the clock.
+ * locale-neutral. An unrecognised domain is treated exactly like an unknown
+ * key: the key is returned unchanged, never thrown. This port never feeds
+ * astronomy and never reads the clock.
  */
 interface FormatsLabels
 {
@@ -45,7 +47,7 @@ interface FormatsLabels
     /**
      * Translate one frozen domain/key pair, or return the key unchanged.
      *
-     * @param string $domain One of the six frozen label domains.
+     * @param string $domain One of the six frozen label domains; an unknown domain is also returned unchanged.
      * @param string $key Key inside that domain; unknown keys are returned unchanged.
      * @return string Presentation label; machine identifiers are never rewritten.
      */
