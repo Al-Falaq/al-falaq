@@ -8,8 +8,8 @@ description: Locale identities and the formatter contract — localized labels s
 al-falaq computes in UTC and returns typed values. Presentation labels are a
 separate concern: the core provides a locale identity and a formatter contract.
 An optional `al-falaq/locale` package is planned for a later Release B delivery
-and will supply the actual formatters. This PR adds no translated string, `intl`
-requirement or CLDR/ICU data to the core runtime; the existing
+and will supply the actual formatters. This release adds no translated string,
+`intl` requirement or CLDR/ICU data to the core runtime; the existing
 `HijriMonth::label()` seam stays frozen and still provides the in-core `en`/`ar`
 Hijri month labels.
 
