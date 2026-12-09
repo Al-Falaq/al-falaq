@@ -28,8 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - P1.1 core formatter contract (Release B, PR 6): `LocaleId` and
   `FormatsLabels` in `SharedKernel`. `LocaleId` validates and normalises a
-  restricted BCP 47 subset with strict parent truncation; `FormatsLabels` is a
-  key-based presentation port with six frozen label domains. Formatting remains
+  restricted BCP 47 subset with strict parent truncation; rejected tags are
+  control-character-escaped and bounded to 64 bytes in error messages so they
+  cannot forge log lines. `FormatsLabels` is a key-based presentation port with
+  six frozen label domains. Formatting remains
   presentation-only, the optional locale package is a separate delivery, and
   no calculation, golden row, warning code, status meaning, metadata schema,
   `toArray()` shape or runtime dependency changed.
