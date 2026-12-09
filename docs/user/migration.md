@@ -180,6 +180,16 @@ Three intentional breaks, all SemVer-minor justified because the previous shapes
 
 3. **Calendar coverage is explicit.** `UmmAlQuraCalendar` covers 1423-01…1500-12 AH and `MabimsCalendar` covers 1445-01…1500-12 AH; outside those spans they raise `HijriOutOfRangeException` instead of extrapolating. `HijriOutOfRangeException::forDate()` takes a range label as its third argument.
 
+### Calculation profiles are additive (Release B)
+
+`CalculationProfile` and `ProfileRegistry` are new opt-in types. Every
+`CalculationMethod` case, serialized value and default parameter set is
+unchanged, and existing `defaultParameters()` callers need no migration.
+Callers who want named selection can resolve
+`prayer.profile.legacy.<enum value>` from `ProfileRegistry::default()`
+and pass `$profile->parameters` where they previously passed
+`$method->defaultParameters()`.
+
 ## See also
 
 - [Changelog](changelog/) — the release-by-release record

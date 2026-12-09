@@ -40,8 +40,15 @@ try {
 
 For an invalid locale tag, `LocaleId::fromString()` throws `ValidationException`
 naming the tag and the supported grammar; see [Localization](../localization/).
+Profile failures are validation failures too: a malformed profile id, a blank
+authority/source/version on a caller-defined profile, a malformed country code,
+a duplicate profile id at registration, and an unknown profile id at lookup all
+throw `ValidationException` naming the id or field; see
+[Calculation Profiles](../profiles/).
 
 **`ConfigurationException` — "your wiring contradicts itself."** Several flavours. `CalculationMethod::NONE->defaultParameters()` (NONE has no defaults — build `CalculationParameters::create()` by hand) and `isRamadan` on any method but Umm al-Qura throw while you *build* the parameters, before any astronomy runs. `changeAtSunset: true` without coordinates *and* parameters throws when you call `GregorianToHijriConverter::convert()`, which is the earliest it can be detected — the call itself supplies the place. A custom `MaghribRule` or `IshaRule` that reports neither an angle nor an interval throws when the pipeline reaches it; that is a wiring error, not an astronomical one. Either way the failure lands in your setup or request edge, never at dawn:
+`CalculationProfile::legacyAlias(CalculationMethod::NONE)` propagates the same
+`ConfigurationException`, because `NONE` has no defaults and therefore no alias.
 
 ```php
 $params = CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters()

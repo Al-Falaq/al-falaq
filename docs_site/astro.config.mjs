@@ -65,6 +65,10 @@ export default defineConfig({
           link: '/calculation-methods/',
         },
         {
+          label: 'Calculation Profiles',
+          link: '/profiles/',
+        },
+        {
           label: 'Madhab',
           link: '/madhab/',
         },
