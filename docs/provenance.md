@@ -243,6 +243,20 @@ the location, `NearestDay` replaces the date, and a custom handler may replace
 both. The handler source (for example `prayer.polar.nearest_latitude`) is added
 to `sources`.
 
+### Calculation profiles (P1.4)
+
+A `CalculationProfile` is caller-side selection metadata, not a new
+provenance source: registering or resolving a profile changes nothing in
+the schema `1.1` envelope. Legacy aliases carry
+`source = prayer.method.<enum value>` and `version = method-defaults-v2`
+(`CalculationMethod::SOURCE_VERSION`) — the same identity
+`PrayerTimesCalculator::sourcesFor()` already emits — with null
+authority/country/language/effective-date facts, because no
+enum→authority mapping is shipped policy. Caller-defined profiles carry
+their own authority, source and version strings; those strings are
+profile metadata for the caller and the future `alfalaq.profile` schema
+(PR 5), never keys in `CalculationMetadata::toArray()`.
+
 ## Qibla metadata
 
 `QiblaCalculator::calculateWithMetadata()` returns a `QiblaCalculationOutcome`:
