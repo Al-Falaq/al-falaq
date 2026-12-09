@@ -22,6 +22,9 @@ final readonly class LocaleId
     /** Supported grammar: language, optional script, optional region. */
     private const TAG_PATTERN = '/\A([A-Za-z]{2,3})(?:-([A-Za-z]{4}))?(?:-([A-Za-z]{2}|[0-9]{3}))?\z/';
 
+    /** Maximum bytes of a rejected tag echoed in an error message. */
+    private const MESSAGE_TAG_LIMIT = 64;
+
     /**
      * Hold the normalised subtags.
      *
@@ -36,6 +39,19 @@ final readonly class LocaleId
     ) {}
 
     /**
+     * Escape control characters and bound the tag echoed in an error message.
+     *
+     * @param string $tag Rejected caller input.
+     * @return string Safe, bounded representation of the tag.
+     */
+    private static function printableTag(string $tag): string
+    {
+        $escaped = (string) preg_replace('/[\x00-\x1F\x7F]/', '?', $tag);
+
+        return substr($escaped, 0, self::MESSAGE_TAG_LIMIT);
+    }
+
+    /**
      * Parse a supported BCP 47 tag into a validated locale identity.
      *
      * @param string $tag A language tag in the supported subset.
@@ -46,7 +62,7 @@ final readonly class LocaleId
         if (preg_match(self::TAG_PATTERN, $tag, $matches, PREG_UNMATCHED_AS_NULL) !== 1) {
             throw new ValidationException(sprintf(
                 'Invalid locale tag "%s": expected 2-3 letter language, optional 4-letter script, optional 2-letter or 3-digit region. See the Localization guide.',
-                $tag,
+                self::printableTag($tag),
             ));
         }
 
