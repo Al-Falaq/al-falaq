@@ -41,6 +41,17 @@ Versioned snapshots of the whole documentation site are kept per release — use
   no calculation, golden row, warning code, status meaning, metadata schema,
   `toArray()` shape or runtime dependency changed.
 
+- P1.4 profile registry and legacy aliases (Release B, PR 4): immutable
+  `CalculationProfile` and keyed `ProfileRegistry` in `Prayer`. The
+  default registry resolves exactly 18 legacy aliases
+  (`prayer.profile.legacy.<enum value>`) whose parameters are
+  byte-for-byte the `CalculationMethod` defaults; `NONE` has no alias and
+  stays an explicit `CalculationParameters::create()` recipe.
+  Caller-defined profiles are code-defined only, with versioned ids and
+  required authority/source/version metadata. No signature, enum value,
+  golden row, warning code, status meaning, metadata schema, `toArray()`
+  shape or runtime dependency changed.
+
 ### Changed
 
 - P1.3 PR review follow-up: dataset ids match the provenance family as an
