@@ -412,6 +412,8 @@ final class ApiInventoryGenerator
             'MonthStartTable' => 'v0.6.0',
             'MonthStartTableCalendar' => 'v0.6.0',
             'CalendarRegistry' => 'v0.6.0',
+            'CalculationProfile' => 'v0.6.0',
+            'ProfileRegistry' => 'v0.6.0',
         ];
 
         $shippedNotes = [
@@ -426,6 +428,8 @@ final class ApiInventoryGenerator
             'MonthStartTable' => 'Shipped by P1.3 (PR 3); inert data port.',
             'MonthStartTableCalendar' => 'Shipped by P1.3 (PR 3); validating table adapter.',
             'CalendarRegistry' => 'Shipped by P1.3 (PR 3); keyed calendar lookup.',
+            'CalculationProfile' => 'Shipped by P1.4 (PR 4); immutable named policy identity over CalculationParameters.',
+            'ProfileRegistry' => 'Shipped by P1.4 (PR 4); keyed lookup of the 18 legacy profile aliases.',
         ];
 
         foreach (array_keys($classOwners) as $class) {

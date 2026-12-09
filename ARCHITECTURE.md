@@ -87,7 +87,7 @@ same role layout:
 | Role | Convention | Responsibility |
 |---|---|---|
 | `Contracts/` | Interfaces only | Driving ports (`*Interface` suffix) and driven ports (short strategy names). Never business logic. |
-| `Services/` | `final`, one command method, explicit ctor injection, `default()` factory (documented exceptions: `NightResolver`, `SunnahCalculator`, `Hijri\Services\CalendarRegistry`) | Orchestration only. No trigonometry here. |
+| `Services/` | `final`, one command method, explicit ctor injection, `default()` factory (documented exceptions: `NightResolver`, `SunnahCalculator`, `Hijri\Services\CalendarRegistry`, `Prayer\Services\ProfileRegistry`) | Orchestration only. No trigonometry here. |
 | `Strategies/` | `final`, one `Contracts/` interface each | Swappable policy: one rule, one algorithm. |
 | `ValueObjects/` | `final readonly`, validated ctor, UTC math only | Immutable inputs and outputs (`Coordinates`, `CivilDate`, `PrayerSchedule`, `HijriDate`, …). Documented exception: the civil-time edge types (`LocalDateContext`, `LocalWallTime`) carry a caller zone because they interpret caller-local wall clocks; they never feed astronomy. |
 | `Enums/` | Backed enums | Closed option sets (`CalculationMethod`, `Madhab`, `Prayer`, …) plus method-default factories. |
@@ -128,6 +128,9 @@ flowchart TB
 - `src/Prayer/` — the largest context. `PrayerTimesCalculator` (single-day
   pipeline), `TimetableService` (monthly loop), `NextPrayerResolver`
   (today/tomorrow badge), `SunnahCalculator` (night fractions).
+  `ProfileRegistry` resolves the 18 legacy aliases plus caller-registered
+  profiles; a profile names `CalculationParameters` and never duplicates
+  its policy values.
   Strategies cover Asr (closed `Madhab` shadow factor: 1.0 Shafi, 2.0 Hanafi),
   Isha (`AngleIsha`,
   `IntervalIsha`), Maghrib (`AngleMaghrib`, `MinutesAfterSunsetMaghrib`),
