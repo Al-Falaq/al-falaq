@@ -112,6 +112,7 @@ final class CalculationProfileTest extends TestCase
             'Prayer.profile.community.example.v1',
             'other.profile.community.example.v1',
             'prayer.profile.community.example.v' . str_repeat('9', 25),
+            'prayer.profile.community.example.v9223372036854775808',
         ];
 
         foreach ($ids as $id) {
@@ -122,6 +123,18 @@ final class CalculationProfileTest extends TestCase
                 self::assertStringContainsString($id, $exception->getMessage());
             }
         }
+    }
+
+    /**
+     * A revision at PHP_INT_MAX is accepted; one above it is not (equal-length guard).
+     *
+     * @return void
+     */
+    public function testCreateAcceptsRevisionAtPhpIntMax(): void
+    {
+        $profile = self::createProfile('prayer.profile.community.boundary.v' . PHP_INT_MAX);
+
+        self::assertSame(PHP_INT_MAX, $profile->revision);
     }
 
     /**
