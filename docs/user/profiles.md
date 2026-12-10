@@ -8,9 +8,10 @@ description: Named, immutable prayer-policy identities — the 18 legacy aliases
 A calculation profile names one validated set of prayer parameters so a
 caller can select a policy by identity instead of rebuilding it. The
 profile holds identity and metadata only — every angle, rule and offset
-lives in `CalculationParameters`, which continues to own validation. No
-profile changes a calculation result, adds a warning, or enters the
-calculation-metadata envelope.
+lives in `CalculationParameters`, which continues to own validation.
+Registering or resolving a profile does not by itself change a calculation
+result, add a warning, or enter the calculation-metadata envelope — the
+parameters the caller passes still determine the result.
 
 ## Legacy aliases
 
