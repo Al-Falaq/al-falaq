@@ -35,6 +35,16 @@ carry a validated BCP 47 identity and a key-based presentation port; no
 translated string, numbering system, `intl` requirement, calculation output,
 `toArray()` shape or wire field changed. See [Localization](../localization/).
 
+### Calculation profiles are additive (Release B)
+
+`CalculationProfile` and `ProfileRegistry` are new opt-in types. Every
+`CalculationMethod` case, serialized value and default parameter set is
+unchanged, and existing `defaultParameters()` callers need no migration.
+Callers who want named selection can resolve
+`prayer.profile.legacy.<enum value>` from `ProfileRegistry::default()`
+and pass `$profile->parameters` where they previously passed
+`$method->defaultParameters()`.
+
 ## 0.4.1
 
 ### JAKIM Subuh now uses the official 18° angle — review stored schedules
@@ -179,16 +189,6 @@ Three intentional breaks, all SemVer-minor justified because the previous shapes
 2. **`HijriCalendar::fromGregorian()` narrowed to `CivilDate`.** The old `DateTimeImmutable|CivilDate` union forced the calendar to guess a frame; the caller now decides (see [Hijri Converter](hijri-converter/)) and the calendar stays date-only. The interface also gained `toGregorian()` and `shift()`.
 
 3. **Calendar coverage is explicit.** `UmmAlQuraCalendar` covers 1423-01…1500-12 AH and `MabimsCalendar` covers 1445-01…1500-12 AH; outside those spans they raise `HijriOutOfRangeException` instead of extrapolating. `HijriOutOfRangeException::forDate()` takes a range label as its third argument.
-
-### Calculation profiles are additive (Release B)
-
-`CalculationProfile` and `ProfileRegistry` are new opt-in types. Every
-`CalculationMethod` case, serialized value and default parameter set is
-unchanged, and existing `defaultParameters()` callers need no migration.
-Callers who want named selection can resolve
-`prayer.profile.legacy.<enum value>` from `ProfileRegistry::default()`
-and pass `$profile->parameters` where they previously passed
-`$method->defaultParameters()`.
 
 ## See also
 
