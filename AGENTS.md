@@ -131,16 +131,17 @@ is `@internal`.
   `*Interface` suffix) and driven ports (strategy SPIs, short names).
   Never add an `Interface` suffix outside service contracts; never strip one.
 - `Services/`: `final`, explicit ctor injection, `default()` factory, single
-  command method. Four documented exceptions: `NightResolver` is an internal
-  step wired by `PrayerTimesCalculator::default()` (no standalone factory),
+  command method. Factory exceptions: `NightResolver` is an internal step
+  wired by `PrayerTimesCalculator::default()` (no standalone factory), and
   `SunnahCalculator` needs the day's schedules, so it is built through
-  `fromCalculator()`, and `Hijri\Services\CalendarRegistry` and
-  `Prayer\Services\ProfileRegistry` are immutable keyed registries whose
+  `fromCalculator()`. Single-command exceptions: `Hijri\Services\CalendarRegistry`
+  and `Prayer\Services\ProfileRegistry` are immutable keyed registries whose
   `with()`/`get()`/`keys()` are queries over an injected map rather than a
-  single command. `Astro/Services/` is internal engine wiring and is
-  exempt from the factory convention (the stable `MeanSolarCalculator`
-  adapter is constructed with `new`). `Strategies/`: `final`, one
-  `Contracts/` interface each. `ValueObjects/`: `final readonly`, validated
+  single command; both do have `default()` factories. `Astro/Services/` is
+  internal engine wiring and is exempt from the factory convention (the stable
+  `MeanSolarCalculator` adapter is constructed with `new`). `Strategies/`:
+  `final`, one `Contracts/` interface each. `ValueObjects/`: `final readonly`,
+  validated
   ctor, UTC math only (the stateless static holders `Kaaba` and `Minutes`
   stay plain `final`; documented exception: the civil-time edge types
   `LocalDateContext` and `LocalWallTime` carry a caller zone to interpret

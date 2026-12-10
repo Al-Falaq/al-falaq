@@ -246,8 +246,9 @@ to `sources`.
 ### Calculation profiles (P1.4)
 
 A `CalculationProfile` is caller-side selection metadata, not a new
-provenance source: registering or resolving a profile changes nothing in
-the schema `1.1` envelope. Legacy aliases carry
+provenance source. The published guide covers profile resolution and the
+metadata envelope; this page records only the source identity:
+[Calculation Profiles](user/profiles.md). Legacy aliases carry
 `source = prayer.method.<enum value>` and `version = method-defaults-v2`
 (`CalculationMethod::SOURCE_VERSION`) — the same identity
 `PrayerTimesCalculator::sourcesFor()` already emits — with null

@@ -87,7 +87,7 @@ same role layout:
 | Role | Convention | Responsibility |
 |---|---|---|
 | `Contracts/` | Interfaces only | Driving ports (`*Interface` suffix) and driven ports (short strategy names). Never business logic. |
-| `Services/` | `final`, one command method, explicit ctor injection, `default()` factory (documented exceptions: `NightResolver`, `SunnahCalculator`, `Hijri\Services\CalendarRegistry`, `Prayer\Services\ProfileRegistry`) | Orchestration only. No trigonometry here. |
+| `Services/` | `final`, explicit ctor injection, `default()` factory, one command method. Factory exceptions: `NightResolver`, `SunnahCalculator`. Single-command exceptions: `Hijri\Services\CalendarRegistry`, `Prayer\Services\ProfileRegistry` (keyed-query registries over an injected map, with `default()`) | Orchestration only. No trigonometry here. |
 | `Strategies/` | `final`, one `Contracts/` interface each | Swappable policy: one rule, one algorithm. |
 | `ValueObjects/` | `final readonly`, validated ctor, UTC math only | Immutable inputs and outputs (`Coordinates`, `CivilDate`, `PrayerSchedule`, `HijriDate`, …). Documented exception: the civil-time edge types (`LocalDateContext`, `LocalWallTime`) carry a caller zone because they interpret caller-local wall clocks; they never feed astronomy. |
 | `Enums/` | Backed enums | Closed option sets (`CalculationMethod`, `Madhab`, `Prayer`, …) plus method-default factories. |

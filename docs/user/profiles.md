@@ -75,6 +75,6 @@ so registering a profile can never override a caller's jurisdiction.
 
 ## See also
 
-- [Calculation Methods](calculation-methods/) — the 18 presets behind the aliases
-- [Calculation Metadata](calculation-metadata/) — what the provenance envelope records
-- [Errors](errors/) — profile validation failures
+- [Calculation Methods](../calculation-methods/) — the 18 presets behind the aliases
+- [Calculation Metadata](../calculation-metadata/) — what the provenance envelope records
+- [Errors](../errors/) — profile validation failures
