@@ -13,7 +13,7 @@ that owns it, and link to the other tree instead of repeating it.
 | `docs/design/` | maintainers and implementers | design specs frozen before multi-phase implementation | no |
 | `docs/artifacts/` | maintainers and reviewers | dated point-in-time audits and strategic reports | no |
 | `docs/handoffs/` | maintainers starting a new session | next-leg handoffs: state, reading order, task sequence, definitions of done | no |
-| `ARCHITECTURE.md`, `UQ_PROVENANCE.md` | contributors | architecture and table provenance | repo only |
+| `ARCHITECTURE.md`, `RELEASING.md`, `UQ_PROVENANCE.md` | contributors | architecture, release procedure and table provenance | repo only |
 
 ## Page map
 
