@@ -316,20 +316,20 @@ final class ApiInventoryGenerator
     private static function schemaRows(): array
     {
         return [
-            ['alfalaq.schema-envelope', '1.0', 'reserved', 'P1 §9'],
+            ['alfalaq.schema-envelope', '1.0', 'shipped', 'P1 §9'],
             ['alfalaq.metadata', '1.1', 'shipped', 'P1 §9'],
-            ['alfalaq.prayer.schedule', '1.0', 'reserved', 'P1 §9'],
-            ['alfalaq.prayer.outcome', '1.0', 'reserved', 'P1 §9'],
-            ['alfalaq.prayer.timetable', '1.0', 'reserved', 'P1 §9'],
-            ['alfalaq.qibla.outcome', '1.0', 'reserved', 'P1 §9'],
-            ['alfalaq.moon.geometry', '1.0', 'reserved', 'P1 §9'],
-            ['alfalaq.moon.evaluation', '1.0', 'reserved', 'P1 §9'],
-            ['alfalaq.hijri.date', '1.0', 'reserved', 'P1 §9'],
-            ['alfalaq.hijri.outcome', '1.0', 'reserved', 'P1 §9'],
-            ['alfalaq.hijri.calendar_manifest', '1.0', 'reserved', 'P1 §9'],
-            ['alfalaq.profile', '1.0', 'reserved', 'P1 §9'],
-            ['alfalaq.local_context', '1.0', 'reserved', 'P1 §9'],
-            ['alfalaq.formatted_labels', '1.0', 'reserved', 'P1 §9'],
+            ['alfalaq.prayer.schedule', '1.0', 'shipped', 'P1 §9'],
+            ['alfalaq.prayer.outcome', '1.0', 'shipped', 'P1 §9'],
+            ['alfalaq.prayer.timetable', '1.0', 'shipped', 'P1 §9'],
+            ['alfalaq.qibla.outcome', '1.0', 'shipped', 'P1 §9'],
+            ['alfalaq.moon.geometry', '1.0', 'shipped', 'P1 §9'],
+            ['alfalaq.moon.evaluation', '1.0', 'shipped', 'P1 §9'],
+            ['alfalaq.hijri.date', '1.0', 'shipped', 'P1 §9'],
+            ['alfalaq.hijri.outcome', '1.0', 'shipped', 'P1 §9'],
+            ['alfalaq.hijri.calendar_manifest', '1.0', 'shipped', 'P1 §9'],
+            ['alfalaq.profile', '1.0', 'shipped', 'P1 §9'],
+            ['alfalaq.local_context', '1.0', 'shipped', 'P1 §9'],
+            ['alfalaq.formatted_labels', '1.0', 'shipped', 'P1 §9'],
             ['alfalaq.moon.sky_position', '1.0', 'reserved', 'P2 §10'],
             ['alfalaq.moon.conjunction', '1.0', 'reserved', 'P2 §10'],
             ['alfalaq.moon.moonset_diagnostics', '1.0', 'reserved', 'P2 §10'],
@@ -414,6 +414,9 @@ final class ApiInventoryGenerator
             'CalendarRegistry' => 'v0.6.0',
             'CalculationProfile' => 'v0.6.0',
             'ProfileRegistry' => 'v0.6.0',
+            'SchemaId' => 'v0.6.0',
+            'SerializesToSchema' => 'v0.6.0',
+            'SchemaSerializer' => 'v0.6.0',
         ];
 
         $shippedNotes = [
@@ -430,6 +433,9 @@ final class ApiInventoryGenerator
             'CalendarRegistry' => 'Shipped by P1.3 (PR 3); keyed calendar lookup.',
             'CalculationProfile' => 'Shipped by P1.4 (PR 4); immutable named policy identity over CalculationParameters.',
             'ProfileRegistry' => 'Shipped by P1.4 (PR 4); keyed lookup of the 18 legacy profile aliases.',
+            'SchemaId' => 'Shipped by P1.6 (PR 5); versioned canonical schema identity.',
+            'SerializesToSchema' => 'Shipped by P1.6 (PR 5); driven payload-serialization capability.',
+            'SchemaSerializer' => 'Shipped by P1.6 (PR 5); opt-in canonical envelope wrapper.',
         ];
 
         foreach (array_keys($classOwners) as $class) {
@@ -505,14 +511,14 @@ final class ApiInventoryGenerator
         $add('calculation_status.frozen', 'enum_value', 'shipped', 'core', 'P0 / P1 §11', '1.1', 'Five ranked status meanings are frozen.');
 
         foreach (['envelope', 'envelope_version', 'schema', 'schema_version', 'data'] as $key) {
-            $add('schema_key.' . $key, 'schema_key', 'reserved', 'core', 'P1 §9 / P1 §11', '1.0', 'Wrapper-level key; never a payload key.', true, true);
+            $add('schema_key.' . $key, 'schema_key', 'shipped', 'core', 'P1 §9 / P1 §11', '1.0', 'Wrapper-level key; never a payload key.', true, true, 'v0.6.0');
         }
-        $add('schema_key.display', 'schema_key', 'reserved', 'core', 'P1 §8–§9 / P1 §11', '1.0', 'Optional display wrapper block; never a payload key.', true, true);
+        $add('schema_key.display', 'schema_key', 'shipped', 'core', 'P1 §8–§9 / P1 §11', '1.0', 'Optional display wrapper block; never a payload key.', true, true, 'v0.6.0');
 
         $add('schema_key.qibla.diagnostics', 'schema_key', 'reserved', 'core', 'P2 §6 / P2 §10', '1.1', 'Additive key bumps alfalaq.qibla.outcome to 1.1; common envelope stays 1.1.', true, true);
-        $add('manifest_key.dataset_id', 'schema_key', 'reserved', 'core', 'P1 §6 / P1 §11', '1.1', 'Additive manifest key; consumers ignore unknown keys.', true, true);
-        $add('manifest_key.effective_date', 'schema_key', 'reserved', 'core', 'P1 §6 / P1 §11', '1.1', 'Additive manifest key; consumers ignore unknown keys.', true, true);
-        $add('manifest_key.revision', 'schema_key', 'reserved', 'core', 'P1 §6 / P1 §11', '1.1', 'Derived from the dataset id; never an independent revision.', true, true);
+        $add('manifest_key.dataset_id', 'schema_key', 'shipped', 'core', 'P1 §6 / P1 §11', '1.1', 'Additive manifest key; consumers ignore unknown keys.', true, true, 'v0.6.0');
+        $add('manifest_key.effective_date', 'schema_key', 'shipped', 'core', 'P1 §6 / P1 §11', '1.1', 'Additive manifest key; consumers ignore unknown keys.', true, true, 'v0.6.0');
+        $add('manifest_key.revision', 'schema_key', 'shipped', 'core', 'P1 §6 / P1 §11', '1.1', 'Derived from the dataset id; never an independent revision.', true, true, 'v0.6.0');
         foreach (['solar.refraction.<model>', 'solar.horizon-dip', 'solar.radius.<convention>'] as $id) {
             $add($id, 'source_id', 'reserved', 'core', 'P2 §4 / P2 §10', 'v1', 'Immutable model source id; a changed model gets a new revision.');
         }

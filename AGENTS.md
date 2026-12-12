@@ -37,8 +37,10 @@ complete and versioned as `0.5.0`**. Release B is in progress: P1.2 added the
 opt-in civil-time types (`LocalDateContext`, `LocalWallTime`, `DayRollover`,
 `LocalTimeDisambiguation`), P1.3 added the calendar manifest, `MonthStartTable`
 port, `MonthStartTableCalendar` adapter and `CalendarRegistry`, P1.1 added
-`LocaleId` and `FormatsLabels`, and P1.4 added the profile registry
-(`CalculationProfile`, `ProfileRegistry`) on the `0.6.0` line; the rest of P1
+`LocaleId` and `FormatsLabels`, P1.4 added the profile registry
+(`CalculationProfile`, `ProfileRegistry`), and P1.6 added the canonical schema
+core (`SchemaId`, `SerializesToSchema`, `SchemaSerializer`) with an opt-in
+wrapper on the `0.6.0` line; the rest of P1
 and the remaining P2 programme stay deferred. Canonical facts: `docs/applicability.md`; validation
 contract: `docs/validation.md`.
 Public surface is `src/{SharedKernel,Prayer,Qibla,Moon,Hijri}/`; `src/Astro/`
