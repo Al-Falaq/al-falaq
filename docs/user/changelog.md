@@ -52,6 +52,16 @@ Versioned snapshots of the whole documentation site are kept per release — use
   golden row, warning code, status meaning, metadata schema, `toArray()`
   shape or runtime dependency changed.
 
+- P1.6 canonical schemas and serializers (Release B, PR 5): `SchemaId`,
+  `SerializesToSchema` and `SchemaSerializer` in `SharedKernel`. `toArray()`
+  stays the only payload serializer; `SchemaSerializer` adds an opt-in wrapper
+  (`envelope`, `envelope_version`, `schema`, `schema_version`, optional
+  wrapper-level `display`, `data`) and never redefines a payload key. Every
+  §9 schema id ships at `1.0`, the wrapper at `1.0`, and nested metadata stays
+  `1.1`; JSON Schema documents with valid/invalid fixtures are checked in under
+  `docs/schemas/`. No signature, warning code, status meaning, enum case,
+  golden row, `toArray()` shape or runtime dependency changed.
+
 ### Changed
 
 - P1.3 PR review follow-up: dataset ids match the provenance family as an
