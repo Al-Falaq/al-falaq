@@ -21,6 +21,9 @@ function fail(string $message): never
 /**
  * Blank fenced code lines while keeping every byte offset intact, so heading
  * scans see Markdown structure rather than example text inside a code block.
+ * A fence opens only at 0-3 leading spaces (deeper indentation is an indented
+ * code block, not a fence); the full marker is kept so a closing fence must
+ * use the same character and be at least as long.
  */
 function maskFencedCode(string $markdown): string
 {
@@ -31,8 +34,8 @@ function maskFencedCode(string $markdown): string
 
     foreach ($lines as $index => $line) {
         $fenceLine = false;
-        if ($fence === '' && preg_match('/^[ \t]*(`{3,}|~{3,})/', $line, $opening) === 1) {
-            $fence = $opening[1][0];
+        if ($fence === '' && preg_match('/^ {0,3}(`{3,}|~{3,})/', $line, $opening) === 1) {
+            $fence = $opening[1];
             $fenceLine = true;
         } elseif ($fence !== ''
             && preg_match('/^[ \t]*' . preg_quote($fence[0], '/') . '{' . strlen($fence) . ',}[ \t]*$/', $line) === 1) {
