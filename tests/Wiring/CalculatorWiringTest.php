@@ -253,6 +253,11 @@ final class CalculatorWiringTest extends TestCase
             'hijri' => HijriDate::class,
             'hijriAtSunset' => HijriDate::class,
         ],
+        'Canonical schemas' => [
+            'wrapped' => 'array',
+            'json' => 'string',
+            'displayed' => 'array',
+        ],
         'Clock input (edges only)' => [
             'next' => NextPrayer::class,
         ],
@@ -384,6 +389,32 @@ final class CalculatorWiringTest extends TestCase
         self::assertInstanceOf(NextPrayer::class, $next);
         self::assertSame('UTC', $next->at->getTimezone()->getName());
         self::assertGreaterThan(0, $next->inSeconds);
+
+        $schemas = $bySection['Canonical schemas'];
+        $wrapped = $schemas['wrapped'] ?? null;
+        self::assertIsArray($wrapped);
+        self::assertSame(
+            ['envelope', 'envelope_version', 'schema', 'schema_version', 'data'],
+            array_keys($wrapped),
+        );
+        self::assertSame('alfalaq.schema-envelope', $wrapped['envelope']);
+        self::assertSame('1.0', $wrapped['envelope_version']);
+        self::assertSame('alfalaq.prayer.schedule', $wrapped['schema']);
+        self::assertSame('1.0', $wrapped['schema_version']);
+        self::assertSame(['fajr' => '2025-03-01T05:12:00+00:00'], $wrapped['data']);
+
+        $json = $schemas['json'] ?? null;
+        self::assertIsString($json);
+        self::assertSame($wrapped, json_decode($json, true, 512, JSON_THROW_ON_ERROR));
+
+        $displayed = $schemas['displayed'] ?? null;
+        self::assertIsArray($displayed);
+        self::assertSame([
+            'zone' => 'America/New_York',
+            'local_date' => '2026-12-04',
+            'rollover' => 'midnight',
+        ], $displayed['display']);
+        self::assertArrayNotHasKey('display', $displayed['data']);
     }
 
     /**
