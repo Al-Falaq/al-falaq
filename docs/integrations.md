@@ -300,6 +300,48 @@ If the host app uses `psr/clock` (suggested, never required), call
 `$clock->now()` at the edge and pass the result in — the library never
 type-hints it.
 
+## Canonical schemas
+
+`SchemaSerializer` wraps any value implementing `SerializesToSchema` in the
+canonical envelope. `data` is the value's own `toArray()` — the prayer shape
+below is unchanged — and `display` appears only when a `LocalDateContext` was
+supplied:
+
+```php
+use AlFalaq\AlFalaq\SharedKernel\Contracts\SerializesToSchema;
+use AlFalaq\AlFalaq\SharedKernel\Enums\DayRollover;
+use AlFalaq\AlFalaq\SharedKernel\Services\SchemaSerializer;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocalDateContext;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\SchemaId;
+
+$payload = new class implements SerializesToSchema {
+    public function schemaId(): SchemaId
+    {
+        return new SchemaId('alfalaq.prayer.schedule', '1.0');
+    }
+
+    public function toArray(): array
+    {
+        return ['fajr' => '2025-03-01T05:12:00+00:00'];
+    }
+};
+$wrapped = SchemaSerializer::default()->wrap($payload);
+$json = json_encode($wrapped, JSON_THROW_ON_ERROR);
+$displayed = SchemaSerializer::default()->wrap(
+    $payload,
+    LocalDateContext::fromZone(
+        'America/New_York',
+        CivilDate::fromYmd(2026, 12, 4),
+        DayRollover::MIDNIGHT,
+    ),
+);
+```
+
+The wrapper keys are `envelope`, `envelope_version`, `schema`, `schema_version`,
+`display` (optional), `data`. JSON Schema documents and valid/invalid fixtures
+for every shipped schema id live in [docs/schemas/](../schemas/).
+
 ## Output shapes (JSON)
 
 `PrayerSchedule::all()` keys `['imsak','fajr','sunrise','syuruk','ishraq','dhuha','dhuhr','asr','maghrib','isha']`
