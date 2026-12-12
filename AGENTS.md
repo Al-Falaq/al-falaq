@@ -97,6 +97,8 @@ is `@internal`.
 - `composer changelog` regenerates `docs/user/changelog.md` from `CHANGELOG.md`;
   `composer changelog:check` fails when the published page is stale (also in the
   release gate). Never hand-edit the generated page.
+- Release procedure: `RELEASING.md` — version bump, release-note preparation,
+  docs freeze, tag and publication. Update it whenever the release gate changes.
 
 ## Testing Instructions
 
