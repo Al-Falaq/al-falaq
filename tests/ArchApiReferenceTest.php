@@ -67,7 +67,12 @@ final class ArchApiReferenceTest extends TestCase
         );
 
         $reference = (string) file_get_contents(dirname(__DIR__) . '/docs/user/api-reference.md');
-        self::assertReservedStatuses($rows, self::publicClasses(), self::documentedClasses($reference));
+        self::assertReservedStatuses(
+            $rows,
+            self::publicClasses(),
+            self::documentedClasses($reference),
+            self::documentedIdentities($reference),
+        );
     }
 
     /**
@@ -107,6 +112,19 @@ final class ArchApiReferenceTest extends TestCase
         // A register-owned shipped fact must still pass without a src/ class.
         self::assertReservedStatuses(
             [self::reservedRow('alfalaq.metadata', 'schema_id', 'shipped', 'core')],
+            [],
+            [],
+            ['alfalaq.metadata' => true],
+        );
+    }
+
+    /**
+     * Probe: a shipped non-class identity without a reference entry fails.
+     */
+    public function testReservedRuleDetectsUndocumentedShippedIdentity(): void
+    {
+        self::assertRuleFails(
+            [self::reservedRow('alfalaq.probe.schema', 'schema_id', 'shipped', 'core')],
             [],
             [],
         );
@@ -236,11 +254,33 @@ final class ArchApiReferenceTest extends TestCase
             preg_match_all('/`([A-Za-z0-9_\\\\]+)`/', $cells[1], $matches);
 
             foreach ($matches[1] as $name) {
-                $documented[$name] = true;
+                // Only namespace-qualified names document a class here;
+                // dotted/underscored identity ids live in a separate table.
+                if (str_contains($name, '\\')) {
+                    $documented[$name] = true;
+                }
             }
         }
 
         return $documented;
+    }
+
+    /**
+     * Backticked identities in the reference, including non-class rows.
+     *
+     * @param string $reference Full text of the reference page.
+     * @return array<string, true> Literal identities as keys.
+     */
+    private static function documentedIdentities(string $reference): array
+    {
+        preg_match_all('/`([^`\r\n]+)`/', $reference, $matches);
+        $identities = [];
+
+        foreach ($matches[1] as $identity) {
+            $identities[$identity] = true;
+        }
+
+        return $identities;
     }
 
     /**
@@ -310,22 +350,24 @@ final class ArchApiReferenceTest extends TestCase
     /**
      * Assert that every reserved row carries its register's status.
      *
-     * Class rows are checked against discovery and external-scope rows stay
-     * reserved. Every other kind derives its status from the row's own
-     * `shipped_in` register field, so a P1/P2 workstream can flip a reserved
-     * row to `shipped` in the same commit that adds its class or schema
-     * without editing this gate.
-     *
-     * Discovery is injectable so a synthetic probe can be seen by the rule;
-     * a class declared in a test file is outside the real src/ scan.
+     * Class rows are checked against discovery and the API reference; every
+     * other shipped core row must have its literal id documented in the
+     * reference too, so a non-class identity cannot flip to shipped silently.
+     * External-scope rows stay reserved. Discovery and documentation are
+     * injectable so synthetic probes can exercise every branch.
      *
      * @param list<array<string, mixed>> $rows Reserved identifier rows.
      * @param list<string> $discovered Fully-qualified class names found by discovery.
-     * @param array<string, true> $documented Namespace-relative documented names.
+     * @param array<string, true> $documented Namespace-relative documented class names.
+     * @param array<string, true> $documentedIdentities Literal documented identities.
      * @return void
      */
-    private static function assertReservedStatuses(array $rows, array $discovered, array $documented): void
-    {
+    private static function assertReservedStatuses(
+        array $rows,
+        array $discovered,
+        array $documented,
+        array $documentedIdentities = [],
+    ): void {
         foreach ($rows as $row) {
             $id = $row['id'] ?? null;
             $kind = $row['kind'] ?? null;
@@ -357,6 +399,12 @@ final class ArchApiReferenceTest extends TestCase
                     substr($classId, strlen(self::PREFIX)),
                     $documented,
                     sprintf('Shipped reserved class %s is missing from the API reference.', $classId),
+                );
+            } elseif ($status === 'shipped') {
+                self::assertArrayHasKey(
+                    $id,
+                    $documentedIdentities,
+                    sprintf('Shipped reserved identity %s is missing from the API reference.', $id),
                 );
             }
         }

@@ -22,6 +22,9 @@ Conventions: public services are `final` with explicit constructor injection and
 | `SharedKernel\ValueObjects\LocalDateContext` | `fromZone(DateTimeZone\|string $zone, CivilDate $localDate, DayRollover $rollover = MIDNIGHT): self` (IANA name or resolved zone; invalid name throws `ValidationException`); public `zone`, `localDate`, `rollover`; no coordinates, no parameters, no clock read |
 | `SharedKernel\ValueObjects\LocalWallTime` | `fromTime(CivilDate $date, int $hour, int $minute, DateTimeZone\|string $zone): self` (hour/minute/zone validated; invalid input throws `ValidationException`); `resolveUtc(LocalTimeDisambiguation $disambiguation = REJECT): DateTimeImmutable` — round-trip gap/fold resolution, default rejects both; public `date`, `hour`, `minute`, `zone` |
 | `SharedKernel\ValueObjects\LocaleId` | `fromString(string $tag): self` (restricted BCP 47: 2–3 letter language, optional 4-letter script, optional 2-letter or 3-digit region; canonical casing; invalid tags throw `ValidationException`); `language()`, `script()`, `region()`, `parent(): ?self` (strict BCP 47 truncation); `__toString()` |
+| `SharedKernel\ValueObjects\SchemaId` | `new SchemaId(string $id, string $version)` — `alfalaq.<domain>(.<payload>)?` (one or two lowercase segments, hyphen/underscore allowed) plus a two-part dotted version; rejects malformed input with `ValidationException`; public `id`, `version`; `__toString()` returns the id |
+| `SharedKernel\Contracts\SerializesToSchema` | Driven capability: `schemaId(): SchemaId`, `toArray(): array` — `toArray()` is the only payload serializer; a wrapper never redefines payload keys |
+| `SharedKernel\Services\SchemaSerializer` | `default(): self`; `wrap(SerializesToSchema $value, ?LocalDateContext $localContext = null): array` — adds `envelope` (`alfalaq.schema-envelope`), `envelope_version` (`1.0`), `schema`, `schema_version`, optional wrapper-level `display` (`zone`, `local_date`, `rollover` together, only with a context) and `data` (the untouched `toArray()` result); no clock, no I/O |
 | `SharedKernel\Enums\DayRollover` | `midnight`, `sunset`, `fajr` — caller's civil-day boundary policy; the library never derives it from a zone |
 | `SharedKernel\Enums\LocalTimeDisambiguation` | `reject`, `earlier`, `later` — gap/fold policy; EARLIER/LATER name the resulting UTC instants (gap: post/pre-transition offset; fold: first/second occurrence) |
 | `SharedKernel\Enums\CalculationContext` | `prayer`, `qibla`, `moon`, `hijri` — the context a metadata envelope describes |
@@ -154,6 +157,97 @@ Conventions: public services are `final` with explicit constructor injection and
 | `Astro\Services\MeanSolarCalculator` | Default `SolarDayEngine` adapter: `solarTime`, `hourAngleFloat`, `hourAngle`, `afternoon`, `isSolarDefined`; `SOURCE_ID` / `SOURCE_VERSION` constants |
 
 Implement the port for a test double, or construct `Astro\Services\MeanSolarCalculator` (the default adapter) for explicit prayer wiring per `docs/integrations.md`.
+
+## Wire contract and identity register
+
+Every shipped identity in `docs/artifacts/public-api-inventory.json` is listed
+here; `composer arch` fails when a shipped row is missing. Schema versions are
+independent of the Composer version. Unknown keys are ignored by consumers: an
+additive payload key is a minor schema bump; removal, rename, unit or meaning
+change is a major bump with an ADR. See [Canonical schemas](../schemas/) for
+the checked-in JSON Schema documents and fixtures.
+
+| Kind | Identity | Notes |
+| --- | --- | --- |
+| class | `CalculationProfile` | immutable named policy identity |
+| class | `CalendarManifest` | immutable dataset descriptor |
+| class | `CalendarRegistry` | keyed calendar lookup |
+| class | `DayRollover` | civil-day boundary enum |
+| class | `FormatsLabels` | key-based presentation port |
+| class | `LocalDateContext` | caller civil-time context |
+| class | `LocalTimeDisambiguation` | gap/fold policy enum |
+| class | `LocalWallTime` | caller wall clock |
+| class | `LocaleId` | restricted BCP 47 identity |
+| class | `MonthStartTable` | inert month-start data port |
+| class | `MonthStartTableCalendar` | validating table adapter |
+| class | `ProfileRegistry` | keyed profile lookup |
+| class | `ResolvesIanaZone` | stateless zone resolver |
+| class | `SchemaId` | versioned canonical schema identity |
+| class | `SchemaSerializer` | opt-in envelope wrapper |
+| class | `SerializesToSchema` | driven payload capability |
+| schema_id | `alfalaq.formatted_labels` | payload 1.0 |
+| schema_id | `alfalaq.hijri.calendar_manifest` | payload 1.0 |
+| schema_id | `alfalaq.hijri.date` | payload 1.0 |
+| schema_id | `alfalaq.hijri.outcome` | payload 1.0 |
+| schema_id | `alfalaq.local_context` | payload 1.0 |
+| schema_id | `alfalaq.metadata` | common metadata envelope 1.1 (frozen) |
+| schema_id | `alfalaq.moon.evaluation` | payload 1.0 |
+| schema_id | `alfalaq.moon.geometry` | payload 1.0 |
+| schema_id | `alfalaq.prayer.outcome` | payload 1.0 |
+| schema_id | `alfalaq.prayer.schedule` | payload 1.0 |
+| schema_id | `alfalaq.prayer.timetable` | payload 1.0 |
+| schema_id | `alfalaq.profile` | payload 1.0 |
+| schema_id | `alfalaq.qibla.outcome` | payload 1.0 |
+| schema_id | `alfalaq.schema-envelope` | wrapper 1.0 |
+| enum_value | `calculation_status.frozen` | five frozen meanings |
+| artifact | `compatibility_inventory` | generated register |
+| artifact | `compatibility_policy_page` | published policy |
+| enum_value | `day_rollover.fajr` | frozen value |
+| enum_value | `day_rollover.midnight` | frozen value |
+| enum_value | `day_rollover.sunset` | frozen value |
+| dataset_id | `hijri.dataset.mabims.bn.v1` | generated table |
+| dataset_id | `hijri.dataset.mabims.id.v1` | generated table |
+| dataset_id | `hijri.dataset.mabims.my.v1` | generated table |
+| dataset_id | `hijri.dataset.mabims.sg.v1` | generated table |
+| dataset_id | `hijri.dataset.umm_al_qura.none.v1` | generated table |
+| label_domain | `label_domain.criterion` | frozen label domain |
+| label_domain | `label_domain.hijri_month` | frozen label domain |
+| label_domain | `label_domain.method` | frozen label domain |
+| label_domain | `label_domain.prayer` | frozen label domain |
+| label_domain | `label_domain.status` | frozen label domain |
+| label_domain | `label_domain.warning` | frozen label domain |
+| enum_value | `local_time_disambiguation.earlier` | frozen value |
+| enum_value | `local_time_disambiguation.later` | frozen value |
+| enum_value | `local_time_disambiguation.reject` | frozen value |
+| schema_key | `manifest_key.dataset_id` | additive manifest key |
+| schema_key | `manifest_key.effective_date` | additive manifest key |
+| schema_key | `manifest_key.revision` | derived manifest key |
+| profile_id | `prayer.profile.legacy.brunei` | enum-default alias |
+| profile_id | `prayer.profile.legacy.dubai` | enum-default alias |
+| profile_id | `prayer.profile.legacy.egyptian` | enum-default alias |
+| profile_id | `prayer.profile.legacy.jakim` | enum-default alias |
+| profile_id | `prayer.profile.legacy.karachi` | enum-default alias |
+| profile_id | `prayer.profile.legacy.kemenag` | enum-default alias |
+| profile_id | `prayer.profile.legacy.kuwait` | enum-default alias |
+| profile_id | `prayer.profile.legacy.moon_sighting_committee` | enum-default alias |
+| profile_id | `prayer.profile.legacy.morocco` | enum-default alias |
+| profile_id | `prayer.profile.legacy.muis` | enum-default alias |
+| profile_id | `prayer.profile.legacy.muslim_world_league` | enum-default alias |
+| profile_id | `prayer.profile.legacy.north_america` | enum-default alias |
+| profile_id | `prayer.profile.legacy.qatar` | enum-default alias |
+| profile_id | `prayer.profile.legacy.singapore` | enum-default alias |
+| profile_id | `prayer.profile.legacy.tehran` | enum-default alias |
+| profile_id | `prayer.profile.legacy.turkey` | enum-default alias |
+| profile_id | `prayer.profile.legacy.umm_al_qura` | enum-default alias |
+| profile_id | `prayer.profile.legacy.uoif` | enum-default alias |
+| schema_key | `schema_key.data` | wrapper key |
+| schema_key | `schema_key.display` | wrapper key |
+| schema_key | `schema_key.envelope` | wrapper key |
+| schema_key | `schema_key.envelope_version` | wrapper key |
+| schema_key | `schema_key.schema` | wrapper key |
+| schema_key | `schema_key.schema_version` | wrapper key |
+| calendar_key | `uqu` | generated table key |
+| warning_code | `warning_codes.frozen` | eight frozen codes |
 
 ## What not to touch
 
