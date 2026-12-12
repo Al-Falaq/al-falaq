@@ -21,6 +21,6 @@
         "rollover": { "enum": ["midnight", "sunset", "fajr"] }
       }
     },
-    "data": { "type": "object" }
+    "data": { "type": ["object", "array"] }
   }
 }

@@ -28,9 +28,9 @@ final class SchemaDocumentsTest extends TestCase
             self::assertSame($id, $document['$id'] ?? null);
 
             if (($document['type'] ?? null) === 'object') {
-                self::assertIsArray($document['properties'] ?? null, sprintf('%s must declare properties.', $id));
+                self::assertInstanceOf(\stdClass::class, $document['properties'] ?? null, sprintf('%s must declare properties.', $id));
             } else {
-                self::assertIsArray($document['items'] ?? null, sprintf('%s must declare items.', $id));
+                self::assertInstanceOf(\stdClass::class, $document['items'] ?? null, sprintf('%s must declare items.', $id));
             }
         }
 
@@ -52,6 +52,30 @@ final class SchemaDocumentsTest extends TestCase
     }
 
     /**
+     * Extra fixtures cover array payloads and row-level constraints.
+     *
+     * @return void
+     */
+    public function testAdditionalFixturesFollowTheirExpectedOutcome(): void
+    {
+        $cases = [
+            ['alfalaq.schema-envelope', 'timetable.valid', true],
+            ['alfalaq.prayer.timetable', 'invalid-row', false],
+        ];
+
+        foreach ($cases as [$id, $suffix, $expectedValid]) {
+            $schema = self::stringKeyed(self::decode($id, 'schema'));
+            $failure = self::validate(self::decode($id, $suffix), $schema, $id);
+
+            if ($expectedValid) {
+                self::assertNull($failure, sprintf('%s.%s must validate.', $id, $suffix));
+            } else {
+                self::assertNotNull($failure, sprintf('%s.%s must fail.', $id, $suffix));
+            }
+        }
+    }
+
+    /**
      * The three version namespaces stay independent.
      *
      * @return void
@@ -69,6 +93,20 @@ final class SchemaDocumentsTest extends TestCase
     }
 
     /**
+     * A Hijri date that is not a Gregorian leap day still validates.
+     *
+     * @return void
+     */
+    public function testHijriBoundaryDateUsesTheHijriPatternNotGregorianFormat(): void
+    {
+        $schema = self::stringKeyed(self::decode('alfalaq.hijri.date', 'schema'));
+        $fixture = self::stringKeyed(self::decode('alfalaq.hijri.date', 'valid'));
+
+        self::assertSame('1446-02-29', $fixture['iso'] ?? null);
+        self::assertNull(self::validate(self::decode('alfalaq.hijri.date', 'valid'), $schema, 'alfalaq.hijri.date'));
+    }
+
+    /**
      * Shipped schema ids from the generated inventory.
      *
      * @return list<string> Sorted shipped schema ids.
@@ -77,11 +115,10 @@ final class SchemaDocumentsTest extends TestCase
     {
         $decoded = json_decode(
             (string) file_get_contents(dirname(__DIR__, 2) . '/docs/artifacts/public-api-inventory.json'),
-            true,
+            false,
             512,
             JSON_THROW_ON_ERROR,
         );
-        self::assertIsArray($decoded);
         $inventory = self::stringKeyed($decoded);
 
         self::assertArrayHasKey('schemas', $inventory);
@@ -89,12 +126,12 @@ final class SchemaDocumentsTest extends TestCase
         $ids = [];
 
         foreach ($inventory['schemas'] as $row) {
-            self::assertIsArray($row);
-            self::assertIsString($row['status'] ?? null);
-            self::assertIsString($row['id'] ?? null);
+            $entry = self::stringKeyed($row);
+            self::assertIsString($entry['status'] ?? null);
+            self::assertIsString($entry['id'] ?? null);
 
-            if ($row['status'] === 'shipped') {
-                $ids[] = $row['id'];
+            if ($entry['status'] === 'shipped') {
+                $ids[] = $entry['id'];
             }
         }
 
@@ -116,18 +153,15 @@ final class SchemaDocumentsTest extends TestCase
     }
 
     /**
-     * Decode one checked-in JSON file (object or array document).
+     * Decode one checked-in JSON file, preserving object/array identity.
      *
      * @param string $id Schema id.
      * @param string $suffix schema, valid or invalid.
-     * @return array<mixed> Decoded document.
+     * @return mixed Decoded document: stdClass for objects, array for arrays.
      */
-    private static function decode(string $id, string $suffix): array
+    private static function decode(string $id, string $suffix): mixed
     {
-        $decoded = json_decode((string) file_get_contents(self::path($id, $suffix)), true, 512, JSON_THROW_ON_ERROR);
-        self::assertIsArray($decoded);
-
-        return $decoded;
+        return json_decode((string) file_get_contents(self::path($id, $suffix)), false, 512, JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -136,11 +170,15 @@ final class SchemaDocumentsTest extends TestCase
      * JSON arrays decode to integer keys; schema documents and the inventory
      * are objects, so non-string keys are not part of their contract.
      *
-     * @param mixed $value Decoded JSON object.
+     * @param mixed $value Decoded JSON object or array.
      * @return array<string, mixed> String-keyed copy.
      */
     private static function stringKeyed(mixed $value): array
     {
+        if ($value instanceof \stdClass) {
+            $value = get_object_vars($value);
+        }
+
         if (! is_array($value)) {
             return [];
         }
@@ -150,6 +188,29 @@ final class SchemaDocumentsTest extends TestCase
         foreach ($value as $key => $item) {
             if (is_string($key)) {
                 $result[$key] = $item;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Narrow a JSON array of strings to a list.
+     *
+     * @param mixed $value Decoded JSON value.
+     * @return list<string> String items.
+     */
+    private static function stringList(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $result = [];
+
+        foreach ($value as $item) {
+            if (is_string($item)) {
+                $result[] = $item;
             }
         }
 
@@ -224,6 +285,7 @@ final class SchemaDocumentsTest extends TestCase
         if (is_int($value) || is_float($value)) {
             $minimum = $schema['minimum'] ?? null;
             $maximum = $schema['maximum'] ?? null;
+            $exclusiveMaximum = $schema['exclusiveMaximum'] ?? null;
 
             if ((is_int($minimum) || is_float($minimum)) && $value < $minimum) {
                 return sprintf('%s: below minimum', $path);
@@ -232,31 +294,29 @@ final class SchemaDocumentsTest extends TestCase
             if ((is_int($maximum) || is_float($maximum)) && $value > $maximum) {
                 return sprintf('%s: above maximum', $path);
             }
+
+            if ((is_int($exclusiveMaximum) || is_float($exclusiveMaximum)) && $value >= $exclusiveMaximum) {
+                return sprintf('%s: at or above exclusive maximum', $path);
+            }
         }
 
-        if (is_array($value)) {
-            $required = $schema['required'] ?? [];
+        if ($value instanceof \stdClass || is_array($value)) {
+            $members = $value instanceof \stdClass ? get_object_vars($value) : $value;
+            $isObject = $value instanceof \stdClass;
 
-            if (is_array($required)) {
-                foreach ($required as $key) {
-                    if ((! is_string($key) && ! is_int($key)) || ! array_key_exists($key, $value)) {
-                        return sprintf('%s.%s: required key missing', $path, is_scalar($key) ? (string) $key : '?');
-                    }
+            foreach (self::stringList($schema['required'] ?? null) as $key) {
+                if (! array_key_exists($key, $members)) {
+                    return sprintf('%s.%s: required key missing', $path, $key);
                 }
             }
 
-            $properties = $schema['properties'] ?? [];
+            $properties = self::stringKeyed($schema['properties'] ?? null);
+            $noAdditional = $isObject && ($schema['additionalProperties'] ?? true) === false;
 
-            if (! is_array($properties)) {
-                $properties = [];
-            }
-
-            $noAdditional = ($schema['additionalProperties'] ?? true) === false;
-
-            foreach ($value as $key => $item) {
+            foreach ($members as $key => $item) {
                 $property = $properties[$key] ?? null;
 
-                if (is_array($property)) {
+                if ($property instanceof \stdClass || is_array($property)) {
                     $failure = self::validate($item, self::stringKeyed($property), $path . '.' . $key);
 
                     if ($failure !== null) {
@@ -267,11 +327,11 @@ final class SchemaDocumentsTest extends TestCase
                 }
             }
 
-            $items = $schema['items'] ?? null;
+            if (is_array($value)) {
+                $items = self::stringKeyed($schema['items'] ?? null);
 
-            if (is_array($items)) {
                 foreach ($value as $index => $item) {
-                    $failure = self::validate($item, self::stringKeyed($items), $path . '[' . $index . ']');
+                    $failure = self::validate($item, $items, $path . '[' . $index . ']');
 
                     if ($failure !== null) {
                         return $failure;
@@ -294,10 +354,8 @@ final class SchemaDocumentsTest extends TestCase
     {
         foreach ($types as $type) {
             $match = match ($type) {
-                // json_decode(..., true) makes {} and [] both empty PHP arrays;
-                // an empty array is accepted as either JSON object or array.
-                'object' => is_array($value) && ($value === [] || ! array_is_list($value)),
-                'array' => is_array($value) && array_is_list($value),
+                'object' => $value instanceof \stdClass,
+                'array' => is_array($value),
                 'string' => is_string($value),
                 'integer' => is_int($value),
                 'number' => is_int($value) || is_float($value),

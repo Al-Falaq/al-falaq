@@ -4,5 +4,21 @@
   "title": "al-falaq monthly timetable payload",
   "x-schema-version": "1.0",
   "type": "array",
-  "items": { "type": "object" }
+  "items": {
+    "type": "object",
+    "required": ["imsak", "fajr", "sunrise", "syuruk", "ishraq", "dhuha", "dhuhr", "asr", "maghrib", "isha"],
+    "additionalProperties": false,
+    "properties": {
+      "imsak": { "type": "string", "format": "date-time" },
+      "fajr": { "type": "string", "format": "date-time" },
+      "sunrise": { "type": "string", "format": "date-time" },
+      "syuruk": { "type": "string", "format": "date-time" },
+      "ishraq": { "type": "string", "format": "date-time" },
+      "dhuha": { "type": "string", "format": "date-time" },
+      "dhuhr": { "type": "string", "format": "date-time" },
+      "asr": { "type": "string", "format": "date-time" },
+      "maghrib": { "type": "string", "format": "date-time" },
+      "isha": { "type": "string", "format": "date-time" }
+    }
+  }
 }

@@ -12,7 +12,7 @@
       "required": ["direction_degrees", "distance_km"],
       "additionalProperties": false,
       "properties": {
-        "direction_degrees": { "type": "number", "minimum": 0, "maximum": 360 },
+        "direction_degrees": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
         "distance_km": { "type": "number", "minimum": 0 }
       }
     },

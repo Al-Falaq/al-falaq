@@ -26,7 +26,7 @@ interface SerializesToSchema
     /**
      * The canonical JSON-safe payload.
      *
-     * @return array<string, mixed> Payload keys owned by this value.
+     * @return array<array-key, mixed> Payload keys owned by this value; a timetable adapter returns a list.
      */
     public function toArray(): array;
 }
