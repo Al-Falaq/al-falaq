@@ -14,7 +14,7 @@
     "lag_minutes": { "type": ["number", "null"] },
     "delta_azimuth_degrees": { "type": "number" },
     "illuminated_fraction": { "type": "number", "minimum": 0, "maximum": 1 },
-    "arcv_geocentric_degrees": { "type": "number", "minimum": 0 },
+    "arcv_geocentric_degrees": { "type": "number" },
     "width_arcminutes": { "type": "number", "minimum": 0 },
     "age_at_moonset_hours": { "type": ["number", "null"] }
   }

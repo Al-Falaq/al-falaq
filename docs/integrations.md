@@ -323,7 +323,18 @@ $payload = new class implements SerializesToSchema {
 
     public function toArray(): array
     {
-        return ['fajr' => '2025-03-01T05:12:00+00:00'];
+        return [
+            'imsak' => '2025-03-01T04:52:00+00:00',
+            'fajr' => '2025-03-01T05:12:00+00:00',
+            'sunrise' => '2025-03-01T06:31:00+00:00',
+            'syuruk' => '2025-03-01T06:54:00+00:00',
+            'ishraq' => '2025-03-01T07:39:00+00:00',
+            'dhuha' => '2025-03-01T09:27:00+00:00',
+            'dhuhr' => '2025-03-01T12:18:00+00:00',
+            'asr' => '2025-03-01T15:04:00+00:00',
+            'maghrib' => '2025-03-01T18:05:00+00:00',
+            'isha' => '2025-03-01T19:21:00+00:00',
+        ];
     }
 };
 $wrapped = SchemaSerializer::default()->wrap($payload);
@@ -340,7 +351,7 @@ $displayed = SchemaSerializer::default()->wrap(
 
 The wrapper keys are `envelope`, `envelope_version`, `schema`, `schema_version`,
 `display` (optional), `data`. JSON Schema documents and valid/invalid fixtures
-for every shipped schema id live in [docs/schemas/](../schemas/).
+for every shipped schema id live in [docs/schemas/](schemas/).
 
 ## Output shapes (JSON)
 

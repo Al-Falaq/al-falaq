@@ -4,18 +4,25 @@
   "title": "al-falaq crescent evaluation payload",
   "x-schema-version": "1.0",
   "type": "object",
-  "required": ["geometry", "verdicts", "metadata"],
+  "required": ["result", "metadata"],
   "additionalProperties": false,
   "properties": {
-    "geometry": { "type": "object" },
-    "verdicts": {
+    "result": {
       "type": "object",
-      "required": ["yallop", "odeh", "mabims1992", "neomabims2021"],
+      "required": ["geometry", "verdicts"],
+      "additionalProperties": false,
       "properties": {
-        "yallop": { "type": "object" },
-        "odeh": { "type": "object" },
-        "mabims1992": { "type": "object" },
-        "neomabims2021": { "type": "object" }
+        "geometry": { "type": "object" },
+        "verdicts": {
+          "type": "object",
+          "required": ["yallop", "odeh", "mabims1992", "neomabims2021"],
+          "properties": {
+            "yallop": { "type": "object" },
+            "odeh": { "type": "object" },
+            "mabims1992": { "type": "object" },
+            "neomabims2021": { "type": "object" }
+          }
+        }
       }
     },
     "metadata": { "type": "object" }

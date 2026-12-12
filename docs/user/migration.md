@@ -45,6 +45,19 @@ Callers who want named selection can resolve
 and pass `$profile->parameters` where they previously passed
 `$method->defaultParameters()`.
 
+### Canonical schemas are additive (Release B)
+
+`SchemaId`, `SerializesToSchema` and `SchemaSerializer` are new opt-in types.
+No existing `toArray()` shape changes — notably the prayer schedule shape in
+[Framework Integration](integration/) is byte-for-byte the same. Wrap a value
+only when you need a versioned envelope; the wrapper adds `envelope`,
+`envelope_version`, `schema`, `schema_version`, optional `display` and `data`,
+and never rewrites a payload key. A `LocalDateContext` adds `display` at the
+wrapper level only. Adding a payload key is a minor schema bump; removing,
+renaming or changing a unit or meaning is a major bump with an ADR. Schema
+versions are independent of the library version and of nested metadata
+`1.1`.
+
 ## 0.4.1
 
 ### JAKIM Subuh now uses the official 18° angle — review stored schedules
@@ -189,19 +202,6 @@ Three intentional breaks, all SemVer-minor justified because the previous shapes
 2. **`HijriCalendar::fromGregorian()` narrowed to `CivilDate`.** The old `DateTimeImmutable|CivilDate` union forced the calendar to guess a frame; the caller now decides (see [Hijri Converter](hijri-converter/)) and the calendar stays date-only. The interface also gained `toGregorian()` and `shift()`.
 
 3. **Calendar coverage is explicit.** `UmmAlQuraCalendar` covers 1423-01…1500-12 AH and `MabimsCalendar` covers 1445-01…1500-12 AH; outside those spans they raise `HijriOutOfRangeException` instead of extrapolating. `HijriOutOfRangeException::forDate()` takes a range label as its third argument.
-
-### Canonical schemas are additive (Release B)
-
-`SchemaId`, `SerializesToSchema` and `SchemaSerializer` are new opt-in types.
-No existing `toArray()` shape changes — notably the prayer schedule shape in
-[Framework Integration](integration/) is byte-for-byte the same. Wrap a value
-only when you need a versioned envelope; the wrapper adds `envelope`,
-`envelope_version`, `schema`, `schema_version`, optional `display` and `data`,
-and never rewrites a payload key. A `LocalDateContext` adds `display` at the
-wrapper level only. Adding a payload key is a minor schema bump; removing,
-renaming or changing a unit or meaning is a major bump with an ADR. Schema
-versions are independent of the library version and of nested metadata
-`1.1`.
 
 ## See also
 

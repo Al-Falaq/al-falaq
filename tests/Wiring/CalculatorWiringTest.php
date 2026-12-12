@@ -401,7 +401,18 @@ final class CalculatorWiringTest extends TestCase
         self::assertSame('1.0', $wrapped['envelope_version']);
         self::assertSame('alfalaq.prayer.schedule', $wrapped['schema']);
         self::assertSame('1.0', $wrapped['schema_version']);
-        self::assertSame(['fajr' => '2025-03-01T05:12:00+00:00'], $wrapped['data']);
+        self::assertSame([
+            'imsak' => '2025-03-01T04:52:00+00:00',
+            'fajr' => '2025-03-01T05:12:00+00:00',
+            'sunrise' => '2025-03-01T06:31:00+00:00',
+            'syuruk' => '2025-03-01T06:54:00+00:00',
+            'ishraq' => '2025-03-01T07:39:00+00:00',
+            'dhuha' => '2025-03-01T09:27:00+00:00',
+            'dhuhr' => '2025-03-01T12:18:00+00:00',
+            'asr' => '2025-03-01T15:04:00+00:00',
+            'maghrib' => '2025-03-01T18:05:00+00:00',
+            'isha' => '2025-03-01T19:21:00+00:00',
+        ], $wrapped['data']);
 
         $json = $schemas['json'] ?? null;
         self::assertIsString($json);

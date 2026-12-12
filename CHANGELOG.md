@@ -48,7 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   golden row, warning code, status meaning, metadata schema, `toArray()`
   shape or runtime dependency changed.
 
-- P1.6 canonical schemas and serializers (Release B, PR 5): `SchemaId`,
+- P1.6 canonical schemas and serializers (Release B, [PR #79](https://github.com/Al-Falaq/al-falaq/pull/79)): `SchemaId`,
   `SerializesToSchema` and `SchemaSerializer` in `SharedKernel`. `toArray()`
   stays the only payload serializer; `SchemaSerializer` adds an opt-in wrapper
   (`envelope`, `envelope_version`, `schema`, `schema_version`, optional
