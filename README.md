@@ -207,8 +207,8 @@ before upgrading.
 
 Contributions are welcome. Run `composer install` and `composer ci`
 (lint, code style, static analysis, changelog check, and tests) before opening a
-pull request. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the rules and release
-procedures.
+pull request. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the rules and
+[`RELEASING.md`](RELEASING.md) for the release procedure.
 
 ## Security
 
