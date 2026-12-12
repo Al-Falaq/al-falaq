@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.local_context",
+  "title": "al-falaq caller local-date context payload",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": ["zone", "local_date", "rollover"],
+  "additionalProperties": false,
+  "properties": {
+    "zone": { "type": "string", "minLength": 1 },
+    "local_date": { "type": "string", "format": "date" },
+    "rollover": { "enum": ["midnight", "sunset", "fajr"] }
+  }
+}

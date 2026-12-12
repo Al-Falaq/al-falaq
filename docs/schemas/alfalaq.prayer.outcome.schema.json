@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.prayer.outcome",
+  "title": "al-falaq prayer outcome payload",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": ["result", "metadata"],
+  "additionalProperties": false,
+  "properties": {
+    "result": { "type": "object" },
+    "metadata": { "type": "object" }
+  }
+}

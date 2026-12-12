@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.metadata",
+  "title": "al-falaq common calculation metadata envelope 1.1",
+  "x-schema-version": "1.1",
+  "type": "object",
+  "required": ["schema_version", "context", "status", "library_version", "warnings", "sources", "applicability"],
+  "properties": {
+    "schema_version": { "const": "1.1" },
+    "context": { "enum": ["prayer", "qibla", "moon", "hijri"] },
+    "status": { "enum": ["complete", "extrapolated", "fallback_applied", "indeterminate", "decision_required"] },
+    "library_version": { "type": "string" },
+    "warnings": { "type": "array", "items": { "type": "object" } },
+    "sources": { "type": "array", "items": { "type": "object" } },
+    "applicability": { "type": ["object", "null"] }
+  }
+}

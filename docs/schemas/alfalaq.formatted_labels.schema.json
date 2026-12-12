@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.formatted_labels",
+  "title": "al-falaq locale-neutral formatted labels payload",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": ["locale", "direction", "labels"],
+  "properties": {
+    "locale": { "type": "string", "minLength": 1 },
+    "direction": { "enum": ["ltr", "rtl"] },
+    "labels": { "type": "object" }
+  }
+}

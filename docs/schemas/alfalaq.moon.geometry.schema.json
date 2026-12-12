@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.moon.geometry",
+  "title": "al-falaq crescent geometry payload",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": ["sun_altitude_degrees", "moon_altitude_degrees", "elongation_degrees", "moon_age_hours", "lag_minutes", "delta_azimuth_degrees", "illuminated_fraction", "arcv_geocentric_degrees", "width_arcminutes", "age_at_moonset_hours"],
+  "additionalProperties": false,
+  "properties": {
+    "sun_altitude_degrees": { "type": "number" },
+    "moon_altitude_degrees": { "type": "number" },
+    "elongation_degrees": { "type": "number", "minimum": 0 },
+    "moon_age_hours": { "type": "number", "minimum": 0 },
+    "lag_minutes": { "type": ["number", "null"] },
+    "delta_azimuth_degrees": { "type": "number" },
+    "illuminated_fraction": { "type": "number", "minimum": 0, "maximum": 1 },
+    "arcv_geocentric_degrees": { "type": "number", "minimum": 0 },
+    "width_arcminutes": { "type": "number", "minimum": 0 },
+    "age_at_moonset_hours": { "type": ["number", "null"] }
+  }
+}

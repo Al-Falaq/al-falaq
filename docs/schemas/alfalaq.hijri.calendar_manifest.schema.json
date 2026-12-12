@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.hijri.calendar_manifest",
+  "title": "al-falaq Hijri calendar manifest payload",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": ["dataset_id", "provenance", "effective_date", "revision"],
+  "properties": {
+    "dataset_id": { "type": "string", "pattern": "^hijri\\.dataset\\." },
+    "provenance": { "type": "object" },
+    "effective_date": { "type": ["string", "null"], "format": "date" },
+    "revision": { "type": "integer", "minimum": 1 }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.prayer.schedule",
+  "title": "al-falaq prayer schedule payload",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": ["imsak", "fajr", "sunrise", "syuruk", "ishraq", "dhuha", "dhuhr", "asr", "maghrib", "isha"],
+  "additionalProperties": false,
+  "properties": {
+    "imsak": { "type": "string", "format": "date-time" },
+    "fajr": { "type": "string", "format": "date-time" },
+    "sunrise": { "type": "string", "format": "date-time" },
+    "syuruk": { "type": "string", "format": "date-time" },
+    "ishraq": { "type": "string", "format": "date-time" },
+    "dhuha": { "type": "string", "format": "date-time" },
+    "dhuhr": { "type": "string", "format": "date-time" },
+    "asr": { "type": "string", "format": "date-time" },
+    "maghrib": { "type": "string", "format": "date-time" },
+    "isha": { "type": "string", "format": "date-time" }
+  }
+}
