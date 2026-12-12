@@ -113,6 +113,10 @@ heading.
   release date and matches the tag. `TBD` is a planning placeholder, never a
   shipped header. `## [Unreleased]` stays in place for the next cycle.
 - Categories appear in the order above; omit empty ones. No other categories.
+  `###` headings inside fenced code blocks are not categories. The extractor
+  rejects a section whose only category-like heading is inside a code block,
+  whose headings are unsupported or out of order, or whose version appears in
+  more than one dated section.
 - One coherent change per bullet, written as a user-visible outcome rather
   than an implementation detail. Link the issue or PR.
 - Every behaviour or API bullet ends with an explicit compatibility statement
