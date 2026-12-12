@@ -414,7 +414,9 @@ final class CalculatorWiringTest extends TestCase
             'local_date' => '2026-12-04',
             'rollover' => 'midnight',
         ], $displayed['display']);
-        self::assertArrayNotHasKey('display', $displayed['data']);
+        $displayedData = $displayed['data'] ?? null;
+        self::assertIsArray($displayedData);
+        self::assertArrayNotHasKey('display', $displayedData);
     }
 
     /**
