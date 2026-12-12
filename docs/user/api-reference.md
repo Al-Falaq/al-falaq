@@ -164,7 +164,7 @@ Every shipped identity in `docs/artifacts/public-api-inventory.json` is listed
 here; `composer arch` fails when a shipped row is missing. Schema versions are
 independent of the Composer version. Unknown keys are ignored by consumers: an
 additive payload key is a minor schema bump; removal, rename, unit or meaning
-change is a major bump with an ADR. See [Compatibility](compatibility/) for
+change is a major bump with an ADR. See [Compatibility](../compatibility/) for
 the published versioning and deprecation policy.
 
 | Kind | Identity | Notes |
