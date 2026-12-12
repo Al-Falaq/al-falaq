@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.moon.evaluation",
+  "title": "al-falaq crescent evaluation payload",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": ["geometry", "verdicts", "metadata"],
+  "additionalProperties": false,
+  "properties": {
+    "geometry": { "type": "object" },
+    "verdicts": {
+      "type": "object",
+      "required": ["yallop", "odeh", "mabims1992", "neomabims2021"],
+      "properties": {
+        "yallop": { "type": "object" },
+        "odeh": { "type": "object" },
+        "mabims1992": { "type": "object" },
+        "neomabims2021": { "type": "object" }
+      }
+    },
+    "metadata": { "type": "object" }
+  }
+}

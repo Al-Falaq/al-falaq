@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.qibla.outcome",
+  "title": "al-falaq Qibla outcome payload",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": ["result", "metadata"],
+  "additionalProperties": false,
+  "properties": {
+    "result": {
+      "type": "object",
+      "required": ["direction_degrees", "distance_km"],
+      "additionalProperties": false,
+      "properties": {
+        "direction_degrees": { "type": "number", "minimum": 0, "maximum": 360 },
+        "distance_km": { "type": "number", "minimum": 0 }
+      }
+    },
+    "metadata": { "type": "object" }
+  }
+}

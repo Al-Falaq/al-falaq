@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.schema-envelope",
+  "title": "al-falaq canonical envelope",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": ["envelope", "envelope_version", "schema", "schema_version", "data"],
+  "additionalProperties": false,
+  "properties": {
+    "envelope": { "const": "alfalaq.schema-envelope" },
+    "envelope_version": { "const": "1.0" },
+    "schema": { "type": "string", "pattern": "^alfalaq\\." },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "display": {
+      "type": "object",
+      "required": ["zone", "local_date", "rollover"],
+      "additionalProperties": false,
+      "properties": {
+        "zone": { "type": "string", "minLength": 1 },
+        "local_date": { "type": "string", "format": "date" },
+        "rollover": { "enum": ["midnight", "sunset", "fajr"] }
+      }
+    },
+    "data": { "type": "object" }
+  }
+}

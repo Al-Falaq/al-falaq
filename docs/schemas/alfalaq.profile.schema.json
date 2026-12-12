@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.profile",
+  "title": "al-falaq calculation profile payload",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": ["id", "parameters", "authority", "country", "language", "source", "version", "effective_date", "revision"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^prayer\\.profile\\." },
+    "parameters": { "type": "object" },
+    "authority": { "type": ["string", "null"] },
+    "country": { "type": ["string", "null"] },
+    "language": { "type": ["string", "null"] },
+    "source": { "type": ["string", "null"] },
+    "version": { "type": ["string", "null"] },
+    "effective_date": { "type": ["string", "null"], "format": "date" },
+    "revision": { "type": ["integer", "null"], "minimum": 1 }
+  }
+}
