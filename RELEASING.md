@@ -35,7 +35,8 @@ Budget work for these items before starting a release leg:
 - **Release note draft** — user-visible changes should already be accumulating
   under `## [Unreleased]`; promote and edit them at freeze time (§5).
 - **Verification window** — full CI matrix, benchmark tripwires, and the
-  mutation gate when the release PR carries behavioural changes (§4).
+  mutation gate whenever the release includes behavioural `src/` changes, even
+  when they landed in PRs merged before the release PR (§4).
 - **Docs freeze** — regenerate the published changelog, add the switcher
   entry, build and commit the generated version snapshot (§5–§6).
 - **Publication** — tag, Windows gate, GitHub Release, Packagist pickup (§7).
@@ -50,11 +51,14 @@ to its detail section.
 ```text
 [ ] 1. Choose X.Y.Z; bump LibraryVersion::CURRENT to exact X.Y.Z (no -dev)   (§4)
 [ ] 2. composer ci green on all matrix legs; composer bench; mutation gate  (§4)
+        whenever the release includes behavioural src/ changes — including
+        changes merged into main before the release PR
 [ ] 3. Convert ## [Unreleased] into a dated, structured release note         (§5)
 [ ] 4. composer changelog; commit CHANGELOG.md + docs/user/changelog.md     (§5)
 [ ] 5. composer release-notes -- X.Y.Z; review the exact GitHub body         (§5)
 [ ] 6. Add vX.Y.Z to docs_site/versions.json; npm run build                 (§6)
-[ ] 7. Commit generated snapshot + versions JSON + versions.json, then tag  (§6)
+[ ] 7. Commit snapshot + version JSON + versions.json; merge release PR      (§6)
+        first, then tag the resulting main commit — also after a squash merge
 [ ] 8. Push vX.Y.Z; pre-release.yml Windows gate, then publish the release  (§7)
 [ ] 9. Verify switcher, published changelog, Packagist, install smoke test  (§8)
 ```
@@ -69,9 +73,11 @@ to its detail section.
    plus one `America/New_York` leg on 8.4. Every leg must be green.
 3. Run `composer bench` — the enforced tripwires are loose (50 ms single-day,
    30,000 ms year); do not raise them in a release PR.
-4. For a release PR that changes `src/` behaviour, add the `release-readiness`
-   label so `.github/workflows/mutation.yml` runs its sharded Infection gate
-   (MSI ≥ 85). Ordinary PRs intentionally skip mutation.
+4. For a release that includes `src/` behaviour changes — whether in the
+   release PR or in PRs merged into `main` before it — add the
+   `release-readiness` label to the release PR so
+   `.github/workflows/mutation.yml` runs its sharded Infection gate (MSI ≥ 85).
+   Ordinary releases with no behavioural changes intentionally skip mutation.
 5. Bump `LibraryVersion::CURRENT` in
    `src/SharedKernel/ValueObjects/LibraryVersion.php`. It is the only runtime
    version source: `X.Y.Z-dev` while work is in progress, exact `X.Y.Z` at the
@@ -160,8 +166,10 @@ they build at the wrong route and the version switcher links 404.
 2. Run `cd docs_site && npm run build`. The plugin copies the current docs into
    `docs/user/vX.Y.Z/`, injects the versioned `slug`, and writes
    `docs_site/src/content/versions/vX.Y.Z.json`.
-3. Commit the generated snapshot, the version JSON and `versions.json`, then
-   tag. The release gate refuses to publish if any of them is missing.
+3. Commit the generated snapshot, the version JSON and `versions.json` in the
+   release PR. Merge that PR into `main` first, then tag the resulting `main`
+   commit — never the unmerged PR head. The release gate refuses to publish if
+   any generated file is missing or the tag is not an ancestor of `origin/main`.
 4. To re-freeze an untagged version — after a review round, say — delete
    `docs/user/vX.Y.Z/` and `docs_site/src/content/versions/vX.Y.Z.json` and
    rebuild. The plugin skips any slug whose directory already exists. Never
@@ -170,10 +178,12 @@ they build at the wrong route and the version switcher links 404.
 
 ## 7. Tag and publish
 
-1. Push the `vX.Y.Z` tag (or dispatch `.github/workflows/pre-release.yml`
-   manually on that tag). The tag must carry the `v` prefix — an unprefixed
-   tag never triggers the workflow — and suffixed tags are rejected by the
-   version check.
+1. Merge the release PR into `main`, then create and push the `vX.Y.Z` tag on
+   the resulting `main` commit — never on an unmerged release-PR head; after a
+   squash merge, tag the new commit on `main`. The workflow can also be
+   dispatched manually on that tag. The tag must carry the `v` prefix — an
+   unprefixed tag never triggers the workflow — and suffixed tags are rejected
+   by the version check.
 2. `pre-release.yml` first runs the Windows gate: PHP 8.2/8.3/8.4 at UTC plus
    8.4 at `America/New_York`, `composer test`, `composer bench`, and a check
    that no runtime packages are locked. This proves PHP's bundled tzdata needs
