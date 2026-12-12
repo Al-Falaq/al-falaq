@@ -57,6 +57,7 @@
         "api-inventory:check": "php tools/generate_api_inventory.php --check",
         "changelog": "php tools/sync_changelog.php",
         "changelog:check": "php tools/sync_changelog.php --check",
+        "release-notes": "php tools/release_notes.php",
         "mutation": "infection --threads=4 --only-covering-test-cases",
         "ci": ["@lint", "@cs", "@stan", "@changelog:check", "@api-inventory:check", "@test"]
     }
