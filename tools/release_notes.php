@@ -76,7 +76,7 @@ $notes = $next === 1
     : substr($source, $start);
 $notes = rtrim($notes) . "\n";
 
-$category = '/^### (Added|Changed|Deprecated|Removed|Fixed|Security)\b/m';
+$category = '/^### (Added|Changed|Deprecated|Removed|Fixed|Security)[ \t]*$/m';
 if (preg_match($category, $notes) !== 1) {
     fail("The {$version} section has no Keep a Changelog category; add one before releasing.");
 }
