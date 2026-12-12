@@ -62,7 +62,9 @@ final class SchemaSerializerTest extends TestCase
             'local_date' => '2026-12-04',
             'rollover' => 'sunset',
         ], $wrapped['display']);
-        self::assertArrayNotHasKey('display', $wrapped['data']);
+        $data = $wrapped['data'] ?? null;
+        self::assertIsArray($data);
+        self::assertArrayNotHasKey('display', $data);
     }
 
     /**

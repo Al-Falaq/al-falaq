@@ -23,7 +23,7 @@ final class SchemaDocumentsTest extends TestCase
                 self::assertFileExists(self::path($id, $suffix), sprintf('Missing %s fixture for %s.', $suffix, $id));
             }
 
-            $document = self::decode($id, 'schema');
+            $document = self::stringKeyed(self::decode($id, 'schema'));
             self::assertSame('https://json-schema.org/draft/2020-12/schema', $document['$schema'] ?? null);
             self::assertSame($id, $document['$id'] ?? null);
 
@@ -45,8 +45,9 @@ final class SchemaDocumentsTest extends TestCase
     public function testValidFixturesValidateAndInvalidOnesFail(): void
     {
         foreach (self::shippedIds() as $id) {
-            self::assertNull(self::validate(self::decode($id, 'valid'), self::decode($id, 'schema'), $id), sprintf('%s valid fixture must pass.', $id));
-            self::assertNotNull(self::validate(self::decode($id, 'invalid'), self::decode($id, 'schema'), $id), sprintf('%s invalid fixture must fail.', $id));
+            $schema = self::stringKeyed(self::decode($id, 'schema'));
+            self::assertNull(self::validate(self::decode($id, 'valid'), $schema, $id), sprintf('%s valid fixture must pass.', $id));
+            self::assertNotNull(self::validate(self::decode($id, 'invalid'), $schema, $id), sprintf('%s invalid fixture must fail.', $id));
         }
     }
 
@@ -57,12 +58,12 @@ final class SchemaDocumentsTest extends TestCase
      */
     public function testSchemaVersionsStayIndependent(): void
     {
-        self::assertSame('1.0', self::decode('alfalaq.schema-envelope', 'schema')['x-schema-version'] ?? null);
-        self::assertSame('1.1', self::decode('alfalaq.metadata', 'schema')['x-schema-version'] ?? null);
+        self::assertSame('1.0', self::stringKeyed(self::decode('alfalaq.schema-envelope', 'schema'))['x-schema-version'] ?? null);
+        self::assertSame('1.1', self::stringKeyed(self::decode('alfalaq.metadata', 'schema'))['x-schema-version'] ?? null);
 
         foreach (self::shippedIds() as $id) {
             if ($id !== 'alfalaq.metadata') {
-                self::assertSame('1.0', self::decode($id, 'schema')['x-schema-version'] ?? null, sprintf('%s payload must start at 1.0.', $id));
+                self::assertSame('1.0', self::stringKeyed(self::decode($id, 'schema'))['x-schema-version'] ?? null, sprintf('%s payload must start at 1.0.', $id));
             }
         }
     }
@@ -74,17 +75,26 @@ final class SchemaDocumentsTest extends TestCase
      */
     private static function shippedIds(): array
     {
-        $inventory = json_decode(
+        $decoded = json_decode(
             (string) file_get_contents(dirname(__DIR__, 2) . '/docs/artifacts/public-api-inventory.json'),
             true,
             512,
             JSON_THROW_ON_ERROR,
         );
+        self::assertIsArray($decoded);
+        $inventory = self::stringKeyed($decoded);
+
+        self::assertArrayHasKey('schemas', $inventory);
+        self::assertIsArray($inventory['schemas']);
         $ids = [];
 
         foreach ($inventory['schemas'] as $row) {
+            self::assertIsArray($row);
+            self::assertIsString($row['status'] ?? null);
+            self::assertIsString($row['id'] ?? null);
+
             if ($row['status'] === 'shipped') {
-                $ids[] = (string) $row['id'];
+                $ids[] = $row['id'];
             }
         }
 
@@ -106,11 +116,11 @@ final class SchemaDocumentsTest extends TestCase
     }
 
     /**
-     * Decode one checked-in JSON file.
+     * Decode one checked-in JSON file (object or array document).
      *
      * @param string $id Schema id.
      * @param string $suffix schema, valid or invalid.
-     * @return array<string, mixed> Decoded document.
+     * @return array<mixed> Decoded document.
      */
     private static function decode(string $id, string $suffix): array
     {
@@ -118,6 +128,32 @@ final class SchemaDocumentsTest extends TestCase
         self::assertIsArray($decoded);
 
         return $decoded;
+    }
+
+    /**
+     * Narrow a decoded JSON object to a string-keyed array.
+     *
+     * JSON arrays decode to integer keys; schema documents and the inventory
+     * are objects, so non-string keys are not part of their contract.
+     *
+     * @param mixed $value Decoded JSON object.
+     * @return array<string, mixed> String-keyed copy.
+     */
+    private static function stringKeyed(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $result = [];
+
+        foreach ($value as $key => $item) {
+            if (is_string($key)) {
+                $result[$key] = $item;
+            }
+        }
+
+        return $result;
     }
 
     /**
@@ -130,9 +166,18 @@ final class SchemaDocumentsTest extends TestCase
      */
     private static function validate(mixed $value, array $schema, string $path): ?string
     {
-        $types = isset($schema['type'])
-            ? (is_array($schema['type']) ? $schema['type'] : [$schema['type']])
-            : [];
+        $types = [];
+        $declaredType = $schema['type'] ?? null;
+
+        if (is_string($declaredType)) {
+            $types[] = $declaredType;
+        } elseif (is_array($declaredType)) {
+            foreach ($declaredType as $candidate) {
+                if (is_string($candidate)) {
+                    $types[] = $candidate;
+                }
+            }
+        }
 
         if ($types !== [] && ! self::matchesType($value, $types)) {
             return sprintf('%s: expected %s, got %s', $path, implode('|', $types), get_debug_type($value));
@@ -142,64 +187,91 @@ final class SchemaDocumentsTest extends TestCase
             return sprintf('%s: const mismatch', $path);
         }
 
-        if (isset($schema['enum']) && ! in_array($value, $schema['enum'], true)) {
+        $enum = $schema['enum'] ?? null;
+
+        if (is_array($enum) && ! in_array($value, $enum, true)) {
             return sprintf('%s: value outside enum', $path);
         }
 
         if (is_string($value)) {
-            if (isset($schema['pattern']) && preg_match('/' . str_replace('/', '\\/', (string) $schema['pattern']) . '/', $value) !== 1) {
+            $pattern = $schema['pattern'] ?? null;
+
+            if (is_string($pattern) && preg_match('/' . str_replace('/', '\\/', $pattern) . '/', $value) !== 1) {
                 return sprintf('%s: pattern mismatch', $path);
             }
 
-            if (isset($schema['minLength']) && strlen($value) < $schema['minLength']) {
+            $minLength = $schema['minLength'] ?? null;
+
+            if (is_int($minLength) && strlen($value) < $minLength) {
                 return sprintf('%s: too short', $path);
             }
 
-            if (isset($schema['format'])) {
-                $format = match ($schema['format']) {
+            $format = $schema['format'] ?? null;
+
+            if (is_string($format)) {
+                $regex = match ($format) {
                     'date-time' => '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\+00:00|Z)$/',
                     'date' => '/^\d{4}-\d{2}-\d{2}$/',
                     default => null,
                 };
 
-                if ($format !== null && preg_match($format, $value) !== 1) {
-                    return sprintf('%s: bad %s format', $path, $schema['format']);
+                if ($regex !== null && preg_match($regex, $value) !== 1) {
+                    return sprintf('%s: bad %s format', $path, $format);
                 }
             }
         }
 
         if (is_int($value) || is_float($value)) {
-            if (isset($schema['minimum']) && $value < $schema['minimum']) {
+            $minimum = $schema['minimum'] ?? null;
+            $maximum = $schema['maximum'] ?? null;
+
+            if ((is_int($minimum) || is_float($minimum)) && $value < $minimum) {
                 return sprintf('%s: below minimum', $path);
             }
 
-            if (isset($schema['maximum']) && $value > $schema['maximum']) {
+            if ((is_int($maximum) || is_float($maximum)) && $value > $maximum) {
                 return sprintf('%s: above maximum', $path);
             }
         }
 
         if (is_array($value)) {
-            foreach ($schema['required'] ?? [] as $key) {
-                if (! array_key_exists($key, $value)) {
-                    return sprintf('%s.%s: required key missing', $path, $key);
+            $required = $schema['required'] ?? [];
+
+            if (is_array($required)) {
+                foreach ($required as $key) {
+                    if ((! is_string($key) && ! is_int($key)) || ! array_key_exists($key, $value)) {
+                        return sprintf('%s.%s: required key missing', $path, is_scalar($key) ? (string) $key : '?');
+                    }
                 }
             }
 
+            $properties = $schema['properties'] ?? [];
+
+            if (! is_array($properties)) {
+                $properties = [];
+            }
+
+            $noAdditional = ($schema['additionalProperties'] ?? true) === false;
+
             foreach ($value as $key => $item) {
-                if (isset($schema['properties'][$key])) {
-                    $failure = self::validate($item, $schema['properties'][$key], $path . '.' . $key);
+                $property = $properties[$key] ?? null;
+
+                if (is_array($property)) {
+                    $failure = self::validate($item, self::stringKeyed($property), $path . '.' . $key);
 
                     if ($failure !== null) {
                         return $failure;
                     }
-                } elseif (($schema['additionalProperties'] ?? true) === false) {
+                } elseif ($noAdditional) {
                     return sprintf('%s.%s: additional key', $path, $key);
                 }
             }
 
-            if (isset($schema['items'])) {
+            $items = $schema['items'] ?? null;
+
+            if (is_array($items)) {
                 foreach ($value as $index => $item) {
-                    $failure = self::validate($item, $schema['items'], $path . '[' . $index . ']');
+                    $failure = self::validate($item, self::stringKeyed($items), $path . '[' . $index . ']');
 
                     if ($failure !== null) {
                         return $failure;

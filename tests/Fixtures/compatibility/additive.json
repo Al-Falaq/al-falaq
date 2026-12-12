@@ -1,6 +1,6 @@
 {
     "case": "additive",
-    "identity": "alfalaq.profile",
+    "identity": "alfalaq.moon.sky_position",
     "kind": "schema_id",
     "status": "reserved",
     "minor": false,
