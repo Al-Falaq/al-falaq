@@ -15,7 +15,7 @@ al-falaq ships 18 presets, plus `NONE` for fully custom configurations (19 enum 
 
 Most methods define Fajr and Isha as **angles** — the sun's depression below the horizon. Muslim World League says 18° for Fajr and 17° for Isha; Egypt says 19.5° and 17.5°; North America (ISNA) says 15° and 15°. A larger angle means an earlier Fajr and a later Isha.
 
-Two methods instead define Isha as an **interval** after Maghrib: Umm al-Qura (90 minutes, 120 in Ramadan) and Qatar (90 minutes). Interval Isha ignores twilight angles entirely — and it also ignores the high-latitude night-fraction safety caps, because a fixed interval needs no night to be meaningful.
+Two methods instead define Isha as an **interval** after raw sunset: Umm al-Qura (90 minutes, 120 in Ramadan) and Qatar (90 minutes). Maghrib adjustments do not move interval Isha — with Umm al-Qura's default +10-minute Maghrib, Isha is 80 minutes after adjusted Maghrib. Interval Isha ignores twilight angles entirely — and it also ignores the high-latitude night-fraction safety caps, because a fixed interval needs no night to be meaningful.
 
 On top of the astronomy, some presets carry **method adjustments**: fixed administrative minutes inherited from official timetables. Dubai subtracts 3 from sunrise and adds 3 to Dhuhr, Asr, and Maghrib. The Moonsighting Committee adds 5 to Dhuhr and 3 to Maghrib. Singapore, JAKIM, MUIS, and Brunei add 1 to Dhuhr (the well-known `+1` zohor convention). Your own adjustments stack on top — see [Prayer Times](prayer-times/).
 

@@ -653,10 +653,13 @@ The payload also does not record injected components. Replay with the same
 calculator factory or inject the same engines and strategies with the same
 configuration; a different custom implementation can change the times or the
 reported source identities even when `input`, `policy`, and `library_version`
-match. `fallback.rule` names the fallback that actually ran, while
-`policy.polar_circle_rule` is the configuration you passed; `default()` always
-wires nearest-latitude, so use `defaultFor($parameters)` when the two should
-agree.
+match. `fallback.rule` names the rule the wired handler reported, while
+`policy.polar_circle_rule` is the configuration you passed. A custom handler
+may omit `rule`; the calculator then records the configured
+`policy.polar_circle_rule`, which can differ from the fallback it actually
+applied, so `fallback.rule` does not always identify the fallback that ran.
+`default()` always wires nearest-latitude; use `defaultFor($parameters)` when
+the two should agree.
 
 ## Handling warnings at your boundary
 

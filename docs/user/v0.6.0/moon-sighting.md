@@ -19,7 +19,7 @@ You do not need an astronomy background to use this page, but four ideas make ev
 
 1. **The question is about one evening, at one place.** al-falaq computes the sky at *local sunset* for the coordinates you pass. There is no global "can the crescent be seen?" answer, because altitude, elongation and lag all depend on where the observer stands.
 2. **Geometry comes first; criteria come second.** One `CrescentGeometry` describes that evening, then four independent criteria score it. Computing all four is cheap once the geometry exists, and storing the geometry lets you re-score it later.
-3. **A criterion is not an observation.** It is a published rule applied to geometry. Weather, horizon obstructions, observer experience and optical aid are not modelled, and the library emits `crescent_criterion_is_not_observation` so a verdict cannot be presented as a sighting.
+3. **A criterion is not an observation.** It is a published rule applied to geometry. Weather, horizon obstructions, observer experience and optical aid are not modelled. `evaluateWithMetadata()` / `evaluateGeometryWithMetadata()` emit `crescent_criterion_is_not_observation` with `decision_required` status so a verdict cannot be presented as a sighting; the plain `evaluate()` / `evaluateGeometry()` return verdicts without that warning or status.
 4. **A verdict is not a month-start decision.** Religious authorities fold in actual sighting reports and local rulings. The [Hijri Converter](../hijri-converter/) page explains how one national-proxy decision is encoded as a table.
 
 See [Astronomy Fundamentals](../fundamentals/#observation-calculation-and-authority) for the full distinction between geometry, observation and authority.

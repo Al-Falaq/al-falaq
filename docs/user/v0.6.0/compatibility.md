@@ -26,9 +26,10 @@ reference page is the human-readable map; the generated inventory records every
 public class and method automatically, and the arch gate rejects a public class
 that is absent from the reference page.
 
-`AlFalaq\AlFalaq\Astro\` is `@internal`. The one stable export is the
-`SolarDayEngine` port plus its `MeanSolarCalculator` adapter used for explicit
-wiring; no other `Astro` symbol is public. An `Astro` symbol can be promoted
+`AlFalaq\AlFalaq\Astro\` is `@internal`. The stable wiring seam is the
+`SolarDayEngine` port, its `SolarTime` return value, and the `MeanSolarCalculator`
+adapter used for explicit wiring; a custom engine must return `SolarTime`.
+No other `Astro` symbol is public. An `Astro` symbol can be promoted
 only by a **major** release with an ADR explaining the source, stability, and
 migration path. `Hijri\Data\` generated tables are internal data classes.
 
@@ -73,8 +74,10 @@ The reserved ids in the API inventory are design-time facts. When they ship:
 * New classes in reserved namespaces (`AlFalaq\Locale\*`,
   `AlFalaq\Data\Hijri\*`, `AlFalaq\Export\*`, `AlFalaq\Cli\*`,
   `AlFalaq\Bridge\*`, `AlFalaq\Magnetic\*`), new schema ids, profile revisions,
-  dataset revisions, the facade, and the P1 local-context/locale types are
-  **additive minor** changes.
+  dataset revisions and the facade are **additive minor** changes. The P1
+  local-context/locale types (`LocalDateContext`, `LocalWallTime`,
+  `LocalTimeDisambiguation`, `LocaleId`) and the P1 formatter/data packages
+  already shipped in `0.6.0`; they are no longer planned work.
 * Consumers must ignore unknown keys and unknown statuses they do not
   understand; the library never invents a new warning code or status meaning
   without an ADR.

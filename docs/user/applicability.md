@@ -155,8 +155,9 @@ This is an excerpt of the metadata object; the full envelope is described in
 - **Prayer and timetable.** The solar model covers
   `1900-01-01..2100-12-31 CE`. Assumptions are standard refraction, 1010 hPa,
   10 °C, your elevation, and half-up rounding to the UTC minute. When a polar
-  fallback runs, the rule that was actually applied appears in the assumptions
-  (and can differ from one timetable day to another). The decision is `none`:
+  fallback runs, the rule the handler reported appears in the assumptions —
+  or the configured policy rule when a custom handler omits it — and can differ
+  from one timetable day to another. The decision is `none`:
   the numeric answer is the whole answer.
 - **Qibla.** The geodesy model covers the globe. Bearings are relative to true
   north, with `magnetic_declination_degrees` set to `null` because the library

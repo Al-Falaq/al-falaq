@@ -188,8 +188,11 @@ apart:
 | **Observation** | A person actually seeing (or not seeing) the crescent | Not modelled: weather, horizon obstructions, observer experience and optical aid are outside the library |
 | **Authority decision** | A community's religious month-start announcement | Not derived from geometry; per-country MABIMS tables encode one national-proxy folding, and caller-supplied `OffsetStore` values carry official day corrections |
 
-Every evaluation emits `crescent_criterion_is_not_observation` with status
-`decision_required`, so a criterion verdict cannot be presented as a sighting.
+The metadata evaluation (`evaluateWithMetadata()` / `evaluateGeometryWithMetadata()`)
+emits `crescent_criterion_is_not_observation` with status `decision_required`,
+so a criterion verdict cannot be presented as a sighting. The plain
+`evaluate()` / `evaluateGeometry()` methods return verdicts without that
+warning or status.
 The validation ledger likewise records no accepted independent observation
 report for Moon and no published authority month-start table for Hijri — see
 [Independent Validation](../validation/#honest-gaps). Computed dates can therefore

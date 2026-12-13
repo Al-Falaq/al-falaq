@@ -67,7 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `docs/schemas/`. No signature, warning code, status meaning, enum case,
   golden row, `toArray()` shape or runtime dependency changed.
 
-- Optional packages and external identities (Release B, PRs 7–8): `al-falaq/locale`
+- Optional packages and external identities (Release B, [locale package commit](https://github.com/Al-Falaq/locale/commit/c9e84d21d184645c4e477856d4501e8e386f55e5) and [Saudi data package commit](https://github.com/Al-Falaq/hijri-data-saudi/commit/03f4cc4f6c323b29c53059d9a87803648198fa9d)): `al-falaq/locale`
   0.1.0 supplies deterministic `FormatsLabels` formatters and MIT seed labels
   for `en`/`ar`/`fa`, and `al-falaq/hijri-data-saudi` 0.1.0 supplies the official
   KACST Umm al-Qura table `hijri.dataset.umm_al_qura.saudi.v1` under CC BY 4.0
