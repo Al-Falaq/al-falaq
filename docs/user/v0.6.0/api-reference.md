@@ -1,0 +1,274 @@
+---
+title: API Reference
+description: Every public class, method, and contract in al-falaq, grouped by context.
+slug: v0.6.0/api-reference
+---
+
+# API Reference
+
+This page maps the entire public surface — what to call, what to implement, and what to leave alone. Public contexts are `SharedKernel`, `Prayer`, `Qibla`, `Moon`, and `Hijri`; every public class-like is named below, and `tests/ArchApiReferenceTest.php` fails the build when one is added without an entry here. `Astro/` is `@internal`: the engine behind the services, never imported from userland (the one stable exception is the `SolarDayEngine` port, its `SolarTime` return value, and the `MeanSolarCalculator` adapter for explicit prayer wiring). If the astronomy terms below are new, start with [Astronomy Fundamentals](../fundamentals/).
+
+Conventions: public services are `final` with explicit constructor injection and `default()` / `defaultFor()` factories; the factory exceptions are `NightResolver` (wired by `PrayerTimesCalculator::default()`) and `SunnahCalculator` (`fromCalculator()`), while the single-command exceptions are the keyed-query registries `Hijri\Services\CalendarRegistry` and `Prayer\Services\ProfileRegistry` (they do have `default()` and expose `with()`/`get()`/`keys()` over an injected map); internal `Astro/Services/` classes are exempt from the factory convention. Value objects are `final readonly` and validate at construction, while static-holder classes (`Kaaba`, `Minutes`) carry no instance state and stay plain `final`; service contracts carry the `Interface` suffix (a PHP same-short-name rule — do not "simplify" it away). Time-bearing values are `DateTimeImmutable`: calculators return zero-offset UTC instants (`PrayerSchedule::all()` / `toArray()`), while `DisplaySchedule::toArray()` and `SunnahTimes::forZone()` render those same instants in the caller's display zone.
+
+## SharedKernel — the foundation
+
+| Class | Key members |
+| --- | --- |
+| `SharedKernel\ValueObjects\Coordinates` | `fromDegrees(mixed $lat, mixed $lon): self` (lat −90…90, lon −180…180); `fromArray(array): self` (exactly `[0 => lat, 1 => lon]`); `equals()`, `toArray()` |
+| `SharedKernel\ValueObjects\CivilDate` | `MIN_YEAR = 1900`, `MAX_YEAR = 2100`; `fromYmd(int, int, int): self` (1900–2100); `fromDateTime(DateTimeImmutable): self` (own-zone date); `plusDays(int): self`; `dayOfYear(): int`; `toUtcMidnight()`; `isoformat()` |
+| `SharedKernel\ValueObjects\Angle` | `fromDegrees(mixed): self`; `normalized(): self` (`[0, 360)` with ulp re-clamp); `toRadians(): float` |
+| `SharedKernel\ValueObjects\Minutes` | `add(DateTimeImmutable, int): DateTimeImmutable`; `roundedHalfUp(DateTimeImmutable $utc): DateTimeImmutable` (zero-offset UTC; normalized to named UTC, half-up) |
+| `SharedKernel\ValueObjects\JulianDay` | `fromCivilDate(CivilDate): self` (Fliegel–Van Flandern, day number at 00:00 UTC); `day` (raw float); `toFloat(): float` (astronomy internals) |
+| `SharedKernel\ValueObjects\Kaaba` | `LATITUDE = 21.4225241`, `LONGITUDE = 39.8261818`; `coordinates(): Coordinates` — the single owner of the Kaaba position (the Qibla contract constants reference it) |
+| `SharedKernel\ValueObjects\LocalDateContext` | `fromZone(DateTimeZone\|string $zone, CivilDate $localDate, DayRollover $rollover = MIDNIGHT): self` (IANA name or resolved zone; invalid name throws `ValidationException`); public `zone`, `localDate`, `rollover`; no coordinates, no parameters, no clock read |
+| `SharedKernel\ValueObjects\LocalWallTime` | `fromTime(CivilDate $date, int $hour, int $minute, DateTimeZone\|string $zone): self` (hour/minute/zone validated; invalid input throws `ValidationException`); `resolveUtc(LocalTimeDisambiguation $disambiguation = REJECT): DateTimeImmutable` — round-trip gap/fold resolution, default rejects both; public `date`, `hour`, `minute`, `zone` |
+| `SharedKernel\ValueObjects\LocaleId` | `fromString(string $tag): self` (restricted BCP 47: 2–3 letter language, optional 4-letter script, optional 2-letter or 3-digit region; canonical casing; invalid tags throw `ValidationException`); `language()`, `script()`, `region()`, `parent(): ?self` (strict BCP 47 truncation); `__toString()` |
+| `SharedKernel\ValueObjects\SchemaId` | `new SchemaId(string $id, string $version)` — `alfalaq.<domain>(.<payload>)?` (one or two lowercase segments, hyphen/underscore allowed) plus a two-part dotted version; rejects malformed input with `ValidationException`; public `id`, `version`; `__toString()` returns the id |
+| `SharedKernel\Contracts\SerializesToSchema` | Driven capability: `schemaId(): SchemaId`, `toArray(): array` — `toArray()` is the only payload serializer; a wrapper never redefines payload keys |
+| `SharedKernel\Services\SchemaSerializer` | `default(): self`; `wrap(SerializesToSchema $value, ?LocalDateContext $localContext = null): array` — adds `envelope` (`alfalaq.schema-envelope`), `envelope_version` (`1.0`), `schema`, `schema_version`, optional wrapper-level `display` (`zone`, `local_date`, `rollover` together, only with a context) and `data` (the untouched `toArray()` result); no clock, no I/O |
+| `SharedKernel\Enums\DayRollover` | `midnight`, `sunset`, `fajr` — caller's civil-day boundary policy; the library never derives it from a zone |
+| `SharedKernel\Enums\LocalTimeDisambiguation` | `reject`, `earlier`, `later` — gap/fold policy; EARLIER/LATER name the resulting UTC instants (gap: post/pre-transition offset; fold: first/second occurrence) |
+| `SharedKernel\Enums\CalculationContext` | `prayer`, `qibla`, `moon`, `hijri` — the context a metadata envelope describes |
+| `SharedKernel\Enums\CalculationStatus` | `complete`, `extrapolated`, `fallback_applied`, `indeterminate`, `decision_required` (ranked in that order; derived, never supplied) |
+| `SharedKernel\Enums\WarningCode` | Stable warning identifiers (`polar_fallback_applied`, `delta_t_extrapolated`, …); human messages are not part of the contract |
+| `SharedKernel\Enums\SourceKind` | `algorithm`, `generated_data`, `official_data`, `caller_input` |
+| `SharedKernel\Enums\ApplicabilityState` | `supported`, `extrapolated`, `unavailable` — documented validity of a model for the supplied inputs; `unavailable` is a matrix state, never a successful outcome |
+| `SharedKernel\ValueObjects\ModelApplicability` | `__construct(string $id, ApplicabilityState $state, string $range, ?float $checkedValue = null, ?string $unit = null, ?string $detail = null)`; stable id grammar, documented units, six-key `toArray()` |
+| `SharedKernel\ValueObjects\Applicability` | `__construct(ApplicabilityState $state, array $models, array $assumptions, DecisionKind $decision)`; de-duplicates models by `(id, state, range)`, validates finite scalar assumptions, four-key `toArray()` |
+| `SharedKernel\Enums\DecisionKind` | `none`, `observation`, `authority` — policy fact about the answer; never derives or overrides `CalculationStatus` |
+| `SharedKernel\ValueObjects\LibraryVersion` | `CURRENT = '0.6.0'`; `current(): self`; `fromString(string): self` (semver with optional prerelease); `__toString()` |
+| `SharedKernel\ValueObjects\CalculationWarning` | `__construct(WarningCode, string $message, array $details = [])`; scalar-only details with sorted keys; `toArray()` |
+| `SharedKernel\ValueObjects\CalculationSource` | `algorithm(id, ?version, ?range)`, `generatedData(id, digest, range, ?version)`, `officialData(...)`, `callerInput(id)`; five-key `toArray()` |
+| `SharedKernel\ValueObjects\CalculationMetadata` | `SCHEMA_VERSION = '1.1'`; `create(CalculationContext, warnings = [], sources = [], ?LibraryVersion, ?Applicability): self` (sorts, de-duplicates, derives status); seven-key `toArray()` with `applicability` after `sources` |
+| `SharedKernel\Contracts\IdentifiesCalculationSource` | Driven capability: `calculationSource(): CalculationSource`. Built-in engines/strategies declare a `SOURCE_ID`; a component without it is reported as `custom.<component>` plus an `unidentified_calculation_source` warning |
+| `SharedKernel\Contracts\FormatsLabels` | Key-based presentation port for the optional locale package: `locale(): LocaleId`, `direction(): string` (`ltr`/`rtl`), `number(int\|float $value): string`, `label(string $domain, string $key): string`; frozen domains `prayer`, `hijri_month`, `criterion`, `warning`, `status`, `method`; unknown keys return the key unchanged. Never called by calculation or serialization |
+| `SharedKernel\Contracts\DomainException` | Marker interface every domain exception implements — catch this for everything |
+| `SharedKernel\Exceptions\AlFalaqException` | Abstract base for every exception in the library (`extends \RuntimeException implements DomainException`) |
+| `SharedKernel\Exceptions\ValidationException` | Invalid input that is not coordinates-specific; `extends AlFalaqException` |
+| `SharedKernel\Exceptions\InvalidCoordinatesException` | `outOfRange(string $which, mixed $received)`, `malformedArray()`; `extends ValidationException` |
+| `SharedKernel\Exceptions\ConfigurationException` | Invalid wiring or configuration; `extends AlFalaqException` |
+| `SharedKernel\Exceptions\AstronomicalException` | Inputs the astronomy cannot solve; `extends AlFalaqException` |
+| `SharedKernel\Traits\HasWithersGuard`, `SharedKernel\Traits\ValidatesFinite`, `SharedKernel\Traits\ResolvesCalculationSources`, `SharedKernel\Traits\ResolvesIanaZone` | Stateless helpers used by the value objects and services; `ResolvesCalculationSources` owns the `custom.<component>` + `unidentified_calculation_source` fallback, `ResolvesIanaZone` rejects abbreviations and fixed offsets (as names or instances) without tzdb transition data, rejects host-dependent tzdb file names such as `localtime` in both string and instance form, and preserves the cause on a failed constructor; `UTC` and `GMT` are zero-offset names, `Etc/GMT±N` are fixed-offset names with POSIX reversed signs (`Etc/GMT+12` is UTC-12), and all remain accepted; their members are `private` by design |
+
+## Prayer — times, timetables, nights
+
+| Class | Key members |
+| --- | --- |
+| `Prayer\Enums\CalculationMethod` (19 cases: 18 presets + NONE) | `MUSLIM_WORLD_LEAGUE, EGYPTIAN, KARACHI, UMM_AL_QURA, DUBAI, MOON_SIGHTING_COMMITTEE, NORTH_AMERICA, KUWAIT, QATAR, SINGAPORE, TURKEY, TEHRAN, MOROCCO, JAKIM, KEMENAG, MUIS, BRUNEI, UOIF, NONE`; `SOURCE_VERSION = 'method-defaults-v2'`; `defaultParameters(): CalculationParameters` (throws on `NONE`) |
+| `Prayer\Enums\Prayer` (10 cases) | `IMSAK, FAJR, SUNRISE, SYURUK, ISHRAQ, DHUHA, DHUHR, ASR, MAGHRIB, ISHA` (schedule order) |
+| `Prayer\Enums\Madhab` | `SHAFI->shadowLength() = 1.0`, `HANAFI = 2.0` |
+| `Prayer\Enums\HighLatitudeRule` | `NONE, MIDDLE_OF_NIGHT, SEVENTH_OF_NIGHT, TWILIGHT_ANGLE, SEASONAL_TWILIGHT` |
+| `Prayer\Enums\PolarCircleRule` | `NONE, NEAREST_LATITUDE, NEAREST_DAY, MAKKAH` |
+| `Prayer\ValueObjects\CalculationParameters` | `create(...)` full factory; `withMadhab/withElevationM/withAdjustments/withMethodAdjustments/withRamadan/withFajrAngle/withIshaRule/withMaghribRule/withHighLatitudeRule/withPolarCircleRule/withImsakOffset/withIshraqOffset/withDhuhaOffset/withDhuhrOffset()`; `toArray()` policy snapshot (rules expanded, both adjustment layers) |
+| `Prayer\ValueObjects\CalculationProfile` | `create(string $id, CalculationParameters $parameters, string $authority, string $source, string $version, ?string $country = null, ?LocaleId $language = null, ?CivilDate $effectiveDate = null): self` (id grammar `prayer.profile.<namespace>.<name>.v<int>`, `legacy` namespace reserved, non-blank authority/source/version, alpha-2 country); `legacyAlias(CalculationMethod): self` (18 frozen aliases byte-for-byte equal to enum defaults, throws for `NONE`); public readonly `id`, `parameters`, `?authority`, `?country`, `?language`, `?source`, `?version`, `?effectiveDate`, `?int $revision` (derived from the id) |
+| `Prayer\ValueObjects\PrayerAdjustments` | `empty(): self`; `with(Prayer, int [-60,60]): self`; `for(Prayer): int`; `combinedWith(self): self`; `toArray()` (all ten keys in enum order, unset reads 0) |
+| `Prayer\ValueObjects\PrayerSchedule` | `timeFor(Prayer)`, `all()` (ordered UTC), `toArray()` (UTC ISO-8601), `forZone(DateTimeZone): DisplaySchedule`, `nightLength()` |
+| `Prayer\ValueObjects\DisplaySchedule` | `timeFor(Prayer)`, `all()`, `toArray()` (display-zone ISO-8601) |
+| `Prayer\ValueObjects\NextPrayer` | `__construct(Prayer $prayer, DateTimeImmutable $at, int $inSeconds)` |
+| `Prayer\ValueObjects\NightPortions` | `fajrPortion`, `ishaPortion` — the night split the high-latitude rules use |
+| `Prayer\ValueObjects\SunnahTimes` | `__construct(middleOfNight, firstThird, lastThird, fajr, maghrib)`; `tahajjudWindow()`; `nightFraction(float $f in (0,1))`; `forZone(DateTimeZone): self` |
+| `Prayer\ValueObjects\PrayerCalculationMetadata` | `ROUNDING = 'half_up_to_minute_utc'`; `__construct(CalculationMetadata $common, requested/effective coordinates+date, CalculationParameters, ?PolarCircleRule $fallbackRule)`; `toArray()` |
+| `Prayer\ValueObjects\PrayerCalculationOutcome` | `__construct(PrayerSchedule $result, PrayerCalculationMetadata $metadata)`; `toArray()` (`result` + `metadata`) |
+| `Prayer\Contracts\PrayerTimesCalculatorInterface` | `calculate(Coordinates, CivilDate, CalculationParameters): PrayerSchedule`; `maghribAt(Coordinates, CivilDate, CalculationParameters): DateTimeImmutable` |
+| `Prayer\Contracts\PrayerMetadataCalculatorInterface` | Extends `PrayerTimesCalculatorInterface`: `calculateWithMetadata(Coordinates, CivilDate, CalculationParameters): PrayerCalculationOutcome` |
+| `Prayer\Contracts\TimetableServiceInterface` | `monthly(Coordinates, int $year, int $month, CalculationParameters): list<PrayerSchedule>` |
+| `Prayer\Contracts\NextPrayerResolverInterface` | `resolve(PrayerSchedule $today, PrayerSchedule $tomorrow, DateTimeImmutable $nowUtc): NextPrayer` |
+| `Prayer\Contracts\IshaRule` | Driven port for the Isha rule: `angle(): ?float`, `minutesAfterMaghrib(): ?int`, `validate(): void` |
+| `Prayer\Contracts\MaghribRule` | Driven port for the Maghrib rule: `angle(): ?float`, `minutesAfterSunset(): ?int`, `validate(): void` |
+| `Prayer\Contracts\HighLatitudeCorrection` | `portions(float $fajrAngle, ?float $ishaAngle): NightPortions` |
+| `Prayer\Contracts\TwilightModel` | `seasonalSeconds(int $dayOfYear, int $year, float $latitude): array{morning: int, evening: int}` — the MSC seasonal caps |
+| `Prayer\Contracts\PolarCircleHandler` | `resolve(Coordinates $coordinates, CivilDate $date, callable $isSolvable): array{coordinates: Coordinates, date: CivilDate, rule?: PolarCircleRule}` — `rule` identifies the fallback that actually ran |
+| `Prayer\Services\PrayerTimesCalculator` | `default(): self`; `defaultFor(CalculationParameters): self`; `calculate(Coordinates\|array, CivilDate, CalculationParameters): PrayerSchedule`; `calculateWithMetadata(...): PrayerCalculationOutcome` (implements `PrayerMetadataCalculatorInterface`); `maghribAt(...): DateTimeImmutable` |
+| `Prayer\Services\TimetableService` | `default(): self`; `monthly(Coordinates, int $year, int $month, CalculationParameters): list<PrayerSchedule>`; `monthlyWithMetadata(...): list<PrayerCalculationOutcome>` (injected calculator must implement `PrayerMetadataCalculatorInterface`) |
+| `Prayer\Services\NextPrayerResolver` | `default(): self`; `resolve(PrayerSchedule $today, PrayerSchedule $tomorrow, DateTimeImmutable $nowUtc): NextPrayer` (`$nowUtc` must be zero-offset UTC) |
+| `Prayer\Services\SunnahCalculator` | `fromCalculator(PrayerTimesCalculatorInterface, Coordinates, CivilDate, CalculationParameters): self`; `__construct(PrayerSchedule $today, PrayerSchedule $tomorrow)`; `calculate(): SunnahTimes` |
+| `Prayer\Services\NightResolver` | The step that owns the fajr/isha resolution (seasonal / NONE-raw / portions). Exposed for introspection; not a driving port |
+| `Prayer\Services\ProfileRegistry` | `default(): self` (registers exactly the 18 legacy aliases); `with(CalculationProfile): self` (new registry; rejects a duplicate id); `get(string $id): CalculationProfile` (unknown id throws `ValidationException`); `keys(): list<string>` |
+| `Prayer\Strategies\AngleIsha`, `Prayer\Strategies\IntervalIsha` | `IshaRule` implementations (angle vs minutes-after-Maghrib); `IdentifiesCalculationSource` with `SOURCE_ID` |
+| `Prayer\Strategies\AngleMaghrib`, `Prayer\Strategies\MinutesAfterSunsetMaghrib` | `MaghribRule` implementations (angle vs minutes-after-sunset); `IdentifiesCalculationSource` with `SOURCE_ID` |
+| `Prayer\Strategies\MiddleOfNightCorrection`, `Prayer\Strategies\SeventhOfNightCorrection`, `Prayer\Strategies\TwilightAngleCorrection` | `HighLatitudeCorrection` implementations; `IdentifiesCalculationSource` with `SOURCE_ID` |
+| `Prayer\Strategies\NearestLatitudeHandler`, `Prayer\Strategies\NearestDayHandler`, `Prayer\Strategies\MakkahHandler`, `Prayer\Strategies\ThrowHandler` | `PolarCircleHandler` implementations; `IdentifiesCalculationSource` with `SOURCE_ID` (`ThrowHandler`'s `prayer.polar.none` is policy-only and never emitted) |
+| `Prayer\Strategies\SeasonAdjustedTwilight` | `TwilightModel` implementation (MSC seasonal caps); one `SOURCE_ID` for both the seasonal mode and the twilight model |
+| `Prayer\Traits\NormalizesCoordinatesInput` | Helper that accepts a `Coordinates` value object or a `[lat, lon]` pair |
+| `Prayer\Exceptions\UndefinedScheduleException` | `polar(Coordinates, CivilDate, ?string $rule)`; extends `AstronomicalException` |
+
+## Qibla — bearings and distances
+
+| Class | Key members |
+| --- | --- |
+| `Qibla\Services\QiblaCalculator` | `default(): self` (spherical); `wgs84(): self` (Karney); `calculate(Coordinates\|array): QiblaResult`; `calculateWithMetadata(Coordinates\|array): QiblaCalculationOutcome` (shares the numeric solve) |
+| `Qibla\Contracts\GeodesyCalculator` | `MAKKAH_LATITUDE = 21.4225241`, `MAKKAH_LONGITUDE = 39.8261818` (both referencing `SharedKernel\ValueObjects\Kaaba`), `SELF_DISTANCE_KM = 0.001`; `inverse(Coordinates): array{direction, distanceKm}` |
+| `Qibla\ValueObjects\QiblaResult` | `__construct(float $direction [0,360), float $distanceKm)`; `magneticHeading(mixed $declinationEast): float`; `toArray()` (`direction_degrees` then `distance_km`) |
+| `Qibla\ValueObjects\QiblaCalculationMetadata` | `HEADING_REFERENCE = 'true_north'`; `__construct(CalculationMetadata $common, Coordinates $coordinates)`; `toArray()` (common keys, `input`, `heading_reference`, always-null `magnetic_declination_degrees`) |
+| `Qibla\ValueObjects\QiblaCalculationOutcome` | `__construct(QiblaResult $result, QiblaCalculationMetadata $metadata)`; `toArray()` (`result` + `metadata`) |
+| `Qibla\Strategies\SphericalCalculator`, `Qibla\Strategies\Wgs84KarneyCalculator` | The two `GeodesyCalculator` implementations (spherical default; WGS84/Karney opt-in); `IdentifiesCalculationSource` with `SOURCE_ID`/`SOURCE_VERSION` (`qibla.spherical`/`todhunter-haversine`, `qibla.wgs84-karney`/`geographiclib-2.1`) |
+| `Qibla\Traits\ClampsMakkahSelf` | Helper that clamps bearing and distance to 0.0 below `GeodesyCalculator::SELF_DISTANCE_KM` |
+
+## Moon — crescent geometry and criteria
+
+| Class | Key members |
+| --- | --- |
+| `Moon\Services\CrescentCalculator` | `default(): self`; `atSunset(Coordinates, CivilDate, ?float $deltaTOverride): CrescentGeometry`; `atSunsetWithMetadata(...): CrescentGeometryOutcome`; `evaluate(...): array{yallop, odeh, mabims1992, neomabims2021}`; `evaluateGeometry(CrescentGeometry): same`; `evaluateWithMetadata(...): CrescentEvaluationOutcome`; `evaluateGeometryWithMetadata(CrescentGeometry): CrescentEvaluationOutcome` |
+| `Moon\Services\EphemerisConjunctionSearch` | The `ConjunctionSearch` implementation (30-day hourly ARCL-minimum moon-age search); `default(): self`; `IdentifiesCalculationSource` with `SOURCE_ID = 'moon.conjunction-search.meeus-hourly'` |
+| `Moon\ValueObjects\CrescentGeometry` | `sunAltitude, moonAltitude, elongationDeg, moonAgeHours, ?lagMinutes, deltaAzimuthDeg, illuminatedFraction, arcvGeoDeg, widthArcmin, ?ageAtMoonsetHours`; `toArray()` (ten-key wire shape) |
+| `Moon\ValueObjects\CrescentVerdict` | `__construct(string $criterion, bool $visible, float $score, string $zone)`; `toArray()` |
+| `Moon\ValueObjects\MoonCalculationMetadata` | `GEOMETRY_CALCULATED`, `GEOMETRY_CALLER_SUPPLIED`, `DELTA_T_PROVIDER`, `DELTA_T_OVERRIDE`; `CRITERIA = ['yallop', 'odeh', 'mabims1992', 'neomabims2021']`; `__construct(CalculationMetadata $common, ?Coordinates, ?CivilDate, ?float $deltaTSeconds, ?CalculationSource, string $geometrySource, list<string> $criteria)`; `toArray()` (common keys, `input`, `delta_t`, `geometry_source`, `criteria`) |
+| `Moon\ValueObjects\CrescentGeometryOutcome` | `__construct(CrescentGeometry $result, MoonCalculationMetadata $metadata)`; `toArray()` (`result` + `metadata`) |
+| `Moon\ValueObjects\CrescentEvaluationOutcome` | `__construct(CrescentGeometry $result, array $verdicts, MoonCalculationMetadata $metadata)` (exactly the four `CRITERIA` keys); `toArray()` (geometry + fixed-order verdicts, then metadata) |
+| `Moon\Contracts\CrescentEvaluator` | `evaluate(CrescentGeometry): CrescentVerdict` |
+| `Moon\Contracts\ConjunctionSearch` | Port for moon-age search (tests substitute doubles): `ageDays(float $julianDayTt): float`, `separation(float, float, float, float): float` |
+| `Moon\Strategies\YallopEvaluator`, `Moon\Strategies\OdehEvaluator`, `Moon\Strategies\Mabims1992Evaluator`, `Moon\Strategies\NeoMabims2021Evaluator` | The four visibility criteria; `IdentifiesCalculationSource` with `SOURCE_ID` (`moon.criterion.yallop`, `moon.criterion.odeh`, `moon.criterion.mabims-1992`, `moon.criterion.neo-mabims-2021`) |
+
+## Hijri — calendars and the bridge
+
+| Class | Key members |
+| --- | --- |
+| `Hijri\Services\GregorianToHijriConverter` | `default(): self`; `MAGHRIB_PROBE_SOURCE_ID = 'hijri.maghrib-probe'`; `OFFSET_SOURCE_ID = 'hijri.offset.caller'`; `convert(DateTimeImmutable, HijriCalendar, ?Coordinates, ?CalculationParameters, bool $changeAtSunset = false, ?OffsetStore $offsets = null): HijriDate`; `convertWithMetadata(...): HijriCalculationOutcome` (same arguments; shares the private trace with `convert()` and reads `DescribesCalendar` only after the numeric path succeeds) |
+| `Hijri\Services\CalendarRegistry` | `default(): self` (registers `tabular`, `uqu` and the five dataset ids); `with(string $key, HijriCalendar): self` (rejects blank keys and a dataset id bound to a different identity); `get(string $key): HijriCalendar` (builds a shipped dataset on first use and memoises it); `keys(): list<string>`; the generic `mabims` key is not registered because it cannot choose a member state |
+| `Hijri\Contracts\HijriCalendar` | `fromGregorian(CivilDate): HijriDate`; `toGregorian(HijriDate): CivilDate`; `monthLength(int, int): int`; `shift(HijriDate, int): HijriDate` (validates the start date; ±3650-day cap); `name(): string` |
+| `Hijri\Contracts\DescribesCalendar` | `calendarProvenance(): CalendarProvenance` (opt-in capability; deliberately not part of `HijriCalendar`) |
+| `Hijri\Contracts\OffsetStore` | `offsetDaysFor(HijriDate, HijriCalendar): int` (caller-implemented; 0 = no-op) |
+| `Hijri\Contracts\MonthStartTable` | `key(): string`; `manifest(): CalendarManifest`; `hijriStart(): HijriDate` (Hijri year, month 1, day 1); `starts(): non-empty-list<CivilDate>` (whole Hijri years of month starts plus one sentinel: 12n + 1 entries for n >= 1; inert data only) |
+| `Hijri\Strategies\TabularCalendar` | `__construct(int $adjustmentDays = 0 [-2,2])`; `name() = 'tabular'`; `DescribesCalendar` → `calendarProvenance()`: `tabular` / `arithmetic_rule`, range `1900-01-01..2100-12-31 CE`, authority/digest/source/license null |
+| `Hijri\Strategies\UmmAlQuraCalendar` | `name() = 'uqu'`; coverage 1423-01…1500-12 AH; `DescribesCalendar` → `calendarProvenance()`: `umm_al_qura` / `generated_table`, authority `null`, range `1423-01..1500-12 AH`, digest `UmmAlQuraMonthStarts::SHA256`, source `tools/gen_hijri.py @ a7baa8b202790d3bc84c47a610ac763be6c0b7e7`, license `MIT`; this is a generated table, not an official Saudi dataset |
+| `Hijri\Strategies\MabimsCalendar` | `__construct(MabimsCountry)`; `country(): MabimsCountry`; `name() = 'mabims'`; coverage 1445-01…1500-12 AH; `DescribesCalendar` → `calendarProvenance()`: `mabims` / `generated_table`, per-country `authority` from `MabimsCountry`, range `1445-01..1500-12 AH`, digest `MabimsMonthStarts::digestFor(MabimsCountry)`, source `tools/gen_hijri.py @ a7baa8b202790d3bc84c47a610ac763be6c0b7e7`, license `MIT`; the key stays generic, so key per-country corrections by `calendar.authority`, not `calendar.key` |
+| `Hijri\Strategies\MonthStartTableCalendar` | `__construct(MonthStartTable)`; validates whole Hijri years with a month-1/day-1 anchor, ascending starts, 29/30-day months and the canonical SHA-256 digest; `name()` stays the provenance key (`mabims` for every member state), while range errors name `manifest()->datasetId` and `manifest(): CalendarManifest` / `authority(): ?string` expose the dataset identity; implements `HijriCalendar` and `DescribesCalendar`; no I/O |
+| `Hijri\ValueObjects\HijriDate` | `__construct(int $year >= 1, int $month 1–12, int $day 1–30)`; `isoformat()`; `toArray()` (`year`, `month`, `day`, `iso`); `compareTo()`; `equals()` |
+| `Hijri\ValueObjects\HijriCalculationMetadata` | `FALLBACK_MAGHRIB_ONLY = 'maghrib_only'`; `__construct(CalculationMetadata $common, DateTimeImmutable $requestedInstant, HijriDateFrame $frame, CivilDate $resolvedCivilDate, CalendarProvenance $calendar, ?int $offsetDays, bool $maghribFallbackApplied, ?Coordinates $coordinates = null, ?CalculationParameters $parameters = null)`; rejects a non-hijri envelope, civil-frame astronomy inputs or fallback, and sunset frames without coordinates and parameters; `toArray()` (common keys, `input`, `effective`, `calendar`, `offsets`, `fallback`) |
+| `Hijri\ValueObjects\HijriCalculationOutcome` | `__construct(HijriDate $result, HijriCalculationMetadata $metadata)`; `toArray()` (`result` + `metadata`) |
+| `Hijri\ValueObjects\CalendarProvenance` | `__construct(string $key, ?CalendarFamily, ?CalendarCoverage, ?string $authority = null, ?string $range = null, ?string $digest = null, ?string $source = null, ?string $license = null)`; the key is stored verbatim (no trimming or normalization) and may be any non-blank label, not only a `CalculationSource` id; rejects half-described family/coverage and table-backed data without a lowercase SHA-256 digest and range (official tables also need authority, source, and license); `toArray()` (eight-key wire shape) |
+| `Hijri\ValueObjects\CalendarManifest` | `__construct(string $datasetId, CalendarProvenance $provenance, ?CivilDate $effectiveDate = null)`; dataset id grammar `hijri.dataset.<family>.<authority-or-none>.v<int>` with the family segment matched before the (possibly dotted) authority; validated against the provenance family and lowercased authority; `revision` is derived from the id and must fit in an `int`; table-backed coverage only, never the `tabular` family (official tables also need an effective date) |
+| `Hijri\Enums\HijriMonth` | int enum 1–12; `label(string $locale): string` (`en`/`ar`) |
+| `Hijri\Enums\MabimsCountry` | `MY, ID, SG, BN`; `referenceCoordinates()`; `fromString(string)` (case-insensitive) |
+| `Hijri\Enums\HijriDateFrame` | `CIVIL_DATE`, `SUNSET_ROLLOVER` |
+| `Hijri\Enums\CalendarFamily` | `TABULAR`, `UMM_AL_QURA`, `MABIMS` |
+| `Hijri\Enums\CalendarCoverage` | `ARITHMETIC_RULE`, `GENERATED_TABLE`, `OFFICIAL_TABLE` |
+| `Hijri\Traits\LooksUpMonthStarts`, `Hijri\Traits\ShiftsHijriDays` | Helpers shared by the month-start calendars: `LooksUpMonthStarts` contributes `fromGregorian`/`toGregorian`/`monthLength` and shares ISO parsing plus range-checked indexing with the adapter through `Hijri\Data\MonthStartData`; `ShiftsHijriDays` contributes `shift` |
+| `Hijri\Exceptions\HijriOutOfRangeException` | `forDate(string $calendar, string $iso, string $range)`; extends `ValidationException` |
+| `Hijri\Exceptions\HijriDataException` | `forMonthStart(string $iso)`; `forEmptyTable(string $calendar)`; `forNonAscendingStarts(string $calendar, string $previous, string $next)`; `forInvalidMonthLength(string $calendar, int $days)`; `forDigestMismatch(string $calendar, string $expected, string $actual)`; `forInvalidHijriStart(string $calendar, string $iso)`; `forInvalidHijriStartMonth(string $calendar, string $iso)`; `forPartialHijriYear(string $calendar, int $months)`; malformed table data (shipped or caller-supplied); extends `AlFalaqException` |
+
+## The one stable internal export
+
+`Astro/` is `@internal` except for the wiring seam below: a caller who wants a custom solar engine (or a test double) implements this port, and cannot do so without the value object it returns.
+
+| Class | Key members |
+| --- | --- |
+| `Astro\Contracts\SolarDayEngine` | `solarTime(Coordinates, CivilDate, mixed $elevationM): SolarTime`; `hourAngleFloat(Coordinates, CivilDate, mixed, float $angleDeg, bool $afterTransit): ?float`; `hourAngle(Coordinates, CivilDate, mixed, float, bool): ?DateTimeImmutable`; `afternoon(Coordinates, CivilDate, mixed, mixed $shadowLength): ?DateTimeImmutable`; `isSolarDefined(Coordinates, CivilDate, mixed): bool` |
+| `Astro\ValueObjects\SolarTime` | `transit`, `sunrise`, `sunset` — all UTC `DateTimeImmutable` (the constructor rejects other zones) |
+| `Astro\Services\MeanSolarCalculator` | Default `SolarDayEngine` adapter: `solarTime`, `hourAngleFloat`, `hourAngle`, `afternoon`, `isSolarDefined`; `SOURCE_ID` / `SOURCE_VERSION` constants |
+
+Implement the port for a test double, or construct `Astro\Services\MeanSolarCalculator` (the default adapter) for explicit prayer wiring per `docs/integrations.md`.
+
+## Optional packages (external)
+
+These types ship in separate Composer packages on the `0.6.0` core contract
+line. They are deliberately absent from core `src/` and from the core
+discovery gate; the core inventory keeps their namespace rows `reserved`, and
+each package owns its own version, license and maintenance. Formatting never
+changes a numeric answer, an ISO date, an enum key, a unit or a machine status;
+the official dataset is selected explicitly and never replaces the generated
+`uqu` table.
+
+| Package | Public identity | Notes |
+| --- | --- | --- |
+| `al-falaq/locale` 0.1.0 (MIT) | `AlFalaq\Locale\FallbackLabelFormatter` | Deterministic `FormatsLabels` implementation; `en`/`ar`/`fa` project-authored seed labels, documented fallback chain, no `intl` requirement |
+| `al-falaq/locale` 0.1.0 (MIT) | `AlFalaq\Locale\IntlLabelFormatter` | Opt-in ICU adapter for numbers only, with pinned `-u-nu-` digit systems |
+| `al-falaq/locale` 0.1.0 (MIT) | `AlFalaq\Locale\ValueObjects\NumberingSystem` | `latn`, `arab`, `arabext`; package-owned enum, overridable per formatter |
+| `al-falaq/hijri-data-saudi` 0.1.0 (CC BY 4.0) | `AlFalaq\Data\Hijri\Saudi\SaudiMonthStartTable` | `MonthStartTable` over official KACST 1446–1450 AH starts; register `uqu_saudi` explicitly through `CalendarRegistry::with()` |
+
+## Wire contract and identity register
+
+Every shipped identity in `docs/artifacts/public-api-inventory.json` is listed
+here; `composer arch` fails when a shipped row is missing. Schema versions are
+independent of the Composer version. Unknown keys are ignored by consumers: an
+additive payload key is a minor schema bump; removal, rename, unit or meaning
+change is a major bump with an ADR. See [Compatibility](../compatibility/) for
+the published versioning and deprecation policy.
+
+| Kind | Identity | Notes |
+| --- | --- | --- |
+| class | `CalculationProfile` | immutable named policy identity |
+| class | `CalendarManifest` | immutable dataset descriptor |
+| class | `CalendarRegistry` | keyed calendar lookup |
+| class | `DayRollover` | civil-day boundary enum |
+| class | `FormatsLabels` | key-based presentation port |
+| class | `LocalDateContext` | caller civil-time context |
+| class | `LocalTimeDisambiguation` | gap/fold policy enum |
+| class | `LocalWallTime` | caller wall clock |
+| class | `LocaleId` | restricted BCP 47 identity |
+| class | `MonthStartTable` | inert month-start data port |
+| class | `MonthStartTableCalendar` | validating table adapter |
+| class | `ProfileRegistry` | keyed profile lookup |
+| class | `ResolvesIanaZone` | stateless zone resolver |
+| class | `SchemaId` | versioned canonical schema identity |
+| class | `SchemaSerializer` | opt-in envelope wrapper |
+| class | `SerializesToSchema` | driven payload capability |
+| schema_id | `alfalaq.formatted_labels` | payload 1.0 |
+| schema_id | `alfalaq.hijri.calendar_manifest` | payload 1.0 |
+| schema_id | `alfalaq.hijri.date` | payload 1.0 |
+| schema_id | `alfalaq.hijri.outcome` | payload 1.0 |
+| schema_id | `alfalaq.local_context` | payload 1.0 |
+| schema_id | `alfalaq.metadata` | common metadata envelope 1.1 (frozen) |
+| schema_id | `alfalaq.moon.evaluation` | payload 1.0 |
+| schema_id | `alfalaq.moon.geometry` | payload 1.0 |
+| schema_id | `alfalaq.prayer.outcome` | payload 1.0 |
+| schema_id | `alfalaq.prayer.schedule` | payload 1.0 |
+| schema_id | `alfalaq.prayer.timetable` | payload 1.0 |
+| schema_id | `alfalaq.profile` | payload 1.0 |
+| schema_id | `alfalaq.qibla.outcome` | payload 1.0 |
+| schema_id | `alfalaq.schema-envelope` | wrapper 1.0 |
+| enum_value | `calculation_status.frozen` | five frozen meanings |
+| artifact | `compatibility_inventory` | generated register |
+| artifact | `compatibility_policy_page` | published policy |
+| enum_value | `day_rollover.fajr` | frozen value |
+| enum_value | `day_rollover.midnight` | frozen value |
+| enum_value | `day_rollover.sunset` | frozen value |
+| dataset_id | `hijri.dataset.mabims.bn.v1` | generated table |
+| dataset_id | `hijri.dataset.mabims.id.v1` | generated table |
+| dataset_id | `hijri.dataset.mabims.my.v1` | generated table |
+| dataset_id | `hijri.dataset.mabims.sg.v1` | generated table |
+| dataset_id | `hijri.dataset.umm_al_qura.none.v1` | generated table |
+| dataset_id | `hijri.dataset.umm_al_qura.saudi.v1` | official KACST dataset (external package) |
+| label_domain | `label_domain.criterion` | frozen label domain |
+| label_domain | `label_domain.hijri_month` | frozen label domain |
+| label_domain | `label_domain.method` | frozen label domain |
+| label_domain | `label_domain.prayer` | frozen label domain |
+| label_domain | `label_domain.status` | frozen label domain |
+| label_domain | `label_domain.warning` | frozen label domain |
+| enum_value | `local_time_disambiguation.earlier` | frozen value |
+| enum_value | `local_time_disambiguation.later` | frozen value |
+| enum_value | `local_time_disambiguation.reject` | frozen value |
+| schema_key | `manifest_key.dataset_id` | additive manifest key |
+| schema_key | `manifest_key.effective_date` | additive manifest key |
+| schema_key | `manifest_key.revision` | derived manifest key |
+| profile_id | `prayer.profile.legacy.brunei` | enum-default alias |
+| profile_id | `prayer.profile.legacy.dubai` | enum-default alias |
+| profile_id | `prayer.profile.legacy.egyptian` | enum-default alias |
+| profile_id | `prayer.profile.legacy.jakim` | enum-default alias |
+| profile_id | `prayer.profile.legacy.karachi` | enum-default alias |
+| profile_id | `prayer.profile.legacy.kemenag` | enum-default alias |
+| profile_id | `prayer.profile.legacy.kuwait` | enum-default alias |
+| profile_id | `prayer.profile.legacy.moon_sighting_committee` | enum-default alias |
+| profile_id | `prayer.profile.legacy.morocco` | enum-default alias |
+| profile_id | `prayer.profile.legacy.muis` | enum-default alias |
+| profile_id | `prayer.profile.legacy.muslim_world_league` | enum-default alias |
+| profile_id | `prayer.profile.legacy.north_america` | enum-default alias |
+| profile_id | `prayer.profile.legacy.qatar` | enum-default alias |
+| profile_id | `prayer.profile.legacy.singapore` | enum-default alias |
+| profile_id | `prayer.profile.legacy.tehran` | enum-default alias |
+| profile_id | `prayer.profile.legacy.turkey` | enum-default alias |
+| profile_id | `prayer.profile.legacy.umm_al_qura` | enum-default alias |
+| profile_id | `prayer.profile.legacy.uoif` | enum-default alias |
+| schema_key | `schema_key.data` | wrapper key |
+| schema_key | `schema_key.display` | wrapper key |
+| schema_key | `schema_key.envelope` | wrapper key |
+| schema_key | `schema_key.envelope_version` | wrapper key |
+| schema_key | `schema_key.schema` | wrapper key |
+| schema_key | `schema_key.schema_version` | wrapper key |
+| calendar_key | `uqu_saudi` | official KACST dataset key (external package) |
+| calendar_key | `uqu` | generated table key |
+| warning_code | `warning_codes.frozen` | eight frozen codes |
+
+## What not to touch
+
+The rest of `Astro/` (`CrescentEphemeris`, `GeodesyEngine`, `KarneyInverse`, `DeltaTProvider`) is `@internal` — covered by semantic versioning only insofar as the public services behave identically.
