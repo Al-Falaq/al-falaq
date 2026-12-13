@@ -54,7 +54,7 @@ $schedule->timeFor(Prayer::DHUHR); // UTC DateTimeImmutable
 
 ### Why sunrise depends on elevation
 
-Stand at sea level and the horizon sits at eye level. Climb a hill and the horizon dips, so you see the sun earlier at dawn and later at dusk. al-falaq applies the standard dip correction (`−0.833° − 0.0293°·√h`, with height in metres) to sunrise, sunset, and Maghrib. Fajr, Isha, and Dhuhr are unaffected — twilight angles and meridian transit do not move with the observer's height:
+Stand at sea level and the horizon sits at eye level. Climb a hill and the horizon dips, so you see the sun earlier at dawn and later at dusk. al-falaq applies the standard dip correction (`−0.833° − 0.0293°·√h`, with height in metres) to sunrise, sunset, and Maghrib. Twilight angles and meridian transit are unaffected, so Dhuhr does not move. Isha does move when it is an interval after sunset, and high-latitude Fajr can move because its safety limit depends on sunrise and the night length:
 
 ```php
 $params = CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters()
@@ -79,9 +79,9 @@ $params = CalculationMethod::DUBAI->defaultParameters()
     ->withAdjustments(PrayerAdjustments::empty()->with(Prayer::ISHA, 2));
 ```
 
-The sunrise-derived markers have their own offsets rather than per-prayer adjustments: `withImsakOffset()`, `withIshraqOffset()`, `withDhuhaOffset()` (Turkey ships `imsak = fajr`, i.e. offset zero). `withDhuhrOffset()` accepts 0–5 minutes. Dhuha must never precede Ishraq, so the parameter object rejects `dhuha < ishraq` at construction — a configuration error caught in daylight, not at 5 a.m.
+The sunrise-derived markers have their own offsets as well as per-marker adjustments: `withImsakOffset()`, `withIshraqOffset()`, `withDhuhaOffset()` (Turkey ships `imsak = fajr`, i.e. offset zero). `PrayerAdjustments::with()` accepts `Prayer::IMSAK`, `Prayer::ISHRAQ` and `Prayer::DHUHA` too; those adjustments are applied after the corresponding offset (for example `with(Prayer::ISHRAQ, 7)` adds seven minutes to the Ishraq offset). `withDhuhrOffset()` accepts 0–5 minutes. Dhuha must never precede Ishraq, so the parameter object rejects `dhuha < ishraq` at construction — a configuration error caught in daylight, not at 5 a.m.
 
-Ramadan in Makkah is the one interval exception worth knowing: under Umm al-Qura, Isha is Maghrib + 90 minutes normally and Maghrib + 120 minutes in Ramadan. The flag is caller-set (`withRamadan(true)`) and only valid with the Umm al-Qura method — any other method throws `ConfigurationException` immediately, because a Ramadan flag on the wrong method is always a bug:
+Ramadan in Makkah is the one interval exception worth knowing: under Umm al-Qura, Isha is raw sunset + 90 minutes normally and + 120 minutes in Ramadan (80 and 110 minutes after default Maghrib, which itself sits 10 minutes after raw sunset). The flag is caller-set (`withRamadan(true)`) and only valid with the Umm al-Qura method — any other method throws `ConfigurationException` immediately, because a Ramadan flag on the wrong method is always a bug:
 
 ```php
 $params = CalculationMethod::UMM_AL_QURA->defaultParameters()->withRamadan(true);

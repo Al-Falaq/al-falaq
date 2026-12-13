@@ -74,8 +74,8 @@ $footer = <<<'MD'
 
 ## See also
 
-- [Migration](migration.md) — upgrade instructions per change
-- [Citations](citations.md) — sources behind the numbers
+- [Migration](../migration/) — upgrade instructions per change
+- [Citations](../citations/) — sources behind the numbers
 MD;
 
 $output = rtrim($frontmatter) . "\n\n" . rtrim($releases) . "\n\n" . $footer . "\n";

@@ -6,7 +6,7 @@ slug: v0.6.0/api-reference
 
 # API Reference
 
-This page maps the entire public surface — what to call, what to implement, and what to leave alone. Public contexts are `SharedKernel`, `Prayer`, `Qibla`, `Moon`, and `Hijri`; every public class-like is named below, and `tests/ArchApiReferenceTest.php` fails the build when one is added without an entry here. `Astro/` is `@internal`: the engine behind the services, never imported from userland (the one stable exception is the `SolarDayEngine` port, its `SolarTime` return value, and the `MeanSolarCalculator` adapter for explicit prayer wiring). If the astronomy terms below are new, start with [Astronomy Fundamentals](../fundamentals/).
+This page maps the entire public surface — what to call, what to implement, and what to leave alone. Public contexts are `SharedKernel`, `Prayer`, `Qibla`, `Moon`, and `Hijri`; every public class-like is named below; the arch gate (`tests/ArchApiReferenceTest.php`) checks this live page, so adding a class in `src/` without an entry here fails the build (frozen version snapshots are not re-checked). `Astro/` is `@internal`: the engine behind the services, never imported from userland (the one stable exception is the `SolarDayEngine` port, its `SolarTime` return value, and the `MeanSolarCalculator` adapter for explicit prayer wiring). If the astronomy terms below are new, start with [Astronomy Fundamentals](../fundamentals/).
 
 Conventions: public services are `final` with explicit constructor injection and `default()` / `defaultFor()` factories; the factory exceptions are `NightResolver` (wired by `PrayerTimesCalculator::default()`) and `SunnahCalculator` (`fromCalculator()`), while the single-command exceptions are the keyed-query registries `Hijri\Services\CalendarRegistry` and `Prayer\Services\ProfileRegistry` (they do have `default()` and expose `with()`/`get()`/`keys()` over an injected map); internal `Astro/Services/` classes are exempt from the factory convention. Value objects are `final readonly` and validate at construction, while static-holder classes (`Kaaba`, `Minutes`) carry no instance state and stay plain `final`; service contracts carry the `Interface` suffix (a PHP same-short-name rule — do not "simplify" it away). Time-bearing values are `DateTimeImmutable`: calculators return zero-offset UTC instants (`PrayerSchedule::all()` / `toArray()`), while `DisplaySchedule::toArray()` and `SunnahTimes::forZone()` render those same instants in the caller's display zone.
 
@@ -179,7 +179,7 @@ the official dataset is selected explicitly and never replaces the generated
 ## Wire contract and identity register
 
 Every shipped identity in `docs/artifacts/public-api-inventory.json` is listed
-here; `composer arch` fails when a shipped row is missing. Schema versions are
+here; `composer arch` checks this live page, so a shipped row missing from it fails the build (frozen snapshots are not re-checked). Schema versions are
 independent of the Composer version. Unknown keys are ignored by consumers: an
 additive payload key is a minor schema bump; removal, rename, unit or meaning
 change is a major bump with an ADR. See [Compatibility](../compatibility/) for

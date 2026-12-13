@@ -42,7 +42,7 @@ Two details are worth knowing. First, the seasonal safe caps — and the seventh
 - **Publishing for a general audience in a high-latitude city?** Stay with `MIDDLE_OF_NIGHT`. It is the most widely recognised behaviour.
 - **Your community follows a stricter interpretation?** `SEVENTH_OF_NIGHT` is the common alternative.
 - **Following moonsighting.com conventions?** Use the Moonsighting Committee method itself, which brings its seasonal curves automatically.
-- **Writing a research comparison?** `NONE` exposes exactly which days have no angle solution, by throwing instead of estimating.
+- **Writing a research comparison?** For non-seasonal methods, `NONE` exposes exactly which days have no angle solution, by throwing instead of estimating. The Moonsighting Committee method always takes the seasonal path: its caps (and the signed-latitude seventh-of-night estimates above 55°) apply even with `NONE`, so it does not expose a missing angle this way.
 
 If the sun never rises or sets at all — not just the twilight angles, but sunrise and sunset themselves — you have left high-latitude territory and entered the polar circle. That is the next page.
 

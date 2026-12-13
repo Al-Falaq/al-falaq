@@ -185,9 +185,11 @@ use AlFalaq\AlFalaq\Hijri\Strategies\MonthStartTableCalendar;
 use AlFalaq\Data\Hijri\Saudi\SaudiMonthStartTable;
 
 $id = 'hijri.dataset.umm_al_qura.saudi.v1';
+$calendar = new MonthStartTableCalendar(new SaudiMonthStartTable());
 $registry = CalendarRegistry::default()
-    ->with($id, new MonthStartTableCalendar(new SaudiMonthStartTable()));
-$calendar = $registry->get($id);
+    ->with($id, $calendar)          // dataset id
+    ->with('uqu_saudi', $calendar); // calendar key
+$saudi = $registry->get('uqu_saudi');
 ```
 
 A one-day difference from the generated MABIMS Malaysia table on 1 Ramadan is

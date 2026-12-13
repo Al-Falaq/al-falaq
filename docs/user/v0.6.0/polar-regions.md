@@ -34,7 +34,7 @@ $calculator = PrayerTimesCalculator::defaultFor($params);
 
 ## Handling the exception well
 
-When the sky has no answer and the rule is `NONE` — or when even a substitute cannot be solved (exactly at the poles, `NEAREST_DAY` finds no solvable date) — the calculator throws `UndefinedScheduleException`. This is not a bug to suppress; it is the library telling the truth. Design your UI around it:
+When the sky has no answer and the rule is `NONE`, the calculator throws `UndefinedScheduleException`. If even a substitute cannot be solved (exactly at the poles, `NEAREST_DAY` finds no solvable date), the handler throws the base `AstronomicalException`, not `UndefinedScheduleException`. This is not a bug to suppress; it is the library telling the truth. Design your UI around it:
 
 ```php
 use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;

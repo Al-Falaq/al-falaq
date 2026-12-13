@@ -427,7 +427,7 @@ In `docs_site/versions.json`, append `{ "slug": "v0.6.0", "label": "v0.6.0" }` t
 - [ ] **Step 2: Generate the snapshot**
 
 ```bash
-cd docs_site && npm run build
+(cd docs_site && npm run build)
 ```
 
 Expected: `docs/user/v0.6.0/` is created with `slug: v0.6.0/...` frontmatter and `docs_site/src/content/versions/v0.6.0.json` is written. If a partial snapshot exists from a failed earlier run, delete `docs/user/v0.6.0/` and the version JSON before rebuilding (the plugin skips existing slugs). Never hand-edit generated snapshot pages.

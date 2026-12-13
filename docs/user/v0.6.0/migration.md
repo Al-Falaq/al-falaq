@@ -15,8 +15,10 @@ This page collects the changes that require your attention when upgrading.
 `LocalDateContext`, `LocalWallTime`, `DayRollover` and
 `LocalTimeDisambiguation` are opt-in additions in `SharedKernel`. They let a
 caller supply a zone, local civil date and day-boundary policy without changing
-any existing signature, result, golden row, warning code, status meaning or
-metadata schema. Wall-clock resolution rejects DST gaps and folds by default;
+any existing signature, golden row, warning code, status meaning or metadata
+schema. Default metadata now reports `library_version` as `0.6.0`, so the
+*values* in `HijriCalculationOutcome::toArray()` change while its shape does
+not. Wall-clock resolution rejects DST gaps and folds by default;
 existing calls keep the same behavior. See
 [Timezones & Display](../timezone/) for examples.
 
