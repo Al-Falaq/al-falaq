@@ -158,6 +158,23 @@ Conventions: public services are `final` with explicit constructor injection and
 
 Implement the port for a test double, or construct `Astro\Services\MeanSolarCalculator` (the default adapter) for explicit prayer wiring per `docs/integrations.md`.
 
+## Optional packages (external)
+
+These types ship in separate Composer packages on the `0.6.0` core contract
+line. They are deliberately absent from core `src/` and from the core
+discovery gate; the core inventory keeps their namespace rows `reserved`, and
+each package owns its own version, license and maintenance. Formatting never
+changes a numeric answer, an ISO date, an enum key, a unit or a machine status;
+the official dataset is selected explicitly and never replaces the generated
+`uqu` table.
+
+| Package | Public identity | Notes |
+| --- | --- | --- |
+| `al-falaq/locale` 0.1.0 (MIT) | `AlFalaq\Locale\FallbackLabelFormatter` | Deterministic `FormatsLabels` implementation; `en`/`ar`/`fa` project-authored seed labels, documented fallback chain, no `intl` requirement |
+| `al-falaq/locale` 0.1.0 (MIT) | `AlFalaq\Locale\IntlLabelFormatter` | Opt-in ICU adapter for numbers only, with pinned `-u-nu-` digit systems |
+| `al-falaq/locale` 0.1.0 (MIT) | `AlFalaq\Locale\ValueObjects\NumberingSystem` | `latn`, `arab`, `arabext`; package-owned enum, overridable per formatter |
+| `al-falaq/hijri-data-saudi` 0.1.0 (CC BY 4.0) | `AlFalaq\Data\Hijri\Saudi\SaudiMonthStartTable` | `MonthStartTable` over official KACST 1446–1450 AH starts; register `uqu_saudi` explicitly through `CalendarRegistry::with()` |
+
 ## Wire contract and identity register
 
 Every shipped identity in `docs/artifacts/public-api-inventory.json` is listed
@@ -210,6 +227,7 @@ the published versioning and deprecation policy.
 | dataset_id | `hijri.dataset.mabims.my.v1` | generated table |
 | dataset_id | `hijri.dataset.mabims.sg.v1` | generated table |
 | dataset_id | `hijri.dataset.umm_al_qura.none.v1` | generated table |
+| dataset_id | `hijri.dataset.umm_al_qura.saudi.v1` | official KACST dataset (external package) |
 | label_domain | `label_domain.criterion` | frozen label domain |
 | label_domain | `label_domain.hijri_month` | frozen label domain |
 | label_domain | `label_domain.method` | frozen label domain |
@@ -246,6 +264,7 @@ the published versioning and deprecation policy.
 | schema_key | `schema_key.envelope_version` | wrapper key |
 | schema_key | `schema_key.schema` | wrapper key |
 | schema_key | `schema_key.schema_version` | wrapper key |
+| calendar_key | `uqu_saudi` | official KACST dataset key (external package) |
 | calendar_key | `uqu` | generated table key |
 | warning_code | `warning_codes.frozen` | eight frozen codes |
 

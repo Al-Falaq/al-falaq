@@ -496,6 +496,19 @@ final class ApiInventoryGenerator
             );
         }
 
+        $add(
+            'hijri.dataset.umm_al_qura.saudi.v1',
+            'dataset_id',
+            'shipped',
+            'core',
+            'P1 §6 / PR 8',
+            'v1',
+            'Official KACST Umm al-Qura dataset shipped by al-falaq/hijri-data-saudi 0.1.0 (CC BY 4.0).',
+            false,
+            false,
+            'package-0.1.0',
+        );
+
         foreach (['profile_id.community', 'profile_id.authority'] as $id) {
             $add($id, 'profile_id', 'reserved', 'core', 'P1 §7 / P2 §7', 'v1', 'Immutable profile identity.');
         }
@@ -507,6 +520,7 @@ final class ApiInventoryGenerator
         }
 
         $add('uqu', 'calendar_key', 'shipped', 'core', 'P1 §6 / P1 §11', 'v0.3.0', 'Generated Umm al-Qura table; never renamed to imply official status.');
+        $add('uqu_saudi', 'calendar_key', 'shipped', 'core', 'P1 §6 / PR 8', 'package-0.1.0', 'Official KACST dataset key from al-falaq/hijri-data-saudi; never a rename of uqu.', false, false, 'package-0.1.0');
         $add('warning_codes.frozen', 'warning_code', 'shipped', 'core', 'P0 / P1 §11', '1.1', 'Eight codes are frozen; no new code is added by P1 or P2.');
         $add('calculation_status.frozen', 'enum_value', 'shipped', 'core', 'P0 / P1 §11', '1.1', 'Five ranked status meanings are frozen.');
 
