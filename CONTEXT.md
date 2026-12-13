@@ -58,13 +58,10 @@ reserved-id transition rule is arch-gated with probes, and
 All six Release A roadmap items (metadata and warnings, applicability and
 status, independent validation, generated API inventory, architecture gates,
 compatibility policy) are delivered, so **Release A is formally complete and
-versioned as `0.5.0`**. On the `0.6.0` line P1.2 civil-time types, the P1.3
-calendar manifest, `MonthStartTable` port, `MonthStartTableCalendar` adapter,
-`CalendarRegistry`, the P1.1 core contract (`LocaleId`, `FormatsLabels`),
-the P1.4 profile registry (`CalculationProfile`, `ProfileRegistry`), and the
-P1.6 canonical schema core (`SchemaId`, `SerializesToSchema`,
-`SchemaSerializer`) have landed. Still deferred:
-P1.1 edge formatter package and
+versioned as `0.5.0`**. Release B is complete and versioned as `0.6.0`:
+civil-time types, calendar manifest/registry, locale contract and formatter
+package, profile registry, canonical schemas and serializers, and the optional
+official Saudi Hijri dataset package. Still deferred:
 P2.x configurable models, observation reports, magnetic model and caches.
 See `docs/applicability.md` (canonical facts), `docs/validation.md`
 (contributor validation contract) and `docs/plans/` for detail.

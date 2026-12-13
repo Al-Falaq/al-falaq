@@ -170,6 +170,30 @@ The adapter's `name()` is still the generic `mabims`; use `authority()` (or the
 dataset id from `manifest()->datasetId`) to identify the member state in stored
 results. Only one dataset is parsed and validated when you ask for it.
 
+## Official Saudi dataset (optional package)
+
+The core's generated `uqu` table stays a generated table. The optional
+[al-falaq/hijri-data-saudi](https://github.com/Al-Falaq/hijri-data-saudi)
+package (0.1.0, CC BY 4.0, KACST source with DOI-pinned snapshot) supplies
+`hijri.dataset.umm_al_qura.saudi.v1` under the explicit key `uqu_saudi`, covering
+1446-01..1450-12 AH. Register it yourself; there is no silent fallback and
+dates outside the span raise `HijriOutOfRangeException`:
+
+```php
+use AlFalaq\AlFalaq\Hijri\Services\CalendarRegistry;
+use AlFalaq\AlFalaq\Hijri\Strategies\MonthStartTableCalendar;
+use AlFalaq\Data\Hijri\Saudi\SaudiMonthStartTable;
+
+$id = 'hijri.dataset.umm_al_qura.saudi.v1';
+$registry = CalendarRegistry::default()
+    ->with($id, new MonthStartTableCalendar(new SaudiMonthStartTable()));
+$calendar = $registry->get($id);
+```
+
+A one-day difference from the generated MABIMS Malaysia table on 1 Ramadan is
+an authority policy fact, not a tolerance failure. Attribution is required by
+CC BY 4.0; see the package `NOTICE`.
+
 ## See also
 
 - [Astronomy Fundamentals](../fundamentals/) — the concepts behind month starts and sunset frames
