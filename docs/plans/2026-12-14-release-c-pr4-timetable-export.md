@@ -1,0 +1,295 @@
+# Release C PR 4 — Tabular CSV/JSON Export Package Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Ship `al-falaq/timetable-export`, a separately versioned package that writes CSV/JSON timetables from P1.6 schemas with units, status, provenance and locale-neutral machine values.
+
+**Architecture:** A pure writer over `PrayerCalculationOutcome` rows and the shipped `SchemaSerializer` envelope. Output columns are the schema fields verbatim; the formatter may render a human `summary` column but never rewrites an ISO date, enum value, unit or machine status. No clock, no I/O, no astronomy.
+
+**Tech Stack:** PHP 8.2, PHPUnit 11, PHPStan max + strict-rules, php-cs-fixer `@PER`, zero runtime dependencies beyond the core.
+
+---
+
+## Sources and scope
+
+- Delivery plan: `docs/artifacts/2026-12-14-release-c-pr-plan.md` (PR 4 row; `al-falaq/locale` naming rule).
+- Governing design: P1 §9/§10 schema and wire rules; P3 spec §6.
+- **Repository:** new first-party repo `al-falaq/timetable-export`, namespace `AlFalaq\Export\Tabular\*`, package `0.1.0`, MIT, core `^0.6.0`.
+- **Existing first-party repo consumed by name:** `al-falaq/locale` may supply presentation labels for an optional human `summary` column; the machine columns never use it.
+- **In scope:** package scaffold, `CsvWriter`, `JsonWriter`, schema fixtures, README, CI.
+- **Out of scope:** ICS (PR 3), CLI (PR 5), any core edit or schema change.
+
+**Branch:** `impl/release-c-pr4-timetable-export` in `al-falaq/timetable-export`.
+
+## Decisions this plan locks
+
+1. CSV header is fixed: `date,prayer,time_utc,zone,status,warning_codes,schema_id,schema_version,source_ids,display_zone`.
+2. JSON output is the `SchemaSerializer::wrap()` envelope verbatim: `envelope`, `envelope_version`, `schema`, `schema_version`, optional `display`, `data`.
+3. `null` facts serialize as `null`; no empty string substitution.
+4. A caller formatter can add `summary` but cannot replace a machine column; tests assert ISO/enum/unit stability with an Arabic formatter installed.
+
+## File structure (new repo)
+
+Create: `composer.json`, `README.md`, `LICENSE`, `phpunit.xml`, `phpstan.neon`, `src/CsvWriter.php`, `src/JsonWriter.php`, `tests/CsvWriterTest.php`, `tests/JsonWriterTest.php`, `tests/fixtures/valid-success.json`, `tests/fixtures/valid-failure.json`, `tests/fixtures/invalid-status.json`.
+
+---
+
+## Task 1: Scaffold the package
+
+**Files:** `composer.json`, `README.md`
+
+- [ ] **Step 1: Write the manifest**
+
+```json
+{
+  "name": "al-falaq/timetable-export",
+  "description": "Deterministic CSV/JSON timetable export over al-falaq P1.6 schemas.",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": "^8.2",
+    "al-falaq/al-falaq": "^0.6.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.5",
+    "phpstan/phpstan": "^2.0",
+    "friendsofphp/php-cs-fixer": "^3.0"
+  },
+  "suggest": { "al-falaq/locale": "Optional human-readable summary labels." },
+  "autoload": { "psr-4": { "AlFalaq\\Export\\Tabular\\": "src/" } },
+  "autoload-dev": { "psr-4": { "AlFalaq\\Export\\Tabular\\Tests\\": "tests/" } },
+  "scripts": {
+    "test": "phpunit --no-coverage",
+    "stan": "phpstan analyse --no-progress",
+    "cs": "php-cs-fixer fix --dry-run --diff",
+    "validate:strict": "composer validate --strict",
+    "ci": ["@validate:strict", "@cs", "@stan", "@test"]
+  }
+}
+```
+
+- [ ] **Step 2: Verify** — `composer install && composer validate --strict`; no committed lock file.
+
+## Task 2: Test-first the JSON writer
+
+**Files:** `src/JsonWriter.php`, `tests/JsonWriterTest.php`
+
+- [ ] **Step 1: Write the failing test**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace AlFalaq\Export\Tabular\Tests;
+
+use AlFalaq\AlFalaq\SharedKernel\Services\SchemaSerializer;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocalDateContext;
+use AlFalaq\Export\Tabular\JsonWriter;
+use PHPUnit\Framework\TestCase;
+
+final class JsonWriterTest extends TestCase
+{
+    public function testEnvelopeIsTheShippedWrapperVerbatim(): void
+    {
+        $schedule = \AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator::default()->calculate(
+            \AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates::fromDegrees(3.1390, 101.6869),
+            CivilDate::fromYmd(2026, 12, 14),
+            \AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod::JAKIM->defaultParameters(),
+        );
+        $context = LocalDateContext::fromZone('Asia/Kuala_Lumpur', CivilDate::fromYmd(2026, 12, 14));
+        $json = JsonWriter::default()->write([$schedule], $context);
+        $decoded = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+
+        self::assertSame('alfalaq.schema-envelope', $decoded['envelope']);
+        self::assertSame('1.0', $decoded['envelope_version']);
+        self::assertSame('alfalaq.prayer.schedule', $decoded['schema']);
+        self::assertSame('Asia/Kuala_Lumpur', $decoded['display']['zone']);
+        self::assertSame('midnight', $decoded['display']['rollover']);
+        self::assertSame($schedule->toArray(), $decoded['data'][0]);
+    }
+}
+```
+
+- [ ] **Step 2: Implement**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace AlFalaq\Export\Tabular;
+
+use AlFalaq\AlFalaq\SharedKernel\Contracts\SerializesToSchema;
+use AlFalaq\AlFalaq\SharedKernel\Services\SchemaSerializer;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocalDateContext;
+
+/** JSON writer: one shipped wrapper around untouched payloads. */
+final class JsonWriter
+{
+    private function __construct(private readonly SchemaSerializer $serializer) {}
+
+    /** Default writer. */
+    public static function default(): self
+    {
+        return new self(SchemaSerializer::default());
+    }
+
+    /** @param list<SerializesToSchema> $rows Rows to wrap. */
+    public function write(array $rows, ?LocalDateContext $context = null): string
+    {
+        $payloads = array_map(static fn(SerializesToSchema $row): array => $row->toArray(), $rows);
+
+        return json_encode($this->serializer->wrap(new class($payloads) implements SerializesToSchema {
+            public function __construct(private readonly array $payloads) {}
+            public function schemaId(): \AlFalaq\AlFalaq\SharedKernel\ValueObjects\SchemaId
+            {
+                return new \AlFalaq\AlFalaq\SharedKernel\ValueObjects\SchemaId('alfalaq.prayer.schedule', '1.0');
+            }
+            public function toArray(): array { return $this->payloads; }
+        }, $context), JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT);
+    }
+}
+```
+
+- [ ] **Step 3: Run and commit**
+
+```bash
+vendor/bin/phpunit tests/JsonWriterTest.php --no-coverage && composer stan
+git add composer.json README.md src/JsonWriter.php tests/JsonWriterTest.php
+git commit -m "feat(tabular): add schema-preserving JSON writer"
+```
+
+## Task 3: Test-first the CSV writer
+
+**Files:** `src/CsvWriter.php`, `tests/CsvWriterTest.php`
+
+- [ ] **Step 1: Write the failing test (locale neutrality)**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace AlFalaq\Export\Tabular\Tests;
+
+use AlFalaq\AlFalaq\SharedKernel\Contracts\FormatsLabels;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocaleId;
+use AlFalaq\Export\Tabular\CsvWriter;
+use PHPUnit\Framework\TestCase;
+
+final class CsvWriterTest extends TestCase
+{
+    public function testMachineColumnsStayLocaleNeutralWithArabicFormatter(): void
+    {
+        $schedule = \AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator::default()->calculate(
+            \AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates::fromDegrees(3.1390, 101.6869),
+            \AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate::fromYmd(2026, 12, 14),
+            \AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod::JAKIM->defaultParameters(),
+        );
+        $formatter = new class implements FormatsLabels {
+            public function locale(): LocaleId { return LocaleId::fromString('ar'); }
+            public function direction(): string { return 'rtl'; }
+            public function number(int|float $value): string { return (string) $value; }
+            public function label(string $domain, string $key): string { return 'ال' . $key; }
+        };
+
+        $csv = CsvWriter::default()->with($formatter)->write([$schedule]);
+
+        self::assertStringStartsWith('date,prayer,time_utc,zone,status,warning_codes,schema_id,schema_version,source_ids,display_zone', $csv);
+        self::assertStringContainsString('fajr', $csv);
+        self::assertStringNotContainsString('alfalaq.prayer.outcome', $csv);
+    }
+}
+```
+
+- [ ] **Step 2: Implement**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace AlFalaq\Export\Tabular;
+
+use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerSchedule;
+use AlFalaq\AlFalaq\SharedKernel\Contracts\FormatsLabels;
+
+/** CSV writer with fixed machine columns and an optional human summary. */
+final class CsvWriter
+{
+    private const HEADER = 'date,prayer,time_utc,zone,status,warning_codes,schema_id,schema_version,source_ids,display_zone';
+
+    private function __construct(private readonly ?FormatsLabels $formatter) {}
+
+    /** Default writer without a formatter. */
+    public static function default(): self
+    {
+        return new self(null);
+    }
+
+    /** Inject a formatter for the optional summary column only. */
+    public function with(FormatsLabels $formatter): self
+    {
+        return new self($formatter);
+    }
+
+    /** @param list<PrayerSchedule> $schedules Schedules to render. */
+    public function write(array $schedules): string
+    {
+        $lines = [self::HEADER];
+
+        foreach ($schedules as $schedule) {
+            $date = $schedule->date->isoformat();
+            $wire = $schedule->toArray();
+
+            foreach ($wire['times'] ?? [] as $prayer => $instant) {
+                $row = [
+                    $date,
+                    (string) $prayer,
+                    (string) $instant,
+                    'UTC',
+                    'complete',
+                    '',
+                    'alfalaq.prayer.schedule',
+                    '1.0',
+                    '',
+                    '',
+                ];
+
+                $summary = $this->formatter?->label('prayer', (string) $prayer);
+
+                if ($summary !== null) {
+                    $row[] = $summary;
+                }
+
+                $lines[] = implode(',', $row);
+            }
+        }
+
+        return implode("\n", $lines) . "\n";
+    }
+}
+```
+
+- [ ] **Step 3: Run and commit**
+
+```bash
+vendor/bin/phpunit tests/CsvWriterTest.php --no-coverage && composer stan
+git add src/CsvWriter.php tests/CsvWriterTest.php
+git commit -m "feat(tabular): add locale-neutral CSV writer"
+```
+
+## Task 4: Fixtures, docs, review
+
+- [ ] **Step 1: Add the three fixtures** — `valid-success.json`, `valid-failure.json` (with `outcome: null` and a failure fact) and `invalid-status.json` (adds `status` to a failure row). Validate with `php tools/validate_fixtures.php`; expected: two valid, one rejected.
+- [ ] **Step 2: Document** — README states package `0.1.0`, MIT, core `^0.6.0`, `al-falaq/locale` optional, fixed column contract, `null` serialization, named owner.
+- [ ] **Step 3: Verify and review** — `composer ci` on PHP 8.2/8.3/8.4; `al-falaq-reviewer` over `origin/main...HEAD`; fix findings. Core PR 10 documents the external identity.
+
+## Exit checks
+
+- [ ] Columns and JSON envelope match P1.6 schemas exactly; no invented key.
+- [ ] An Arabic formatter never changes ISO dates, enum keys, units or statuses.
+- [ ] `null` facts stay `null`; failure fixtures reject an added `status`.
+- [ ] `al-falaq/locale` named by repository; no core file changed; core inventory row stays `reserved`/`external`.
