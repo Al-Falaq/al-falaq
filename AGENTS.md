@@ -33,15 +33,12 @@ gates with exact documented exceptions. P2.6 landed: a generated public API
 inventory with kind-aware reserved-id architecture checks and a published
 compatibility/deprecation policy; `composer api-inventory:check` is part of the
 canonical gate. With P0.1–P0.4 and P2.6 delivered, **Release A is formally
-complete and versioned as `0.5.0`**. Release B is in progress: P1.2 added the
-opt-in civil-time types (`LocalDateContext`, `LocalWallTime`, `DayRollover`,
-`LocalTimeDisambiguation`), P1.3 added the calendar manifest, `MonthStartTable`
-port, `MonthStartTableCalendar` adapter and `CalendarRegistry`, P1.1 added
-`LocaleId` and `FormatsLabels`, P1.4 added the profile registry
-(`CalculationProfile`, `ProfileRegistry`), and P1.6 added the canonical schema
-core (`SchemaId`, `SerializesToSchema`, `SchemaSerializer`) with an opt-in
-wrapper on the `0.6.0` line; the rest of P1
-and the remaining P2 programme stay deferred. Canonical facts: `docs/applicability.md`; validation
+complete and versioned as `0.5.0`**. Release B is complete and versioned as
+`0.6.0`: P1.2 civil-time types, P1.3 calendar manifest/registry, P1.1 core
+formatter contract and optional locale package, P1.4 profile registry, and
+P1.6 canonical schemas and serializers; the optional official Saudi Hijri
+dataset package is integrated by identity only. The remaining P2 programme
+stays deferred. Canonical facts: `docs/applicability.md`; validation
 contract: `docs/validation.md`.
 Public surface is `src/{SharedKernel,Prayer,Qibla,Moon,Hijri}/`; `src/Astro/`
 is `@internal`.

@@ -7,7 +7,7 @@ description: Upgrade between al-falaq versions — what changed, what breaks, an
 
 This page collects the changes that require your attention when upgrading.
 
-## 0.6.0 (Release B, in progress)
+## 0.6.0
 
 ### Additive civil-time types — no migration required
 
@@ -57,6 +57,14 @@ wrapper level only. Adding a payload key is a minor schema bump; removing,
 renaming or changing a unit or meaning is a major bump with an ADR. Schema
 versions are independent of the library version and of nested metadata
 `1.1`.
+
+### Release B packages are optional
+
+The `0.6.0` upgrade needs no code change: every new type is opt-in and no
+existing signature, result, golden row, warning code, status meaning, metadata
+schema or `toArray()` shape changed. The formatter and official Saudi dataset
+live in separately versioned packages; see [Localization](localization/) and
+[Hijri Converter](hijri-converter/#official-saudi-dataset-optional-package).
 
 ## 0.4.1
 

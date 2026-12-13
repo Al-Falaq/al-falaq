@@ -61,13 +61,27 @@ and `ms-MY → en` with machine keys unchanged for any label not supplied by a
 community pack. Default numbering is `latn` for `en`, `arab` for `ar` and
 `arabext` for `fa`, and an implementation may override it explicitly. Unknown
 label keys return the key unchanged in every numbering system. The
-planned seed pack will cover `en`, `ar` and `fa`; Urdu,
+shipped seed pack covers `en`, `ar` and `fa`; Urdu,
 Malay, Indonesian, Turkish, Bengali and other scripts are community-pack-only,
-each with a declared MIT-compatible license and a named owner. The planned
-fallback formatter will work without `intl`; an opt-in `IntlLabelFormatter`
-adapter is planned for the same later delivery.
+each with a declared MIT-compatible license and a named owner. The
+`FallbackLabelFormatter` works without `intl`; the opt-in `IntlLabelFormatter`
+adapter uses ICU for numbers only. Both live in the optional package described
+below.
 
 Formatted strings are presentation output only. Outcome schemas keep ISO dates,
 enum values, units and machine statuses locale-neutral, so a mixed
 localized/ISO output is a formatter concern, not a schema change. No formatted
 string is written into an astronomical value object.
+
+## Optional formatter package
+
+The core owns the `LocaleId` and `FormatsLabels` contracts but ships no
+translated strings and requires no `intl`. The optional
+[al-falaq/locale](https://github.com/Al-Falaq/locale) package (0.1.0, MIT)
+supplies `FallbackLabelFormatter` for `en`, `ar` and `fa` with deterministic
+Arabic-Indic / Extended Arabic-Indic / Latin digits, the documented
+`ar-EG → ar → en` fallback chain, and an opt-in `IntlLabelFormatter` that uses
+ICU for numbers only with the digit system pinned. Unknown keys return the key
+unchanged. Formatting never changes an ISO date, enum key, unit, machine status
+or calculation result. Other locales belong to separately reviewed community
+packs.

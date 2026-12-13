@@ -698,3 +698,7 @@ flowchart TB
   `src`/`tests` (shipped code); `examples/` + `tools/` get lint + cs plus
   golden-regen verification instead — strict max flags only working
   idioms there (exhaustive matches, I/O guards), never defects.
+- Optional packages (`AlFalaq\Locale\*` in `al-falaq/locale` and
+  `AlFalaq\Data\Hijri\Saudi\*` in `al-falaq/hijri-data-saudi`) are outside core
+  `src/`: their namespace rows stay `reserved` in the core inventory, and PR 9
+  integrates only their core-scope dataset id and calendar key identities.
