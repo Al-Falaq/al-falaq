@@ -1,0 +1,20 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "references": {
+    "locale": {
+      "repository": "Al-Falaq/locale",
+      "branch": "main",
+      "description": "Optional al-falaq/locale package: FormatsLabels implementations, seed label packs, numbering systems, fallback policy and community-pack boundary. Use for localization, RTL, numeral or formatter work."
+    },
+    "hijri-data-saudi": {
+      "repository": "Al-Falaq/hijri-data-saudi",
+      "branch": "main",
+      "description": "Official KACST Umm al-Qura Hijri dataset (1446-1450 AH): month-start table, manifest, digest, regeneration command and CC BY 4.0 attribution. Use for Hijri authority/data-package work."
+    },
+    "laravel": {
+      "repository": "Al-Falaq/laravel",
+      "branch": "main",
+      "description": "Laravel wrapper/bridge for al-falaq core: service bindings, facades and helper classes for prayer times, Qibla, Sunnah markers, crescent visibility and Hijri dates. Configuration and clock wiring only; no framework types in core src. Use for Laravel integration and bridge-seam work."
+    }
+  }
+}
