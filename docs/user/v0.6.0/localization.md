@@ -9,11 +9,11 @@ slug: v0.6.0/localization
 
 al-falaq computes in UTC and returns typed values. Presentation labels are a
 separate concern: the core provides a locale identity and a formatter contract.
-An optional `al-falaq/locale` package is planned for a later Release B delivery
-and will supply the actual formatters. This release adds no translated string,
-`intl` requirement or CLDR/ICU data to the core runtime; the existing
-`HijriMonth::label()` seam stays frozen and still provides the in-core `en`/`ar`
-Hijri month labels.
+The optional [al-falaq/locale](https://github.com/Al-Falaq/locale) package
+(0.1.0) supplies the actual formatters — see [Optional formatter
+package](#optional-formatter-package). The core runtime still adds no translated
+string, `intl` requirement or CLDR/ICU data; the existing `HijriMonth::label()`
+seam stays frozen and still provides the in-core `en`/`ar` Hijri month labels.
 
 ## Locale identities
 
@@ -42,10 +42,9 @@ from coordinates.
 `locale(): LocaleId` (the validated locale), `direction(): string` (`ltr` or
 `rtl`), `number(int|float $value): string` (localised digits) and
 `label(string $domain, string $key): string` (returns the key unchanged when it
-has no translation, including for an unknown domain). Implementations are
-planned for the optional `al-falaq/locale` package in a later Release B
-delivery; the core ships no implementation. Do not redeclare the interface in
-application code.
+has no translation, including for an unknown domain). The shipped
+implementations live in the optional `al-falaq/locale` package; the core ships
+no implementation. Do not redeclare the interface in application code.
 
 The frozen domains are `prayer`, `hijri_month`, `criterion`, `warning`,
 `status` and `method`. An implementation returns the key unchanged when it has

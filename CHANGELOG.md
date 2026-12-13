@@ -14,8 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > half-hour zones, RTL and non-Latin numerals, and explicit authority datasets
 > without a fork. Everything is opt-in: existing signatures, results and
 > `toArray()` shapes are unchanged, and no migration is required. See the
-> [migration guide](docs/user/migration.md) for the additive types and the
-> [compatibility policy](docs/user/compatibility.md) for the versioning rules.
+> [migration guide](https://al-falaq.github.io/al-falaq/migration/) for the
+> additive types and the [compatibility policy](https://al-falaq.github.io/al-falaq/compatibility/)
+> for the versioning rules.
 
 ### Added
 
