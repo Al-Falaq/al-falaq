@@ -64,8 +64,8 @@ versions are independent of the library version and of nested metadata
 The `0.6.0` upgrade needs no code change: every new type is opt-in and no
 existing signature, result, golden row, warning code, status meaning, metadata
 schema or `toArray()` shape changed. The formatter and official Saudi dataset
-live in separately versioned packages; see [Localization](localization/) and
-[Hijri Converter](hijri-converter/#official-saudi-dataset-optional-package).
+live in separately versioned packages; see [Localization](../localization/) and
+[Hijri Converter](../hijri-converter/#official-saudi-dataset-optional-package).
 
 ## 0.4.1
 
