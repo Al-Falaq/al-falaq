@@ -7,9 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-13
+
+> **Release B — Global edge support and interoperability (minor).** Callers can
+> now produce localized prayer schedules and Hijri dates across DST gaps/folds,
+> half-hour zones, RTL and non-Latin numerals, and explicit authority datasets
+> without a fork. Everything is opt-in: existing signatures, results and
+> `toArray()` shapes are unchanged, and no migration is required. See the
+> [migration guide](docs/user/migration.md) for the additive types and the
+> [compatibility policy](docs/user/compatibility.md) for the versioning rules.
+
 ### Added
 
-- P1.2 civil-time boundary (Release B, PR 2): opt-in `LocalDateContext`,
+- P1.2 civil-time boundary (Release B, [PR #70](https://github.com/Al-Falaq/al-falaq/pull/70)): opt-in `LocalDateContext`,
   `LocalWallTime`, `DayRollover` and `LocalTimeDisambiguation` in `SharedKernel`.
   A local date carries a caller's zone and rollover policy without coordinates,
   parameters or a clock read; wall-clock resolution round-trips through the zone
@@ -17,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   UTC choices. No signature, result, golden row, warning code, status meaning,
   metadata schema or runtime dependency changed.
 
-- P1.3 calendar manifest and generic table adapter (Release B, PR 3):
+- P1.3 calendar manifest and generic table adapter (Release B, [PR #71](https://github.com/Al-Falaq/al-falaq/pull/71)):
   `CalendarManifest`, the inert `MonthStartTable` port, the validating
   `MonthStartTableCalendar` adapter and `CalendarRegistry` in `Hijri`. The
   shipped generated tables gain the immutable identities
@@ -26,18 +36,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `generated_table` status. No conversion, metadata shape, warning code,
   status meaning, golden row or runtime dependency changed.
 
-- P1.1 core formatter contract (Release B, PR 6): `LocaleId` and
+- P1.1 core formatter contract (Release B, [PR #72](https://github.com/Al-Falaq/al-falaq/pull/72)): `LocaleId` and
   `FormatsLabels` in `SharedKernel`. `LocaleId` validates and normalises a
   restricted BCP 47 subset with strict parent truncation; rejected tags escape
   control characters and non-ASCII bytes to ASCII before a 64-byte bound, so
   error messages stay valid UTF-8 and cannot forge log lines. `FormatsLabels` is
-  a key-based presentation port with
-  six frozen label domains. Formatting remains
-  presentation-only, the optional locale package is a separate delivery, and
-  no calculation, golden row, warning code, status meaning, metadata schema,
-  `toArray()` shape or runtime dependency changed.
+  a key-based presentation port with six frozen label domains. Formatting remains
+  presentation-only, and no calculation, golden row, warning code, status
+  meaning, metadata schema, `toArray()` shape or runtime dependency changed.
 
-- P1.4 profile registry and legacy aliases (Release B, PR 4): immutable
+- P1.4 profile registry and legacy aliases (Release B, [PR #76](https://github.com/Al-Falaq/al-falaq/pull/76)): immutable
   `CalculationProfile` and keyed `ProfileRegistry` in `Prayer`. The
   default registry resolves exactly 18 legacy aliases
   (`prayer.profile.legacy.<enum value>`) whose parameters are
@@ -57,6 +65,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `1.1`; JSON Schema documents with valid/invalid fixtures are checked in under
   `docs/schemas/`. No signature, warning code, status meaning, enum case,
   golden row, `toArray()` shape or runtime dependency changed.
+
+- Optional packages and external identities (Release B, PRs 7–8): `al-falaq/locale`
+  0.1.0 supplies deterministic `FormatsLabels` formatters and MIT seed labels
+  for `en`/`ar`/`fa`, and `al-falaq/hijri-data-saudi` 0.1.0 supplies the official
+  KACST Umm al-Qura table `hijri.dataset.umm_al_qura.saudi.v1` under CC BY 4.0
+  with key `uqu_saudi`. Both are selected explicitly; the generated `uqu`
+  table, calculation results, golden rows, warning codes, status meanings,
+  metadata schema and runtime `require` are unchanged.
 
 ### Changed
 
