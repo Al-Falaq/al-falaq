@@ -13,7 +13,6 @@ use AlFalaq\AlFalaq\Hijri\ValueObjects\HijriDate;
 use AlFalaq\AlFalaq\Moon\Services\CrescentCalculator;
 use AlFalaq\AlFalaq\Prayer\Services\NextPrayerResolver;
 use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
-use AlFalaq\AlFalaq\Prayer\Services\ProfileRegistry;
 use AlFalaq\AlFalaq\Prayer\Services\TimetableService;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\CalculationParameters;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\CalculationProfile;
@@ -54,7 +53,6 @@ final class AlFalaq
         private readonly CrescentCalculator $crescentCalculator,
         private readonly GregorianToHijriConverter $hijriConverter,
         private readonly CalendarRegistry $calendars,
-        private readonly ProfileRegistry $profiles,
     ) {}
 
     /**
@@ -72,7 +70,6 @@ final class AlFalaq
             CrescentCalculator::default(),
             GregorianToHijriConverter::default(),
             CalendarRegistry::default(),
-            ProfileRegistry::default(),
         );
     }
 
@@ -89,7 +86,6 @@ final class AlFalaq
      * @param CrescentCalculator|null $crescentCalculator Optional crescent calculator.
      * @param GregorianToHijriConverter|null $hijriConverter Optional Hijri converter.
      * @param CalendarRegistry|null $calendars Optional calendar registry.
-     * @param ProfileRegistry|null $profiles Optional profile registry.
      * @return self Copy with the supplied delegates replaced.
      */
     public function with(
@@ -99,7 +95,6 @@ final class AlFalaq
         ?CrescentCalculator $crescentCalculator = null,
         ?GregorianToHijriConverter $hijriConverter = null,
         ?CalendarRegistry $calendars = null,
-        ?ProfileRegistry $profiles = null,
     ): self {
         return new self(
             $prayerCalculator ?? $this->prayerCalculator,
@@ -109,7 +104,6 @@ final class AlFalaq
             $crescentCalculator ?? $this->crescentCalculator,
             $hijriConverter ?? $this->hijriConverter,
             $calendars ?? $this->calendars,
-            $profiles ?? $this->profiles,
         );
     }
 
