@@ -83,7 +83,7 @@ Expected: PASS with the current manager; if a difference appears, the bridge is 
 
 - [ ] **Step 3: Refactor the manager to delegate to the core facade**
 
-In `src/Services/AlFalaqManager.php`, inject `CoreFacade $facade` in the constructor and make `prayerTimes()` delegate:
+In `src/Services/AlFalaqManager.php`, add three explicit collaborators to the constructor — `CoreFacade $core`, `CoordinatesFactory $coordinatesFactory` and `CivilDateResolver $dates` — and update the provider binding accordingly. These collaborators actually exist (`CoordinatesFactory::requireCoordinates()`, `CivilDateResolver::resolve()`); the manager previously had no `$dates` property or `resolveCoordinates()` helper. Make `prayerTimes()` delegate:
 
 ```php
 public function prayerTimes(
@@ -92,14 +92,22 @@ public function prayerTimes(
     CalculationParameters|array|null $parameters = null,
     ?\DateTimeZone $zone = null,
 ): \AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerSchedule {
-    $resolved = $this->resolveCoordinates($coordinates);
-    $civilDate = $this->dates->civilDate($date, $zone);
+    $params = $parameters instanceof CalculationParameters
+        ? $parameters
+        : $this->parameters->from($parameters ?? []);
 
-    return $this->facade->prayerTimes($resolved, $civilDate, $this->parameters->from($parameters));
+    return $this->core->prayerTimes(
+        $this->coordinatesFactory->requireCoordinates($coordinates),
+        $this->dates->resolve($date, $zone),
+        $params,
+    );
 }
 ```
 
-Keep the existing signature verbatim; do not add a `prayers()` alias (DESIGN D17). Re-run the whole parity suite:
+`CalculationParametersFactory::from()` requires an `array`, so a passed
+`CalculationParameters` object is used verbatim and only arrays/null go through
+the factory. Keep the existing signature verbatim; do not add a `prayers()`
+alias (DESIGN D17). Re-run the whole parity suite:
 
 ```bash
 vendor/bin/phpunit --group parity --no-coverage
@@ -201,7 +209,7 @@ Document: `al-falaq/laravel` (existing, 0.2.0, core range, owner al-falaq core t
 - [ ] **Step 2: Verify and commit**
 
 ```bash
-composer validate:references
+(cd docs_site && npm run build)
 composer arch
 git add docs/integrations.md docs/user/integration.md docs/README.md
 git commit -m "docs(adapters): publish bridge adoption and recipe status"

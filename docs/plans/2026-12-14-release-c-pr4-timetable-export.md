@@ -30,7 +30,7 @@
 
 ## File structure (new repo)
 
-Create: `composer.json`, `README.md`, `LICENSE`, `phpunit.xml`, `phpstan.neon`, `src/CsvWriter.php`, `src/JsonWriter.php`, `tests/CsvWriterTest.php`, `tests/JsonWriterTest.php`, `tests/fixtures/valid-success.json`, `tests/fixtures/valid-failure.json`, `tests/fixtures/invalid-status.json`.
+Create: `composer.json`, `README.md`, `LICENSE`, `phpunit.xml`, `phpstan.neon`, `src/CsvWriter.php`, `src/JsonWriter.php`, `tests/CsvWriterTest.php`, `tests/JsonWriterTest.php`, `tests/fixtures/valid-success.json`, `tests/fixtures/valid-failure.json`, `tests/fixtures/invalid-status.json`, `tools/validate_fixtures.php` (created in this PR; no such tool exists on `main`).
 
 ---
 
@@ -165,7 +165,12 @@ git commit -m "feat(tabular): add schema-preserving JSON writer"
 
 **Files:** `src/CsvWriter.php`, `tests/CsvWriterTest.php`
 
-- [ ] **Step 1: Write the failing test (locale neutrality)**
+- [ ] **Step 1: Write the failing test (schema-derived status and locale neutrality)**
+
+`PrayerSchedule` has no `date` property and its `toArray()` is a flat map keyed by
+prayer value, so the date is an explicit argument and the prayer rows come from
+`PrayerCalculationOutcome`. Status, warning codes and source ids come from the
+outcome's metadata — they are never hard-coded.
 
 ```php
 <?php
@@ -174,31 +179,42 @@ declare(strict_types=1);
 
 namespace AlFalaq\Export\Tabular\Tests;
 
+use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
+use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
 use AlFalaq\AlFalaq\SharedKernel\Contracts\FormatsLabels;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocaleId;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocalDateContext;
 use AlFalaq\Export\Tabular\CsvWriter;
 use PHPUnit\Framework\TestCase;
 
 final class CsvWriterTest extends TestCase
 {
-    public function testMachineColumnsStayLocaleNeutralWithArabicFormatter(): void
+    public function testStatusAndProvenanceComeFromMetadataAndMachineColumnsStayNeutral(): void
     {
-        $schedule = \AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator::default()->calculate(
-            \AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates::fromDegrees(3.1390, 101.6869),
-            \AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate::fromYmd(2026, 12, 14),
-            \AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod::JAKIM->defaultParameters(),
+        $date = CivilDate::fromYmd(2026, 12, 14);
+        $outcome = PrayerTimesCalculator::default()->calculateWithMetadata(
+            Coordinates::fromDegrees(3.1390, 101.6869),
+            $date,
+            CalculationMethod::JAKIM->defaultParameters(),
         );
+        $meta = $outcome->toArray()['metadata'];
         $formatter = new class implements FormatsLabels {
             public function locale(): LocaleId { return LocaleId::fromString('ar'); }
             public function direction(): string { return 'rtl'; }
             public function number(int|float $value): string { return (string) $value; }
             public function label(string $domain, string $key): string { return 'ال' . $key; }
         };
+        $context = LocalDateContext::fromZone('Asia/Kuala_Lumpur', $date);
 
-        $csv = CsvWriter::default()->with($formatter)->write([$schedule]);
+        $csv = CsvWriter::default()->with($formatter)->write($date, [$outcome], $context);
+        $lines = explode("\n", trim($csv));
 
         self::assertStringStartsWith('date,prayer,time_utc,zone,status,warning_codes,schema_id,schema_version,source_ids,display_zone', $csv);
-        self::assertStringContainsString('fajr', $csv);
+        self::assertStringContainsString('2026-12-14,fajr,', $csv);
+        self::assertStringContainsString(',' . $meta['status'] . ',', $lines[1]);
+        self::assertStringContainsString('Asia/Kuala_Lumpur', $lines[1]);
         self::assertStringNotContainsString('alfalaq.prayer.outcome', $csv);
     }
 }
@@ -213,10 +229,12 @@ declare(strict_types=1);
 
 namespace AlFalaq\Export\Tabular;
 
-use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerSchedule;
+use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerCalculationOutcome;
 use AlFalaq\AlFalaq\SharedKernel\Contracts\FormatsLabels;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocalDateContext;
 
-/** CSV writer with fixed machine columns and an optional human summary. */
+/** CSV writer: rows derive from P1.6 outcome metadata, never from constants. */
 final class CsvWriter
 {
     private const HEADER = 'date,prayer,time_utc,zone,status,warning_codes,schema_id,schema_version,source_ids,display_zone';
@@ -235,27 +253,28 @@ final class CsvWriter
         return new self($formatter);
     }
 
-    /** @param list<PrayerSchedule> $schedules Schedules to render. */
-    public function write(array $schedules): string
+    /** @param list<PrayerCalculationOutcome> $outcomes One per day, in order. */
+    public function write(CivilDate $date, array $outcomes, ?LocalDateContext $context = null): string
     {
         $lines = [self::HEADER];
 
-        foreach ($schedules as $schedule) {
-            $date = $schedule->date->isoformat();
-            $wire = $schedule->toArray();
+        foreach ($outcomes as $outcome) {
+            $meta = $outcome->toArray()['metadata'];
+            $warnings = implode(' ', array_column($meta['warnings'], 'code'));
+            $sources = implode(' ', array_column($meta['sources'], 'id'));
 
-            foreach ($wire['times'] ?? [] as $prayer => $instant) {
+            foreach ($outcome->result->toArray() as $prayer => $instant) {
                 $row = [
-                    $date,
+                    $date->isoformat(),
                     (string) $prayer,
                     (string) $instant,
                     'UTC',
-                    'complete',
-                    '',
-                    'alfalaq.prayer.schedule',
+                    $meta['status'],
+                    $warnings,
+                    'alfalaq.prayer.outcome',
                     '1.0',
-                    '',
-                    '',
+                    $sources,
+                    $context?->zone->getName() ?? '',
                 ];
 
                 $summary = $this->formatter?->label('prayer', (string) $prayer);
@@ -283,7 +302,30 @@ git commit -m "feat(tabular): add locale-neutral CSV writer"
 
 ## Task 4: Fixtures, docs, review
 
-- [ ] **Step 1: Add the three fixtures** — `valid-success.json`, `valid-failure.json` (with `outcome: null` and a failure fact) and `invalid-status.json` (adds `status` to a failure row). Validate with `php tools/validate_fixtures.php`; expected: two valid, one rejected.
+- [ ] **Step 1: Add the three fixtures and their validator** — `valid-success.json`, `valid-failure.json` (with `outcome: null` and a failure fact) and `invalid-status.json` (adds `status` to a failure row). Create `tools/validate_fixtures.php` (no fixture validator ships on `main`):
+
+```php
+<?php
+
+declare(strict_types=1);
+
+// tools/validate_fixtures.php — checks the checked-in wire fixtures.
+foreach (glob(__DIR__ . '/../tests/fixtures/*.json') ?: [] as $file) {
+    $row = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+    $failure = $row['failure'] ?? null;
+    $hasStatus = $failure !== null && array_key_exists('status', $failure);
+    $expectedInvalid = str_contains(basename($file), 'invalid');
+
+    if ($hasStatus !== $expectedInvalid) {
+        fwrite(STDERR, sprintf("%s: unexpected status key state\n", basename($file)));
+        exit(1);
+    }
+
+    echo basename($file) . ": OK\n";
+}
+```
+
+Run `php tools/validate_fixtures.php`; expected: two valid fixtures pass and the `invalid-status.json` case is recognised as the expected invalid fixture.
 - [ ] **Step 2: Document** — README states package `0.1.0`, MIT, core `^0.6.0`, `al-falaq/locale` optional, fixed column contract, `null` serialization, named owner.
 - [ ] **Step 3: Verify and review** — `composer ci` on PHP 8.2/8.3/8.4; `al-falaq-reviewer` over `origin/main...HEAD`; fix findings. Core PR 10 documents the external identity.
 

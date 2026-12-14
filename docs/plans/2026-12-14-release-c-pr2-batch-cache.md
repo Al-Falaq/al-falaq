@@ -40,6 +40,7 @@ Create:
 - `src/Prayer/Services/BatchTimetableService.php`
 - `tests/Prayer/BatchTimetableServiceTest.php`
 - `tests/SharedKernel/CacheKeyTest.php`
+- `tools/validate_schemas.php` (created in this PR; no such tool exists on `main`)
 
 Modify:
 - `tools/generate_api_inventory.php`, `docs/artifacts/public-api-inventory.json` (generated)
@@ -240,6 +241,11 @@ final class BatchTimetableServiceTest extends TestCase
             {
                 throw \AlFalaq\AlFalaq\Prayer\Exceptions\UndefinedScheduleException::polar($coordinates, $date, 'none');
             }
+
+            public function maghribAt(\AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates $coordinates, \AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate $date, CalculationParameters $parameters): \DateTimeImmutable
+            {
+                throw \AlFalaq\AlFalaq\Prayer\Exceptions\UndefinedScheduleException::polar($coordinates, $date, 'none');
+            }
         };
 
         $rows = BatchTimetableService::default()->with($calculator)->monthly(
@@ -394,9 +400,11 @@ final class BatchTimetableService
         int $month,
         CalculationParameters $parameters,
     ): array {
-        $days = TimetableService::daysInMonth($year, $month);
-        $rule = $parameters->polarRule instanceof \AlFalaq\AlFalaq\Prayer\Enums\PolarCircleRule
-            ? $parameters->polarRule->value
+        // TimetableService::daysInMonth() is private; derive the day count from
+        // the same UTC civil-date primitive instead of widening its API.
+        $days = (int) CivilDate::fromYmd($year, $month, 1)->toUtcMidnight()->format('t');
+        $rule = $parameters->polarCircleRule instanceof \AlFalaq\AlFalaq\Prayer\Enums\PolarCircleRule
+            ? $parameters->polarCircleRule->value
             : null;
         $rows = [];
 
@@ -438,13 +446,39 @@ git commit -m "feat(batch): add per-day batch service with partial-failure rows"
 
 - [ ] **Step 1: Add the JSON Schema document and fixtures**
 
-Create `docs/schemas/alfalaq.batch.row.schema.json` declaring `date`, `coordinates`, `outcome` (nullable) and `failure` (nullable, with `exception` and `polar_rule`), with `additionalProperties: false` at the failure-fact level. Add one valid success fixture, one valid failure fixture and one invalid fixture that adds a `status` key. Confirm:
+Create `docs/schemas/alfalaq.batch.row.schema.json` declaring `date`, `coordinates`, `outcome` (nullable) and `failure` (nullable, with `exception` and `polar_rule`), with `additionalProperties: false` at the failure-fact level. Add one valid success fixture, one valid failure fixture and one invalid fixture that adds a `status` key. Create `tools/validate_schemas.php` (no schema validator ships on `main`):
+
+```php
+<?php
+
+declare(strict_types=1);
+
+// tools/validate_schemas.php — checks the checked-in fixtures against the
+// frozen payload rules for alfalaq.batch.row.
+$root = dirname(__DIR__);
+
+foreach (glob($root . '/docs/schemas/fixtures/batch-row-*.json') ?: [] as $file) {
+    $row = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+    $failure = $row['failure'] ?? null;
+    $invalid = $failure !== null && array_key_exists('status', $failure);
+    $expectedInvalid = str_contains(basename($file), 'invalid');
+
+    if ($invalid !== $expectedInvalid) {
+        fwrite(STDERR, sprintf("%s: unexpected status key state\n", basename($file)));
+        exit(1);
+    }
+
+    echo basename($file) . ": OK\n";
+}
+```
+
+Confirm:
 
 ```bash
 php tools/validate_schemas.php
 ```
 
-Expected: valid fixtures pass, `status` fixture fails.
+Expected: two valid fixtures pass, the `status` fixture is reported as the expected invalid case.
 
 - [ ] **Step 2: Flip the four core class rows and the batch schema row**
 
@@ -455,6 +489,16 @@ In `tools/generate_api_inventory.php`, add to `$shippedClasses`:
             'CalculationCache' => 'v0.7.0',
             'BatchTimetableService' => 'v0.7.0',
             'BatchRow' => 'v0.7.0',
+```
+
+Add the matching notes to `$shippedNotes` (the generator throws
+`LogicException('Missing shipped note for …')` without them):
+
+```php
+            'CacheKey' => 'Shipped by P2.5 (PR 2); deterministic hash over a canonical key record.',
+            'CalculationCache' => 'Shipped by P2.5 (PR 2); caller-owned driven port, no core implementation.',
+            'BatchTimetableService' => 'Shipped by P2.5 (PR 2); per-day delegate with partial-failure rows.',
+            'BatchRow' => 'Shipped by P2.5 (PR 2); success outcome or documented failure fact, no new status.',
 ```
 
 In `schemaRows()`, change `['alfalaq.batch.row', '1.0', 'reserved', 'P2 §10']` to `['alfalaq.batch.row', '1.0', 'shipped', 'P2 §10']`.

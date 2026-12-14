@@ -119,9 +119,11 @@ fails the core gate. Each repo runs its own CI and owns its own release tag.
 
 Narrow commands first (`composer lint`, `composer test-unit`, `composer cs`,
 `composer stan`, `composer arch`, `composer api-inventory:check`,
-`composer changelog:check`, `composer validate --strict`,
-`composer validate:references`, plus package-specific checks), then
-`composer ci` with the 95% coverage ratchet intact.
+`composer changelog:check`, `composer validate --strict`, plus
+package-specific checks and the docs-site build for documentation slices), then
+`composer ci` with the 95% coverage ratchet intact. `composer
+validate:references` is a golden-source digest check, not a docs gate; keep it
+only where a golden source is touched.
 
 **Core-repository PRs** that add a reserved class or schema id also, in the
 **same commit**: (a) flip their core-scope row(s) from `reserved` to `shipped`

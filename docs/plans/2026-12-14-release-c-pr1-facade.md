@@ -131,7 +131,7 @@ final class FacadeTest extends TestCase
     public function testConvertHijriUsesCalendarToGregorian(): void
     {
         $date = new \AlFalaq\AlFalaq\Hijri\ValueObjects\HijriDate(1448, 1, 1);
-        $calendar = \AlFalaq\AlFalaq\Hijri\Strategies\TabularCalendar::default();
+        $calendar = \AlFalaq\AlFalaq\Hijri\Services\CalendarRegistry::default()->get('tabular');
 
         self::assertTrue($date->equals($calendar->fromGregorian(AlFalaq::default()->convertHijri($date, $calendar))));
     }
@@ -502,6 +502,13 @@ In `tools/generate_api_inventory.php`, add to `$shippedClasses`:
 
 ```php
             'AlFalaq\\AlFalaq\\AlFalaq' => 'v0.7.0',
+```
+
+and add the matching note to `$shippedNotes` (the generator throws
+`LogicException('Missing shipped note for …')` without it):
+
+```php
+            'AlFalaq\\AlFalaq\\AlFalaq' => 'Shipped by P1.5 (PR 1); delegates to shipped services, no hidden defaults.',
 ```
 
 Then:

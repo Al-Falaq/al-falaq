@@ -6,7 +6,7 @@
 
 **Architecture:** Documentation-only. Contributor pages under `docs/` are canonical; published pages under `docs/user/` summarize and link. The governance template is a checked-in Markdown file with a validation command that rejects a record missing a required field; no code, warning code or status meaning changes.
 
-**Tech Stack:** Markdown, Starlight docs site, PHP CLI validator, `composer validate:references`.
+**Tech Stack:** Markdown, Starlight docs site, PHP CLI validator.
 
 ---
 
@@ -165,18 +165,21 @@ Include a dated matrix with these dimensions only: offline vs hosted, determinis
 
 - [ ] **Step 2: Add the published summary** — a short user page with the same dimensions, links to the contributor matrix, and the limitations section; wire it into `docs_site/astro.config.mjs`.
 
-- [ ] **Step 3: Add docs-map rows and changelog**
+- [ ] **Step 3: Verify docs-map rows and changelog**
 
-In `docs/README.md`, add rows for `docs/comparison.md`, `docs/governance/` and the published page. Add an `### Added` bullet under `## [Unreleased]` in `CHANGELOG.md`; then `composer changelog`.
+The `docs/README.md` rows for `docs/comparison.md`, `docs/governance/` and the published page were already added on the design branch; verify them rather than adding duplicates. Add an `### Added` bullet under `## [Unreleased]` in `CHANGELOG.md`; then `composer changelog`.
 
 ## Task 4: Gates and reviewer pass
 
 ```bash
-composer validate:references
+(cd docs_site && npm run build)
 composer lint && composer cs && composer stan && composer test-unit && composer arch
 composer changelog:check && composer validate --strict
 composer ci
 ```
+
+`composer validate:references` checks golden-source digests, not Markdown links;
+use the docs-site build for documentation verification.
 
 Run `al-falaq-reviewer` over `origin/main...HEAD`; fix actionable findings (especially unsupported superiority claims and stale citations).
 

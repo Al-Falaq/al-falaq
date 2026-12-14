@@ -99,13 +99,14 @@ use PHPUnit\Framework\TestCase;
 
 final class EventIdentityTest extends TestCase
 {
-    public function testSchemaVersionDoesNotChangeTheUid(): void
+    public function testUidIsStableForTheSameTupleAndChangesWithTheLocalDate(): void
     {
-        $coordinates = Coordinates::fromDegrees(3.1390, 101.6869);
-        $a = EventIdentity::uid($coordinates, '2026-12-14', Prayer::FAJR, 'prayer.profile.legacy.jakim');
-        $b = EventIdentity::uid($coordinates, '2026-12-14', Prayer::FAJR, 'prayer.profile.legacy.jakim');
+        $a = EventIdentity::uid(Coordinates::fromDegrees(3.1390, 101.6869), '2026-12-14', Prayer::FAJR, 'prayer.profile.legacy.jakim');
+        $b = EventIdentity::uid(Coordinates::fromDegrees(3.1390, 101.6869), '2026-12-14', Prayer::FAJR, 'prayer.profile.legacy.jakim');
+        $c = EventIdentity::uid(Coordinates::fromDegrees(3.1390, 101.6869), '2026-12-15', Prayer::FAJR, 'prayer.profile.legacy.jakim');
 
         self::assertSame($a, $b);
+        self::assertNotSame($a, $c);
         self::assertMatchesRegularExpression('/\A[a-f0-9]{64}\z/', $a);
     }
 
@@ -233,6 +234,8 @@ final class IcsWriterTest extends TestCase
 
         self::assertStringContainsString('BEGIN:VEVENT', $ics);
         self::assertStringContainsString('UID:', $ics);
+        self::assertStringContainsString('BEGIN:VTIMEZONE', $ics);
+        self::assertStringContainsString('TZID:Asia/Kuala_Lumpur', $ics);
         self::assertStringContainsString('DTSTART;TZID=Asia/Kuala_Lumpur:20261214T131200', $ics);
         self::assertStringNotContainsString('SCHEMA-VERSION', $ics);
     }
@@ -307,8 +310,24 @@ final class IcsWriter
     public function write(array $events): string
     {
         $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Al-Falaq//ICS Export//EN'];
+        $zones = [];
 
         foreach ($events as $event) {
+            $zoneName = $event->zone->getName();
+
+            if (! isset($zones[$zoneName])) {
+                $zones[$zoneName] = true;
+                $offset = $event->utcInstant->setTimezone($event->zone)->format('O');
+                $lines[] = 'BEGIN:VTIMEZONE';
+                $lines[] = 'TZID:' . $zoneName;
+                $lines[] = 'BEGIN:STANDARD';
+                $lines[] = 'DTSTART:19700101T000000';
+                $lines[] = 'TZOFFSETFROM:' . $offset;
+                $lines[] = 'TZOFFSETTO:' . $offset;
+                $lines[] = 'END:STANDARD';
+                $lines[] = 'END:VTIMEZONE';
+            }
+
             $lines[] = 'BEGIN:VEVENT';
             $lines[] = 'UID:' . EventIdentity::uid($event->coordinates, $event->localDate, $event->prayer, $event->policyId);
             $lines[] = 'SUMMARY:' . $this->formatter->label('prayer', $event->prayer->value);
