@@ -125,6 +125,11 @@ package-specific checks and the docs-site build for documentation slices), then
 validate:references` is a golden-source digest check, not a docs gate; keep it
 only where a golden source is touched.
 
+A `docs/README.md` map row must land in the **same commit** as the page it
+links: `composer arch`'s `ArchDocsTest::testDocsMapLinksResolve` resolves every
+map link and fails on a dangling target. The documentation branch therefore
+contains no rows for pages that PRs 7–9 have not yet created.
+
 **Core-repository PRs** that add a reserved class or schema id also, in the
 **same commit**: (a) flip their core-scope row(s) from `reserved` to `shipped`
 with a `shipped_in: "v0.7.0"` pin in `tools/generate_api_inventory.php`,

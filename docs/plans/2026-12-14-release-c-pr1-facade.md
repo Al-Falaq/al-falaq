@@ -27,9 +27,13 @@
 
 1. The facade accepts `CalculationParameters|CalculationProfile` where P1 §8 names it; a profile contributes `->parameters` verbatim and never re-derives policy.
 2. A string calendar key resolves through `CalendarRegistry`; an unknown key throws the registry's `ValidationException`. No key is invented.
-3. `SUNSET` rollover requires explicit coordinates and parameters; `FAJR` throws `ValidationException` (`convertAtFajr()` remains the only Fajr entry point).
+3. `SUNSET` rollover requires explicit coordinates and parameters; `FAJR` throws `ValidationException`. The facade provides no Fajr path in 0.7.0 — `convertAtFajr()` is a separately gated future API (P1 §5/§8), not a callable entry point here.
 4. The facade holds no display state. `SchemaSerializer::wrap()` — already shipped — owns the `display` block when a caller passes the same context.
 5. Six opt-in metadata siblings return the frozen outcome envelopes unchanged.
+6. The single-day delegate is derived per call via
+   `PrayerTimesCalculator::defaultFor($parameters)` unless a calculator is
+   injected explicitly through `with()`; the facade never silently falls back
+   to the hardwired `default()` strategy set for non-default rules.
 
 ## File structure
 
@@ -58,9 +62,10 @@ declare(strict_types=1);
 namespace AlFalaq\AlFalaq\Tests\Wiring;
 
 use AlFalaq\AlFalaq\AlFalaq;
-use AlFalaq\AlFalaq\Hijri\Enums\MabimsCountry;
 use AlFalaq\AlFalaq\Hijri\Services\GregorianToHijriConverter;
 use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
+use AlFalaq\AlFalaq\Prayer\Enums\HighLatitudeRule;
+use AlFalaq\AlFalaq\Prayer\Enums\PolarCircleRule;
 use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\CalculationParameters;
 use AlFalaq\AlFalaq\SharedKernel\Enums\DayRollover;
@@ -77,6 +82,22 @@ final class FacadeTest extends TestCase
         $coordinates = Coordinates::fromDegrees(3.1390, 101.6869);
         $date = CivilDate::fromYmd(2026, 12, 14);
         $parameters = CalculationMethod::JAKIM->defaultParameters();
+
+        self::assertSame(
+            PrayerTimesCalculator::defaultFor($parameters)->calculate($coordinates, $date, $parameters)->toArray(),
+            AlFalaq::default()->prayerTimes($coordinates, $date, $parameters)->toArray(),
+        );
+    }
+
+    public function testFacadeUsesParametersDerivedStrategyForCustomRules(): void
+    {
+        // default() wiring (MiddleOfNight/NearestLatitude) must not silently
+        // replace a caller-selected rule; the facade follows defaultFor().
+        $coordinates = Coordinates::fromDegrees(60.0, 10.0);
+        $date = CivilDate::fromYmd(2026, 2, 14);
+        $parameters = CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters()
+            ->withHighLatitudeRule(HighLatitudeRule::SEVENTH_OF_NIGHT)
+            ->withPolarCircleRule(PolarCircleRule::NEAREST_DAY);
 
         self::assertSame(
             PrayerTimesCalculator::defaultFor($parameters)->calculate($coordinates, $date, $parameters)->toArray(),
@@ -206,9 +227,14 @@ use AlFalaq\AlFalaq\Moon\ValueObjects\CrescentEvaluationOutcome;
  */
 final class AlFalaq
 {
-    /** Bind the delegates used by every operation. */
+    /**
+     * Bind the delegates used by every operation.
+     *
+     * A null single-day calculator means "derive it from each call's parameters"
+     * via PrayerTimesCalculator::defaultFor(); with() can inject an explicit one.
+     */
     private function __construct(
-        private readonly PrayerTimesCalculator $prayerCalculator,
+        private readonly ?PrayerTimesCalculator $prayerCalculator,
         private readonly TimetableService $timetable,
         private readonly NextPrayerResolver $nextPrayerResolver,
         private readonly QiblaCalculator $qiblaCalculator,
@@ -222,7 +248,7 @@ final class AlFalaq
     public static function default(): self
     {
         return new self(
-            PrayerTimesCalculator::default(),
+            null,
             TimetableService::default(),
             NextPrayerResolver::default(),
             QiblaCalculator::default(),
@@ -263,8 +289,9 @@ final class AlFalaq
         ?LocalDateContext $context = null,
     ): PrayerSchedule {
         $this->assertDisplayOnly($context);
+        $resolved = self::params($parameters);
 
-        return $this->prayerCalculator->calculate($coordinates, $date, self::params($parameters));
+        return $this->prayerCalculator($resolved)->calculate($coordinates, $date, $resolved);
     }
 
     /** @return list<PrayerSchedule> One schedule per day, in order. */
@@ -337,8 +364,9 @@ final class AlFalaq
         ?LocalDateContext $context = null,
     ): PrayerCalculationOutcome {
         $this->assertDisplayOnly($context);
+        $resolved = self::params($parameters);
 
-        return $this->prayerCalculator->calculateWithMetadata($coordinates, $date, self::params($parameters));
+        return $this->prayerCalculator($resolved)->calculateWithMetadata($coordinates, $date, $resolved);
     }
 
     /** @return list<PrayerCalculationOutcome> One outcome per day. */
@@ -409,11 +437,21 @@ final class AlFalaq
         return $parameters instanceof CalculationProfile ? $parameters->parameters : $parameters;
     }
 
+    /**
+     * Select the single-day pipeline from the caller's parameters unless a
+     * calculator was injected explicitly. This keeps facade output identical
+     * to PrayerTimesCalculator::defaultFor($parameters) for non-default rules.
+     */
+    private function prayerCalculator(CalculationParameters $parameters): PrayerTimesCalculator
+    {
+        return $this->prayerCalculator ?? PrayerTimesCalculator::defaultFor($parameters);
+    }
+
     /** FAJR is never a facade rollover. */
     private function assertDisplayOnly(?LocalDateContext $context): void
     {
         if ($context !== null && $context->rollover === DayRollover::FAJR) {
-            throw new ValidationException('FAJR rollover is not a facade operation; use GregorianToHijriConverter::convertAtFajr().');
+            throw new ValidationException('FAJR rollover is not a facade operation; Fajr rollover is not provided by the 0.7.0 facade.');
         }
     }
 
@@ -562,6 +600,6 @@ Run the read-only `al-falaq-reviewer` subagent over `origin/main...HEAD`; fix ac
 
 - [ ] All seven operations and six metadata siblings exist and return unchanged value objects.
 - [ ] `SUNSET` without both boundary inputs throws; `FAJR` always throws at the facade.
-- [ ] Facade/service equality test is green; no `Astro\` import; no clock read; no hidden authority.
+- [ ] Facade/service equality tests are green for preset and non-default rule sets; no `Astro\` import; no clock read; no hidden authority.
 - [ ] Inventory row is `shipped` at `v0.7.0`; API reference and docs map agree.
 - [ ] No warning code, status meaning, golden row, `toArray()` shape, metadata schema or runtime dependency changed.

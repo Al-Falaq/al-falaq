@@ -175,7 +175,7 @@ git commit -m "docs(changelog): freeze 0.7.0 release notes"
 **Files:** `docs/user/benchmarks.md`, `docs/user/why-al-falaq.md`, `docs/user/supply-chain.md`, `docs/user/migration.md`, `docs/README.md`, `AGENTS.md`, `CONTEXT.md`, `ARCHITECTURE.md`, `docs_site/versions.json`, generated snapshot
 
 - [ ] **Step 1: Add a migration note** — `docs/user/migration.md`: the `0.7.0` upgrade needs no code change; new facade/batch types are opt-in; exports/CLI/bridges are optional packages with their own versions; no signature, result, golden, warning, status, schema or `toArray()` change.
-- [ ] **Step 2: Sync status files** — state in `AGENTS.md` and `CONTEXT.md` that Release C is complete as `0.7.0` and that P2.1–P2.4 remain deferred to Release D; add the new design spec, PR-plan artifact, implementation plans and contributor pages to `docs/README.md`; append the optional-package boundary note to `ARCHITECTURE.md`.
+- [ ] **Step 2: Sync status files** — state in `AGENTS.md` and `CONTEXT.md` that Release C is complete as `0.7.0` and that P2.1–P2.4 remain deferred to Release D; verify that the new design spec, PR-plan artifact and implementation plans are mapped in `docs/README.md` (those rows landed on the documentation branch and resolve), and that each contributor page row was added by PR 7/8/9 in the same commit as its target file; append the optional-package boundary note to `ARCHITECTURE.md`.
 - [ ] **Step 3: Freeze the docs snapshot**
 
 In `docs_site/versions.json`, append `{ "slug": "v0.7.0", "label": "v0.7.0" }` to `versions`. Then:
@@ -201,7 +201,7 @@ composer release-notes -- 0.7.0
 - [ ] **Step 2: Full gate and tripwires**
 
 ```bash
-composer ci && composer bench --budget
+composer ci && composer bench
 ```
 
 Expected: green with the 95% coverage ratchet; no golden change; benchmark inside tripwires.

@@ -165,9 +165,16 @@ Include a dated matrix with these dimensions only: offline vs hosted, determinis
 
 - [ ] **Step 2: Add the published summary** — a short user page with the same dimensions, links to the contributor matrix, and the limitations section; wire it into `docs_site/astro.config.mjs`.
 
-- [ ] **Step 3: Verify docs-map rows and changelog**
+- [ ] **Step 3: Add docs-map rows and changelog**
 
-The `docs/README.md` rows for `docs/comparison.md`, `docs/governance/` and the published page were already added on the design branch; verify them rather than adding duplicates. Add an `### Added` bullet under `## [Unreleased]` in `CHANGELOG.md`; then `composer changelog`.
+In the **same commit** that creates `docs/comparison.md`, `docs/user/why-al-falaq.md` and `docs/governance/`, add these rows to `docs/README.md`:
+
+```markdown
+| [comparison.md](comparison.md) | dated, sourced "why al-falaq" dimension comparison and known limitations | [user/why-al-falaq.md](user/why-al-falaq.md) |
+| [governance/](governance/) | versioned policy decision-record template and reviewer process | — |
+```
+
+Do not add a row before its target exists: `ArchDocsTest::testDocsMapLinksResolve` resolves every `.md` link in the map and fails while the target is absent. Add an `### Added` bullet under `## [Unreleased]` in `CHANGELOG.md`; then `composer changelog`. Commit the pages, the map rows and the changelog together (`git add docs/comparison.md docs/user/why-al-falaq.md docs/governance docs/README.md docs_site/astro.config.mjs CHANGELOG.md docs/user/changelog.md`).
 
 ## Task 4: Gates and reviewer pass
 

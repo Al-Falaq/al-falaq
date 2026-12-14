@@ -23,7 +23,7 @@
 
 ## Decisions this plan locks
 
-1. CSV header is fixed: `date,prayer,time_utc,zone,status,warning_codes,schema_id,schema_version,source_ids,display_zone`.
+1. CSV header is fixed: `date,prayer,time_utc,zone,status,warning_codes,schema_id,schema_version,source_ids,display_zone,summary`. The `summary` cell is empty when no formatter is installed, so header and every row always have the same 11 columns.
 2. JSON output is the `SchemaSerializer::wrap()` envelope verbatim: `envelope`, `envelope_version`, `schema`, `schema_version`, optional `display`, `data`.
 3. `null` facts serialize as `null`; no empty string substitution.
 4. A caller formatter can add `summary` but cannot replace a machine column; tests assert ISO/enum/unit stability with an Arabic formatter installed.
@@ -104,7 +104,7 @@ final class JsonWriterTest extends TestCase
 
         self::assertSame('alfalaq.schema-envelope', $decoded['envelope']);
         self::assertSame('1.0', $decoded['envelope_version']);
-        self::assertSame('alfalaq.prayer.schedule', $decoded['schema']);
+        self::assertSame('alfalaq.prayer.timetable', $decoded['schema']);
         self::assertSame('Asia/Kuala_Lumpur', $decoded['display']['zone']);
         self::assertSame('midnight', $decoded['display']['rollover']);
         self::assertSame($schedule->toArray(), $decoded['data'][0]);
@@ -145,7 +145,7 @@ final class JsonWriter
             public function __construct(private readonly array $payloads) {}
             public function schemaId(): \AlFalaq\AlFalaq\SharedKernel\ValueObjects\SchemaId
             {
-                return new \AlFalaq\AlFalaq\SharedKernel\ValueObjects\SchemaId('alfalaq.prayer.schedule', '1.0');
+                return new \AlFalaq\AlFalaq\SharedKernel\ValueObjects\SchemaId('alfalaq.prayer.timetable', '1.0');
             }
             public function toArray(): array { return $this->payloads; }
         }, $context), JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT);
@@ -211,7 +211,9 @@ final class CsvWriterTest extends TestCase
         $csv = CsvWriter::default()->with($formatter)->write($date, [$outcome], $context);
         $lines = explode("\n", trim($csv));
 
-        self::assertStringStartsWith('date,prayer,time_utc,zone,status,warning_codes,schema_id,schema_version,source_ids,display_zone', $csv);
+        self::assertStringStartsWith('date,prayer,time_utc,zone,status,warning_codes,schema_id,schema_version,source_ids,display_zone,summary', $csv);
+        self::assertCount(11, explode(',', $lines[0]));
+        self::assertCount(11, explode(',', $lines[1]));
         self::assertStringContainsString('2026-12-14,fajr,', $csv);
         self::assertStringContainsString(',' . $meta['status'] . ',', $lines[1]);
         self::assertStringContainsString('Asia/Kuala_Lumpur', $lines[1]);
@@ -237,7 +239,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocalDateContext;
 /** CSV writer: rows derive from P1.6 outcome metadata, never from constants. */
 final class CsvWriter
 {
-    private const HEADER = 'date,prayer,time_utc,zone,status,warning_codes,schema_id,schema_version,source_ids,display_zone';
+    private const HEADER = 'date,prayer,time_utc,zone,status,warning_codes,schema_id,schema_version,source_ids,display_zone,summary';
 
     private function __construct(private readonly ?FormatsLabels $formatter) {}
 
@@ -277,11 +279,9 @@ final class CsvWriter
                     $context?->zone->getName() ?? '',
                 ];
 
-                $summary = $this->formatter?->label('prayer', (string) $prayer);
-
-                if ($summary !== null) {
-                    $row[] = $summary;
-                }
+                // The column is always present; an absent formatter yields an
+                // empty cell, never a shorter row.
+                $row[] = $this->formatter?->label('prayer', (string) $prayer) ?? '';
 
                 $lines[] = implode(',', $row);
             }
@@ -302,14 +302,14 @@ git commit -m "feat(tabular): add locale-neutral CSV writer"
 
 ## Task 4: Fixtures, docs, review
 
-- [ ] **Step 1: Add the three fixtures and their validator** — `valid-success.json`, `valid-failure.json` (with `outcome: null` and a failure fact) and `invalid-status.json` (adds `status` to a failure row). Create `tools/validate_fixtures.php` (no fixture validator ships on `main`):
+- [ ] **Step 1: Add the three fixtures and their validator** — each fixture is a full P1.6 envelope (`envelope`, `envelope_version`, `schema`, `schema_version`, `data`). `valid-success.json` wraps `alfalaq.prayer.timetable` data; `valid-failure.json` has a `data[0]` row with `outcome: null` and a `failure` fact and **no** `status`; `invalid-status.json` adds `status` to that failure fact. Create `tools/validate_fixtures.php` (no fixture validator ships on `main`):
 
 ```php
 <?php
 
 declare(strict_types=1);
 
-// tools/validate_fixtures.php — checks the checked-in wire fixtures.
+// tools/validate_fixtures.php — checks the checked-in P1.6 wire fixtures.
 $files = glob(__DIR__ . '/../tests/fixtures/*.json') ?: [];
 
 if (count($files) !== 3) {
@@ -317,9 +317,33 @@ if (count($files) !== 3) {
     exit(1);
 }
 
+$allowedSchemas = ['alfalaq.prayer.timetable', 'alfalaq.prayer.outcome'];
+
 foreach ($files as $file) {
-    $row = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
-    $failure = $row['failure'] ?? null;
+    $doc = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+
+    foreach (['envelope', 'envelope_version', 'schema', 'schema_version', 'data'] as $key) {
+        if (! array_key_exists($key, $doc)) {
+            fwrite(STDERR, sprintf('%s: missing envelope key %s\n', basename($file), $key));
+            exit(1);
+        }
+    }
+
+    if ($doc['envelope'] !== 'alfalaq.schema-envelope' || $doc['envelope_version'] !== '1.0'
+        || ! in_array($doc['schema'], $allowedSchemas, true) || ! is_array($doc['data'])) {
+        fwrite(STDERR, sprintf('%s: invalid wrapper\n', basename($file)));
+        exit(1);
+    }
+
+    foreach ($doc['data'] as $row) {
+        // A null fact must stay null, never become an empty string.
+        if (array_key_exists('outcome', $row) && $row['outcome'] === '') {
+            fwrite(STDERR, sprintf('%s: null fact serialized as empty string\n', basename($file)));
+            exit(1);
+        }
+    }
+
+    $failure = $doc['data'][0]['failure'] ?? null;
     $hasStatus = $failure !== null && array_key_exists('status', $failure);
     $expectedInvalid = str_contains(basename($file), 'invalid');
 
@@ -338,7 +362,8 @@ Run `php tools/validate_fixtures.php`; expected: two valid fixtures pass and the
 
 ## Exit checks
 
-- [ ] Columns and JSON envelope match P1.6 schemas exactly; no invented key.
+- [ ] Columns and JSON envelope match P1.6 schemas exactly; a schedule list uses `alfalaq.prayer.timetable`, not `alfalaq.prayer.schedule`; no invented key.
+- [ ] Header and every CSV row have the same 11 columns, with `summary` empty when no formatter is installed.
 - [ ] An Arabic formatter never changes ISO dates, enum keys, units or statuses.
 - [ ] `null` facts stay `null`; failure fixtures reject an added `status`.
 - [ ] `al-falaq/locale` named by repository; no core file changed; core inventory row stays `reserved`/`external`.

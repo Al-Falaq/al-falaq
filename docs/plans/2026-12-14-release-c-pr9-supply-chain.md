@@ -192,15 +192,24 @@ table/adapter and that no autoload side effect reads a file or network.
 **Files:** `docs/supply-chain.md`, `docs/user/supply-chain.md`, `docs/README.md`, `docs_site/astro.config.mjs`, `CHANGELOG.md`
 
 - [ ] **Step 1: Add contributor and published pages** stating: digest = integrity, not authenticity; core adapter never reads signature/network/file; verification lives in packages and CI; rollback identity is a new revision; each optional package owns audit/SBOM. Name `al-falaq/hijri-data-saudi`, `al-falaq/locale` and `al-falaq/laravel` by repository.
-- [ ] **Step 2: Verify the docs-map row, wire changelog, and run gates**
+- [ ] **Step 2: Add the docs-map row, wire changelog, and run gates**
 
-The `docs/README.md` row for `docs/supply-chain.md` was already added on the
-design branch; verify it rather than adding a duplicate. Then:
+In the **same commit** that creates `docs/supply-chain.md` and
+`docs/user/supply-chain.md`, add this row to `docs/README.md`:
+
+```markdown
+| [supply-chain.md](supply-chain.md) | release manifest format, trust boundary, rollback identity and SBOM/audit ownership | [user/supply-chain.md](user/supply-chain.md) |
+```
+
+Do not add the row earlier: `ArchDocsTest::testDocsMapLinksResolve` fails while
+the target file is absent. Then:
 
 ```bash
 (cd docs_site && npm run build)
 composer changelog && composer changelog:check
 composer lint && composer cs && composer stan && composer arch && composer test-unit && composer ci
+git add docs/supply-chain.md docs/user/supply-chain.md docs/README.md docs_site/astro.config.mjs CHANGELOG.md docs/user/changelog.md
+git commit -m "docs(supply-chain): publish trust boundary and docs-map row"
 ```
 
 `composer validate:references` checks golden-source digests, not documentation

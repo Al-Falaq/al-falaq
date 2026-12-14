@@ -14,7 +14,7 @@
 
 - Delivery plan: `docs/artifacts/2026-12-14-release-c-pr-plan.md` (PR 5 row).
 - Governing design: P1 §8/§9/§10; P3 spec §6.
-- **Repository:** new first-party repo `al-falaq/cli`, namespace `AlFalaq\Cli\*`, package `0.1.0`, MIT, core `^0.6.0`.
+- **Repository:** new first-party repo `al-falaq/cli`, namespace `AlFalaq\Cli\*`, package `0.1.0`, MIT, core `^0.7.0`. `^0.7.0` is required because the facade and `prayerTimesWithMetadata()` used below ship in 0.7.0 (PR 1), not in 0.6.0.
 - **Existing first-party repos named by contract:** `al-falaq/locale` may supply human output labels; `al-falaq/hijri-data-saudi` may supply a dataset id in the bundle (selected explicitly, never a default). Neither repo is edited by this plan.
 - **In scope:** package scaffold, `Bundle`, `Cli`, three commands (`calculate`, `timetable`, `explain`), exit codes, determinism test, README, CI.
 - **Out of scope:** core edits, ICS/CSV writers (PRs 3–4), network access, hidden zone/profile defaults.
@@ -48,7 +48,7 @@ Create: `composer.json`, `README.md`, `LICENSE`, `phpunit.xml`, `phpstan.neon`, 
   "license": "MIT",
   "require": {
     "php": "^8.2",
-    "al-falaq/al-falaq": "^0.6.0"
+    "al-falaq/al-falaq": "^0.7.0"
   },
   "require-dev": {
     "phpunit/phpunit": "^11.5",
@@ -165,9 +165,13 @@ final class CliTest extends TestCase
 
     public function testUnknownCommandIsAValidationFailure(): void
     {
-        $result = Cli::default()->run('explode', '{}');
+        // A valid bundle is required: Bundle::fromJson() runs before the
+        // command match, so an empty bundle would fail for the wrong reason.
+        $bundle = (string) file_get_contents(__DIR__ . '/fixtures/bundle.json');
+        $result = Cli::default()->run('explode', $bundle);
 
         self::assertSame(2, $result->exitCode);
+        self::assertStringContainsString('Unknown command', $result->stdout);
     }
 
     public function testMalformedBundleJsonUsesExitCodeFour(): void
@@ -297,7 +301,7 @@ git commit -m "feat(cli): add deterministic CLI with reproducibility bundle"
 
 ## Task 3: Document, verify, review
 
-- [ ] **Step 1: README** — package `0.1.0`, MIT, core `^0.6.0`, exit codes, bundle schema, explicit profile/dataset selection, `al-falaq/locale` and `al-falaq/hijri-data-saudi` named as optional first-party repos, no core file changed.
+- [ ] **Step 1: README** — package `0.1.0`, MIT, core `^0.7.0`, exit codes, bundle schema, explicit profile/dataset selection, `al-falaq/locale` and `al-falaq/hijri-data-saudi` named as optional first-party repos, no core file changed.
 - [ ] **Step 2: Verify** — `composer ci` on PHP 8.2/8.3/8.4; replay twice and diff byte-for-byte; no hidden zone or profile; unknown ids throw with exit code 2/3.
 - [ ] **Step 3: Reviewer pass** — `al-falaq-reviewer` over `origin/main...HEAD`; fix findings. Core PR 10 documents the external identity.
 
