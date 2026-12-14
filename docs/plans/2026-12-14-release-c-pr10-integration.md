@@ -56,11 +56,12 @@ In `schemaRows()`, add:
             ['alfalaq.release.attestation', '1.0', 'shipped', 'P3 §11'],
 ```
 
-In `reserved()`, add every new §12 identifier family (the generator currently
-has only generic `AlFalaq\Export\*` / `AlFalaq\Bridge\*` rows):
+In `reserved()`, add every new §12 identifier family not already present. The
+generator's namespace loop at line 371 already emits `AlFalaq\Cli\*`, so do
+**not** add it again (a duplicate id would pass `in_array` checks):
 
 ```php
-        foreach (['AlFalaq\\Export\\Ics', 'AlFalaq\\Export\\Tabular', 'AlFalaq\\Cli', 'AlFalaq\\Laravel', 'AlFalaq\\Symfony', 'AlFalaq\\WordPress', 'AlFalaq\\Psr15'] as $namespace) {
+        foreach (['AlFalaq\\Export\\Ics', 'AlFalaq\\Export\\Tabular', 'AlFalaq\\Laravel', 'AlFalaq\\Symfony', 'AlFalaq\\WordPress', 'AlFalaq\\Psr15'] as $namespace) {
             $add($namespace . '\\*', 'namespace', 'reserved', 'external', 'P3 §12', 'package-0.1.0', 'Optional package namespace; documentation-only in the core inventory.');
         }
         $add('hijri.release-manifest.saudi.v1', 'release_manifest', 'reserved', 'external', 'P3 §12', 'v1', 'Signed release manifest identity owned by al-falaq/hijri-data-saudi.');
@@ -70,7 +71,7 @@ Regenerate, then assert every seeded row exists (not merely print matches):
 
 ```bash
 php tools/generate_api_inventory.php --out docs/artifacts/public-api-inventory.json
-php -r '$d=json_decode(file_get_contents("docs/artifacts/public-api-inventory.json"),true); $ids=array_column($d["reserved_identifiers"],"id"); foreach(["AlFalaq\\Export\\Ics\\*","AlFalaq\\Export\\Tabular\\*","AlFalaq\\Cli\\*","AlFalaq\\Laravel\\*","AlFalaq\\Symfony\\*","AlFalaq\\WordPress\\*","AlFalaq\\Psr15\\*","hijri.release-manifest.saudi.v1","alfalaq.benchmark.report","alfalaq.benchmark.run","alfalaq.release.attestation"] as $id){ if(!in_array($id,$ids,true)){fwrite(STDERR,"missing reserved row: $id\n");exit(1);} } echo "P3 register complete\n";'
+php -r '$d=json_decode(file_get_contents("docs/artifacts/public-api-inventory.json"),true); $ids=array_column($d["reserved_identifiers"],"id"); if(count($ids)!==count(array_unique($ids))){fwrite(STDERR,"duplicate reserved ids\n");exit(1);} foreach(["AlFalaq\\Export\\Ics\\*","AlFalaq\\Export\\Tabular\\*","AlFalaq\\Cli\\*","AlFalaq\\Laravel\\*","AlFalaq\\Symfony\\*","AlFalaq\\WordPress\\*","AlFalaq\\Psr15\\*","hijri.release-manifest.saudi.v1","alfalaq.benchmark.report","alfalaq.benchmark.run","alfalaq.release.attestation"] as $id){ if(!in_array($id,$ids,true)){fwrite(STDERR,"missing reserved row: $id\n");exit(1);} } echo "P3 register complete\n";'
 composer arch
 ```
 

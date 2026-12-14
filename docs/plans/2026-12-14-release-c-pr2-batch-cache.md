@@ -446,7 +446,7 @@ git commit -m "feat(batch): add per-day batch service with partial-failure rows"
 
 - [ ] **Step 1: Add the JSON Schema document and fixtures**
 
-Create `docs/schemas/alfalaq.batch.row.schema.json` declaring `date`, `coordinates`, `outcome` (nullable) and `failure` (nullable, with `exception` and `polar_rule`), with `additionalProperties: false` at the failure-fact level. Add one valid success fixture, one valid failure fixture and one invalid fixture that adds a `status` key. Create `tools/validate_schemas.php` (no schema validator ships on `main`):
+Create `docs/schemas/alfalaq.batch.row.schema.json` declaring `date`, `coordinates`, `outcome` (nullable) and `failure` (nullable, with `exception` and `polar_rule`), with `additionalProperties: false` at the failure-fact level. Add exactly three fixtures at these paths: `docs/schemas/fixtures/batch-row-valid-success.json`, `docs/schemas/fixtures/batch-row-valid-failure.json` and `docs/schemas/fixtures/batch-row-invalid-status.json` (the last adds a `status` key). Create `tools/validate_schemas.php` (no schema validator ships on `main`):
 
 ```php
 <?php
@@ -457,7 +457,14 @@ declare(strict_types=1);
 // frozen payload rules for alfalaq.batch.row.
 $root = dirname(__DIR__);
 
-foreach (glob($root . '/docs/schemas/fixtures/batch-row-*.json') ?: [] as $file) {
+$files = glob($root . '/docs/schemas/fixtures/batch-row-*.json') ?: [];
+
+if (count($files) !== 3) {
+    fwrite(STDERR, sprintf('Expected 3 batch-row fixtures, found %d.', count($files)) . "\n");
+    exit(1);
+}
+
+foreach ($files as $file) {
     $row = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
     $failure = $row['failure'] ?? null;
     $invalid = $failure !== null && array_key_exists('status', $failure);

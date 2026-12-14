@@ -66,6 +66,7 @@ final class BenchmarkReportTest extends TestCase
             self::assertArrayHasKey('median_ms', $report['scenarios'][$scenario]);
             self::assertArrayHasKey('p95_ms', $report['scenarios'][$scenario]);
             self::assertArrayHasKey('peak_memory_bytes', $report['scenarios'][$scenario]);
+        self::assertGreaterThan(0, $report['scenarios'][$scenario]['peak_memory_bytes']);
         }
 
         self::assertSame('1.0', $report['report_version']);
@@ -143,16 +144,19 @@ $batchYearly = static function () use ($coordinates, $parameters): void {
         $batch->monthly($coordinates, 2026, $month, $parameters);
     }
 };
-$coldStart = static function () use ($root): float {
+$coldStart = static function () use ($root): array {
     $start = hrtime(true);
-    $code = 'require ' . var_export($root . '/vendor/autoload.php', true) . '; \AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator::default()->calculate(\AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates::fromDegrees(3.1390,101.6869), \AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate::fromYmd(2026,12,14), \AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod::JAKIM->defaultParameters());';
+    $code = 'require ' . var_export($root . '/vendor/autoload.php', true) . '; \AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator::default()->calculate(\AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates::fromDegrees(3.1390,101.6869), \AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate::fromYmd(2026,12,14), \AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod::JAKIM->defaultParameters()); echo json_encode(["peak" => memory_get_peak_usage(true)]);';
+    $output = [];
     exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code), $output, $status);
 
     if ($status !== 0) {
         throw new \RuntimeException('cold-start subprocess failed');
     }
 
-    return (hrtime(true) - $start) / 1_000_000;
+    $decoded = json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
+
+    return ['ms' => (hrtime(true) - $start) / 1_000_000, 'peak' => (int) $decoded['peak']];
 };
 $coldSamples = [];
 
@@ -160,7 +164,7 @@ for ($i = 0; $i < 3; ++$i) {
     $coldSamples[] = $coldStart();
 }
 
-sort($coldSamples);
+usort($coldSamples, static fn(array $a, array $b): int => $a['ms'] <=> $b['ms']);
 
 $scenarios = [
     'warm_single_day' => $measure(static fn() => $calculator->calculate($coordinates, $date, $parameters)),
@@ -174,9 +178,9 @@ $scenarios = [
     'hijri_table' => $measure(static fn() => \AlFalaq\AlFalaq\Hijri\Services\GregorianToHijriConverter::default()->convert(new DateTimeImmutable('2026-12-14 12:00:00', new DateTimeZone('UTC')), \AlFalaq\AlFalaq\Hijri\Services\CalendarRegistry::default()->get('uqu'))),
     'hijri_tabular' => $measure(static fn() => \AlFalaq\AlFalaq\Hijri\Services\GregorianToHijriConverter::default()->convert(new DateTimeImmutable('2026-12-14 12:00:00', new DateTimeZone('UTC')), \AlFalaq\AlFalaq\Hijri\Services\CalendarRegistry::default()->get('tabular'))),
     'cold_start' => [
-        'median_ms' => round($coldSamples[1], 3),
-        'p95_ms' => round($coldSamples[2], 3),
-        'peak_memory_bytes' => 0,
+        'median_ms' => round($coldSamples[1]['ms'], 3),
+        'p95_ms' => round($coldSamples[2]['ms'], 3),
+        'peak_memory_bytes' => $coldSamples[1]['peak'],
         'iterations' => 3,
     ],
 ];
