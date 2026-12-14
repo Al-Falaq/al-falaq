@@ -3,6 +3,139 @@
     "envelope_version": "1.0",
     "classes": [
         {
+            "fqcn": "AlFalaq\\AlFalaq\\AlFalaq",
+            "role": "facade",
+            "namespace": "AlFalaq\\AlFalaq",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.7.0",
+            "methods": [
+                {
+                    "name": "convertHijri",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "crescentEvaluationWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "crescentGeometryWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "crescentVisibility",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "hijriDate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "hijriDateWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "monthlyPrayerTimes",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "monthlyPrayerTimesWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "nextPrayer",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "prayerTimes",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "prayerTimesWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "qibla",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "qiblaWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "with",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Astro\\Contracts\\SolarDayEngine",
             "role": "Contracts",
             "namespace": "AlFalaq\\AlFalaq\\Astro\\Contracts",
@@ -4637,12 +4770,12 @@
         {
             "id": "AlFalaq\\AlFalaq\\AlFalaq",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a78",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.7.0",
+            "notes": "Shipped by P1.5 (PR 1); delegates to shipped services, no hidden defaults.",
+            "shipped_in": "v0.7.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
