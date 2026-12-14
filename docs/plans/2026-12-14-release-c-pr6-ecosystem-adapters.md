@@ -113,10 +113,16 @@ alias (DESIGN D17). Re-run the whole parity suite:
 vendor/bin/phpunit --group parity --no-coverage
 ```
 
-- [ ] **Step 4: Commit in the Laravel repository**
+- [ ] **Step 4: Widen the bridge's supported core range** — the facade and
+  `CalculationCache` port ship in core 0.7.0, so change `composer.json`'s
+  `require.al-falaq/al-falaq` from `^0.5.0 || ^0.6.0` to
+  `^0.5.0 || ^0.6.0 || ^0.7.0` (never narrow it), then run
+  `composer validate --strict` and re-run the bridge CI matrix.
+
+- [ ] **Step 5: Commit in the Laravel repository**
 
 ```bash
-git add src/Services/AlFalaqManager.php tests/FacadeAdoptionParityTest.php
+git add src/Services/AlFalaqManager.php tests/FacadeAdoptionParityTest.php composer.json
 git commit -m "feat(bridge): opt into core facade behind existing signatures"
 ```
 
@@ -222,7 +228,7 @@ git commit -m "docs(adapters): publish bridge adoption and recipe status"
 
 ## Exit checks
 
-- [ ] `al-falaq/laravel` named by repository; its 16 signatures, clock seam and discriminator contract unchanged.
+- [ ] `al-falaq/laravel` named by repository; its 16 signatures, clock seam and discriminator contract unchanged; its core constraint includes `^0.7.0`.
 - [ ] No framework type, facade or container appears in core `src/`; no `Astro\` import in the bridge.
 - [ ] The optional `CalculationCache` adapter preserves the full P2 §8 key record.
 - [ ] Symfony/WordPress/PSR-15 are recipe-only, with owner status stated honestly.

@@ -15,6 +15,7 @@
 - Delivery plan: `docs/artifacts/2026-12-14-release-c-pr-plan.md` (PR 2 row; gate section; `1 → 2 → …`).
 - Governing design: `docs/design/2026-12-04-p2-astronomical-capability-and-compatibility.md` §8, §10, §12–§13; `docs/design/2026-12-14-p3-ecosystem-delivery-and-adoption.md` §7.
 - Shipped exceptions verified on `main`: `AlFalaq\AlFalaq\Prayer\Exceptions\UndefinedScheduleException` (extends `AstronomicalException`, exposes `coordinates`, `date`, `rule`) and `AlFalaq\AlFalaq\SharedKernel\Exceptions\AstronomicalException` (message only).
+- Construction seam verified on `main`: `CalculationParameters::create()` requires 15 arguments; test fixtures build parameters with `CalculationMethod::JAKIM->defaultParameters()` and customize via `with*()` copy methods.
 - **Repository:** `al-falaq/al-falaq` only. `al-falaq/laravel` adopts the port in PR 6 — named there by repository, not edited here.
 
 **In scope:** 4 new core types/ports, the `alfalaq.batch.row` schema flip, tests (hit equivalence, collision resistance, per-row failure, immutability), docs and inventory regenerated.
@@ -30,6 +31,7 @@
 3. Instant-dependent Moon results require the full UTC sampling instant and interval in the key; core never caches such a result without them.
 4. A failed day produces `BatchRow` with `outcome: null`, a failure fact naming the exception identity (`UndefinedScheduleException` / `AstronomicalException`), coordinates/date/polar rule from the batch's own loop inputs, and **no** `CalculationStatus` and no applicability block.
 5. `BatchTimetableService` delegates per day to `calculateWithMetadata()`, not to `monthlyWithMetadata()`; a whole-month `try` is forbidden.
+6. The default single-day delegate is derived from `CalculationParameters` via `PrayerTimesCalculator::defaultFor()`, the same seam `TimetableService` uses; an injected calculator through `with()` is the only override. No hardwired `default()` strategy set is used.
 
 ## File structure
 
@@ -206,7 +208,10 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Tests\Prayer;
 
+use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
+use AlFalaq\AlFalaq\Prayer\Enums\HighLatitudeRule;
 use AlFalaq\AlFalaq\Prayer\Services\BatchTimetableService;
+use AlFalaq\AlFalaq\Prayer\Services\TimetableService;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\CalculationParameters;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use PHPUnit\Framework\TestCase;
@@ -219,12 +224,31 @@ final class BatchTimetableServiceTest extends TestCase
             Coordinates::fromDegrees(3.1390, 101.6869),
             2026,
             2,
-            CalculationParameters::create(),
+            CalculationMethod::JAKIM->defaultParameters(),
         );
 
         self::assertCount(28, $rows);
         self::assertSame('2026-02-01', $rows[0]->date->isoformat());
         self::assertSame('2026-02-28', $rows[27]->date->isoformat());
+    }
+
+    public function testDefaultWiringMatchesMonthlySourceOfTruthForCustomRules(): void
+    {
+        // The batch must be a per-day view of the same single-day pipeline the
+        // monthly service uses, including parameter-selected strategies.
+        $coordinates = Coordinates::fromDegrees(60.0, 10.0);
+        $parameters = CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters()
+            ->withHighLatitudeRule(HighLatitudeRule::SEVENTH_OF_NIGHT);
+
+        $monthly = TimetableService::default()->monthlyWithMetadata($coordinates, 2026, 2, $parameters);
+        $rows = BatchTimetableService::default()->monthly($coordinates, 2026, 2, $parameters);
+
+        self::assertCount(count($monthly), $rows);
+
+        foreach ($rows as $index => $row) {
+            self::assertNotNull($row->outcome);
+            self::assertSame($monthly[$index]->toArray(), $row->outcome->toArray());
+        }
     }
 
     public function testFailureRowCarriesNoStatusAndNoApplicability(): void
@@ -252,7 +276,7 @@ final class BatchTimetableServiceTest extends TestCase
             Coordinates::fromDegrees(78.0, 15.0),
             2026,
             2,
-            CalculationParameters::create(),
+            CalculationMethod::JAKIM->defaultParameters(),
         );
 
         self::assertCount(28, $rows);
@@ -372,25 +396,36 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
  */
 final class BatchTimetableService
 {
-    /** Bind the single-day delegate. */
-    private function __construct(private readonly PrayerMetadataCalculatorInterface $calculator) {}
+    /**
+     * Bind an optional single-day delegate.
+     *
+     * A null delegate means "derive it from each call's parameters" via
+     * PrayerTimesCalculator::defaultFor(), matching TimetableService.
+     */
+    private function __construct(private readonly ?PrayerMetadataCalculatorInterface $calculator) {}
 
-    /** Build the service with the shipped calculator. */
+    /** Build the service; the delegate is derived from parameters per call. */
     public static function default(): self
     {
-        $calculator = PrayerTimesCalculator::default();
-
-        if (! $calculator instanceof PrayerMetadataCalculatorInterface) {
-            throw new \LogicException('The default calculator must implement PrayerMetadataCalculatorInterface.');
-        }
-
-        return new self($calculator);
+        return new self(null);
     }
 
     /** Return a copy with an explicit metadata-capable calculator. */
     public function with(PrayerMetadataCalculatorInterface $calculator): self
     {
         return new self($calculator);
+    }
+
+    /** Derive the method-aware single-day pipeline when nothing was injected. */
+    private static function derive(CalculationParameters $parameters): PrayerMetadataCalculatorInterface
+    {
+        $calculator = PrayerTimesCalculator::defaultFor($parameters);
+
+        if (! $calculator instanceof PrayerMetadataCalculatorInterface) {
+            throw new \LogicException('The default calculator must implement PrayerMetadataCalculatorInterface.');
+        }
+
+        return $calculator;
     }
 
     /** @return list<BatchRow> One row per day, in calendar order. */
@@ -406,13 +441,14 @@ final class BatchTimetableService
         $rule = $parameters->polarCircleRule instanceof \AlFalaq\AlFalaq\Prayer\Enums\PolarCircleRule
             ? $parameters->polarCircleRule->value
             : null;
+        $calculator = $this->calculator ?? self::derive($parameters);
         $rows = [];
 
         for ($day = 1; $day <= $days; ++$day) {
             $date = CivilDate::fromYmd($year, $month, $day);
 
             try {
-                $rows[] = BatchRow::success($date, $coordinates, $this->calculator->calculateWithMetadata($coordinates, $date, $parameters));
+                $rows[] = BatchRow::success($date, $coordinates, $calculator->calculateWithMetadata($coordinates, $date, $parameters));
             } catch (UndefinedScheduleException $e) {
                 $rows[] = BatchRow::failure($date, $coordinates, $e::class, $e->rule ?? $rule);
             } catch (AstronomicalException $e) {
@@ -537,7 +573,7 @@ Run the read-only `al-falaq-reviewer` over `origin/main...HEAD`; fix actionable 
 
 - [ ] Cache key includes the full `CalculationParameters` snapshot; a custom Fajr angle changes the key.
 - [ ] No core cache implementation, no global/static state; `CalculationCache` is a port only.
-- [ ] Per-day delegate to `calculateWithMetadata()` is proven by the test with an injected throwing calculator.
+- [ ] Per-day delegate to `calculateWithMetadata()` is proven by the test with an injected throwing calculator; default wiring equals `TimetableService::monthlyWithMetadata()` for a non-default high-latitude rule.
 - [ ] Failure rows have `outcome: null`, exception identity and batch-owned coordinates/date/rule — no status, no applicability.
 - [ ] `TimetableService::monthlyWithMetadata()` unchanged; no golden, warning, status or schema-`1.1` change.
 - [ ] Inventory rows flipped in the same commit as code; docs map and changelog agree.

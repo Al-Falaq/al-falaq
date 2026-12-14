@@ -26,7 +26,7 @@
 1. UID = sha256 of canonical `coordinates|local_date|prayer|policy_id`; `policy_id` is a profile id or dataset id supplied by the caller, never a schema id/version.
 2. A changed profile/dataset *revision* legitimately yields a new UID; a schema bump does not.
 3. Each of the ten `Prayer` values on one date/location gets its own UID; an undefined prayer is skipped as a per-row failure and never fabricated.
-4. `VTIMEZONE` is emitted only from a caller-supplied `DateTimeZone`; no zone is inferred from coordinates or the clock.
+4. `VTIMEZONE` bodies are supplied by the caller as `TZID`-keyed line lists through `IcsWriter::with()`; the writer never synthesizes a definition from one event's current offset (which is wrong for DST zones). A missing body throws `ValidationException`. No zone is inferred from coordinates or the clock.
 5. Updates preserve UIDs, so re-exporting the same inputs overwrites the same events.
 
 ## File structure (new repo)
@@ -224,12 +224,22 @@ final class IcsWriterTest extends TestCase
             \AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates::fromDegrees(3.1390, 101.6869),
         );
 
-        $writer = new IcsWriter(new class implements FormatsLabels {
-            public function locale(): \AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocaleId { return \AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocaleId::fromString('en'); }
-            public function direction(): string { return 'ltr'; }
-            public function number(int|float $value): string { return (string) $value; }
-            public function label(string $domain, string $key): string { return $domain === 'prayer' ? 'Fajr' : $key; }
-        });
+        $writer = IcsWriter::default()->with(
+            new class implements FormatsLabels {
+                public function locale(): \AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocaleId { return \AlFalaq\AlFalaq\SharedKernel\ValueObjects\LocaleId::fromString('en'); }
+                public function direction(): string { return 'ltr'; }
+                public function number(int|float $value): string { return (string) $value; }
+                public function label(string $domain, string $key): string { return $domain === 'prayer' ? 'Fajr' : $key; }
+            },
+            ['Asia/Kuala_Lumpur' => [
+                'BEGIN:STANDARD',
+                'DTSTART:19700101T000000',
+                'TZOFFSETFROM:+0800',
+                'TZOFFSETTO:+0800',
+                'TZNAME:+08',
+                'END:STANDARD',
+            ]],
+        );
         $ics = $writer->write([$event]);
 
         self::assertStringContainsString('BEGIN:VEVENT', $ics);
@@ -238,6 +248,38 @@ final class IcsWriterTest extends TestCase
         self::assertStringContainsString('TZID:Asia/Kuala_Lumpur', $ics);
         self::assertStringContainsString('DTSTART;TZID=Asia/Kuala_Lumpur:20261214T131200', $ics);
         self::assertStringNotContainsString('SCHEMA-VERSION', $ics);
+    }
+
+    public function testCallerSuppliesDstTimezoneDefinition(): void
+    {
+        $event = new ExportEvent(
+            Prayer::FAJR,
+            new \DateTimeImmutable('2026-12-14 10:00:00', new \DateTimeZone('UTC')),
+            new \DateTimeZone('America/New_York'),
+            '2026-12-14',
+            'prayer.profile.legacy.jakim',
+            \AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates::fromDegrees(40.7, -74.0),
+        );
+        $blocks = ['America/New_York' => [
+            'BEGIN:STANDARD',
+            'DTSTART:20251102T020000',
+            'TZOFFSETFROM:-0400',
+            'TZOFFSETTO:-0500',
+            'TZNAME:EST',
+            'END:STANDARD',
+            'BEGIN:DAYLIGHT',
+            'DTSTART:20260308T020000',
+            'TZOFFSETFROM:-0500',
+            'TZOFFSETTO:-0400',
+            'TZNAME:EDT',
+            'END:DAYLIGHT',
+        ]];
+
+        $ics = IcsWriter::default()->with(null, $blocks)->write([$event]);
+
+        self::assertStringContainsString('TZID:America/New_York', $ics);
+        self::assertStringContainsString('BEGIN:DAYLIGHT', $ics);
+        self::assertStringContainsString('TZNAME:EDT', $ics);
     }
 
     public function testUndefinedPrayerIsSkippedNotFabricated(): void
@@ -282,14 +324,21 @@ declare(strict_types=1);
 namespace AlFalaq\Export\Ics;
 
 use AlFalaq\AlFalaq\SharedKernel\Contracts\FormatsLabels;
+use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\Export\Ics\ValueObjects\ExportEvent;
 
 /** Deterministic ICS writer over explicit events; no clock, no I/O. */
 final class IcsWriter
 {
-    private function __construct(private readonly FormatsLabels $formatter) {}
+    /**
+     * @param array<string, list<string>> $timezoneBlocks Caller-supplied VTIMEZONE bodies keyed by TZID.
+     */
+    private function __construct(
+        private readonly FormatsLabels $formatter,
+        private readonly array $timezoneBlocks,
+    ) {}
 
-    /** Default writer uses machine keys as labels. */
+    /** Default writer uses machine keys as labels and no timezone bodies. */
     public static function default(): self
     {
         return new self(new class implements FormatsLabels {
@@ -297,13 +346,16 @@ final class IcsWriter
             public function direction(): string { return 'ltr'; }
             public function number(int|float $value): string { return (string) $value; }
             public function label(string $domain, string $key): string { return $key; }
-        });
+        }, []);
     }
 
-    /** Inject a formatter, e.g. al-falaq/locale's FallbackLabelFormatter. */
-    public function with(FormatsLabels $formatter): self
+    /** Inject a formatter and/or caller-supplied VTIMEZONE bodies. */
+    public function with(?FormatsLabels $formatter = null, array $timezoneBlocks = []): self
     {
-        return new self($formatter);
+        return new self(
+            $formatter ?? $this->formatter,
+            $timezoneBlocks !== [] ? $timezoneBlocks : $this->timezoneBlocks,
+        );
     }
 
     /** @param list<ExportEvent> $events Events built from real schedule rows. */
@@ -317,14 +369,22 @@ final class IcsWriter
 
             if (! isset($zones[$zoneName])) {
                 $zones[$zoneName] = true;
-                $offset = $event->utcInstant->setTimezone($event->zone)->format('O');
+                $block = $this->timezoneBlocks[$zoneName] ?? null;
+
+                if ($block === null) {
+                    throw new ValidationException(sprintf(
+                        'No caller-supplied VTIMEZONE body for %s; provide one through with().',
+                        $zoneName,
+                    ));
+                }
+
                 $lines[] = 'BEGIN:VTIMEZONE';
                 $lines[] = 'TZID:' . $zoneName;
-                $lines[] = 'BEGIN:STANDARD';
-                $lines[] = 'DTSTART:19700101T000000';
-                $lines[] = 'TZOFFSETFROM:' . $offset;
-                $lines[] = 'TZOFFSETTO:' . $offset;
-                $lines[] = 'END:STANDARD';
+
+                foreach ($block as $line) {
+                    $lines[] = $line;
+                }
+
                 $lines[] = 'END:VTIMEZONE';
             }
 
@@ -353,14 +413,14 @@ git commit -m "feat(ics): add deterministic ICS writer with caller zone"
 
 ## Task 4: Document, verify, review
 
-- [ ] **Step 1: Document ownership in README** — package `0.1.0`, MIT, core range `^0.6.0`, `al-falaq/locale` as optional label source, no inferred zone, UID rule, undefined-prayer policy, maintenance owner (Al-Falaq maintainers).
+- [ ] **Step 1: Document ownership in README** — package `0.1.0`, MIT, core range `^0.6.0`, `al-falaq/locale` as optional label source, caller-supplied `VTIMEZONE` bodies (STANDARD/DAYLIGHT, DST zones supported; a missing body throws `ValidationException`), no inferred zone, UID rule, undefined-prayer policy, maintenance owner (Al-Falaq maintainers).
 - [ ] **Step 2: Verify** — `composer ci` on PHP 8.2/8.3/8.4; output is byte-identical across runs; no core repo file changed.
 - [ ] **Step 3: Reviewer pass** — run `al-falaq-reviewer` over `origin/main...HEAD` in this repo; fix actionable findings. Core PR 10 documents the external identity.
 
 ## Exit checks
 
 - [ ] UID uses only the P1 §10 tuple; schema id/version never appears in a UID.
-- [ ] `VTIMEZONE` comes from a caller-supplied zone; no zone inference or clock read.
+- [ ] `VTIMEZONE` bodies come from the caller (DST zones included) and a missing body throws; no zone inference or clock read.
 - [ ] Undefined prayers are skipped, never fabricated; updates preserve UIDs.
 - [ ] `al-falaq/locale` named as label source; unknown keys unchanged.
 - [ ] No core file changed; core inventory row stays `reserved`/`external`.
