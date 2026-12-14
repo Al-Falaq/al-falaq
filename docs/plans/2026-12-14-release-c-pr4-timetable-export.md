@@ -215,7 +215,7 @@ final class CsvWriterTest extends TestCase
         self::assertStringContainsString('2026-12-14,fajr,', $csv);
         self::assertStringContainsString(',' . $meta['status'] . ',', $lines[1]);
         self::assertStringContainsString('Asia/Kuala_Lumpur', $lines[1]);
-        self::assertStringNotContainsString('alfalaq.prayer.outcome', $csv);
+        self::assertStringContainsString('alfalaq.prayer.outcome', $csv);
     }
 }
 ```
@@ -310,7 +310,14 @@ git commit -m "feat(tabular): add locale-neutral CSV writer"
 declare(strict_types=1);
 
 // tools/validate_fixtures.php — checks the checked-in wire fixtures.
-foreach (glob(__DIR__ . '/../tests/fixtures/*.json') ?: [] as $file) {
+$files = glob(__DIR__ . '/../tests/fixtures/*.json') ?: [];
+
+if (count($files) !== 3) {
+    fwrite(STDERR, sprintf('Expected 3 wire fixtures, found %d.', count($files)) . "\n");
+    exit(1);
+}
+
+foreach ($files as $file) {
     $row = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
     $failure = $row['failure'] ?? null;
     $hasStatus = $failure !== null && array_key_exists('status', $failure);
