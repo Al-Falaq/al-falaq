@@ -79,6 +79,10 @@ final class AlFalaq
     /**
      * Return a copy with selected delegates replaced (explicit wiring only).
      *
+     * The injected single-day PrayerTimesCalculator affects only
+     * prayerTimes() and prayerTimesWithMetadata(); monthly operations use the
+     * separately injectable TimetableService.
+     *
      * @param PrayerTimesCalculator|null $prayerCalculator Optional single-day calculator.
      * @param TimetableService|null $timetable Optional monthly timetable service.
      * @param QiblaCalculator|null $qiblaCalculator Optional Qibla calculator.
@@ -214,6 +218,8 @@ final class AlFalaq
         ?LocalDateContext $context = null,
         ?OffsetStore $offsets = null,
     ): HijriDate {
+        $this->assertDisplayOnly($context);
+
         return $this->hijriConverter->convert(
             $instant,
             $this->calendar($calendar),
@@ -341,6 +347,8 @@ final class AlFalaq
         ?LocalDateContext $context = null,
         ?OffsetStore $offsets = null,
     ): HijriCalculationOutcome {
+        $this->assertDisplayOnly($context);
+
         return $this->hijriConverter->convertWithMetadata(
             $instant,
             $this->calendar($calendar),
