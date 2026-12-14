@@ -383,8 +383,9 @@ Narrow first, then the applicable gate. Mandatory for every core slice:
   resistance, immutability, cold/warm benchmarks vs the pre-change baseline.
 - P3.21–P3.24: artifact generation commands are deterministic; every cited
   source is dated; governance records have named reviewers; release manifests
-  verify in CI. A docs-only slice runs `composer validate:references` and the
-  docs-site build.
+  verify in CI. A docs-only slice runs the docs-site build; `composer
+  validate:references` is a golden-source digest check and applies only when a
+  golden source is touched, not as a documentation gate.
 - Any numeric drift: before/after comparison, explanation for every changed
   golden row, changelog entry and linked ADR/source decision.
 

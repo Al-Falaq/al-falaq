@@ -131,18 +131,54 @@ $parameters = \AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod::JAKIM->defaultPar
 $calculator = PrayerTimesCalculator::defaultFor($parameters);
 $timetable = TimetableService::default();
 
+$yearly = static function () use ($timetable, $coordinates, $parameters): void {
+    for ($month = 1; $month <= 12; ++$month) {
+        $timetable->monthly($coordinates, 2026, $month, $parameters);
+    }
+};
+$batchYearly = static function () use ($coordinates, $parameters): void {
+    $batch = \AlFalaq\AlFalaq\Prayer\Services\BatchTimetableService::default();
+
+    for ($month = 1; $month <= 12; ++$month) {
+        $batch->monthly($coordinates, 2026, $month, $parameters);
+    }
+};
+$coldStart = static function () use ($root): float {
+    $start = hrtime(true);
+    $code = 'require ' . var_export($root . '/vendor/autoload.php', true) . '; \AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator::default()->calculate(\AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates::fromDegrees(3.1390,101.6869), \AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate::fromYmd(2026,12,14), \AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod::JAKIM->defaultParameters());';
+    exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code), $output, $status);
+
+    if ($status !== 0) {
+        throw new \RuntimeException('cold-start subprocess failed');
+    }
+
+    return (hrtime(true) - $start) / 1_000_000;
+};
+$coldSamples = [];
+
+for ($i = 0; $i < 3; ++$i) {
+    $coldSamples[] = $coldStart();
+}
+
+sort($coldSamples);
+
 $scenarios = [
     'warm_single_day' => $measure(static fn() => $calculator->calculate($coordinates, $date, $parameters)),
     'monthly' => $measure(static fn() => $timetable->monthly($coordinates, 2026, 12, $parameters), 10),
-    'yearly' => $measure(static fn() => $timetable->monthly($coordinates, 2026, 1, $parameters), 10),
-    'batch_yearly' => $measure(static fn() => \AlFalaq\AlFalaq\Prayer\Services\BatchTimetableService::default()->monthly($coordinates, 2026, 1, $parameters), 10),
+    'yearly' => $measure($yearly, 5),
+    'batch_yearly' => $measure($batchYearly, 5),
     'multi_location' => $measure(static fn() => $calculator->calculate(Coordinates::fromDegrees(51.5074, -0.1278), $date, $parameters)),
     'moon' => $measure(static fn() => \AlFalaq\AlFalaq\Moon\Services\CrescentCalculator::default()->evaluate($coordinates, $date)),
     'qibla_spherical' => $measure(static fn() => \AlFalaq\AlFalaq\Qibla\Services\QiblaCalculator::default()->calculate($coordinates)),
     'qibla_wgs84' => $measure(static fn() => \AlFalaq\AlFalaq\Qibla\Services\QiblaCalculator::wgs84()->calculate($coordinates)),
     'hijri_table' => $measure(static fn() => \AlFalaq\AlFalaq\Hijri\Services\GregorianToHijriConverter::default()->convert(new DateTimeImmutable('2026-12-14 12:00:00', new DateTimeZone('UTC')), \AlFalaq\AlFalaq\Hijri\Services\CalendarRegistry::default()->get('uqu'))),
     'hijri_tabular' => $measure(static fn() => \AlFalaq\AlFalaq\Hijri\Services\GregorianToHijriConverter::default()->convert(new DateTimeImmutable('2026-12-14 12:00:00', new DateTimeZone('UTC')), \AlFalaq\AlFalaq\Hijri\Services\CalendarRegistry::default()->get('tabular'))),
-    'cold_start' => $measure(static fn() => true, 1),
+    'cold_start' => [
+        'median_ms' => round($coldSamples[1], 3),
+        'p95_ms' => round($coldSamples[2], 3),
+        'peak_memory_bytes' => 0,
+        'iterations' => 3,
+    ],
 ];
 
 $report = [
@@ -182,13 +218,17 @@ git commit -m "bench: add reproducible report generator and artifact"
 **Files:** `docs/benchmarks.md`, `docs/user/benchmarks.md`, `docs/README.md`, `docs_site/astro.config.mjs`, `CHANGELOG.md`, `docs/user/changelog.md`
 
 - [ ] **Step 1: Add the contributor page** — document scenario definitions, median/p95 computation, environment fields, the generation command, the two budget classes, and the explicit statement that `al-falaq/laravel`, `al-falaq/locale` and `al-falaq/hijri-data-saudi` are benchmarked in their own repos.
-- [ ] **Step 2: Add the published page and docs map** — a user-facing summary under `docs/user/benchmarks.md`, wired into `docs_site/astro.config.mjs`; add a `docs/README.md` row for `docs/benchmarks.md`.
+- [ ] **Step 2: Add the published page and verify the docs map** — a user-facing summary under `docs/user/benchmarks.md`, wired into `docs_site/astro.config.mjs`. The `docs/README.md` row for `docs/benchmarks.md` was already added on the design branch; verify it rather than adding a duplicate.
 - [ ] **Step 3: Changelog and gates**
 
 ```bash
-composer changelog && composer changelog:check && composer validate:references
+composer changelog && composer changelog:check
+(cd docs_site && npm run build)
 composer lint && composer cs && composer stan && composer test-unit && composer arch && composer ci
 ```
+
+`composer validate:references` is a golden-source digest check, not a docs
+link check; do not use it as the documentation gate here.
 
 - [ ] **Step 4: Reviewer pass** — `al-falaq-reviewer` over `origin/main...HEAD`; fix findings.
 

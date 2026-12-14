@@ -60,7 +60,7 @@ final class ReleaseManifestTest extends TestCase
             'effective_date' => '2024-07-07',
             'span' => '1446-01..1450-12',
             'generator' => ['command' => 'composer regenerate', 'pin' => 'e508b5fe8df3ec49b06add215530abc93db21233'],
-            'digest' => hash('sha256', "2024-07-07\n2024-08-07\n"),
+            'digest' => hash('sha256', "2024-07-07\n2024-08-07"),
             'values' => ['2024-07-07', '2024-08-07'],
             'previous_revision' => null,
             'attestation' => 'package-release-v1',
@@ -105,7 +105,9 @@ foreach (['dataset_id', 'revision', 'source', 'license', 'effective_date', 'span
     }
 }
 
-$canonical = implode("\n", $manifest['values']) . "\n";
+// Match hijri-data-saudi/tools/regenerate.php exactly: newline-JOINED values
+// with NO trailing newline.
+$canonical = implode("\n", $manifest['values']);
 $actual = hash('sha256', $canonical);
 
 if (! hash_equals((string) $manifest['digest'], $actual)) {
@@ -127,25 +129,52 @@ git commit -m "feat(supply-chain): add reusable release manifest verifier"
 
 ## Task 2 (Repository: `al-falaq/hijri-data-saudi`): Signed manifest and rollback identity
 
-**Files:** `release-manifest.json`, `tools/regenerate.php`, `.github/workflows/ci.yml`, `NOTICE`
+**Files:** `release-manifest.json`, `tools/regenerate.php`, `tools/verify_manifest.php` (create in this PR), `.github/workflows/ci.yml`, `NOTICE`
 
-- [ ] **Step 1: Add the manifest** with the live facts: dataset id `hijri.dataset.umm_al_qura.saudi.v1`, `revision: 1`, digest `6503427365a108c823d3c024d2e5c7baf68d3ebf1432984b7543365dca58050b`, span `1446-01..1450-12`, effective `2024-07-07`, source KACST read `2026-11-20`, DOI snapshot `10.5281/zenodo.24380406`, upstream commit `e508b5fe8df3ec49b06add215530abc93db21233`, generator `composer regenerate`, licence CC BY 4.0, `previous_revision: null`, `attestation` referencing the signed GitHub Release tag. Keep `NOTICE` attribution intact.
-- [ ] **Step 2: Wire verification into CI**
+- [ ] **Step 1: Add the manifest** with the live facts: dataset id `hijri.dataset.umm_al_qura.saudi.v1`, `revision: 1`, digest `6503427365a108c823d3c024d2e5c7baf68d3ebf1432984b7543365dca58050b`, span `1446-01..1450-12`, effective `2024-07-07`, source KACST read `2026-11-20`, DOI snapshot `10.5281/zenodo.24380406`, upstream commit `e508b5fe8df3ec49b06add215530abc93db21233`, generator `composer regenerate`, licence CC BY 4.0, `previous_revision: null`, `attestation` referencing the signed GitHub Release tag. Include the required `values` array (all 61 ISO month starts in the same order as `src/Internal/SaudiStarts.php`) so the verifier can recompute the digest as `sha256(implode("\n", values))` — **no trailing newline**, matching `tools/regenerate.php`. Keep `NOTICE` attribution intact.
+- [ ] **Step 2: Create the package-local verifier and wire verification into CI**
 
 ```yaml
 - name: Verify release manifest
   run: php tools/verify_manifest.php release-manifest.json
 ```
 
-The package-local verifier reuses the core command logic but runs inside this repo; it also asserts no class-like declaration exists in `src/` beyond the inert table/adapter and that no autoload side effect reads a file or network.
+Create `tools/verify_manifest.php` in this repo (it does not exist on `main`) with the same canonicalization as the core verifier:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+$manifest = json_decode((string) file_get_contents($argv[1] ?? 'release-manifest.json'), true, 512, JSON_THROW_ON_ERROR);
+
+foreach (['dataset_id', 'revision', 'source', 'license', 'effective_date', 'span', 'generator', 'digest', 'values', 'attestation'] as $field) {
+    if (! array_key_exists($field, $manifest)) {
+        fwrite(STDERR, sprintf("Missing manifest field: %s\n", $field));
+        exit(1);
+    }
+}
+
+$actual = hash('sha256', implode("\n", $manifest['values']));
+
+if (! hash_equals((string) $manifest['digest'], $actual)) {
+    fwrite(STDERR, sprintf("manifest digest mismatch: expected %s, computed %s\n", $manifest['digest'], $actual));
+    exit(1);
+}
+
+echo "manifest OK\n";
+```
+
+It also asserts no class-like declaration exists in `src/` beyond the inert
+table/adapter and that no autoload side effect reads a file or network.
 - [ ] **Step 3: Publish an SBOM in the release workflow** and record a named owner for the dataset.
 - [ ] **Step 4: Verify and commit** — `composer ci`; manifest verifier green; rollback identity recorded; no dataset id or digest changed.
 
 ## Task 3 (Repository: `al-falaq/locale`): Pack attestation
 
-**Files:** `release-manifest.json`, `README.md`, `.github/workflows/ci.yml`
+**Files:** `release-manifest.json`, `README.md`, `tools/verify_manifest.php` (create in this PR), `.github/workflows/ci.yml`
 
-- [ ] **Step 1: Add a manifest** covering the MIT seed labels `en`/`ar`/`fa`: source = project-authored, licence MIT, owner = Al-Falaq maintainers, revision `1`, digest over canonical label files, `previous_revision: null`.
+- [ ] **Step 1: Add a manifest** covering the MIT seed labels `en`/`ar`/`fa`: source = project-authored, licence MIT, owner = Al-Falaq maintainers, revision `1`, `values` = the canonical label-file lines, digest `sha256(implode("\n", values))` with no trailing newline, `previous_revision: null`. Create `tools/verify_manifest.php` in this repo using the same code as the `al-falaq/hijri-data-saudi` step above (it does not exist on `main`).
 - [ ] **Step 2: Document community packs** — each pack must name source, MIT-compatible licence, reviewer/maintainer and effective date before acceptance; a missing field means the pack stays community-only and is not shipped.
 - [ ] **Step 3: Verify** — `composer ci` including the `php -n` no-intl smoke test; manifest verifier green; SBOM/audit in package CI.
 
@@ -163,12 +192,19 @@ The package-local verifier reuses the core command logic but runs inside this re
 **Files:** `docs/supply-chain.md`, `docs/user/supply-chain.md`, `docs/README.md`, `docs_site/astro.config.mjs`, `CHANGELOG.md`
 
 - [ ] **Step 1: Add contributor and published pages** stating: digest = integrity, not authenticity; core adapter never reads signature/network/file; verification lives in packages and CI; rollback identity is a new revision; each optional package owns audit/SBOM. Name `al-falaq/hijri-data-saudi`, `al-falaq/locale` and `al-falaq/laravel` by repository.
-- [ ] **Step 2: Wire docs, changelog, and run gates**
+- [ ] **Step 2: Verify the docs-map row, wire changelog, and run gates**
+
+The `docs/README.md` row for `docs/supply-chain.md` was already added on the
+design branch; verify it rather than adding a duplicate. Then:
 
 ```bash
-composer validate:references && composer changelog && composer changelog:check
+(cd docs_site && npm run build)
+composer changelog && composer changelog:check
 composer lint && composer cs && composer stan && composer arch && composer test-unit && composer ci
 ```
+
+`composer validate:references` checks golden-source digests, not documentation
+links; do not use it as the docs gate here.
 
 - [ ] **Step 3: Reviewer pass** — `al-falaq-reviewer` over each repository's `origin/main...HEAD`; fix actionable findings.
 

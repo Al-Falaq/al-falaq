@@ -169,6 +169,14 @@ final class CliTest extends TestCase
 
         self::assertSame(2, $result->exitCode);
     }
+
+    public function testMalformedBundleJsonUsesExitCodeFour(): void
+    {
+        $result = Cli::default()->run('calculate', '{not json');
+
+        self::assertSame(4, $result->exitCode);
+        self::assertStringStartsWith('{"error":', $result->stdout);
+    }
 }
 ```
 
@@ -221,6 +229,8 @@ final class Cli
             };
 
             return new RunResult(0, $output);
+        } catch (\JsonException $e) {
+            return new RunResult(4, json_encode(['error' => 'Malformed bundle: ' . $e->getMessage()], JSON_THROW_ON_ERROR));
         } catch (\AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException $e) {
             return new RunResult(2, json_encode(['error' => $e->getMessage()], JSON_THROW_ON_ERROR));
         } catch (AlFalaqException $e) {

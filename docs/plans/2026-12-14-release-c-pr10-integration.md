@@ -41,12 +41,12 @@
 ```bash
 php tools/generate_api_inventory.php --out docs/artifacts/public-api-inventory.json
 composer api-inventory:check
-php -r '$d=json_decode(file_get_contents("docs/artifacts/public-api-inventory.json"),true); foreach($d["reserved_identifiers"] as $r){ if(in_array($r["id"],["AlFalaq\\AlFalaq\\AlFalaq","CacheKey","CalculationCache","BatchTimetableService","BatchRow","alfalaq.batch.row","AlFalaq\\Locale\\*","AlFalaq\\Data\\Hijri\\*","AlFalaq\\Laravel\\*","AlFalaq\\Export\\Ics\\*"],true)){ echo $r["id"]."\t".$r["scope"]."\t".$r["status"]."\t".($r["shipped_in"]??"null")."\n"; }}'
+php -r '$d=json_decode(file_get_contents("docs/artifacts/public-api-inventory.json"),true); $want=["AlFalaq\\AlFalaq\\AlFalaq","CacheKey","CalculationCache","BatchTimetableService","BatchRow","alfalaq.batch.row"]; foreach($want as $id){ $r=null; foreach($d["reserved_identifiers"] as $x){ if($x["id"]===$id){$r=$x;break;} } if($r===null||$r["scope"]!=="core"||$r["status"]!=="shipped"||($r["shipped_in"]??null)!=="v0.7.0"){fwrite(STDERR,"bad core row: $id\n");exit(1);} echo "$id\t{$r["scope"]}\t{$r["status"]}\t{$r["shipped_in"]}\n"; }'
 ```
 
-Expected: the six core rows are `core`/`shipped`/`v0.7.0`; the four external samples stay `external`/`reserved`/`null`.
+Expected: the six core rows are `core`/`shipped`/`v0.7.0` (the script fails on any missing or misclassified row).
 
-- [ ] **Step 2: Add the new P3 documentation schema rows**
+- [ ] **Step 2: Seed the full P3 §12 reserved register**
 
 In `schemaRows()`, add:
 
@@ -56,7 +56,25 @@ In `schemaRows()`, add:
             ['alfalaq.release.attestation', '1.0', 'shipped', 'P3 §11'],
 ```
 
-Regenerate again and confirm `composer arch` passes: every shipped row must be documented in `docs/user/api-reference.md`.
+In `reserved()`, add every new §12 identifier family (the generator currently
+has only generic `AlFalaq\Export\*` / `AlFalaq\Bridge\*` rows):
+
+```php
+        foreach (['AlFalaq\\Export\\Ics', 'AlFalaq\\Export\\Tabular', 'AlFalaq\\Cli', 'AlFalaq\\Laravel', 'AlFalaq\\Symfony', 'AlFalaq\\WordPress', 'AlFalaq\\Psr15'] as $namespace) {
+            $add($namespace . '\\*', 'namespace', 'reserved', 'external', 'P3 §12', 'package-0.1.0', 'Optional package namespace; documentation-only in the core inventory.');
+        }
+        $add('hijri.release-manifest.saudi.v1', 'release_manifest', 'reserved', 'external', 'P3 §12', 'v1', 'Signed release manifest identity owned by al-falaq/hijri-data-saudi.');
+```
+
+Regenerate, then assert every seeded row exists (not merely print matches):
+
+```bash
+php tools/generate_api_inventory.php --out docs/artifacts/public-api-inventory.json
+php -r '$d=json_decode(file_get_contents("docs/artifacts/public-api-inventory.json"),true); $ids=array_column($d["reserved_identifiers"],"id"); foreach(["AlFalaq\\Export\\Ics\\*","AlFalaq\\Export\\Tabular\\*","AlFalaq\\Cli\\*","AlFalaq\\Laravel\\*","AlFalaq\\Symfony\\*","AlFalaq\\WordPress\\*","AlFalaq\\Psr15\\*","hijri.release-manifest.saudi.v1","alfalaq.benchmark.report","alfalaq.benchmark.run","alfalaq.release.attestation"] as $id){ if(!in_array($id,$ids,true)){fwrite(STDERR,"missing reserved row: $id\n");exit(1);} } echo "P3 register complete\n";'
+composer arch
+```
+
+Expected: `P3 register complete`; `composer arch` passes with every shipped row documented in `docs/user/api-reference.md`.
 
 - [ ] **Step 3: Document external packages in the API reference**
 
@@ -175,7 +193,7 @@ If a partial snapshot exists from a failed run, delete `docs/user/v0.7.0/` and i
 
 ```bash
 composer lint && composer cs && composer stan && composer test-unit && composer arch
-composer api-inventory:check && composer changelog:check && composer validate --strict && composer validate:references
+composer api-inventory:check && composer changelog:check && composer validate --strict
 composer release-notes -- 0.7.0
 ```
 
