@@ -9,6 +9,24 @@ This page maps the entire public surface — what to call, what to implement, an
 
 Conventions: public services are `final` with explicit constructor injection and `default()` / `defaultFor()` factories; the factory exceptions are `NightResolver` (wired by `PrayerTimesCalculator::default()`) and `SunnahCalculator` (`fromCalculator()`), while the single-command exceptions are the keyed-query registries `Hijri\Services\CalendarRegistry` and `Prayer\Services\ProfileRegistry` (they do have `default()` and expose `with()`/`get()`/`keys()` over an injected map); internal `Astro/Services/` classes are exempt from the factory convention. Value objects are `final readonly` and validate at construction, while static-holder classes (`Kaaba`, `Minutes`) carry no instance state and stay plain `final`; service contracts carry the `Interface` suffix (a PHP same-short-name rule — do not "simplify" it away). Time-bearing values are `DateTimeImmutable`: calculators return zero-offset UTC instants (`PrayerSchedule::all()` / `toArray()`), while `DisplaySchedule::toArray()` and `SunnahTimes::forZone()` render those same instants in the caller's display zone.
 
+## Root facade
+
+`AlFalaq\AlFalaq\AlFalaq` composes the shipped services for common workflows. It reads no clock, infers no zone and selects no authority; ambiguous choices require an explicit profile or parameter set. `default()` wires the shipped delegates and `with(...)` replaces them explicitly. Advanced operations stay on the underlying services. A caller-supplied `LocalDateContext` is display input only for `prayerTimes()`, `monthlyPrayerTimes()` and their metadata siblings. `PrayerSchedule`, `PrayerCalculationOutcome` and monthly arrays do not implement `SerializesToSchema`: adapt the result to that interface (supplying `schemaId()` and `toArray()`), then pass the adapter and the same context to `SchemaSerializer::wrap()` to record the P1.6 `display` block. On `hijriDate()` and `hijriDateWithMetadata()`, a `SUNSET` context is a conversion input: it requires explicit coordinates and calculation parameters and can change the returned Hijri date through the Maghrib rollover. `FAJR` is rejected at the facade on every context-accepting operation.
+
+| Operation | Metadata sibling |
+| --- | --- |
+| `prayerTimes()` | `prayerTimesWithMetadata()` |
+| `monthlyPrayerTimes()` | `monthlyPrayerTimesWithMetadata()` |
+| `nextPrayer()` | — |
+| `qibla()` | `qiblaWithMetadata()` |
+| `crescentVisibility()` | `crescentGeometryWithMetadata()`, `crescentEvaluationWithMetadata()` |
+| `hijriDate()` | `hijriDateWithMetadata()` |
+| `convertHijri()` | — |
+
+| Class | Key members |
+| --- | --- |
+| `AlFalaq` | `default()`, `with(...)`, the seven operations and six metadata siblings above |
+
 ## SharedKernel — the foundation
 
 | Class | Key members |
@@ -186,6 +204,7 @@ the published versioning and deprecation policy.
 
 | Kind | Identity | Notes |
 | --- | --- | --- |
+| class | `AlFalaq\AlFalaq\AlFalaq` | P1.5 facade; delegates only, no hidden defaults |
 | class | `CalculationProfile` | immutable named policy identity |
 | class | `CalendarManifest` | immutable dataset descriptor |
 | class | `CalendarRegistry` | keyed calendar lookup |

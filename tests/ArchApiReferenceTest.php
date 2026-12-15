@@ -149,6 +149,19 @@ final class ArchApiReferenceTest extends TestCase
     }
 
     /**
+     * Probe: a root-level class without a namespace separator is documented
+     * only when it resolves to a real public class-like.
+     */
+    public function testDocumentedClassesRecordsOnlyRealRootLevelClasses(): void
+    {
+        $reference = "| Class | Key members |\n| --- | --- |\n| `AlFalaq` | root facade |\n| `NotAClass` | not a class |\n";
+        $documented = self::documentedClasses($reference);
+
+        self::assertArrayHasKey('AlFalaq', $documented);
+        self::assertArrayNotHasKey('NotAClass', $documented);
+    }
+
+    /**
      * Every public class-like appears in the API reference.
      */
     public function testEveryPublicClassIsDocumented(): void
@@ -254,9 +267,17 @@ final class ArchApiReferenceTest extends TestCase
             preg_match_all('/`([A-Za-z0-9_\\\\]+)`/', $cells[1], $matches);
 
             foreach ($matches[1] as $name) {
-                // Only namespace-qualified names document a class here;
-                // dotted/underscored identity ids live in a separate table.
                 if (str_contains($name, '\\')) {
+                    $documented[$name] = true;
+                    continue;
+                }
+
+                // Root-level classes have no namespace separator. Record only when the
+                // name resolves to a real public class-like, preserving the exclusion of
+                // dotted/underscored identity ids.
+                $fqcn = self::PREFIX . $name;
+
+                if (class_exists($fqcn) || interface_exists($fqcn) || trait_exists($fqcn) || enum_exists($fqcn)) {
                     $documented[$name] = true;
                 }
             }

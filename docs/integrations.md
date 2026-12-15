@@ -9,6 +9,28 @@ Every PHP block below is self-contained and is executed **verbatim** by
 incompatible signature change, or an unqualified global class in a snippet
 fails the build.
 
+## Convenience facade
+
+For common workflows the root facade composes the shipped services. It never
+reads a clock, infers a zone or selects an authority; ambiguous choices require
+an explicit profile or parameter set. `LocalDateContext` rules differ between
+prayer and Hijri operations; see the [root facade guidance](user/api-reference.md#root-facade)
+for the canonical usage and serialization requirements.
+
+```php
+use AlFalaq\AlFalaq\AlFalaq;
+use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
+
+$coordinates = Coordinates::fromDegrees(3.1390, 101.6869);
+$date = CivilDate::fromYmd(2026, 12, 14);
+$parameters = CalculationMethod::JAKIM->defaultParameters();
+
+$schedule = AlFalaq::default()->prayerTimes($coordinates, $date, $parameters);
+$outcome = AlFalaq::default()->prayerTimesWithMetadata($coordinates, $date, $parameters);
+```
+
 ## Prayer times
 
 ```php
