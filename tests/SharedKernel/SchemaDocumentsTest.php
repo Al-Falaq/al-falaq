@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Tests\SharedKernel;
 
+use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
+use AlFalaq\AlFalaq\Prayer\Services\BatchTimetableService;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -75,6 +78,27 @@ final class SchemaDocumentsTest extends TestCase
                 self::assertNotNull($failure, sprintf('%s.%s must fail.', $id, $suffix));
             }
         }
+    }
+
+    /**
+     * A live batch payload matches the checked-in batch-row schema.
+     *
+     * @return void
+     */
+    public function testLiveBatchRowPayloadValidatesAgainstTheSchema(): void
+    {
+        $schema = self::stringKeyed(self::decode('alfalaq.batch.row', 'schema'));
+        $rows = BatchTimetableService::default()->monthly(
+            Coordinates::fromDegrees(3.139, 101.6869),
+            2025,
+            3,
+            CalculationMethod::JAKIM->defaultParameters(),
+        );
+
+        self::assertNotEmpty($rows);
+        self::assertNull(
+            self::validate(self::jsonRoundTrip($rows[0]->toArray()), $schema, 'alfalaq.batch.row'),
+        );
     }
 
     /**
@@ -164,6 +188,22 @@ final class SchemaDocumentsTest extends TestCase
     private static function decode(string $id, string $suffix): mixed
     {
         return json_decode((string) file_get_contents(self::path($id, $suffix)), false, 512, JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * Round-trip a PHP payload through JSON so object/array identity matches JSON.
+     *
+     * @param array<array-key, mixed> $payload PHP payload.
+     * @return mixed Decoded JSON document.
+     */
+    private static function jsonRoundTrip(array $payload): mixed
+    {
+        return json_decode(
+            json_encode($payload, JSON_THROW_ON_ERROR),
+            false,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
     }
 
     /**

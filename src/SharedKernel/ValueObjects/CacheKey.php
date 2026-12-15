@@ -10,12 +10,12 @@ namespace AlFalaq\AlFalaq\SharedKernel\ValueObjects;
  * `fromRecord()` recursively sorts associative keys, then hashes the
  * canonical JSON; list order stays significant. The hash is 64 lowercase
  * hex characters. Key *inputs* are public vocabulary: callers include
- * coordinates, elevation, date, model/engine id, ΔT inputs, calendar/profile/
- * dataset ids, a full canonical snapshot of every result-affecting calculation
- * parameter (a profile id never replaces it), any result-affecting locale or
- * display policy and schema ids; an instant-dependent Moon record also
- * includes the full UTC sampling instant and sampling interval. The hash
- * format itself is internal.
+ * coordinates, elevation, date, library version, model/engine id, ΔT inputs,
+ * calendar/profile/dataset ids, a full canonical snapshot of every
+ * result-affecting calculation parameter (a profile id never replaces it), any
+ * result-affecting locale or display policy and schema ids; an instant-dependent
+ * Moon record also includes the full UTC sampling instant and sampling
+ * interval. The hash format itself is internal.
  */
 final readonly class CacheKey
 {
