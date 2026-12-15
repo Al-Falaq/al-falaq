@@ -15,6 +15,7 @@ use AlFalaq\AlFalaq\Prayer\ValueObjects\CalculationParameters;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerAdjustments;
 use AlFalaq\AlFalaq\SharedKernel\Contracts\CalculationCache;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CacheKey;
+use JsonException;
 use PHPUnit\Framework\TestCase;
 
 final class CacheKeyTest extends TestCase
@@ -151,6 +152,74 @@ final class CacheKeyTest extends TestCase
     public function testKeyIsSixtyFourLowercaseHexCharacters(): void
     {
         self::assertMatchesRegularExpression('/\A[a-f0-9]{64}\z/', CacheKey::fromRecord(['a' => 1])->hash);
+    }
+
+    public function testCanonicalEncodingIsPinned(): void
+    {
+        $record = [
+            'alpha' => true,
+            'beta' => false,
+            'count' => 3,
+            'whole' => 2.0,
+            'ratio' => 1.5,
+            'sparse' => [2 => 'x'],
+            'nested' => ['b' => 'two', 'a' => [1, 2, 3]],
+            'text' => 'salam',
+            'nothing' => null,
+        ];
+
+        self::assertSame(
+            'e69f8a4930c96c0196b73cdb0ae98859cd17214aa01f9aefdaf468ebfc4401d5',
+            CacheKey::fromRecord($record)->hash,
+        );
+    }
+
+    public function testFloatEncodingIsIndependentOfSerializePrecision(): void
+    {
+        $previous = ini_get('serialize_precision');
+        self::assertIsString($previous);
+        self::assertNotFalse(ini_set('serialize_precision', '3'));
+        $alteredFirst = '';
+
+        try {
+            $alteredFirst = CacheKey::fromRecord(['degrees' => 18.01])->hash;
+            $alteredSecond = CacheKey::fromRecord(['degrees' => 18.02])->hash;
+            $alteredWhole = CacheKey::fromRecord(['degrees' => 18.0])->hash;
+            self::assertNotSame($alteredFirst, $alteredSecond);
+            self::assertNotSame($alteredSecond, $alteredWhole);
+        } finally {
+            ini_set('serialize_precision', $previous);
+        }
+
+        self::assertSame(CacheKey::fromRecord(['degrees' => 18.01])->hash, $alteredFirst);
+    }
+
+    public function testDistinctScalarTypesProduceDistinctKeys(): void
+    {
+        self::assertNotSame(
+            CacheKey::fromRecord(['value' => 1])->hash,
+            CacheKey::fromRecord(['value' => 1.0])->hash,
+        );
+        self::assertNotSame(
+            CacheKey::fromRecord(['value' => 1])->hash,
+            CacheKey::fromRecord(['value' => '1'])->hash,
+        );
+    }
+
+    public function testNonFiniteFloatIsRejected(): void
+    {
+        $this->expectException(JsonException::class);
+        $this->expectExceptionMessage('Cache key records must not contain NaN or infinite floats.');
+
+        CacheKey::fromRecord(['degrees' => NAN]);
+    }
+
+    public function testNonJsonValueIsRejected(): void
+    {
+        $this->expectException(JsonException::class);
+        $this->expectExceptionMessage('Cache key records must contain only JSON-safe arrays and scalars, got stdClass.');
+
+        CacheKey::fromRecord(['value' => new \stdClass()]);
     }
 
     public function testKeyIsAnImmutableSnapshotOfTheInputRecord(): void

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Prayer\ValueObjects;
 
+use AlFalaq\AlFalaq\Prayer\Enums\PolarCircleRule;
 use AlFalaq\AlFalaq\SharedKernel\Contracts\SerializesToSchema;
+use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\SchemaId;
@@ -32,7 +34,15 @@ final readonly class BatchRow implements SerializesToSchema
         public ?PrayerCalculationOutcome $outcome,
         public ?string $failureException,
         public ?string $polarRule,
-    ) {}
+    ) {
+        if ($failureException !== null && trim($failureException) === '') {
+            throw new ValidationException('Batch failure exception identity must not be blank.');
+        }
+
+        if ($polarRule !== null && PolarCircleRule::tryFrom($polarRule) === null) {
+            throw new ValidationException('Invalid batch failure polar rule: expected none, nearest_latitude, nearest_day or makkah.');
+        }
+    }
 
     /**
      * Build a successful day row.
@@ -49,6 +59,9 @@ final readonly class BatchRow implements SerializesToSchema
 
     /**
      * Build a failed day row with the batch's exception identity and active polar rule.
+     *
+     * Rejects a blank exception identity and an unknown polar rule with
+     * ValidationException.
      *
      * @param CivilDate $date Requested civil date.
      * @param Coordinates $coordinates Requested observer location.

@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   code, status meaning, metadata schema, `toArray()` shape or runtime dependency
   changed.
 
-- P2.5 batch timetable and caller-owned cache port (Release C, PR 2):
+- P2.5 batch timetable and caller-owned cache port (Release C, [PR #85](https://github.com/Al-Falaq/al-falaq/pull/85)):
   `BatchTimetableService` computes one month per day through the single-day
   `calculateWithMetadata()` path and returns ordered `BatchRow` values
   (`alfalaq.batch.row` 1.0): a success wraps the outcome, while a per-day

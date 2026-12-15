@@ -219,6 +219,48 @@ final class BatchTimetableServiceTest extends TestCase
             'failure' => ['exception' => AstronomicalException::class, 'polar_rule' => null],
         ], $row->toArray());
     }
+
+    public function testFailureRowAcceptsEveryPolarRuleValue(): void
+    {
+        $date = CivilDate::fromYmd(2026, 2, 10);
+        $coordinates = Coordinates::fromDegrees(78.0, 15.0);
+
+        foreach (PolarCircleRule::cases() as $rule) {
+            $row = BatchRow::failure($date, $coordinates, UndefinedScheduleException::class, $rule->value);
+
+            self::assertSame($rule->value, $row->polarRule);
+        }
+    }
+
+    public function testFailureRowRejectsBlankExceptionIdentity(): void
+    {
+        foreach (['', '   '] as $blank) {
+            try {
+                BatchRow::failure(
+                    CivilDate::fromYmd(2026, 2, 10),
+                    Coordinates::fromDegrees(78.0, 15.0),
+                    $blank,
+                    null,
+                );
+                self::fail('Expected ValidationException for a blank exception identity.');
+            } catch (ValidationException $e) {
+                self::assertSame('Batch failure exception identity must not be blank.', $e->getMessage());
+            }
+        }
+    }
+
+    public function testFailureRowRejectsUnknownPolarRule(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('Invalid batch failure polar rule: expected none, nearest_latitude, nearest_day or makkah.');
+
+        BatchRow::failure(
+            CivilDate::fromYmd(2026, 2, 10),
+            Coordinates::fromDegrees(78.0, 15.0),
+            AstronomicalException::class,
+            'bogus',
+        );
+    }
 }
 
 /**

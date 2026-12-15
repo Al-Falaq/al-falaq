@@ -6,6 +6,24 @@
   "type": "object",
   "required": ["date", "coordinates", "outcome", "failure"],
   "additionalProperties": false,
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["outcome", "failure"],
+      "properties": {
+        "outcome": { "type": "object" },
+        "failure": { "type": "null" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["outcome", "failure"],
+      "properties": {
+        "outcome": { "type": "null" },
+        "failure": { "type": "object" }
+      }
+    }
+  ],
   "properties": {
     "date": { "type": "string", "format": "date" },
     "coordinates": {

@@ -66,6 +66,8 @@ final class SchemaDocumentsTest extends TestCase
             ['alfalaq.prayer.timetable', 'invalid-row', false],
             ['alfalaq.batch.row', 'valid-failure', true],
             ['alfalaq.batch.row', 'invalid-top-status', false],
+            ['alfalaq.batch.row', 'invalid-both-null', false],
+            ['alfalaq.batch.row', 'invalid-both-populated', false],
         ];
 
         foreach ($cases as [$id, $suffix, $expectedValid]) {
@@ -284,6 +286,26 @@ final class SchemaDocumentsTest extends TestCase
 
         if ($types !== [] && ! self::matchesType($value, $types)) {
             return sprintf('%s: expected %s, got %s', $path, implode('|', $types), get_debug_type($value));
+        }
+
+        $oneOf = $schema['oneOf'] ?? null;
+
+        if (is_array($oneOf)) {
+            $matches = 0;
+
+            foreach ($oneOf as $branch) {
+                if (! $branch instanceof \stdClass && ! is_array($branch)) {
+                    continue;
+                }
+
+                if (self::validate($value, self::stringKeyed($branch), $path) === null) {
+                    ++$matches;
+                }
+            }
+
+            if ($matches !== 1) {
+                return sprintf('%s: expected exactly one oneOf branch, matched %d', $path, $matches);
+            }
         }
 
         if (array_key_exists('const', $schema) && $value !== $schema['const']) {
