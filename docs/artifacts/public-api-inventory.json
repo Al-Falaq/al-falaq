@@ -1992,6 +1992,43 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Services\\BatchTimetableService",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.7.0",
+            "methods": [
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "monthly",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "with",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Prayer\\Services\\NextPrayerResolver",
             "role": "Services",
             "namespace": "AlFalaq\\AlFalaq\\Prayer\\Services",
@@ -2734,6 +2771,51 @@
             "methods": []
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects\\BatchRow",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.7.0",
+            "methods": [
+                {
+                    "name": "failure",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "schemaId",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "success",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects\\CalculationParameters",
             "role": "ValueObjects",
             "namespace": "AlFalaq\\AlFalaq\\Prayer\\ValueObjects",
@@ -3471,6 +3553,35 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Contracts\\CalculationCache",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.7.0",
+            "methods": [
+                {
+                    "name": "get",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "put",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Contracts\\DomainException",
             "role": "Contracts",
             "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Contracts",
@@ -3893,6 +4004,27 @@
                 },
                 {
                     "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\CacheKey",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.7.0",
+            "methods": [
+                {
+                    "name": "fromRecord",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -4432,7 +4564,7 @@
         {
             "id": "alfalaq.batch.row",
             "version": "1.0",
-            "status": "reserved",
+            "status": "shipped",
             "kind": "schema_id",
             "scope": "core",
             "owner_spec": "P2 \u00a710",
@@ -4442,7 +4574,7 @@
             "removal_target": null,
             "adr": null,
             "minor": false,
-            "unknown_key_tolerance": true,
+            "unknown_key_tolerance": false,
             "notes": "Payload schema; independent of the Composer version."
         },
         {
@@ -4889,12 +5021,12 @@
         {
             "id": "BatchRow",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a78",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.7.0",
+            "notes": "Shipped by P2.5 (PR 2); success outcome or documented failure fact, no new status.",
+            "shipped_in": "v0.7.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -4906,12 +5038,12 @@
         {
             "id": "BatchTimetableService",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a78",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.7.0",
+            "notes": "Shipped by P2.5 (PR 2); per-day delegate with partial-failure rows.",
+            "shipped_in": "v0.7.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -4923,12 +5055,12 @@
         {
             "id": "CacheKey",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a78",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.7.0",
+            "notes": "Shipped by P2.5 (PR 2); deterministic hash over a canonical key record.",
+            "shipped_in": "v0.7.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -4940,12 +5072,12 @@
         {
             "id": "CalculationCache",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a78",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.7.0",
+            "notes": "Shipped by P2.5 (PR 2); caller-owned driven port, no core implementation.",
+            "shipped_in": "v0.7.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -5297,19 +5429,19 @@
         {
             "id": "alfalaq.batch.row",
             "kind": "schema_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a710",
             "first_version": "1.0",
             "notes": "Payload schema id from the frozen register.",
-            "shipped_in": null,
+            "shipped_in": "1.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
             "removal_target": null,
             "adr": null,
             "minor": false,
-            "unknown_key_tolerance": true
+            "unknown_key_tolerance": false
         },
         {
             "id": "alfalaq.formatted_labels",

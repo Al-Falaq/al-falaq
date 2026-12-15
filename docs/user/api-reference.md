@@ -41,6 +41,8 @@ Conventions: public services are `final` with explicit constructor injection and
 | `SharedKernel\ValueObjects\LocalWallTime` | `fromTime(CivilDate $date, int $hour, int $minute, DateTimeZone\|string $zone): self` (hour/minute/zone validated; invalid input throws `ValidationException`); `resolveUtc(LocalTimeDisambiguation $disambiguation = REJECT): DateTimeImmutable` — round-trip gap/fold resolution, default rejects both; public `date`, `hour`, `minute`, `zone` |
 | `SharedKernel\ValueObjects\LocaleId` | `fromString(string $tag): self` (restricted BCP 47: 2–3 letter language, optional 4-letter script, optional 2-letter or 3-digit region; canonical casing; invalid tags throw `ValidationException`); `language()`, `script()`, `region()`, `parent(): ?self` (strict BCP 47 truncation); `__toString()` |
 | `SharedKernel\ValueObjects\SchemaId` | `new SchemaId(string $id, string $version)` — `alfalaq.<domain>(.<payload>)?` (one or two lowercase segments, hyphen/underscore allowed) plus a two-part dotted version; rejects malformed input with `ValidationException`; public `id`, `version`; `__toString()` returns the id |
+| `SharedKernel\ValueObjects\CacheKey` | `fromRecord(array $record): self` — deterministic 64-character lowercase SHA-256 over canonical JSON with recursively sorted associative keys (list order preserved); public readonly `hash`; key formatting is internal |
+| `SharedKernel\Contracts\CalculationCache` | Caller-owned cache port: `get(CacheKey $key): mixed` (null on a miss), `put(CacheKey $key, mixed $value): void`; no core implementation, static cache, I/O or clock |
 | `SharedKernel\Contracts\SerializesToSchema` | Driven capability: `schemaId(): SchemaId`, `toArray(): array` — `toArray()` is the only payload serializer; a wrapper never redefines payload keys |
 | `SharedKernel\Services\SchemaSerializer` | `default(): self`; `wrap(SerializesToSchema $value, ?LocalDateContext $localContext = null): array` — adds `envelope` (`alfalaq.schema-envelope`), `envelope_version` (`1.0`), `schema`, `schema_version`, optional wrapper-level `display` (`zone`, `local_date`, `rollover` together, only with a context) and `data` (the untouched `toArray()` result); no clock, no I/O |
 | `SharedKernel\Enums\DayRollover` | `midnight`, `sunset`, `fajr` — caller's civil-day boundary policy; the library never derives it from a zone |
@@ -67,6 +69,8 @@ Conventions: public services are `final` with explicit constructor injection and
 | `SharedKernel\Exceptions\AstronomicalException` | Inputs the astronomy cannot solve; `extends AlFalaqException` |
 | `SharedKernel\Traits\HasWithersGuard`, `SharedKernel\Traits\ValidatesFinite`, `SharedKernel\Traits\ResolvesCalculationSources`, `SharedKernel\Traits\ResolvesIanaZone` | Stateless helpers used by the value objects and services; `ResolvesCalculationSources` owns the `custom.<component>` + `unidentified_calculation_source` fallback, `ResolvesIanaZone` rejects abbreviations and fixed offsets (as names or instances) without tzdb transition data, rejects host-dependent tzdb file names such as `localtime` in both string and instance form, and preserves the cause on a failed constructor; `UTC` and `GMT` are zero-offset names, `Etc/GMT±N` are fixed-offset names with POSIX reversed signs (`Etc/GMT+12` is UTC-12), and all remain accepted; their members are `private` by design |
 
+`CacheKey` key inputs are public vocabulary: build the record with coordinates, elevation, date, model/engine id, ΔT inputs, calendar/profile/dataset ids, a full canonical snapshot of every result-affecting `CalculationParameters::toArray()` field (a profile id never replaces that snapshot), any result-affecting locale or display policy, and schema ids. For instant-dependent Moon results, include the full UTC sampling instant and sampling interval; never cache a result whose value depends on an instant absent from the key.
+
 ## Prayer — times, timetables, nights
 
 | Class | Key members |
@@ -86,6 +90,7 @@ Conventions: public services are `final` with explicit constructor injection and
 | `Prayer\ValueObjects\SunnahTimes` | `__construct(middleOfNight, firstThird, lastThird, fajr, maghrib)`; `tahajjudWindow()`; `nightFraction(float $f in (0,1))`; `forZone(DateTimeZone): self` |
 | `Prayer\ValueObjects\PrayerCalculationMetadata` | `ROUNDING = 'half_up_to_minute_utc'`; `__construct(CalculationMetadata $common, requested/effective coordinates+date, CalculationParameters, ?PolarCircleRule $fallbackRule)`; `toArray()` |
 | `Prayer\ValueObjects\PrayerCalculationOutcome` | `__construct(PrayerSchedule $result, PrayerCalculationMetadata $metadata)`; `toArray()` (`result` + `metadata`) |
+| `Prayer\ValueObjects\BatchRow` | Implements `SerializesToSchema`; `schemaId() = alfalaq.batch.row` 1.0; `success(CivilDate, Coordinates, PrayerCalculationOutcome): self`; `failure(CivilDate, Coordinates, string $exception, ?string $polarRule): self`; public `date`, `coordinates`, `outcome`, `failureException`, `polarRule`; `toArray()` wraps the outcome on success, or carries `outcome: null` and `failure: {exception, polar_rule}` with no `status` or applicability block |
 | `Prayer\Contracts\PrayerTimesCalculatorInterface` | `calculate(Coordinates, CivilDate, CalculationParameters): PrayerSchedule`; `maghribAt(Coordinates, CivilDate, CalculationParameters): DateTimeImmutable` |
 | `Prayer\Contracts\PrayerMetadataCalculatorInterface` | Extends `PrayerTimesCalculatorInterface`: `calculateWithMetadata(Coordinates, CivilDate, CalculationParameters): PrayerCalculationOutcome` |
 | `Prayer\Contracts\TimetableServiceInterface` | `monthly(Coordinates, int $year, int $month, CalculationParameters): list<PrayerSchedule>` |
@@ -97,6 +102,7 @@ Conventions: public services are `final` with explicit constructor injection and
 | `Prayer\Contracts\PolarCircleHandler` | `resolve(Coordinates $coordinates, CivilDate $date, callable $isSolvable): array{coordinates: Coordinates, date: CivilDate, rule?: PolarCircleRule}` — `rule` identifies the fallback that actually ran |
 | `Prayer\Services\PrayerTimesCalculator` | `default(): self`; `defaultFor(CalculationParameters): self`; `calculate(Coordinates\|array, CivilDate, CalculationParameters): PrayerSchedule`; `calculateWithMetadata(...): PrayerCalculationOutcome` (implements `PrayerMetadataCalculatorInterface`); `maghribAt(...): DateTimeImmutable` |
 | `Prayer\Services\TimetableService` | `default(): self`; `monthly(Coordinates, int $year, int $month, CalculationParameters): list<PrayerSchedule>`; `monthlyWithMetadata(...): list<PrayerCalculationOutcome>` (injected calculator must implement `PrayerMetadataCalculatorInterface`) |
+| `Prayer\Services\BatchTimetableService` | `default(): self`; `with(PrayerMetadataCalculatorInterface): self` (the only override; default derives the delegate per call via `PrayerTimesCalculator::defaultFor($parameters)`); `monthly(Coordinates, int $year, int $month, CalculationParameters): list<BatchRow>` — global month/year validation before the loop, per-day `calculateWithMetadata()`, per-day `UndefinedScheduleException` / `AstronomicalException` caught into failure rows |
 | `Prayer\Services\NextPrayerResolver` | `default(): self`; `resolve(PrayerSchedule $today, PrayerSchedule $tomorrow, DateTimeImmutable $nowUtc): NextPrayer` (`$nowUtc` must be zero-offset UTC) |
 | `Prayer\Services\SunnahCalculator` | `fromCalculator(PrayerTimesCalculatorInterface, Coordinates, CivilDate, CalculationParameters): self`; `__construct(PrayerSchedule $today, PrayerSchedule $tomorrow)`; `calculate(): SunnahTimes` |
 | `Prayer\Services\NightResolver` | The step that owns the fajr/isha resolution (seasonal / NONE-raw / portions). Exposed for introspection; not a driving port |
@@ -205,6 +211,10 @@ the published versioning and deprecation policy.
 | Kind | Identity | Notes |
 | --- | --- | --- |
 | class | `AlFalaq\AlFalaq\AlFalaq` | P1.5 facade; delegates only, no hidden defaults |
+| class | `BatchRow` | P2.5 batch row; success outcome or failure fact, no new status |
+| class | `BatchTimetableService` | P2.5 per-day batch service |
+| class | `CacheKey` | P2.5 deterministic key over a canonical record |
+| class | `CalculationCache` | P2.5 caller-owned cache port |
 | class | `CalculationProfile` | immutable named policy identity |
 | class | `CalendarManifest` | immutable dataset descriptor |
 | class | `CalendarRegistry` | keyed calendar lookup |
@@ -221,6 +231,7 @@ the published versioning and deprecation policy.
 | class | `SchemaId` | versioned canonical schema identity |
 | class | `SchemaSerializer` | opt-in envelope wrapper |
 | class | `SerializesToSchema` | driven payload capability |
+| schema_id | `alfalaq.batch.row` | payload 1.0 |
 | schema_id | `alfalaq.formatted_labels` | payload 1.0 |
 | schema_id | `alfalaq.hijri.calendar_manifest` | payload 1.0 |
 | schema_id | `alfalaq.hijri.date` | payload 1.0 |

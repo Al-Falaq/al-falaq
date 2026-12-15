@@ -61,6 +61,8 @@ final class SchemaDocumentsTest extends TestCase
         $cases = [
             ['alfalaq.schema-envelope', 'timetable.valid', true],
             ['alfalaq.prayer.timetable', 'invalid-row', false],
+            ['alfalaq.batch.row', 'valid-failure', true],
+            ['alfalaq.batch.row', 'invalid-top-status', false],
         ];
 
         foreach ($cases as [$id, $suffix, $expectedValid]) {

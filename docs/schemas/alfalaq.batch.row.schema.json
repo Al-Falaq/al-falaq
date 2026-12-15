@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.batch.row",
+  "title": "al-falaq batch row payload",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": ["date", "coordinates", "outcome", "failure"],
+  "additionalProperties": false,
+  "properties": {
+    "date": { "type": "string", "format": "date" },
+    "coordinates": {
+      "type": "object",
+      "required": ["latitude", "longitude"],
+      "additionalProperties": false,
+      "properties": {
+        "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+        "longitude": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    },
+    "outcome": {
+      "type": ["object", "null"],
+      "required": ["result", "metadata"],
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": ["imsak", "fajr", "sunrise", "syuruk", "ishraq", "dhuha", "dhuhr", "asr", "maghrib", "isha"],
+          "additionalProperties": false,
+          "properties": {
+            "imsak": { "type": "string", "format": "date-time" },
+            "fajr": { "type": "string", "format": "date-time" },
+            "sunrise": { "type": "string", "format": "date-time" },
+            "syuruk": { "type": "string", "format": "date-time" },
+            "ishraq": { "type": "string", "format": "date-time" },
+            "dhuha": { "type": "string", "format": "date-time" },
+            "dhuhr": { "type": "string", "format": "date-time" },
+            "asr": { "type": "string", "format": "date-time" },
+            "maghrib": { "type": "string", "format": "date-time" },
+            "isha": { "type": "string", "format": "date-time" }
+          }
+        },
+        "metadata": { "type": "object" }
+      }
+    },
+    "failure": {
+      "type": ["object", "null"],
+      "required": ["exception", "polar_rule"],
+      "additionalProperties": false,
+      "properties": {
+        "exception": { "type": "string", "minLength": 1 },
+        "polar_rule": {
+          "type": ["string", "null"],
+          "enum": ["none", "nearest_latitude", "nearest_day", "makkah", null]
+        }
+      }
+    }
+  }
+}
