@@ -13,9 +13,12 @@ fails the build.
 
 For common workflows the root facade composes the shipped services. It never
 reads a clock, infers a zone or selects an authority; ambiguous choices require
-an explicit profile or parameter set. Display context is presentation only —
-pass the same context to `SchemaSerializer::wrap()` to record the P1.6 `display`
-block.
+an explicit profile or parameter set. For the prayer operations, a caller-supplied
+`LocalDateContext` is presentation only — pass the same context to
+`SchemaSerializer::wrap()` to record the P1.6 `display` block. On `hijriDate()`
+and `hijriDateWithMetadata()`, a `SUNSET` context is a conversion input: it
+requires explicit coordinates and calculation parameters and can change the
+returned Hijri date.
 
 ```php
 use AlFalaq\AlFalaq\AlFalaq;

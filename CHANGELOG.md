@@ -9,14 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- P1.5 convenience facade (Release C, PR 1): `AlFalaq\AlFalaq\AlFalaq` composes
-  the shipped services with `default()` / `with(...)` and exposes the seven
-  frozen operations (`prayerTimes`, `monthlyPrayerTimes`, `nextPrayer`, `qibla`,
-  `crescentVisibility`, `hijriDate`, `convertHijri`) plus six opt-in metadata
-  siblings. It reads no clock, infers no zone and selects no authority; a
-  caller-supplied `LocalDateContext` stays display-only and is recorded through
-  `SchemaSerializer::wrap()`. No calculation, warning code, status meaning,
-  metadata schema, `toArray()` shape or runtime dependency changed.
+- P1.5 convenience facade (Release C, [PR #84](https://github.com/Al-Falaq/al-falaq/pull/84)):
+  `AlFalaq\AlFalaq\AlFalaq` composes the shipped services with `default()` /
+  `with(...)` and exposes the seven frozen operations (`prayerTimes`,
+  `monthlyPrayerTimes`, `nextPrayer`, `qibla`, `crescentVisibility`, `hijriDate`,
+  `convertHijri`) plus six opt-in metadata siblings. It reads no clock, infers
+  no zone and selects no authority; a `LocalDateContext` is display-only for the
+  prayer operations, while a `SUNSET` context on `hijriDate()` /
+  `hijriDateWithMetadata()` requires explicit coordinates and calculation
+  parameters and can change the returned Hijri date. No calculation, warning
+  code, status meaning, metadata schema, `toArray()` shape or runtime dependency
+  changed.
 
 ## [0.6.0] - 2026-12-13
 
