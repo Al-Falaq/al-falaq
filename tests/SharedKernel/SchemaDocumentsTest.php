@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Tests\SharedKernel;
 
+use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
+use AlFalaq\AlFalaq\Prayer\Services\BatchTimetableService;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -61,6 +64,10 @@ final class SchemaDocumentsTest extends TestCase
         $cases = [
             ['alfalaq.schema-envelope', 'timetable.valid', true],
             ['alfalaq.prayer.timetable', 'invalid-row', false],
+            ['alfalaq.batch.row', 'valid-failure', true],
+            ['alfalaq.batch.row', 'invalid-top-status', false],
+            ['alfalaq.batch.row', 'invalid-both-null', false],
+            ['alfalaq.batch.row', 'invalid-both-populated', false],
         ];
 
         foreach ($cases as [$id, $suffix, $expectedValid]) {
@@ -73,6 +80,27 @@ final class SchemaDocumentsTest extends TestCase
                 self::assertNotNull($failure, sprintf('%s.%s must fail.', $id, $suffix));
             }
         }
+    }
+
+    /**
+     * A live batch payload matches the checked-in batch-row schema.
+     *
+     * @return void
+     */
+    public function testLiveBatchRowPayloadValidatesAgainstTheSchema(): void
+    {
+        $schema = self::stringKeyed(self::decode('alfalaq.batch.row', 'schema'));
+        $rows = BatchTimetableService::default()->monthly(
+            Coordinates::fromDegrees(3.139, 101.6869),
+            2025,
+            3,
+            CalculationMethod::JAKIM->defaultParameters(),
+        );
+
+        self::assertNotEmpty($rows);
+        self::assertNull(
+            self::validate(self::jsonRoundTrip($rows[0]->toArray()), $schema, 'alfalaq.batch.row'),
+        );
     }
 
     /**
@@ -165,6 +193,22 @@ final class SchemaDocumentsTest extends TestCase
     }
 
     /**
+     * Round-trip a PHP payload through JSON so object/array identity matches JSON.
+     *
+     * @param array<array-key, mixed> $payload PHP payload.
+     * @return mixed Decoded JSON document.
+     */
+    private static function jsonRoundTrip(array $payload): mixed
+    {
+        return json_decode(
+            json_encode($payload, JSON_THROW_ON_ERROR),
+            false,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+    }
+
+    /**
      * Narrow a decoded JSON object to a string-keyed array.
      *
      * JSON arrays decode to integer keys; schema documents and the inventory
@@ -242,6 +286,26 @@ final class SchemaDocumentsTest extends TestCase
 
         if ($types !== [] && ! self::matchesType($value, $types)) {
             return sprintf('%s: expected %s, got %s', $path, implode('|', $types), get_debug_type($value));
+        }
+
+        $oneOf = $schema['oneOf'] ?? null;
+
+        if (is_array($oneOf)) {
+            $matches = 0;
+
+            foreach ($oneOf as $branch) {
+                if (! $branch instanceof \stdClass && ! is_array($branch)) {
+                    continue;
+                }
+
+                if (self::validate($value, self::stringKeyed($branch), $path) === null) {
+                    ++$matches;
+                }
+            }
+
+            if ($matches !== 1) {
+                return sprintf('%s: expected exactly one oneOf branch, matched %d', $path, $matches);
+            }
         }
 
         if (array_key_exists('const', $schema) && $value !== $schema['const']) {

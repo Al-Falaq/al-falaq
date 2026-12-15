@@ -25,6 +25,20 @@ Versioned snapshots of the whole documentation site are kept per release — use
   code, status meaning, metadata schema, `toArray()` shape or runtime dependency
   changed.
 
+- P2.5 batch timetable and caller-owned cache port (Release C, [PR #85](https://github.com/Al-Falaq/al-falaq/pull/85)):
+  `BatchTimetableService` computes one month per day through the single-day
+  `calculateWithMetadata()` path and returns ordered `BatchRow` values
+  (`alfalaq.batch.row` 1.0): a success wraps the outcome, while a per-day
+  `UndefinedScheduleException` or `AstronomicalException` becomes a failure
+  fact with the batch's own date, coordinates and active polar rule and no
+  `CalculationStatus` or applicability block. `CacheKey` provides a
+  deterministic SHA-256 identity over a canonical key record (including the
+  full `CalculationParameters::toArray()` snapshot) and `CalculationCache` is a
+  caller-owned driven port with no core implementation, static/global cache,
+  I/O or clock. `TimetableService` behavior is unchanged. No new warning code
+  or status meaning, no golden row, no existing `toArray()` change and no
+  runtime dependency changed.
+
 ## [0.6.0] - 2026-12-13
 
 > **Release B — Global edge support and interoperability (minor).** Callers can

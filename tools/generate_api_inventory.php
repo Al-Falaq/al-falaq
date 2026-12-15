@@ -336,7 +336,7 @@ final class ApiInventoryGenerator
             ['alfalaq.moon.series', '1.0', 'reserved', 'P2 §10'],
             ['alfalaq.observation_report', '1.0', 'reserved', 'P2 §10'],
             ['alfalaq.magnetic_heading', '1.0', 'reserved', 'P2 §10'],
-            ['alfalaq.batch.row', '1.0', 'reserved', 'P2 §10'],
+            ['alfalaq.batch.row', '1.0', 'shipped', 'P2 §10'],
         ];
     }
 
@@ -415,6 +415,10 @@ final class ApiInventoryGenerator
             'CalculationProfile' => 'v0.6.0',
             'ProfileRegistry' => 'v0.6.0',
             'AlFalaq\\AlFalaq\\AlFalaq' => 'v0.7.0',
+            'CacheKey' => 'v0.7.0',
+            'CalculationCache' => 'v0.7.0',
+            'BatchTimetableService' => 'v0.7.0',
+            'BatchRow' => 'v0.7.0',
             'SchemaId' => 'v0.6.0',
             'SerializesToSchema' => 'v0.6.0',
             'SchemaSerializer' => 'v0.6.0',
@@ -435,6 +439,10 @@ final class ApiInventoryGenerator
             'CalculationProfile' => 'Shipped by P1.4 (PR 4); immutable named policy identity over CalculationParameters.',
             'ProfileRegistry' => 'Shipped by P1.4 (PR 4); keyed lookup of the 18 legacy profile aliases.',
             'AlFalaq\\AlFalaq\\AlFalaq' => 'Shipped by P1.5 (PR 1); delegates to shipped services, no hidden defaults.',
+            'CacheKey' => 'Shipped by P2.5 (PR 2); deterministic hash over a canonical key record.',
+            'CalculationCache' => 'Shipped by P2.5 (PR 2); caller-owned driven port, no core implementation.',
+            'BatchTimetableService' => 'Shipped by P2.5 (PR 2); per-day delegate with partial-failure rows.',
+            'BatchRow' => 'Shipped by P2.5 (PR 2); success outcome or documented failure fact, no new status.',
             'SchemaId' => 'Shipped by P1.6 (PR 5); versioned canonical schema identity.',
             'SerializesToSchema' => 'Shipped by P1.6 (PR 5); driven payload-serialization capability.',
             'SchemaSerializer' => 'Shipped by P1.6 (PR 5); opt-in canonical envelope wrapper.',
