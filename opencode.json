@@ -25,6 +25,11 @@
             "repository": "Al-Falaq/timetable-export",
             "branch": "main",
             "description": "Release C PR 4 package: deterministic CSV/JSON timetable export over al-falaq P1.6 schemas. Machine-neutral columns, core envelope verbatim, optional label summary. Use for tabular/data export work."
+        },
+        "cli": {
+            "repository": "Al-Falaq/cli",
+            "branch": "main",
+            "description": "Release C PR 5 package: deterministic al-falaq CLI with a reproducibility bundle. Explicit profile/dataset selection, documented exit codes, machine-readable errors first, no hidden defaults. Use for command-line and replay work."
         }
     }
 }
