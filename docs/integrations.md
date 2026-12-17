@@ -383,6 +383,29 @@ same keys to `Y-m-d\TH:i:s+00:00`; `DisplaySchedule::toArray()` same keys in
 display zone; `json_encode($schedule->toArray())` for consumers; no other keys
 without a minor bump.
 
+## Adapters and first-party packages
+
+The core never registers a container, service provider or facade. Adapters are
+separately versioned packages that own their configuration and clock at the
+application edge; everything they pass into the domain stays an explicit UTC
+instant, `CivilDate`, `Coordinates` and parameters, as in
+[Clock input (edges only)](#clock-input-edges-only). No framework type appears in
+this repository's `src/`.
+
+| Package | Status | What it supplies |
+|---|---|---|
+| [`al-falaq/laravel`](https://github.com/Al-Falaq/laravel) | Existing first-party bridge at `0.2.0`, owned by the al-falaq core team | Container bindings, published config and the Laravel clock seam. It adopts the root [facade](#convenience-facade) behind its own frozen `AlFalaqService` signatures and may opt into the `CalculationCache` port with a caller-owned key record. It accepts core `^0.5.0 \|\| ^0.6.0 \|\| ^0.7.0`. |
+| `al-falaq/symfony` | Recipe only — no package or owner yet | Autowiring guidance in the [published integration guide](user/integration.md). |
+| `al-falaq/wordpress` | Recipe only — no package or owner yet | Shortcode and REST guidance in the [published integration guide](user/integration.md). |
+| `al-falaq/psr15` | Recipe only — no package or owner yet | Middleware guidance in the [published integration guide](user/integration.md). |
+
+The guide's presentation examples use
+[`al-falaq/locale`](https://github.com/Al-Falaq/locale) as their label source and
+[`al-falaq/hijri-data-saudi`](https://github.com/Al-Falaq/hijri-data-saudi) for
+the official Saudi Hijri dataset key. Both packages are optional and are not
+installed by this repository's development dependencies, so their snippets live
+in the user guide rather than in the executable blocks above.
+
 ## See also
 
 - [Integration](user/integration.md) — the published user guide

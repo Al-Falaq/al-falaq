@@ -5,7 +5,21 @@ description: Wire al-falaq into plain PHP, Laravel, Symfony, and WordPress with 
 
 # Framework Integration
 
-al-falaq has no service providers, no bundles, no config files, and no facades. Every service is constructed with plain `new` or a named factory, which means it wires the same way in every framework — the only thing that changes is where you put the construction code. This page shows the idiomatic spot in each ecosystem.
+al-falaq has no service providers, no bundles and no config files. A plain PHP root facade composes the shipped services for common workflows, but it reads no clock, infers no zone and selects no authority; every other service is constructed with `new` or a named factory. That means it wires the same way in every framework — the only thing that changes is where you put the construction code. This page shows the idiomatic spot in each ecosystem.
+
+## First-party packages and recipe status
+
+| Ecosystem | Status | Owner | Notes |
+|---|---|---|---|
+| Laravel | Packaged — [`al-falaq/laravel`](https://github.com/Al-Falaq/laravel) `0.2.0` | al-falaq core team | Existing bridge; container bindings, published config and a Laravel-native clock. Adopts the core facade behind its own frozen `AlFalaqService` signatures and can opt into the core `CalculationCache` port. Supports core `^0.5.0 \|\| ^0.6.0 \|\| ^0.7.0`. |
+| Presentation labels | Packaged — [`al-falaq/locale`](https://github.com/Al-Falaq/locale) | al-falaq core team | Optional `FormatsLabels` implementations and seed label packs used by the examples below. |
+| Official Saudi Hijri data | Packaged — [`al-falaq/hijri-data-saudi`](https://github.com/Al-Falaq/hijri-data-saudi) | al-falaq core team | Optional KACST Umm al-Qura dataset (`uqu_saudi`) with its own manifest, digest and CC BY 4.0 attribution. |
+| Symfony | Recipe only — no package or owner yet | None named | Guidance below is plain PHP wiring; adopt it in your own application. |
+| WordPress | Recipe only — no package or owner yet | None named | Guidance below is plain PHP wiring; adopt it in your own application. |
+| PSR-15 middleware | Recipe only — no package or owner yet | None named | Sketch below; no `al-falaq/psr15` package exists yet. |
+
+The optional packages are not installed with the core. Install only the ones
+you use; the core keeps its `php`-only runtime requirement.
 
 ## The universal pattern
 
@@ -114,11 +128,62 @@ Cache monthly timetables (they are deterministic), keyed by the *complete* input
 
 This key is valid only for calculators built with `defaultFor($params)`. `default()` always wires `NearestLatitudeHandler` and `MiddleOfNightCorrection` regardless of the parameters, and an injected `TimetableService` calculator keeps its own strategies, so both can produce different timetables for identical parameters. For those wirings, include the calculator's strategy identity in the key (or set a TTL). `TimetableService::default()` is safe because it derives the calculator from the parameters on each call.
 
+### The `al-falaq/laravel` bridge
+
+If you want the configuration and clock glue supplied for you, install the
+first-party bridge alongside a compatible core release (`0.5`, `0.6` or `0.7`).
+It auto-discovers its provider, publishes one config file and exposes the same
+16 `AlFalaqService` operations whether the core facade is installed or not. Its
+`prayerTimes()` and `prayerTimesWithMetadata()` now delegate to the core facade
+on `0.7+` while preserving the bridge's coordinate/date resolution and clock
+seam; all other operations are unchanged. The snippets above remain valid — the
+bridge is additive, not a replacement.
+
+```php
+// Illustrative: requires `composer require al-falaq/laravel` and a compatible core.
+use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
+use AlFalaq\Laravel\Facades\AlFalaq as LaravelAlFalaq;
+
+$zone = new DateTimeZone($request->input('zone', 'Asia/Kuala_Lumpur'));
+$today = CivilDate::fromDateTime(new DateTimeImmutable('now', $zone)); // clock at the edge
+$params = CalculationMethod::JAKIM->defaultParameters();
+$schedule = LaravelAlFalaq::prayerTimes(
+    Coordinates::fromDegrees(3.1390, 101.6869),
+    $today,
+    $params,
+)->forZone($zone);
+```
+
+On core `0.7+`, applications that use the core cache port can opt into the
+bridge's `CoreCacheAdapter`. It is deliberately not the default: the bridge's
+own monthly cache stays as documented above, and overriding a calculator still
+requires a discriminator. The adapter hashes the same full key record —
+coordinates, year, month, complete parameters, library version, method source
+version, package version and discriminator — so a version or parameter change
+can never reuse a stale row.
+
+```php
+// Illustrative: the adapter class needs the 0.7 core cache port to be installed.
+use AlFalaq\Laravel\Caching\CoreCacheAdapter;
+
+$cache = new CoreCacheAdapter(app(\Illuminate\Contracts\Cache\Repository::class), 'alfalaq:');
+```
+
 ## Symfony
+
+**Status: recipe only.** There is no `al-falaq/symfony` package and no named
+maintainer yet; the guidance below is plain PHP wiring you adopt in your own
+application.
 
 Same shape, autowiring-friendly. Build `CalculationParameters` from the user's settings entity and derive the calculator from those same parameters with `PrayerTimesCalculator::defaultFor($params)`; registering a single `default()` service would ignore per-request high-latitude and polar rules. A shared service is fine only when all calls use the same pair of rules. Inject the calculator in your service or controller and render with `forZone()`. For `psr/clock` users, Symfony's clock service plugs straight into the edge pattern: `$clock->now()` → normalise to UTC → pass in.
 
 ## WordPress
+
+**Status: recipe only.** There is no `al-falaq/wordpress` package and no named
+maintainer yet; the guidance below is plain PHP wiring you adopt in your own
+application.
 
 Shortcodes and REST endpoints both work; the constraints are old PHP habits, not the library. Guard the minimum version, keep computation out of the render path (transients for timetables), and always escape on output:
 
@@ -147,6 +212,32 @@ add_shortcode('prayer_times', function ($atts) {
         $schedule->forZone(wp_timezone())->timeFor(Prayer::FAJR)->format('H:i'),
     );
 });
+```
+
+## PSR-15 middleware
+
+**Status: recipe only.** There is no `al-falaq/psr15` package and no named
+maintainer yet. A middleware can resolve the request's zone and date at the
+edge, call the facade or a calculator, and put the resulting schedule in the
+request attributes; the domain still receives only explicit UTC values.
+
+```php
+// Illustrative: no al-falaq/psr15 package exists; wire this in your own app.
+use AlFalaq\AlFalaq\AlFalaq;
+use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
+
+$zone = new DateTimeZone($request->getQueryParams()['zone'] ?? 'UTC');
+$today = CivilDate::fromDateTime(new DateTimeImmutable('now', $zone));
+$params = CalculationMethod::JAKIM->defaultParameters();
+$schedule = AlFalaq::default()->prayerTimes(
+    Coordinates::fromDegrees(3.1390, 101.6869),
+    $today,
+    $params,
+);
+
+$request = $request->withAttribute('prayer_schedule', $schedule->forZone($zone));
 ```
 
 ## Output shapes for APIs
