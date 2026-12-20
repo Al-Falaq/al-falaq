@@ -30,6 +30,7 @@ that owns it, and link to the other tree instead of repeating it.
 | [integrations.md](integrations.md) | executable plain-`new` wiring, plus first-party adapter and recipe status | [user/integration.md](user/integration.md) |
 | [applicability.md](applicability.md) | applicability states, per-context ranges, assumptions and decision kinds | [user/applicability.md](user/applicability.md) |
 | [validation.md](validation.md) | independent reference-validation ledger, source categories and tolerances | [user/validation.md](user/validation.md) |
+| [benchmarks.md](benchmarks.md) | reproducible benchmark methodology, scenario definitions and the two budget classes | [user/benchmarks.md](user/benchmarks.md) |
 | [schemas/](schemas/) | versioned JSON Schema documents and valid/invalid fixtures for every shipped §9 id | [user/integration.md](user/integration.md) |
 | — | Al Falaq-specific astronomy glossary and on-ramps (published only) | [user/fundamentals.md](user/fundamentals.md) |
 | — | P2.6 compatibility and deprecation policy (published only) | [user/compatibility.md](user/compatibility.md) |
