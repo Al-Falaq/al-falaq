@@ -184,20 +184,31 @@ Implement the port for a test double, or construct `Astro\Services\MeanSolarCalc
 
 ## Optional packages (external)
 
-These types ship in separate Composer packages on the `0.6.0` core contract
-line. They are deliberately absent from core `src/` and from the core
-discovery gate; the core inventory keeps their namespace rows `reserved`, and
-each package owns its own version, license and maintenance. Formatting never
-changes a numeric answer, an ISO date, an enum key, a unit or a machine status;
-the official dataset is selected explicitly and never replaces the generated
-`uqu` table.
+These types ship in separate Composer packages on the core contract line.
+They are deliberately absent from core `src/` and from the core discovery
+gate: their namespace rows stay `reserved`/`external` in the core inventory
+by design, and each package owns its own version, license and maintenance.
+Formatting never changes a numeric answer, an ISO date, an enum key, a unit or
+a machine status; the official dataset is selected explicitly and never
+replaces the generated `uqu` table. Versions below are the Release C targets
+from the frozen delivery plan; each package owns its actual tag and release
+timing, and a target that has not been tagged yet does not change its core
+inventory row.
 
-| Package | Public identity | Notes |
-| --- | --- | --- |
-| `al-falaq/locale` 0.1.0 (MIT) | `AlFalaq\Locale\FallbackLabelFormatter` | Deterministic `FormatsLabels` implementation; `en`/`ar`/`fa` project-authored seed labels, documented fallback chain, no `intl` requirement |
-| `al-falaq/locale` 0.1.0 (MIT) | `AlFalaq\Locale\IntlLabelFormatter` | Opt-in ICU adapter for numbers only, with pinned `-u-nu-` digit systems |
-| `al-falaq/locale` 0.1.0 (MIT) | `AlFalaq\Locale\ValueObjects\NumberingSystem` | `latn`, `arab`, `arabext`; package-owned enum, overridable per formatter |
-| `al-falaq/hijri-data-saudi` 0.1.0 (CC BY 4.0) | `AlFalaq\Data\Hijri\Saudi\SaudiMonthStartTable` | `MonthStartTable` over official KACST 1446–1450 AH starts; register `uqu_saudi` explicitly through `CalendarRegistry::with()` |
+| Package | Public identity | Version / owner | Notes |
+| --- | --- | --- | --- |
+| `al-falaq/locale` | `AlFalaq\Locale\FallbackLabelFormatter`, `AlFalaq\Locale\IntlLabelFormatter`, `AlFalaq\Locale\ValueObjects\NumberingSystem` | 0.2.x · Al-Falaq maintainers (MIT) | Deterministic `FormatsLabels` implementation with `en`/`ar`/`fa` project-authored seed labels and a documented fallback chain; opt-in ICU adapter for numbers only with pinned `-u-nu-` digit systems; package-owned `latn`/`arab`/`arabext` enum, overridable per formatter. |
+| `al-falaq/hijri-data-saudi` | `AlFalaq\Data\Hijri\Saudi\SaudiMonthStartTable`; `uqu_saudi` calendar key | 0.2.x · Al-Falaq maintainers (CC BY 4.0) | `MonthStartTable` over official KACST 1446–1450 AH starts; register `uqu_saudi` explicitly through `CalendarRegistry::with()`; owns the signed release manifests and rollback identities. |
+| `al-falaq/laravel` | `AlFalaq\Laravel\*` | 0.2.0 · Al-Falaq maintainers (MIT) | Opts into the core root facade and an optional core cache adapter behind unchanged signatures. |
+| `al-falaq/ics-export` | `AlFalaq\Export\Ics\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic ICS prayer-event export with stable UIDs and a caller-supplied VTIMEZONE. |
+| `al-falaq/timetable-export` | `AlFalaq\Export\Tabular\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic CSV/JSON timetable export over the P1.6 schemas with machine-neutral columns. |
+| `al-falaq/cli` | `AlFalaq\Cli\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic CLI with explicit profile/dataset selection, documented exit codes, machine-readable errors and a reproducibility bundle. |
+
+The remaining P3 §12 namespace families — `AlFalaq\Symfony\*`,
+`AlFalaq\WordPress\*` and `AlFalaq\Psr15\*` — are reserved for named-owner
+recipes; no first-party package ships them. Every namespace row above and in
+the inventory stays `reserved`/`external` in the core inventory by design:
+the core neither discovers, versions nor maintains these packages.
 
 ## Wire contract and identity register
 
@@ -232,6 +243,8 @@ the published versioning and deprecation policy.
 | class | `SchemaSerializer` | opt-in envelope wrapper |
 | class | `SerializesToSchema` | driven payload capability |
 | schema_id | `alfalaq.batch.row` | payload 1.0 |
+| schema_id | `alfalaq.benchmark.report` | P3 §9 benchmark report 1.0 |
+| schema_id | `alfalaq.benchmark.run` | P3 §9 benchmark run 1.0 |
 | schema_id | `alfalaq.formatted_labels` | payload 1.0 |
 | schema_id | `alfalaq.hijri.calendar_manifest` | payload 1.0 |
 | schema_id | `alfalaq.hijri.date` | payload 1.0 |
@@ -245,6 +258,7 @@ the published versioning and deprecation policy.
 | schema_id | `alfalaq.prayer.timetable` | payload 1.0 |
 | schema_id | `alfalaq.profile` | payload 1.0 |
 | schema_id | `alfalaq.qibla.outcome` | payload 1.0 |
+| schema_id | `alfalaq.release.attestation` | P3 §11 release attestation 1.0 |
 | schema_id | `alfalaq.schema-envelope` | wrapper 1.0 |
 | enum_value | `calculation_status.frozen` | five frozen meanings |
 | artifact | `compatibility_inventory` | generated register |

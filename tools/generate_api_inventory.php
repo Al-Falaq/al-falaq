@@ -36,6 +36,32 @@ final class ApiInventoryGenerator
     ];
 
     /**
+     * Schema ids whose shipped_in records the release that introduced them,
+     * not their schema version. All other schema ids use their version as the
+     * first shipped version (they are independent of the Composer version).
+     *
+     * @var array<string, string>
+     */
+    private const SHIPPED_SCHEMA_VERSIONS = [
+        'alfalaq.batch.row' => 'v0.7.0',
+    ];
+
+    /**
+     * P3 schema ids that are documentation artifacts, not payload schemas.
+     *
+     * They register as shipped identities in reserved_identifiers but have no
+     * checked-in JSON Schema document in docs/schemas/, so they are excluded
+     * from the schemas() document inventory.
+     *
+     * @var list<string>
+     */
+    private const DOCUMENTATION_SCHEMA_IDS = [
+        'alfalaq.benchmark.report',
+        'alfalaq.benchmark.run',
+        'alfalaq.release.attestation',
+    ];
+
+    /**
      * Entry point.
      *
      * @param list<string> $argv Process arguments.
@@ -281,6 +307,10 @@ final class ApiInventoryGenerator
         $schemas = [];
 
         foreach (self::schemaRows() as [$id, $version, $status, $owner]) {
+            if (in_array($id, self::DOCUMENTATION_SCHEMA_IDS, true)) {
+                continue;
+            }
+
             $schemas[] = [
                 'id' => $id,
                 'version' => $version,
@@ -337,6 +367,9 @@ final class ApiInventoryGenerator
             ['alfalaq.observation_report', '1.0', 'reserved', 'P2 §10'],
             ['alfalaq.magnetic_heading', '1.0', 'reserved', 'P2 §10'],
             ['alfalaq.batch.row', '1.0', 'shipped', 'P2 §10'],
+            ['alfalaq.benchmark.report', '1.0', 'shipped', 'P3 §9'],
+            ['alfalaq.benchmark.run', '1.0', 'shipped', 'P3 §9'],
+            ['alfalaq.release.attestation', '1.0', 'shipped', 'P3 §11'],
         ];
     }
 
@@ -371,6 +404,13 @@ final class ApiInventoryGenerator
         foreach (['AlFalaq\\Locale', 'AlFalaq\\Data\\Hijri', 'AlFalaq\\Export', 'AlFalaq\\Cli', 'AlFalaq\\Bridge', 'AlFalaq\\Magnetic'] as $namespace) {
             $add($namespace . '\\*', 'namespace', 'reserved', 'external', 'P1 §3 / P2 §6', 'package-0.1.0', 'Documentation-only in the core inventory.');
         }
+
+        // P3 §12: optional package namespaces. AlFalaq\Cli\* is already emitted
+        // by the loop above — adding it again would duplicate a reserved id.
+        foreach (['AlFalaq\\Export\\Ics', 'AlFalaq\\Export\\Tabular', 'AlFalaq\\Laravel', 'AlFalaq\\Symfony', 'AlFalaq\\WordPress', 'AlFalaq\\Psr15'] as $namespace) {
+            $add($namespace . '\\*', 'namespace', 'reserved', 'external', 'P3 §12', 'package-0.1.0', 'Optional package namespace; documentation-only in the core inventory.');
+        }
+        $add('hijri.release-manifest.saudi.v1', 'release_manifest', 'reserved', 'external', 'P3 §12', 'v1', 'Signed release manifest identity owned by al-falaq/hijri-data-saudi.');
 
         $classOwners = [
             'LocaleId' => 'P1 §4',
@@ -566,6 +606,7 @@ final class ApiInventoryGenerator
                 },
                 $version === '1.1' && $status === 'reserved',
                 $status === 'reserved',
+                self::SHIPPED_SCHEMA_VERSIONS[$id] ?? null,
             );
         }
 
