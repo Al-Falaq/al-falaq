@@ -48,6 +48,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no calculation, golden row, warning code, status meaning or runtime dependency
   changed.
 
+- Dated "why al-falaq" comparison and policy decision records (Release C PR 8):
+  a contributor matrix dated 2026-12-20 records each project's source URL, access
+  date, version pin and reproducible basis across seven dimensions — offline vs
+  hosted, deterministic explicit instants vs clock-driven, method/profile
+  extensibility, provenance/auditability, calendar coverage and status, precision
+  and known limitations, and licence and runtime dependencies — with a published
+  summary and a known-limitations section naming the bounded UQ/MABIMS spans,
+  ΔT calibration `2005..2050` with extrapolation, the deterministic `en`/`ar`/`fa`
+  seed labels in `al-falaq/locale`, and the absence of a built-in magnetic model.
+  A versioned decision-record template and a `--stdin` validator require eight
+  fields (identifier, source, interpretation, scope, alternatives/dissent,
+  vectors, reviewers, migration), with an independent domain reviewer plus a
+  maintainer for policy-meaning changes. Docs-map rows, a published sidebar entry
+  and this changelog entry are updated; no calculation, warning code, status
+  meaning, golden row or runtime dependency changed.
+
 ## [0.6.0] - 2026-12-13
 
 > **Release B — Global edge support and interoperability (minor).** Callers can
