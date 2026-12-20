@@ -1,0 +1,49 @@
+# Policy decision records
+
+This directory holds the versioned template for decisions that change **policy
+meaning** in al-falaq: a new prayer profile, an authority calendar, a twilight
+rule, a Ramadan rule, or a crescent-visibility policy. The process is frozen in
+[P3 §10 (P3.23)](../design/2026-12-14-p3-ecosystem-delivery-and-adoption.md#10-p323--governance-for-religious-and-regional-decisions);
+this page is the contributor on-ramp, not a second copy of that policy.
+
+Routine implementation details — code that implements an already-decided rule,
+bug fixes and refactors — need only ordinary code review. A record is required
+only when a decision changes what a rule *means*.
+
+## The record
+
+Copy [adr-template.md](adr-template.md) and fill in all eight fields:
+
+1. **Identifier** — immutable, namespaced id; a changed rule, source or range gets a new revision.
+2. **Source** — primary/authority URL with access date, version and licence.
+3. **Interpretation** — dated written interpretation (and translation, if needed).
+4. **Scope** — geographic + effective-date scope and explicit non-scope.
+5. **Alternatives / dissent** — legitimate alternatives; disagreement is a policy fact, never a tolerance failure.
+6. **Vectors** — fixture/golden ids and a before/after output comparison.
+7. **Reviewers** — an independent domain reviewer plus a maintainer, named with roles.
+8. **Migration** — compatibility class, changelog entry and migration note.
+
+The [template](adr-template.md) restates the field requirements in a copyable table.
+If a field cannot be filled, the proposal is an extension recipe or marked
+research — never an official core profile.
+
+## Review rule
+
+A record that changes policy meaning needs an **independent domain reviewer plus
+a maintainer**, both named with their roles; routine code review is not a
+substitute. Governance evidence travels with the code in the same commit, and a
+record alone never changes `src/`, a warning code or a status meaning.
+
+## Validating a record
+
+The validator rejects a record missing any required field:
+
+```bash
+php tools/validate_governance_records.php --stdin <base64-record>
+```
+
+The token after `--stdin` is the record encoded as base64. The flag names the
+position where the record is expected — the script decodes that argument, it
+does not read the process's standard-input stream. On success it prints
+`governance record OK`; on failure it names the missing fields on stderr and
+exits non-zero.
