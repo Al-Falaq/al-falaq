@@ -68,6 +68,21 @@ Versioned snapshots of the whole documentation site are kept per release — use
   and this changelog entry are updated; no calculation, warning code, status
   meaning, golden row or runtime dependency changed.
 
+- Supply-chain hardening and trust boundary (Release C PR 9): a reusable,
+  package-neutral `alfalaq.release.attestation` manifest schema (with
+  valid/invalid fixtures) and `tools/verify_release_manifest.php` give optional
+  data and adapter packages one integrity check — `sha256(implode("\n", values))`
+  with no trailing newline — that the core runs on an in-memory payload only.
+  Core verification proves integrity, not authenticity: the core reads no
+  signature, file or network, while signature/publisher verification,
+  `composer audit` and SBOM publication stay with `al-falaq/hijri-data-saudi`,
+  `al-falaq/locale` and `al-falaq/laravel`. A corrected dataset takes a new
+  `revision` with a `previous_revision` predecessor so historical results stay
+  reproducible. Contributor and published supply-chain pages and this changelog
+  entry are added; no calculation, dataset id or digest, golden row, warning
+  code, status meaning or runtime dependency changed, and
+  `MonthStartTableCalendar` stays integrity-only.
+
 ## [0.6.0] - 2026-12-13
 
 > **Release B — Global edge support and interoperability (minor).** Callers can

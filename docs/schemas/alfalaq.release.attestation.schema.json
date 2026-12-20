@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.release.attestation",
+  "title": "al-falaq release attestation manifest payload",
+  "x-schema-version": "1.0",
+  "description": "Reusable integrity manifest for an optional data or adapter package. Digest verification is core; authenticity/signature verification stays in the package CI or the caller.",
+  "type": "object",
+  "required": ["dataset_id", "revision", "source", "license", "effective_date", "span", "generator", "digest", "values", "attestation"],
+  "properties": {
+    "dataset_id": { "type": "string", "minLength": 1, "description": "Namespaced, versioned package identity (for example hijri.dataset.umm_al_qura.saudi.v1 or locale.seed.en-ar-fa.v1)." },
+    "revision": { "type": "integer", "minimum": 1, "description": "New revision id for a corrected dataset; older revisions stay resolvable." },
+    "source": {
+      "type": "object",
+      "description": "Upstream source identity. url and access_date are always recorded; id, snapshot and authority-style fields are optional because project-authored packs have no external source id or immutable snapshot.",
+      "required": ["url", "access_date"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "minLength": 1 },
+        "access_date": { "type": "string", "format": "date" },
+        "snapshot": { "type": "string", "minLength": 1 }
+      }
+    },
+    "license": { "type": "string", "minLength": 1 },
+    "effective_date": { "type": "string", "format": "date" },
+    "span": { "type": "string", "minLength": 1, "description": "Covered span in the package's own notation (for example 1446-01..1450-12 for a Hijri table or a language/domain list for a label pack)." },
+    "generator": {
+      "type": "object",
+      "description": "Reproduction recipe: the command and the pinned upstream commit used to generate the values.",
+      "required": ["command", "pin"],
+      "properties": {
+        "command": { "type": "string", "minLength": 1 },
+        "pin": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+      }
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256(implode(\"\\n\", values)) with NO trailing newline. Integrity only, not authenticity."
+    },
+    "values": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "description": "Canonical ordered values whose newline-joined bytes the digest covers (ISO dates for a Hijri table, exact label-file lines for a locale pack)."
+    },
+    "previous_revision": { "type": ["integer", "null"], "minimum": 1, "description": "Nullable predecessor revision id for rollback; null for the first revision." },
+    "attestation": { "type": "string", "minLength": 1, "description": "Reference to the signed release attestation published by the package repository." }
+  }
+}
