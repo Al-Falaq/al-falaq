@@ -37,9 +37,14 @@ complete and versioned as `0.5.0`**. Release B is complete and versioned as
 `0.6.0`: P1.2 civil-time types, P1.3 calendar manifest/registry, P1.1 core
 formatter contract and optional locale package, P1.4 profile registry, and
 P1.6 canonical schemas and serializers; the optional official Saudi Hijri
-dataset package is integrated by identity only. The remaining P2 programme
-stays deferred. Canonical facts: `docs/applicability.md`; validation
-contract: `docs/validation.md`.
+dataset package is integrated by identity only. **Release C is complete and
+versioned as `0.7.0`**: the P1.5 root facade, P2.5 batch timetable and
+caller-owned cache, P1.7 export/CLI packages and framework adapters, and the
+P3 benchmark dashboard, dated comparison, governance records and signed
+release manifests with rollback identities. P2.1–P2.4 (configurable models,
+rich Moon/observation outputs, Qibla magnetic heading and additional
+jurisprudence profiles) remain deferred to Release D. Canonical facts:
+`docs/applicability.md`; validation contract: `docs/validation.md`.
 Public surface is `src/{SharedKernel,Prayer,Qibla,Moon,Hijri}/`; `src/Astro/`
 is `@internal`.
 

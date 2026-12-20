@@ -7,6 +7,33 @@ description: Upgrade between al-falaq versions — what changed, what breaks, an
 
 This page collects the changes that require your attention when upgrading.
 
+## 0.7.0
+
+### Facade, batch and cache are additive — no migration required
+
+`AlFalaq\AlFalaq\AlFalaq` (the P1.5 root facade) and the P2.5 batch/cache
+types (`CacheKey`, `CalculationCache`, `BatchTimetableService`, `BatchRow`
+and the `alfalaq.batch.row` schema) are opt-in. Existing service wiring,
+signatures, results, golden rows, warning codes, status meanings, metadata
+schema and `toArray()` shapes are unchanged; nothing is discovered or
+injected implicitly, and there is no hidden container, clock or authority.
+Adopt the facade or the batch service only where a single-entry workflow or
+per-day batching helps.
+
+### Exports, CLI and bridges are optional packages
+
+The `0.7.0` upgrade needs no code change: no signature, result, golden row,
+warning code, status meaning, metadata schema or `toArray()` shape changed.
+ICS export (`al-falaq/ics-export`), tabular export
+(`al-falaq/timetable-export`) and the CLI (`al-falaq/cli`) ship on their own
+version streams, as do the locale/formatting, official Saudi dataset and
+Laravel adapter packages; the core keeps only contracts and plain-`new`
+wiring recipes. Their namespace rows stay `reserved`/`external` in the core
+inventory by design. The published adoption and governance pages added for
+this release — [Benchmarks](../benchmarks/), [Why al-falaq](../why-al-falaq/)
+and [Supply Chain](../supply-chain/) — are documentation only; see
+[Framework Integration](../integration/) for wiring.
+
 ## 0.6.0
 
 ### Additive civil-time types — no migration required

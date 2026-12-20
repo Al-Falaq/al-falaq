@@ -15,7 +15,7 @@ One offline library any PHP app can drop in — no extensions beyond `date`,
 no network, no framework — with behavioral parity to the pinned Python
 implementation, proven by golden vectors.
 
-## Current status (M5 landed; provenance A1 + A2 + A3; applicability B1 + B2 + B3)
+## Current status (M5 landed; provenance A1 + A2 + A3; applicability B1 + B2 + B3; Release C `0.7.0`)
 
 Landed: composer scaffold, `SharedKernel` value objects (`Coordinates`,
 `CivilDate`, `Angle`, `Minutes`, `JulianDay`), exception hierarchy, prayer pipeline
@@ -61,9 +61,14 @@ compatibility policy) are delivered, so **Release A is formally complete and
 versioned as `0.5.0`**. Release B is complete and versioned as `0.6.0`:
 civil-time types, calendar manifest/registry, locale contract and formatter
 package, profile registry, canonical schemas and serializers, and the optional
-official Saudi Hijri dataset package. Still deferred:
-P2.x configurable models, observation reports, magnetic model and caches.
-See `docs/applicability.md` (canonical facts), `docs/validation.md`
+official Saudi Hijri dataset package. **Release C is complete and versioned
+as `0.7.0`**: the P1.5 root facade, P2.5 batch timetable and caller-owned
+cache, P1.7 export/CLI packages and framework adapters, and the P3 benchmark
+dashboard, dated comparison, governance records and signed release manifests
+with rollback identities. P2.1–P2.4 (configurable models, rich
+Moon/observation outputs, Qibla magnetic heading and additional
+jurisprudence profiles) remain deferred to Release D. See
+`docs/applicability.md` (canonical facts), `docs/validation.md`
 (contributor validation contract) and `docs/plans/` for detail.
 
 ## Stack & tooling
