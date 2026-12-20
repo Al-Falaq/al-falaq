@@ -69,6 +69,7 @@ artifact; it is recorded once at the process edge, not per scenario.
 
 | Field | Source | Meaning |
 |---|---|---|
+| `generated_at` | `gmdate(DATE_ATOM)` | UTC generation instant, captured at the process edge; it is regenerated together with the artifact on every `composer bench:report` run and is not a portable performance fingerprint. |
 | `php` | `PHP_VERSION` | Exact PHP version that generated the report. |
 | `os` | `PHP_OS_FAMILY` | OS family (for example `Linux`). |
 | `cpu` | `php_uname('m')` | Machine architecture only (for example `x86_64`) — not a CPU model or speed. |

@@ -58,7 +58,7 @@ final class BenchmarkReportTest extends TestCase
             throw new \RuntimeException('Benchmark report "environment" must be an array.');
         }
 
-        foreach (['php', 'os', 'cpu', 'timezone_leg', 'library_version', 'datasets'] as $field) {
+        foreach (['generated_at', 'php', 'os', 'cpu', 'timezone_leg', 'library_version', 'datasets'] as $field) {
             self::assertArrayHasKey($field, $environment);
         }
     }

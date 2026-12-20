@@ -100,6 +100,8 @@ $scenarios = [
 $report = [
     'report_version' => '1.0',
     'environment' => [
+        // UTC generation instant, captured at the process edge; this is a tools/ script, never src/.
+        'generated_at' => gmdate(DATE_ATOM),
         'php' => PHP_VERSION,
         'os' => PHP_OS_FAMILY,
         // CPU is architecture-only (a portable, process-edge value); shipped dataset ids carry their vN revision.
@@ -112,4 +114,22 @@ $report = [
     'scenarios' => $scenarios,
 ];
 
-file_put_contents($root . '/docs/artifacts/benchmark-report.json', json_encode($report, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT) . "\n");
+$path = $root . '/docs/artifacts/benchmark-report.json';
+$json = json_encode($report, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT) . "\n";
+
+// Write atomically: build in a temp file in the target directory, then rename.
+$tmp = tempnam(dirname($path), '.benchmark-report-');
+
+if ($tmp === false) {
+    fwrite(STDERR, sprintf("Could not create a temporary file for the benchmark report: %s\n", $path));
+    exit(1);
+}
+
+if (file_put_contents($tmp, $json) !== strlen($json) || ! rename($tmp, $path)) {
+    if (is_file($tmp)) {
+        unlink($tmp);
+    }
+
+    fwrite(STDERR, sprintf("Could not write benchmark report: %s\n", $path));
+    exit(1);
+}

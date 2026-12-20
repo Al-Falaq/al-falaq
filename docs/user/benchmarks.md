@@ -73,6 +73,6 @@ part of this report.
 
 ## Read more
 
-- [Validation](validation/) — how correctness is checked against independent evidence
-- [Integration](integration/) — using al-falaq from an application or framework
-- [Changelog](changelog/)
+- [Validation](../validation/) — how correctness is checked against independent evidence
+- [Integration](../integration/) — using al-falaq from an application or framework
+- [Changelog](../changelog/)
