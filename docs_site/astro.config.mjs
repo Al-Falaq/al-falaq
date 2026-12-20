@@ -97,6 +97,10 @@ export default defineConfig({
           link: '/validation/',
         },
         {
+          label: 'Benchmarks',
+          link: '/benchmarks/',
+        },
+        {
           label: 'Qibla Direction',
           link: '/qibla/',
         },

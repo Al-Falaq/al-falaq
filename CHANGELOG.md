@@ -35,6 +35,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or status meaning, no golden row, no existing `toArray()` change and no
   runtime dependency changed.
 
+- Reproducible benchmark report (Release C PR 7): `composer bench:report`
+  (`php tools/generate_benchmark_report.php`) generates the checked-in
+  `docs/artifacts/benchmark-report.json` with eleven named scenarios, per-scenario
+  median/p95 timings, peak memory and iteration counts, plus a shared environment
+  block and two clearly separated budget classes. `composer bench` remains the
+  only enforced gate (50 ms single-day and 30,000 ms year tripwires); the
+  2 ms / 1,000 ms / 16 MB PRD figures stay printed, un-gated references. A
+  contributor methodology page and a published benchmark page document the
+  scenario definitions, how the numbers are computed and their limitations.
+  The optional first-party packages are benchmarked in their own repositories;
+  no calculation, golden row, warning code, status meaning or runtime dependency
+  changed.
+
 ## [0.6.0] - 2026-12-13
 
 > **Release B — Global edge support and interoperability (minor).** Callers can
