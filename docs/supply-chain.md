@@ -20,11 +20,11 @@ are frozen by that plan.
 
 Two core artifacts are reusable by every optional package:
 
-- [`alfalaq.release-attestation.schema.json`](schemas/alfalaq.release-attestation.schema.json)
-  — the package-neutral manifest schema (id `alfalaq.release-attestation`,
+- [`alfalaq.release.attestation.schema.json`](schemas/alfalaq.release.attestation.schema.json)
+  — the package-neutral manifest schema (id `alfalaq.release.attestation`,
   version `1.0`), with checked-in
-  [valid](schemas/alfalaq.release-attestation.valid.json) and
-  [invalid](schemas/alfalaq.release-attestation.invalid.json) fixtures.
+  [valid](schemas/alfalaq.release.attestation.valid.json) and
+  [invalid](schemas/alfalaq.release.attestation.invalid.json) fixtures.
 - `tools/verify_release_manifest.php` — a command that accepts a manifest as an
   in-memory payload (`--stdin <base64-json>`), checks the required fields and
   compares the digest, then prints `manifest OK`. It reads no file, no network

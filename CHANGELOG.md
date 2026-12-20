@@ -65,7 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   meaning, golden row or runtime dependency changed.
 
 - Supply-chain hardening and trust boundary (Release C PR 9): a reusable,
-  package-neutral `alfalaq.release-attestation` manifest schema (with
+  package-neutral `alfalaq.release.attestation` manifest schema (with
   valid/invalid fixtures) and `tools/verify_release_manifest.php` give optional
   data and adapter packages one integrity check — `sha256(implode("\n", values))`
   with no trailing newline — that the core runs on an in-memory payload only.

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "alfalaq.release-attestation",
+  "$id": "alfalaq.release.attestation",
   "title": "al-falaq release attestation manifest payload",
   "x-schema-version": "1.0",
   "description": "Reusable integrity manifest for an optional data or adapter package. Digest verification is core; authenticity/signature verification stays in the package CI or the caller.",
