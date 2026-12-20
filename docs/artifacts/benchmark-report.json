@@ -3,8 +3,18 @@
     "environment": {
         "php": "8.4.28",
         "os": "Linux",
+        "cpu": "x86_64",
         "timezone_leg": "UTC",
-        "library_version": "0.6.0"
+        "library_version": "0.6.0",
+        "datasets": [
+            "tabular",
+            "uqu",
+            "hijri.dataset.umm_al_qura.none.v1",
+            "hijri.dataset.mabims.my.v1",
+            "hijri.dataset.mabims.id.v1",
+            "hijri.dataset.mabims.sg.v1",
+            "hijri.dataset.mabims.bn.v1"
+        ]
     },
     "budget_classes": {
         "tripwire_enforced": true,
@@ -12,68 +22,68 @@
     },
     "scenarios": {
         "warm_single_day": {
-            "median_ms": 0.871,
-            "p95_ms": 1.23,
+            "median_ms": 0.883,
+            "p95_ms": 1.16,
             "peak_memory_bytes": 6291456,
             "iterations": 25
         },
         "monthly": {
-            "median_ms": 27.027,
-            "p95_ms": 29.544,
+            "median_ms": 27.335,
+            "p95_ms": 30.155,
             "peak_memory_bytes": 6291456,
             "iterations": 10
         },
         "yearly": {
-            "median_ms": 319.67,
-            "p95_ms": 321.915,
+            "median_ms": 351.185,
+            "p95_ms": 369.459,
             "peak_memory_bytes": 6291456,
             "iterations": 5
         },
         "batch_yearly": {
-            "median_ms": 369.749,
-            "p95_ms": 374.62,
+            "median_ms": 417.236,
+            "p95_ms": 421.852,
             "peak_memory_bytes": 6291456,
             "iterations": 5
         },
         "multi_location": {
-            "median_ms": 0.875,
-            "p95_ms": 0.97,
+            "median_ms": 0.975,
+            "p95_ms": 1.026,
             "peak_memory_bytes": 6291456,
             "iterations": 25
         },
         "moon": {
-            "median_ms": 225.282,
-            "p95_ms": 230.603,
+            "median_ms": 233.471,
+            "p95_ms": 258.553,
             "peak_memory_bytes": 6291456,
             "iterations": 25
         },
         "qibla_spherical": {
             "median_ms": 0.021,
-            "p95_ms": 0.032,
+            "p95_ms": 0.035,
             "peak_memory_bytes": 6291456,
             "iterations": 25
         },
         "qibla_wgs84": {
-            "median_ms": 0.562,
-            "p95_ms": 0.591,
+            "median_ms": 0.575,
+            "p95_ms": 0.638,
             "peak_memory_bytes": 6291456,
             "iterations": 25
         },
         "hijri_table": {
-            "median_ms": 0.122,
-            "p95_ms": 0.152,
+            "median_ms": 0.117,
+            "p95_ms": 0.167,
             "peak_memory_bytes": 8388608,
             "iterations": 25
         },
         "hijri_tabular": {
-            "median_ms": 0.092,
-            "p95_ms": 0.105,
+            "median_ms": 0.091,
+            "p95_ms": 0.095,
             "peak_memory_bytes": 8388608,
             "iterations": 25
         },
         "cold_start": {
-            "median_ms": 75.539,
-            "p95_ms": 75.638,
+            "median_ms": 75.162,
+            "p95_ms": 75.589,
             "peak_memory_bytes": 6291456,
             "iterations": 3
         }

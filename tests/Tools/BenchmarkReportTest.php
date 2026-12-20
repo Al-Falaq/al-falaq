@@ -38,6 +38,7 @@ final class BenchmarkReportTest extends TestCase
             self::assertArrayHasKey('p95_ms', $row);
             self::assertArrayHasKey('peak_memory_bytes', $row);
             self::assertGreaterThan(0, $row['peak_memory_bytes']);
+            self::assertArrayHasKey('iterations', $row);
         }
 
         self::assertSame('1.0', $report['report_version']);
@@ -50,5 +51,15 @@ final class BenchmarkReportTest extends TestCase
 
         self::assertTrue($budgetClasses['tripwire_enforced']);
         self::assertFalse($budgetClasses['aspirational_enforced']);
+
+        $environment = $report['environment'];
+
+        if (!is_array($environment)) {
+            throw new \RuntimeException('Benchmark report "environment" must be an array.');
+        }
+
+        foreach (['php', 'os', 'cpu', 'timezone_leg', 'library_version', 'datasets'] as $field) {
+            self::assertArrayHasKey($field, $environment);
+        }
     }
 }

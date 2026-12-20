@@ -14,6 +14,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 /** @param callable():mixed $scenario */
 $measure = static function (callable $scenario, int $iterations = 25): array {
     $samples = [];
+    $peakBytes = 0;
 
     for ($i = 0; $i < $iterations; ++$i) {
         // Reset before each sample so peak memory is per-scenario, not the
@@ -22,6 +23,7 @@ $measure = static function (callable $scenario, int $iterations = 25): array {
         $start = hrtime(true);
         $scenario();
         $samples[] = (hrtime(true) - $start) / 1_000_000;
+        $peakBytes = max($peakBytes, memory_get_peak_usage(true));
     }
 
     sort($samples);
@@ -31,7 +33,7 @@ $measure = static function (callable $scenario, int $iterations = 25): array {
     return [
         'median_ms' => round($median, 3),
         'p95_ms' => round($p95, 3),
-        'peak_memory_bytes' => memory_get_peak_usage(true),
+        'peak_memory_bytes' => $peakBytes,
         'iterations' => $iterations,
     ];
 };
@@ -100,8 +102,11 @@ $report = [
     'environment' => [
         'php' => PHP_VERSION,
         'os' => PHP_OS_FAMILY,
+        // CPU is architecture-only (a portable, process-edge value); shipped dataset ids carry their vN revision.
+        'cpu' => php_uname('m'),
         'timezone_leg' => date_default_timezone_get(),
         'library_version' => \AlFalaq\AlFalaq\SharedKernel\ValueObjects\LibraryVersion::CURRENT,
+        'datasets' => \AlFalaq\AlFalaq\Hijri\Services\CalendarRegistry::default()->keys(),
     ],
     'budget_classes' => ['tripwire_enforced' => true, 'aspirational_enforced' => false],
     'scenarios' => $scenarios,
