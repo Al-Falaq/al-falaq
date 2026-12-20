@@ -7,12 +7,12 @@
   "type": "object",
   "required": ["dataset_id", "revision", "source", "license", "effective_date", "span", "generator", "digest", "values", "attestation"],
   "properties": {
-    "dataset_id": { "type": "string", "pattern": "^hijri\\.dataset\\." },
+    "dataset_id": { "type": "string", "minLength": 1, "description": "Namespaced, versioned package identity (for example hijri.dataset.umm_al_qura.saudi.v1 or locale.seed.en-ar-fa.v1)." },
     "revision": { "type": "integer", "minimum": 1, "description": "New revision id for a corrected dataset; older revisions stay resolvable." },
     "source": {
       "type": "object",
-      "description": "Upstream source identity and the immutable snapshot the values were read from.",
-      "required": ["url", "access_date", "snapshot"],
+      "description": "Upstream source identity. url and access_date are always recorded; id, snapshot and authority-style fields are optional because project-authored packs have no external source id or immutable snapshot.",
+      "required": ["url", "access_date"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
         "url": { "type": "string", "minLength": 1 },
@@ -22,7 +22,7 @@
     },
     "license": { "type": "string", "minLength": 1 },
     "effective_date": { "type": "string", "format": "date" },
-    "span": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}\\.\\.[0-9]{4}-[0-9]{2}$" },
+    "span": { "type": "string", "minLength": 1, "description": "Covered span in the package's own notation (for example 1446-01..1450-12 for a Hijri table or a language/domain list for a label pack)." },
     "generator": {
       "type": "object",
       "description": "Reproduction recipe: the command and the pinned upstream commit used to generate the values.",
@@ -40,8 +40,8 @@
     "values": {
       "type": "array",
       "minItems": 1,
-      "items": { "type": "string", "format": "date" },
-      "description": "Canonical ordered values whose newline-joined bytes the digest covers."
+      "items": { "type": "string" },
+      "description": "Canonical ordered values whose newline-joined bytes the digest covers (ISO dates for a Hijri table, exact label-file lines for a locale pack)."
     },
     "previous_revision": { "type": ["integer", "null"], "minimum": 1, "description": "Nullable predecessor revision id for rollback; null for the first revision." },
     "attestation": { "type": "string", "minLength": 1, "description": "Reference to the signed release attestation published by the package repository." }

@@ -1,0 +1,16 @@
+{
+  "dataset_id": "locale.seed.example.v1",
+  "revision": 1,
+  "source": { "url": "https://example.invalid/labels" },
+  "license": "MIT",
+  "effective_date": "2026-12-20",
+  "span": "languages=en|ar; domains=prayer",
+  "generator": {
+    "command": "php tools/check_seed_labels.php release-manifest.json",
+    "pin": "e95a26e1c6c235558f6265022984dc52abd1cc36"
+  },
+  "digest": "not-a-sha256",
+  "values": ["<?php", "// seed labels"],
+  "previous_revision": null,
+  "attestation": "Project-authored MIT labels owned by the example maintainers."
+}
