@@ -145,6 +145,10 @@ export default defineConfig({
           link: '/compatibility/',
         },
         {
+          label: 'Supply Chain',
+          link: '/supply-chain/',
+        },
+        {
           label: 'Migration',
           link: '/migration/',
         },

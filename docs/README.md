@@ -30,6 +30,7 @@ that owns it, and link to the other tree instead of repeating it.
 | [integrations.md](integrations.md) | executable plain-`new` wiring, plus first-party adapter and recipe status | [user/integration.md](user/integration.md) |
 | [applicability.md](applicability.md) | applicability states, per-context ranges, assumptions and decision kinds | [user/applicability.md](user/applicability.md) |
 | [validation.md](validation.md) | independent reference-validation ledger, source categories and tolerances | [user/validation.md](user/validation.md) |
+| [supply-chain.md](supply-chain.md) | release manifest format, trust boundary, rollback identity and SBOM/audit ownership | [user/supply-chain.md](user/supply-chain.md) |
 | [benchmarks.md](benchmarks.md) | reproducible benchmark methodology, scenario definitions and the two budget classes | [user/benchmarks.md](user/benchmarks.md) |
 | [comparison.md](comparison.md) | dated, sourced "why al-falaq" dimension comparison and known limitations | [user/why-al-falaq.md](user/why-al-falaq.md) |
 | [governance/](governance/) | versioned policy decision-record template and reviewer process | — |
