@@ -10,18 +10,45 @@ final class BenchmarkReportTest extends TestCase
 {
     public function testReportDeclaresEveryScenarioAndTwoBudgetClasses(): void
     {
-        $report = json_decode((string) file_get_contents(__DIR__ . '/../../docs/artifacts/benchmark-report.json'), true, 512, JSON_THROW_ON_ERROR);
+        $path = __DIR__ . '/../../docs/artifacts/benchmark-report.json';
+        self::assertFileExists($path);
+
+        $report = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+
+        if (!is_array($report)) {
+            throw new \RuntimeException('Benchmark report root must decode to an array.');
+        }
+
+        $scenarios = $report['scenarios'];
+
+        if (!is_array($scenarios)) {
+            throw new \RuntimeException('Benchmark report "scenarios" must be an array.');
+        }
 
         foreach (['cold_start', 'warm_single_day', 'monthly', 'yearly', 'batch_yearly', 'multi_location', 'moon', 'qibla_spherical', 'qibla_wgs84', 'hijri_table', 'hijri_tabular'] as $scenario) {
-            self::assertArrayHasKey($scenario, $report['scenarios']);
-            self::assertArrayHasKey('median_ms', $report['scenarios'][$scenario]);
-            self::assertArrayHasKey('p95_ms', $report['scenarios'][$scenario]);
-            self::assertArrayHasKey('peak_memory_bytes', $report['scenarios'][$scenario]);
-            self::assertGreaterThan(0, $report['scenarios'][$scenario]['peak_memory_bytes']);
+            self::assertArrayHasKey($scenario, $scenarios);
+
+            $row = $scenarios[$scenario];
+
+            if (!is_array($row)) {
+                throw new \RuntimeException(sprintf('Benchmark scenario "%s" must be an array.', $scenario));
+            }
+
+            self::assertArrayHasKey('median_ms', $row);
+            self::assertArrayHasKey('p95_ms', $row);
+            self::assertArrayHasKey('peak_memory_bytes', $row);
+            self::assertGreaterThan(0, $row['peak_memory_bytes']);
         }
 
         self::assertSame('1.0', $report['report_version']);
-        self::assertTrue($report['budget_classes']['tripwire_enforced']);
-        self::assertFalse($report['budget_classes']['aspirational_enforced']);
+
+        $budgetClasses = $report['budget_classes'];
+
+        if (!is_array($budgetClasses)) {
+            throw new \RuntimeException('Benchmark report "budget_classes" must be an array.');
+        }
+
+        self::assertTrue($budgetClasses['tripwire_enforced']);
+        self::assertFalse($budgetClasses['aspirational_enforced']);
     }
 }
