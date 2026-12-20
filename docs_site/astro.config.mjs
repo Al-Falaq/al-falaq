@@ -49,6 +49,10 @@ export default defineConfig({
           link: '/',
         },
         {
+          label: 'Why al-falaq',
+          link: '/why-al-falaq/',
+        },
+        {
           label: 'Getting Started',
           link: '/getting-started/',
         },

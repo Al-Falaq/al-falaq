@@ -31,6 +31,8 @@ that owns it, and link to the other tree instead of repeating it.
 | [applicability.md](applicability.md) | applicability states, per-context ranges, assumptions and decision kinds | [user/applicability.md](user/applicability.md) |
 | [validation.md](validation.md) | independent reference-validation ledger, source categories and tolerances | [user/validation.md](user/validation.md) |
 | [benchmarks.md](benchmarks.md) | reproducible benchmark methodology, scenario definitions and the two budget classes | [user/benchmarks.md](user/benchmarks.md) |
+| [comparison.md](comparison.md) | dated, sourced "why al-falaq" dimension comparison and known limitations | [user/why-al-falaq.md](user/why-al-falaq.md) |
+| [governance/](governance/) | versioned policy decision-record template and reviewer process | — |
 | [schemas/](schemas/) | versioned JSON Schema documents and valid/invalid fixtures for every shipped §9 id | [user/integration.md](user/integration.md) |
 | — | Al Falaq-specific astronomy glossary and on-ramps (published only) | [user/fundamentals.md](user/fundamentals.md) |
 | — | P2.6 compatibility and deprecation policy (published only) | [user/compatibility.md](user/compatibility.md) |
