@@ -41,10 +41,10 @@ final class BenchmarkReportTest extends TestCase
             }
 
             self::assertArrayHasKey('median_ms', $row);
-            self::assertIsNumeric($row['median_ms']);
+            self::assertTrue(is_int($row['median_ms']) || is_float($row['median_ms']), 'median_ms must be a JSON number.');
             self::assertGreaterThanOrEqual(0, $row['median_ms']);
             self::assertArrayHasKey('p95_ms', $row);
-            self::assertIsNumeric($row['p95_ms']);
+            self::assertTrue(is_int($row['p95_ms']) || is_float($row['p95_ms']), 'p95_ms must be a JSON number.');
             self::assertGreaterThanOrEqual(0, $row['p95_ms']);
             self::assertArrayHasKey('peak_memory_bytes', $row);
             self::assertGreaterThan(0, $row['peak_memory_bytes']);
