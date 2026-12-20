@@ -24,10 +24,12 @@ measure framework adapters, locale packs or the official Saudi Hijri dataset.
 
 ## Scenario definitions
 
-All scenarios use coordinates `3.1390, 101.6869` (Kuala Lumpur) with JAKIM
-parameters on 2026-12-14; `multi_location` uses `51.5074, -0.1278` (London), and
-both Hijri scenarios convert `2026-12-14 12:00:00 UTC`. Every scenario row
-records `median_ms`, `p95_ms`, `peak_memory_bytes` and `iterations`.
+Prayer/timetable scenarios use coordinates `3.1390, 101.6869` (Kuala Lumpur)
+with JAKIM parameters on 2026-12-14; `multi_location` uses London
+(`51.5074, -0.1278`). Qibla and moon scenarios use coordinates only (the moon
+scenario also uses the date); both Hijri scenarios convert `2026-12-14 12:00:00
+UTC` with a calendar. Every scenario row records `median_ms`, `p95_ms`,
+`peak_memory_bytes` and `iterations`.
 
 | Scenario | What it measures | Iterations |
 |---|---|---|
@@ -88,6 +90,11 @@ The artifact's `budget_classes` block is `{"tripwire_enforced": true,
   **2 ms**, a year below **1,000 ms**, peak below **16 MB** — are hardware- and
   load-dependent headroom references. They are printed as `NOT gated` and are
   never promoted to a gate here; promoting them would make CI flaky.
+
+The enforced tripwire is a separate harness, `examples/bench.php`, with its own
+fixture (Muslim World League parameters, 2025-01-15, a 21-run single-day median
+and one year run); it does not gate the committed report's KL/JAKIM scenario
+values.
 
 ## Generation and freshness
 
