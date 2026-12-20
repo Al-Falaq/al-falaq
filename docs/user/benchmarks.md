@@ -27,9 +27,9 @@ scenarios include:
 - **Hijri** — one conversion with the Umm al-Qura table and one with the tabular
   calendar.
 
-A shared environment block records the PHP version, OS family, machine
-architecture, timezone leg, library version and shipped calendar datasets used
-to produce the artifact. The report is generated with
+A shared environment block records the UTC generation instant, PHP version, OS
+family, machine architecture, timezone leg, library version and shipped calendar
+datasets used to produce the artifact. The report is generated with
 `composer bench:report` and committed; numbers regenerated on your own machine
 will differ.
 
