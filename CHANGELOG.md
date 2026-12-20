@@ -47,7 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   metadata schema or runtime dependency changed.
 
 - P1.7 adapters ([PR #87](https://github.com/Al-Falaq/al-falaq/pull/87),
-  [laravel #8](https://github.com/Al-Falaq/laravel/pull/8)): `al-falaq/laravel`
+  [laravel #6](https://github.com/Al-Falaq/laravel/pull/6)): `al-falaq/laravel`
   opts into the root facade and an optional core cache adapter behind its
   unchanged 16 signatures; other frameworks remain named-owner recipes. No
   framework type or `Astro\` import crosses into core `src/`, and no core
