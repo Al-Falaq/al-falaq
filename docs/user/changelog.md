@@ -11,78 +11,72 @@ Versioned snapshots of the whole documentation site are kept per release — use
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-21
+
+> **Release C — Ecosystem delivery and adoption (minor).** A new PHP
+> application can install the core, select a named authority profile, produce a
+> localized timetable, export it and attach a machine-readable explanation
+> without importing `Astro` internals. Every addition is opt-in: no signature,
+> result, golden row, warning code, status meaning, metadata schema, `toArray()`
+> shape or runtime dependency changed. See the
+> [migration guide](https://al-falaq.github.io/al-falaq/migration/) and the
+> [compatibility policy](https://al-falaq.github.io/al-falaq/compatibility/)
+> for the versioning rules.
+
 ### Added
 
-- P1.5 convenience facade (Release C, [PR #84](https://github.com/Al-Falaq/al-falaq/pull/84)):
-  `AlFalaq\AlFalaq\AlFalaq` composes the shipped services with `default()` /
-  `with(...)` and exposes the seven frozen operations (`prayerTimes`,
-  `monthlyPrayerTimes`, `nextPrayer`, `qibla`, `crescentVisibility`, `hijriDate`,
-  `convertHijri`) plus six opt-in metadata siblings. It reads no clock, infers
-  no zone and selects no authority; a `LocalDateContext` is display-only for the
-  prayer operations, while a `SUNSET` context on `hijriDate()` /
-  `hijriDateWithMetadata()` requires explicit coordinates and calculation
-  parameters and can change the returned Hijri date. No calculation, warning
-  code, status meaning, metadata schema, `toArray()` shape or runtime dependency
-  changed.
+- P1.5 root facade ([PR #84](https://github.com/Al-Falaq/al-falaq/pull/84)):
+  `AlFalaq\AlFalaq\AlFalaq` composes the shipped services with seven workflow
+  operations and six opt-in metadata siblings, with explicit `SUNSET` boundary
+  inputs and no `FAJR` facade path. It reads no clock, infers no zone and
+  selects no authority. No signature, calculation, warning code, status meaning,
+  metadata schema, `toArray()` shape or runtime dependency changed.
 
-- P2.5 batch timetable and caller-owned cache port (Release C, [PR #85](https://github.com/Al-Falaq/al-falaq/pull/85)):
-  `BatchTimetableService` computes one month per day through the single-day
-  `calculateWithMetadata()` path and returns ordered `BatchRow` values
-  (`alfalaq.batch.row` 1.0): a success wraps the outcome, while a per-day
-  `UndefinedScheduleException` or `AstronomicalException` becomes a failure
-  fact with the batch's own date, coordinates and active polar rule and no
-  `CalculationStatus` or applicability block. `CacheKey` provides a
-  deterministic SHA-256 identity over a canonical key record (including the
-  full `CalculationParameters::toArray()` snapshot) and `CalculationCache` is a
-  caller-owned driven port with no core implementation, static/global cache,
-  I/O or clock. `TimetableService` behavior is unchanged. No new warning code
-  or status meaning, no golden row, no existing `toArray()` change and no
+- P2.5 batch timetable and caller-owned cache ([PR #85](https://github.com/Al-Falaq/al-falaq/pull/85)):
+  `CacheKey`, `CalculationCache`, `BatchTimetableService`, `BatchRow` and
+  `alfalaq.batch.row` 1.0 delegate per day to the single-day source of truth and
+  turn a failed day into a failure fact with no new status; the cache port has
+  no core implementation, static/global cache, I/O or clock. No new warning
+  code or status meaning, no golden row, no existing `toArray()` change and no
   runtime dependency changed.
 
-- Reproducible benchmark report (Release C PR 7, [PR #88](https://github.com/Al-Falaq/al-falaq/pull/88)): `composer bench:report`
-  (`php tools/generate_benchmark_report.php`) generates the checked-in
-  `docs/artifacts/benchmark-report.json` with eleven named scenarios, per-scenario
-  median/p95 timings, peak memory and iteration counts, plus a shared environment
-  block and two clearly separated budget classes. `composer bench` remains the
-  only enforced gate (50 ms single-day and 30,000 ms year tripwires); the
-  2 ms / 1,000 ms / 16 MB PRD figures stay printed, un-gated references. A
-  contributor methodology page and a published benchmark page document the
-  scenario definitions, how the numbers are computed and their limitations.
-  The optional first-party packages are benchmarked in their own repositories;
-  no calculation, golden row, warning code, status meaning or runtime dependency
-  changed.
+- P1.7 export and CLI packages
+  ([ics-export #1](https://github.com/Al-Falaq/ics-export/pull/1),
+  [timetable-export #1](https://github.com/Al-Falaq/timetable-export/pull/1),
+  [cli #1](https://github.com/Al-Falaq/cli/pull/1)): deterministic ICS events
+  with stable UIDs, locale-neutral CSV/JSON columns over the P1.6 schemas, and
+  a CLI with explicit profile/dataset selection, documented exit codes,
+  machine-readable errors and a reproducibility bundle, each on its own version
+  stream. No core signature, result, golden row, warning code, status meaning,
+  metadata schema or runtime dependency changed.
 
-- Dated "why al-falaq" comparison and policy decision records (Release C PR 8):
-  a contributor matrix dated 2026-12-20 records each project's source URL, access
-  date, version pin and reproducible basis across seven dimensions — offline vs
-  hosted, deterministic explicit instants vs clock-driven, method/profile
-  extensibility, provenance/auditability, calendar coverage and status, precision
-  and known limitations, and licence and runtime dependencies — with a published
-  summary and a known-limitations section naming the bounded UQ/MABIMS spans,
-  ΔT calibration `2005..2050` with extrapolation, the deterministic `en`/`ar`/`fa`
-  seed labels in `al-falaq/locale`, and the absence of a built-in magnetic model.
-  A versioned decision-record template and a `--stdin` validator require eight
-  fields (identifier, source, interpretation, scope, alternatives/dissent,
-  vectors, reviewers, migration), with an independent domain reviewer plus a
-  maintainer for policy-meaning changes. Docs-map rows, a published sidebar entry
-  and this changelog entry are updated; no calculation, warning code, status
-  meaning, golden row or runtime dependency changed.
+- P1.7 adapters ([PR #87](https://github.com/Al-Falaq/al-falaq/pull/87),
+  [laravel #8](https://github.com/Al-Falaq/laravel/pull/8)): `al-falaq/laravel`
+  opts into the root facade and an optional core cache adapter behind its
+  unchanged 16 signatures; other frameworks remain named-owner recipes. No
+  framework type or `Astro\` import crosses into core `src/`, and no core
+  signature changed.
 
-- Supply-chain hardening and trust boundary (Release C PR 9): a reusable,
-  package-neutral `alfalaq.release.attestation` manifest schema (with
-  valid/invalid fixtures) and `tools/verify_release_manifest.php` give optional
-  data and adapter packages one integrity check — `sha256(implode("\n", values))`
-  with no trailing newline — that the core runs on an in-memory payload only.
-  Core verification proves integrity, not authenticity: the core reads no
-  signature, file or network, while signature/publisher verification,
-  `composer audit` and SBOM publication stay with `al-falaq/hijri-data-saudi`,
-  `al-falaq/locale` and `al-falaq/laravel`. A corrected dataset takes a new
-  `revision` with a `previous_revision` predecessor so historical results stay
-  reproducible. Contributor and published supply-chain pages and this changelog
-  entry are added; no calculation, dataset id or digest, golden row, warning
-  code, status meaning or runtime dependency changed, and
+- P3.21–P3.24 ([PR #88](https://github.com/Al-Falaq/al-falaq/pull/88),
+  [PR #89](https://github.com/Al-Falaq/al-falaq/pull/89),
+  [PR #90](https://github.com/Al-Falaq/al-falaq/pull/90),
+  [hijri-data-saudi #2](https://github.com/Al-Falaq/hijri-data-saudi/pull/2),
+  [locale #1](https://github.com/Al-Falaq/locale/pull/1)): a reproducible
+  benchmark report with eleven scenarios, a dated sourced comparison and
+  governance decision records, and an integrity-only release-attestation schema
+  and verifier with rollback identities in the package repositories. A digest
+  proves integrity, not authenticity; signature verification, audit and SBOM
+  stay with the packages. No calculation, dataset id or digest, golden row,
+  warning code, status meaning or runtime dependency changed, and
   `MonthStartTableCalendar` stays integrity-only.
 
+### Changed
+
+- Documentation and inventory only: the generated public API inventory now
+  records the Release C documentation schema ids and external package namespace
+  identities as `reserved`/`external` by design, and the published API
+  reference names each optional package and its owner. No calculation, result,
+  golden row, wire shape or runtime dependency changed.
 ## [0.6.0] - 2026-12-13
 
 > **Release B — Global edge support and interoperability (minor).** Callers can
