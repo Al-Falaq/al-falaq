@@ -22,7 +22,17 @@ if ($record === false) {
     exit(1);
 }
 
-$missing = array_values(array_filter($required, static fn(string $field): bool => ! str_contains($record, $field)));
+// A field counts only as a label in a supported record structure: a
+// "Field: value" line or a template table row. A passing mention in prose
+// (e.g. "The Field section is omitted") must not satisfy the requirement.
+$missing = array_values(array_filter(
+    $required,
+    static function (string $field) use ($record): bool {
+        $label = preg_quote($field, '~');
+
+        return preg_match('~^\s*\|\s*' . $label . '\s*\||^\s*' . $label . '\s*:~m', $record) !== 1;
+    },
+));
 
 if ($missing !== []) {
     fwrite(STDERR, 'Missing governance fields: ' . implode(', ', $missing) . "\n");

@@ -36,7 +36,9 @@ record alone never changes `src/`, a warning code or a status meaning.
 
 ## Validating a record
 
-The validator rejects a record missing any required field:
+The validator rejects a record missing any required field label in a supported
+structure — a `Field: value` line or a template table row. Mentioning a field
+only in prose does not count:
 
 ```bash
 php tools/validate_governance_records.php --stdin <base64-record>

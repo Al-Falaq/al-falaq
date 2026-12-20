@@ -20,8 +20,33 @@ final class GovernanceRecordTest extends TestCase
     public function testValidatorRejectsARecordMissingDissent(): void
     {
         $record = "# Sample decision\n\nIdentifier: prayer.profile.example.namespace.v1\nSource: primary\nInterpretation: dated\nScope: MY, 2026\nVectors: test id\nReviewers: domain + maintainer\nMigration: minor\n";
-        $result = shell_exec('php tools/validate_governance_records.php --stdin ' . escapeshellarg(base64_encode($record)) . ' 2>&1');
+        $output = [];
+        $status = 0;
+        exec('php tools/validate_governance_records.php --stdin ' . escapeshellarg(base64_encode($record)) . ' 2>&1', $output, $status);
 
-        self::assertStringContainsString('Alternatives / dissent', (string) $result);
+        self::assertSame(1, $status);
+        self::assertStringContainsString('Alternatives / dissent', implode("\n", $output));
+    }
+
+    public function testValidatorRejectsAFieldMentionedOnlyInProse(): void
+    {
+        $record = "# Sample decision\n\nIdentifier: prayer.profile.example.namespace.v1\nSource: primary\nInterpretation: dated\nScope: MY, 2026\nVectors: test id\nReviewers: domain + maintainer\nMigration: minor\nThe Alternatives / dissent section is omitted.\n";
+        $output = [];
+        $status = 0;
+        exec('php tools/validate_governance_records.php --stdin ' . escapeshellarg(base64_encode($record)) . ' 2>&1', $output, $status);
+
+        self::assertSame(1, $status);
+        self::assertStringContainsString('Alternatives / dissent', implode("\n", $output));
+    }
+
+    public function testValidatorAcceptsACompleteFieldValueRecord(): void
+    {
+        $record = "# Sample decision\n\nIdentifier: prayer.profile.example.namespace.v1\nSource: primary\nInterpretation: dated\nScope: MY, 2026\nAlternatives / dissent: none recorded\nVectors: test id\nReviewers: domain + maintainer\nMigration: minor\n";
+        $output = [];
+        $status = 0;
+        exec('php tools/validate_governance_records.php --stdin ' . escapeshellarg(base64_encode($record)) . ' 2>&1', $output, $status);
+
+        self::assertSame(0, $status);
+        self::assertStringContainsString('governance record OK', implode("\n", $output));
     }
 }
