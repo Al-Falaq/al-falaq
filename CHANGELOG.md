@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or status meaning, no golden row, no existing `toArray()` change and no
   runtime dependency changed.
 
-- Reproducible benchmark report (Release C PR 7): `composer bench:report`
+- Reproducible benchmark report (Release C PR 7, [PR #88](https://github.com/Al-Falaq/al-falaq/pull/88)): `composer bench:report`
   (`php tools/generate_benchmark_report.php`) generates the checked-in
   `docs/artifacts/benchmark-report.json` with eleven named scenarios, per-scenario
   median/p95 timings, peak memory and iteration counts, plus a shared environment

@@ -116,12 +116,21 @@ $report = [
 
 $path = $root . '/docs/artifacts/benchmark-report.json';
 $json = json_encode($report, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT) . "\n";
+$directory = dirname($path);
 
 // Write atomically: build in a temp file in the target directory, then rename.
-$tmp = tempnam(dirname($path), '.benchmark-report-');
+$tmp = tempnam($directory, '.benchmark-report-');
 
 if ($tmp === false) {
     fwrite(STDERR, sprintf("Could not create a temporary file for the benchmark report: %s\n", $path));
+    exit(1);
+}
+
+// tempnam() falls back to the system temp dir when the target is unwritable;
+// a cross-filesystem rename() could then truncate the committed artifact.
+if (dirname($tmp) !== $directory) {
+    unlink($tmp);
+    fwrite(STDERR, sprintf("Temporary file for the benchmark report was created outside %s: %s\n", $directory, $tmp));
     exit(1);
 }
 

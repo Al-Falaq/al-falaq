@@ -25,7 +25,13 @@ final class BenchmarkReportTest extends TestCase
             throw new \RuntimeException('Benchmark report "scenarios" must be an array.');
         }
 
-        foreach (['cold_start', 'warm_single_day', 'monthly', 'yearly', 'batch_yearly', 'multi_location', 'moon', 'qibla_spherical', 'qibla_wgs84', 'hijri_table', 'hijri_tabular'] as $scenario) {
+        $locked = ['cold_start', 'warm_single_day', 'monthly', 'yearly', 'batch_yearly', 'multi_location', 'moon', 'qibla_spherical', 'qibla_wgs84', 'hijri_table', 'hijri_tabular'];
+        $actual = array_keys($scenarios);
+        sort($locked);
+        sort($actual);
+        self::assertSame($locked, $actual);
+
+        foreach ($locked as $scenario) {
             self::assertArrayHasKey($scenario, $scenarios);
 
             $row = $scenarios[$scenario];
@@ -35,10 +41,16 @@ final class BenchmarkReportTest extends TestCase
             }
 
             self::assertArrayHasKey('median_ms', $row);
+            self::assertIsNumeric($row['median_ms']);
+            self::assertGreaterThanOrEqual(0, $row['median_ms']);
             self::assertArrayHasKey('p95_ms', $row);
+            self::assertIsNumeric($row['p95_ms']);
+            self::assertGreaterThanOrEqual(0, $row['p95_ms']);
             self::assertArrayHasKey('peak_memory_bytes', $row);
             self::assertGreaterThan(0, $row['peak_memory_bytes']);
             self::assertArrayHasKey('iterations', $row);
+            self::assertIsInt($row['iterations']);
+            self::assertGreaterThan(0, $row['iterations']);
         }
 
         self::assertSame('1.0', $report['report_version']);
@@ -61,5 +73,8 @@ final class BenchmarkReportTest extends TestCase
         foreach (['generated_at', 'php', 'os', 'cpu', 'timezone_leg', 'library_version', 'datasets'] as $field) {
             self::assertArrayHasKey($field, $environment);
         }
+
+        self::assertIsString($environment['generated_at']);
+        self::assertMatchesRegularExpression('/\+00:00$/', $environment['generated_at']);
     }
 }
