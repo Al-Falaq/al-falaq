@@ -18,6 +18,13 @@ foreach (['dataset_id', 'revision', 'source', 'license', 'effective_date', 'span
     }
 }
 
+// Reject malformed field types before implode()/hash_equals() so a bad payload
+// reaches the documented STDERR + exit(1) path instead of a PHP fatal/warning.
+if (! is_array($manifest['values']) || ! is_string($manifest['digest'])) {
+    fwrite(STDERR, "Invalid manifest field types: values must be an array and digest a string.\n");
+    exit(1);
+}
+
 // Match hijri-data-saudi/tools/regenerate.php exactly: newline-JOINED values
 // with NO trailing newline.
 $canonical = implode("\n", $manifest['values']);

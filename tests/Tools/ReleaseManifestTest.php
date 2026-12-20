@@ -41,4 +41,17 @@ final class ReleaseManifestTest extends TestCase
         self::assertStringContainsString('digest', implode("\n", $output));
         self::assertStringNotContainsString('manifest OK', implode("\n", $output));
     }
+
+    public function testVerifierRejectsNonArrayValues(): void
+    {
+        $manifest = ['dataset_id' => 'hijri.dataset.example.none.v1', 'revision' => 1, 'digest' => str_repeat('0', 64), 'values' => 'not-an-array', 'source' => [], 'license' => 'MIT', 'span' => 'x', 'effective_date' => '2024-01-01', 'generator' => [], 'previous_revision' => null, 'attestation' => 'x'];
+
+        $output = [];
+        $status = 0;
+        exec('php tools/verify_release_manifest.php --stdin ' . escapeshellarg(base64_encode(json_encode($manifest, JSON_THROW_ON_ERROR))) . ' 2>&1', $output, $status);
+
+        self::assertSame(1, $status);
+        self::assertStringContainsString('Invalid manifest field types', implode("\n", $output));
+        self::assertStringNotContainsString('manifest OK', implode("\n", $output));
+    }
 }
