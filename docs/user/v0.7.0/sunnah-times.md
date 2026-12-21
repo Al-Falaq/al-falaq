@@ -61,10 +61,10 @@ $moment = $sunnah->nightFraction(0.5); // === middleOfNight
 
 Fractions outside `(0, 1)` throw `ValidationException` — a fraction of 0 or 1 is an anchor, not a fraction, and the library says so. Degenerate nights (Fajr at or before Maghrib, which only arise from inconsistent hand-assembled schedules) are rejected rather than clamped, because clamping would hide the wiring bug.
 
-If either endpoint is polar-undefined, the prayer pipeline throws first — `SunnahCalculator` never invents a night. That composes well with [Polar Regions](polar-regions/): choose a polar rule for the underlying prayer calculation, and the Sunnah markers follow.
+If either endpoint is polar-undefined, the prayer pipeline throws first — `SunnahCalculator` never invents a night. That composes well with [Polar Regions](../polar-regions/): choose a polar rule for the underlying prayer calculation, and the Sunnah markers follow.
 
 ## See also
 
-* [Prayer Times](prayer-times/) — Maghrib and Fajr, the night's anchors
-* [Timezones & Display](timezone/) — why night math is UTC and display is last
-* [API Reference](api-reference/) — `SunnahCalculator`, `SunnahTimes::nightFraction()`
+* [Prayer Times](../prayer-times/) — Maghrib and Fajr, the night's anchors
+* [Timezones & Display](../timezone/) — why night math is UTC and display is last
+* [API Reference](../api-reference/) — `SunnahCalculator`, `SunnahTimes::nightFraction()`

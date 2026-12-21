@@ -715,7 +715,7 @@ namespaces:
 | `al-falaq/ics-export` | `AlFalaq\Export\Ics\*` | ICS prayer-event export |
 | `al-falaq/timetable-export` | `AlFalaq\Export\Tabular\*` | CSV/JSON tabular timetable export |
 | `al-falaq/locale` | `AlFalaq\Locale\*` | localized labels and numbering |
-| `al-falaq/hijri-data-saudi` | `AlFalaq\Data\Hijri\Saudi\*` | official Saudi Umm al-Qura dataset and signed manifests |
+| `al-falaq/hijri-data-saudi` | `AlFalaq\Data\Hijri\Saudi\*` | official Saudi Umm al-Qura dataset and release manifests (signed attestation pending the package tag) |
 | `al-falaq/laravel` | `AlFalaq\Laravel\*` | Laravel bridge/facade and optional cache adapter |
 
 The core keeps only the contracts these packages implement plus plain-`new`

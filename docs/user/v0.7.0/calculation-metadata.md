@@ -19,7 +19,7 @@ audited, shown to an authority, or debugged; skip it on high-volume display
 paths that only need the numbers.
 
 The `applicability` block records validity ranges and decision kinds; see
-[Applicability](applicability/) for how to read it. The examples below show it
+[Applicability](../applicability/) for how to read it. The examples below show it
 as `null` to keep the focus on the surrounding keys; a metadata method fills it
 in for every successful result.
 

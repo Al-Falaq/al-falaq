@@ -28,9 +28,11 @@ The default (`MIDDLE_OF_NIGHT`) ships with every preset. It says: Fajr cannot be
 ```php
 use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
 use AlFalaq\AlFalaq\Prayer\Enums\HighLatitudeRule;
+use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
 
 $params = CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters()
     ->withHighLatitudeRule(HighLatitudeRule::SEVENTH_OF_NIGHT);
+$calculator = PrayerTimesCalculator::defaultFor($params);
 ```
 
 ## How the pipeline applies them
@@ -50,6 +52,6 @@ If the sun never rises or sets at all — not just the twilight angles, but sunr
 
 ## See also
 
-* [Polar Regions](polar-regions/) — when sunrise itself is missing
-* [Calculation Methods](calculation-methods/) — the Moonsighting Committee seasonal curves
-* [Prayer Times](prayer-times/) — where night resolution sits in the pipeline
+* [Polar Regions](../polar-regions/) — when sunrise itself is missing
+* [Calculation Methods](../calculation-methods/) — the Moonsighting Committee seasonal curves
+* [Prayer Times](../prayer-times/) — where night resolution sits in the pipeline

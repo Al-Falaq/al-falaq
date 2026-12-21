@@ -15,9 +15,9 @@ al-falaq ships 18 presets, plus `NONE` for fully custom configurations (19 enum 
 
 Most methods define Fajr and Isha as **angles** — the sun's depression below the horizon. Muslim World League says 18° for Fajr and 17° for Isha; Egypt says 19.5° and 17.5°; North America (ISNA) says 15° and 15°. A larger angle means an earlier Fajr and a later Isha.
 
-Two methods instead define Isha as an **interval** after raw sunset: Umm al-Qura (90 minutes, 120 in Ramadan) and Qatar (90 minutes). Maghrib adjustments do not move interval Isha — with Umm al-Qura's default +10-minute Maghrib, Isha is 80 minutes after adjusted Maghrib. Interval Isha ignores twilight angles entirely — and it also ignores the high-latitude night-fraction safety caps, because a fixed interval needs no night to be meaningful.
+Two methods instead define Isha as an **interval** after raw sunset: Umm al-Qura (90 minutes, 120 in Ramadan) and Qatar (90 minutes). Maghrib adjustments do not move interval Isha: Umm al-Qura's Isha is 90 minutes after raw sunset (120 in Ramadan), not tied to a Maghrib offset. Interval Isha ignores twilight angles entirely — and it also ignores the high-latitude night-fraction safety caps, because a fixed interval needs no night to be meaningful.
 
-On top of the astronomy, some presets carry **method adjustments**: fixed administrative minutes inherited from official timetables. Dubai subtracts 3 from sunrise and adds 3 to Dhuhr, Asr, and Maghrib. The Moonsighting Committee adds 5 to Dhuhr and 3 to Maghrib. Singapore, JAKIM, MUIS, and Brunei add 1 to Dhuhr (the well-known `+1` zohor convention). Your own adjustments stack on top — see [Prayer Times](prayer-times/).
+On top of the astronomy, some presets carry **method adjustments**: fixed administrative minutes inherited from official timetables. Dubai subtracts 3 from sunrise and adds 3 to Dhuhr, Asr, and Maghrib. The Moonsighting Committee adds 5 to Dhuhr and 3 to Maghrib. Singapore, JAKIM, MUIS, and Brunei add 1 to Dhuhr (the well-known `+1` zohor convention). Your own adjustments stack on top — see [Prayer Times](../prayer-times/).
 
 ## The full table
 
@@ -86,7 +86,7 @@ Every numeric behaviour is pinned against golden vectors with cited sources (Mee
 
 ## The Moonsighting Committee difference
 
-Unlike every other method, `MOON_SIGHTING_COMMITTEE` does not use night-fraction safety caps. It replaces them with season-adjusted twilight curves: Fajr is capped by a seasonal morning curve and Isha floored by a seasonal evening curve, both derived from 1/7-of-night shapes. At latitudes at or above 55°, the angle-derived times are additionally replaced by 1/7-of-night estimates *before* the seasonal cap applies. Elsewhere the angle computation stands unless it breaches the cap. The mechanics are in [High Latitude Rules](high-latitude/); the practical point is that MSC timetables behave differently through the year by design.
+Unlike every other method, `MOON_SIGHTING_COMMITTEE` does not use night-fraction safety caps. It replaces them with season-adjusted twilight curves: Fajr is capped by a seasonal morning curve and Isha floored by a seasonal evening curve, both derived from 1/7-of-night shapes. At latitudes at or above 55°, the angle-derived times are additionally replaced by 1/7-of-night estimates *before* the seasonal cap applies. Elsewhere the angle computation stands unless it breaches the cap. The mechanics are in [High Latitude Rules](../high-latitude/); the practical point is that MSC timetables behave differently through the year by design.
 
 ## Custom parameters and precedence
 
@@ -105,7 +105,7 @@ $params = CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters()
 
 ## See also
 
-* [Prayer Times](prayer-times/) — how each marker is derived and adjusted
-* [Madhab](madhab/) — the Asr shadow factor
-* [High Latitude Rules](high-latitude/) — night fractions and seasonal twilight
-* [Citations](citations/) — every source behind the table
+* [Prayer Times](../prayer-times/) — how each marker is derived and adjusted
+* [Madhab](../madhab/) — the Asr shadow factor
+* [High Latitude Rules](../high-latitude/) — night fractions and seasonal twilight
+* [Citations](../citations/) — every source behind the table

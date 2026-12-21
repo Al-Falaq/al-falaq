@@ -247,7 +247,7 @@ $request = $request->withAttribute('prayer_schedule', $schedule->forZone($zone))
 `PrayerSchedule::all()` keys are exactly `imsak, fajr, sunrise, syuruk, ishraq, dhuha, dhuhr, asr, maghrib, isha` in order (UTC); `toArray()` maps them to ISO-8601 strings; `DisplaySchedule::toArray()` renders the same keys in the display zone. No other keys arrive without a minor version bump — safe to serialise directly.
 
 If you also need to record how a result was produced, see
-[Calculation Metadata](calculation-metadata/) for the opt-in
+[Calculation Metadata](../calculation-metadata/) for the opt-in
 `calculateWithMetadata()` paths on prayer and Qibla results, the three Moon
 metadata methods, and `convertWithMetadata()` for Hijri conversion. The compact
 methods documented on this page are unchanged, remain the default, and are not
@@ -255,7 +255,7 @@ deprecated.
 
 ## See also
 
-* [Getting Started](getting-started/) — the three inputs in plain PHP
-* [Calculation Metadata](calculation-metadata/) — opt-in provenance for stored or audited results
-* [Timezones & Display](timezone/) — the UTC discipline behind every snippet here
-* [Errors](errors/) — what to catch at framework boundaries
+* [Getting Started](../getting-started/) — the three inputs in plain PHP
+* [Calculation Metadata](../calculation-metadata/) — opt-in provenance for stored or audited results
+* [Timezones & Display](../timezone/) — the UTC discipline behind every snippet here
+* [Errors](../errors/) — what to catch at framework boundaries

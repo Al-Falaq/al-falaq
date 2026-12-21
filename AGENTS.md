@@ -40,8 +40,8 @@ P1.6 canonical schemas and serializers; the optional official Saudi Hijri
 dataset package is integrated by identity only. **Release C is complete and
 versioned as `0.7.0`**: the P1.5 root facade, P2.5 batch timetable and
 caller-owned cache, P1.7 export/CLI packages and framework adapters, and the
-P3 benchmark dashboard, dated comparison, governance records and signed
-release manifests with rollback identities. P2.1–P2.4 (configurable models,
+P3 benchmark dashboard, dated comparison, governance records and release-attestation schema and verifier, with package-owned manifests
+and signed releases pending their tags. P2.1–P2.4 (configurable models,
 rich Moon/observation outputs, Qibla magnetic heading and additional
 jurisprudence profiles) remain deferred to Release D. Canonical facts:
 `docs/applicability.md`; validation contract: `docs/validation.md`.

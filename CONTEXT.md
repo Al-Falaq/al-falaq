@@ -64,8 +64,8 @@ package, profile registry, canonical schemas and serializers, and the optional
 official Saudi Hijri dataset package. **Release C is complete and versioned
 as `0.7.0`**: the P1.5 root facade, P2.5 batch timetable and caller-owned
 cache, P1.7 export/CLI packages and framework adapters, and the P3 benchmark
-dashboard, dated comparison, governance records and signed release manifests
-with rollback identities. P2.1–P2.4 (configurable models, rich
+dashboard, dated comparison, governance records and release-attestation schema and verifier, with package-owned manifests
+and signed releases pending their tags. P2.1–P2.4 (configurable models, rich
 Moon/observation outputs, Qibla magnetic heading and additional
 jurisprudence profiles) remain deferred to Release D. See
 `docs/applicability.md` (canonical facts), `docs/validation.md`

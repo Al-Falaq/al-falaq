@@ -50,11 +50,11 @@ echo $display->timeFor(Prayer::FAJR)->format('H:i');    // 06:15
 echo $display->timeFor(Prayer::MAGHRIB)->format('H:i'); // 19:27
 ```
 
-Notice what is *not* in this snippet: no timezone on the way in, no "now", no framework bootstrap. The calculator takes a place (`Coordinates`), a calendar day (`CivilDate`), and a convention (`CalculationParameters`), and returns a `PrayerSchedule` holding ten UTC instants. You convert to a display zone only at the very end with `forZone()`. That separation — UTC for math, zones for display — is the single most important habit in this library, and [Timezones & Display](timezone/) explains why it saves you from daylight-saving bugs.
+Notice what is *not* in this snippet: no timezone on the way in, no "now", no framework bootstrap. The calculator takes a place (`Coordinates`), a calendar day (`CivilDate`), and a convention (`CalculationParameters`), and returns a `PrayerSchedule` holding ten UTC instants. You convert to a display zone only at the very end with `forZone()`. That separation — UTC for math, zones for display — is the single most important habit in this library, and [Timezones & Display](../timezone/) explains why it saves you from daylight-saving bugs.
 
 ## The three inputs, properly understood
 
-**Where: `Coordinates`.** Latitude and longitude in degrees. Construction validates immediately — a latitude of 95 or a non-numeric string throws `InvalidCoordinatesException` with a message that names the offending axis, rather than producing a quietly wrong time:
+**Where: `Coordinates`.** Latitude and longitude in degrees. Construction validates immediately — a latitude of 95 throws `InvalidCoordinatesException` (a `ValidationException` subclass) naming the offending axis, while a non-numeric string is rejected by the finite-value guard as `ValidationException`; neither produces a quietly wrong time:
 
 ```php
 $kl = Coordinates::fromDegrees(3.1390, 101.6869);
@@ -76,7 +76,7 @@ When you already hold a `DateTimeImmutable` (for example, "today in the user's z
 $params = CalculationMethod::SINGAPORE->defaultParameters();
 ```
 
-The full comparison lives in [Calculation Methods](calculation-methods/). For now, pick the method your community already uses. If you serve Malaysia, that is `JAKIM`; France, `UOIF`; the Gulf, `DUBAI` or `QATAR` — the table tells you which.
+The full comparison lives in [Calculation Methods](../calculation-methods/). For now, pick the method your community already uses. If you serve Malaysia, that is `JAKIM`; France, `UOIF`; the Gulf, `DUBAI` or `QATAR` — the table tells you which.
 
 ## Reading the answer
 
@@ -98,7 +98,7 @@ $display = $schedule->forZone(new DateTimeZone('Asia/Kuala_Lumpur'));
 $display->timeFor(Prayer::ISHA)->format('H:i');
 ```
 
-`syuruk` is the Malaysian/Singaporean name for sunrise — the same instant object, not a second computation. `imsak` defaults to ten minutes before Fajr, `ishraq` to fifteen minutes after sunrise, and `dhuha` to twenty-eight minutes after sunrise; all three offsets are configurable. [Prayer Times](prayer-times/) explains what each marker means and how it is derived.
+`syuruk` is the Malaysian/Singaporean name for sunrise — the same instant object, not a second computation. `imsak` defaults to ten minutes before Fajr, `ishraq` to fifteen minutes after sunrise, and `dhuha` to twenty-eight minutes after sunrise; all three offsets are configurable. [Prayer Times](../prayer-times/) explains what each marker means and how it is derived.
 
 ## Customising one thing
 
@@ -113,7 +113,7 @@ Elevation matters because the horizon dips as you climb — at 1,000 m, sunrise 
 
 ## What to do when the sky has no answer
 
-Above the Arctic Circle in summer, the sun may never set; in winter, it may never rise — no transit, no sunrise, no sunset, so there is no solar day to compute from. Every shipped preset substitutes one (`NEAREST_LATITUDE`); asking for `NONE` instead makes the library refuse rather than estimate, and `UndefinedScheduleException` is how it refuses ([Polar Regions](polar-regions/)):
+Above the Arctic Circle in summer, the sun may never set; in winter, it may never rise — no transit, no sunrise, no sunset, so there is no solar day to compute from. Every shipped preset substitutes one (`NEAREST_LATITUDE`); asking for `NONE` instead makes the library refuse rather than estimate, and `UndefinedScheduleException` is how it refuses ([Polar Regions](../polar-regions/)):
 
 ```php
 use AlFalaq\AlFalaq\Prayer\Enums\PolarCircleRule;
@@ -134,8 +134,8 @@ This is deliberate. A wrong prayer time presented confidently is worse than an h
 
 ## Next steps
 
-* [Prayer Times](prayer-times/) — what each of the ten markers means and how it is computed
-* [Calculation Methods](calculation-methods/) — compare all 18 presets and pick yours
-* [Timezones & Display](timezone/) — the UTC-in, display-at-the-edge discipline
-* [Errors](errors/) — the full exception hierarchy and how to catch well
-* [Framework Integration](integration/) — wiring this into Laravel, Symfony, and WordPress
+* [Prayer Times](../prayer-times/) — what each of the ten markers means and how it is computed
+* [Calculation Methods](../calculation-methods/) — compare all 18 presets and pick yours
+* [Timezones & Display](../timezone/) — the UTC-in, display-at-the-edge discipline
+* [Errors](../errors/) — the full exception hierarchy and how to catch well
+* [Framework Integration](../integration/) — wiring this into Laravel, Symfony, and WordPress

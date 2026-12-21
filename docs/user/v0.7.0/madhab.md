@@ -36,12 +36,12 @@ Every shipped preset defaults to `Madhab::SHAFI` — including Karachi, despite 
 
 ## Worked sense of the difference
 
-On a temperate afternoon, the gap between Shafi and Hanafi Asr is typically 30–80 minutes, widest in summer when the sun's path is long and shallow. In the deep tropics the gap narrows; near the poles the Asr computation itself can become undefined on extreme days, in which case the polar fallback applies before Asr is ever evaluated (see [Polar Regions](polar-regions/)).
+On a temperate afternoon, the gap between Shafi and Hanafi Asr is typically 30–80 minutes, widest in summer when the sun's path is long and shallow. In the deep tropics the gap narrows; near the poles the Asr computation itself can become undefined on extreme days, in which case the polar fallback applies before Asr is ever evaluated (see [Polar Regions](../polar-regions/)).
 
 If you publish for a mixed community, label which Asr you show. Timetables that silently switch madhab between editions cause more confusion than any angle choice.
 
 ## See also
 
-* [Calculation Methods](calculation-methods/) — the preset table (all default to Shafi)
-* [Prayer Times](prayer-times/) — where Asr sits in the pipeline
-* [API Reference](api-reference/) — `Madhab::shadowLength()`
+* [Calculation Methods](../calculation-methods/) — the preset table (all default to Shafi)
+* [Prayer Times](../prayer-times/) — where Asr sits in the pipeline
+* [API Reference](../api-reference/) — `Madhab::shadowLength()`

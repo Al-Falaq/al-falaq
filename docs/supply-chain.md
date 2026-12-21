@@ -98,7 +98,7 @@ publication and release tag. The core centralizes none of these.
 
 | Repository | Owns |
 |---|---|
-| [`al-falaq/hijri-data-saudi`](https://github.com/Al-Falaq/hijri-data-saudi) | The signed release manifest and rollback identities for the KACST Umm al-Qura dataset (`hijri.dataset.umm_al_qura.saudi.v1`, calendar key `uqu_saudi`, span 1446–1450 AH), its package-local digest verifier and CI check, its named dataset owner, SBOM/audit, and the CC BY 4.0 `NOTICE` attribution (unchanged). |
+| [`al-falaq/hijri-data-saudi`](https://github.com/Al-Falaq/hijri-data-saudi) | The release manifest and rollback identities (signed release attestation pending the package tag) for the KACST Umm al-Qura dataset (`hijri.dataset.umm_al_qura.saudi.v1`, calendar key `uqu_saudi`, span 1446–1450 AH), its package-local digest verifier and CI check, its named dataset owner, SBOM/audit, and the CC BY 4.0 `NOTICE` attribution (unchanged). |
 | [`al-falaq/locale`](https://github.com/Al-Falaq/locale) | Source, licence and owner attestation for the MIT `en`/`ar`/`fa` seed packs, the community-pack acceptance fields (source, MIT-compatible licence, reviewer/maintainer, effective date), its package-local digest verifier and CI check, and its own SBOM/audit including the `php -n` no-`intl` smoke test. |
 | [`al-falaq/laravel`](https://github.com/Al-Falaq/laravel) | Dependency audit and SBOM published with its own tag, a test that its cache key record is unchanged, and the bridge's supply-boundary documentation. It may depend on the core and a framework; no framework type or `Astro\` import crosses into core `src/`. |
 

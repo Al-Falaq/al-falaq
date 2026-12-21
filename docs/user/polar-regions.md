@@ -64,7 +64,7 @@ solvable date — the calculator does not wrap it in `UndefinedScheduleException
 Catch `AstronomicalException` too if your parameters allow that rule. An
 `UndefinedScheduleException` from `NONE` names the active rule and points at
 this guide; the `NEAREST_DAY` exhaustion message instead describes the failed
-scan and recommends `PolarCircleRule.NEAREST_LATITUDE` or `MAKKAH`. Qibla never raises polar errors — bearings exist everywhere — and the Hijri sunset-rollover bridge propagates an undefined Maghrib unchanged rather than guessing (see [Hijri Converter](hijri-converter/)).
+scan and recommends `PolarCircleRule.NEAREST_LATITUDE` or `MAKKAH`. Qibla never raises polar errors — bearings exist everywhere — and the Hijri sunset-rollover bridge propagates an undefined Maghrib unchanged rather than guessing (see [Hijri Converter](../hijri-converter/)).
 
 ## A note on honesty
 
@@ -72,6 +72,6 @@ Every polar strategy is an estimate wearing a timetable's clothes. Nearest-latit
 
 ## See also
 
-- [High Latitude Rules](high-latitude/) — missing twilight vs missing sunrise
-- [Prayer Times](prayer-times/) — where polar resolution sits in the pipeline
-- [Errors](errors/) — catching `UndefinedScheduleException` alongside the other failures
+- [High Latitude Rules](../high-latitude/) — missing twilight vs missing sunrise
+- [Prayer Times](../prayer-times/) — where polar resolution sits in the pipeline
+- [Errors](../errors/) — catching `UndefinedScheduleException` alongside the other failures

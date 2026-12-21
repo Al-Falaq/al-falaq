@@ -22,7 +22,7 @@ A `PrayerSchedule` always carries the same ten keys, in this order:
 | `ishraq` | The sun has risen clear of the horizon haze; voluntary prayer may begin | Adjusted sunrise plus your `ishraq` offset (default 15 min) |
 | `dhuha` | Mid-morning; marks the start of the Dhuha window | Adjusted sunrise plus your `dhuha` offset (default 28 min) |
 | `dhuhr` | The sun crosses your meridian — midday prayer | Solar transit (highest point), plus any method offset |
-| `asr` | Afternoon: shadows lengthen past their noon minimum | Shadow length equals the object's height times the madhab factor ([Madhab](madhab/)) |
+| `asr` | Afternoon: shadows lengthen past their noon minimum | Shadow length equals the noon shadow plus the object's height times the madhab factor ([Madhab](../madhab/)) |
 | `maghrib` | Sunset prayer | Sunset, or a fixed angle below it for angle-based methods (Tehran uses 4.5°) |
 | `isha` | Night prayer | The method's Isha angle below the horizon, or a fixed interval after Maghrib (Umm al-Qura, Qatar) |
 
@@ -32,9 +32,9 @@ If you only need the five obligatory prayers plus sunrise, read `fajr`, `sunrise
 
 It helps to picture the pipeline as five steps. You do not need to operate it — the defaults do — but knowing the shape makes every adjustment predictable:
 
-1. **Check the sun is defined.** The engine asks whether sunrise and sunset exist for your coordinates and date. If they do not (polar day or night), the configured [polar fallback](polar-regions/) supplies substitute inputs, and the pipeline continues from there.
+1. **Check the sun is defined.** The engine asks whether sunrise and sunset exist for your coordinates and date. If they do not (polar day or night), the configured [polar fallback](../polar-regions/) supplies substitute inputs, and the pipeline continues from there.
 2. **Find the solar day.** From the sun's position (Meeus, *Astronomical Algorithms* 2nd ed., chapters 15 and 25) the engine derives solar transit, sunrise, and sunset for your elevation.
-3. **Resolve the night portion.** Near the poles, Fajr and Isha angles may never occur. The [high-latitude rule](high-latitude/) decides what fraction of the night stands in for them.
+3. **Resolve the night portion.** Near the poles, Fajr and Isha angles may never occur. The [high-latitude rule](../high-latitude/) decides what fraction of the night stands in for them.
 4. **Compute each marker.** Fajr and Isha from their angles (or intervals), Dhuhr from transit, Asr from shadow length, Maghrib from sunset or its angle.
 5. **Offset, then round once.** Method offsets and your own adjustments are added together first; then each marker is rounded to the minute, half-up. One rounding, at the end — so stacked adjustments never double-round.
 
@@ -101,15 +101,15 @@ $display = $schedule->forZone(new DateTimeZone('Asia/Kuala_Lumpur'));
 $display->toArray();  // same keys, '+08:00' offsets
 ```
 
-Because zones appear only at this last step, the same schedule can be rendered for travellers in two zones without recomputation — and daylight-saving transitions cannot corrupt the underlying instants. The full discipline is in [Timezones & Display](timezone/).
+Because zones appear only at this last step, the same schedule can be rendered for travellers in two zones without recomputation — and daylight-saving transitions cannot corrupt the underlying instants. The full discipline is in [Timezones & Display](../timezone/).
 
 ## When there is no schedule
 
-If the sun never rises or never sets and your polar rule is `NONE`, `calculate()` throws `UndefinedScheduleException` rather than returning a partial day. Catch it and decide what your product should do — the [Polar Regions](polar-regions/) page walks through the four strategies and their trade-offs. For high-latitude-but-not-polar places (say, London in June), the [High Latitude Rules](high-latitude/) page explains why Fajr and Isha need night fractions at all.
+If the sun never rises or never sets and your polar rule is `NONE`, `calculate()` throws `UndefinedScheduleException` rather than returning a partial day. Catch it and decide what your product should do — the [Polar Regions](../polar-regions/) page walks through the four strategies and their trade-offs. For high-latitude-but-not-polar places (say, London in June), the [High Latitude Rules](../high-latitude/) page explains why Fajr and Isha need night fractions at all.
 
 ## See also
 
-* [Calculation Methods](calculation-methods/) — the 18 presets and their provenance
-* [Madhab](madhab/) — how Asr shadows work
-* [Timetable & Next Prayer](timetable/) — month loops and "next prayer in…" badges
-* [API Reference](api-reference/) — `PrayerTimesCalculator`, `PrayerSchedule`, `CalculationParameters`
+* [Calculation Methods](../calculation-methods/) — the 18 presets and their provenance
+* [Madhab](../madhab/) — how Asr shadows work
+* [Timetable & Next Prayer](../timetable/) — month loops and "next prayer in…" badges
+* [API Reference](../api-reference/) — `PrayerTimesCalculator`, `PrayerSchedule`, `CalculationParameters`

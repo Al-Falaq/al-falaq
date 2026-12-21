@@ -58,7 +58,7 @@ $params = CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters()
 
 **`AstronomicalException` — "the sky has no answer."** Polar day or night with no sunrise, crescent geometry with no sunset, a Karney inverse that cannot converge. Catch it to pick a strategy, never to guess a time.
 
-**`UndefinedScheduleException` — the polar specialisation.** Carries the coordinates, date, and active rule, and its message names the rule and points at [Polar Regions](polar-regions/):
+**`UndefinedScheduleException` — the polar specialisation.** Carries the coordinates, date, and active rule, and its message names the rule and points at [Polar Regions](../polar-regions/):
 
 ```php
 use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
@@ -100,6 +100,6 @@ Non-integer arguments to typed parameters surface as PHP `TypeError`, not librar
 
 ## See also
 
-* [Polar Regions](polar-regions/) — designing around `UndefinedScheduleException`
-* [Hijri Converter](hijri-converter/) — the range table for every calendar
-* [API Reference](api-reference/) — the full exception list with factories
+* [Polar Regions](../polar-regions/) — designing around `UndefinedScheduleException`
+* [Hijri Converter](../hijri-converter/) — the range table for every calendar
+* [API Reference](../api-reference/) — the full exception list with factories

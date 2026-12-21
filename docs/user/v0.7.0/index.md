@@ -70,21 +70,21 @@ Three ideas carry the whole design, and they are worth learning once:
 
 | I want to… | Go to |
 | --- | --- |
-| Install and run my first calculation | [Getting Started](getting-started/) |
-| Understand what each time means and how it is computed | [Prayer Times](prayer-times/) |
-| Learn the astronomy terms behind Moon, Hijri and Qibla | [Astronomy Fundamentals](fundamentals/) |
-| Pick the right method for my community | [Calculation Methods](calculation-methods/) |
-| Understand Shafi vs Hanafi Asr | [Madhab](madhab/) |
-| Serve users in Oslo, Tromsø, or Anchorage | [High Latitude Rules](high-latitude/) and [Polar Regions](polar-regions/) |
-| Build a monthly timetable or a "next prayer in…" badge | [Timetable & Next Prayer](timetable/) |
-| Point people toward Makkah | [Qibla Direction](qibla/) |
-| Divide the night for tahajjud | [Sunnah Times](sunnah-times/) |
-| Predict the new crescent | [Moon Sighting](moon-sighting/) |
-| Convert Gregorian dates to Hijri | [Hijri Converter](hijri-converter/) |
-| Show times in the user's timezone | [Timezones & Display](timezone/) |
-| Wire this into Laravel, Symfony, or WordPress | [Framework Integration](integration/) |
-| Handle failures gracefully | [Errors](errors/) |
-| See every class and method | [API Reference](api-reference/) |
+| Install and run my first calculation | [Getting Started](../getting-started/) |
+| Understand what each time means and how it is computed | [Prayer Times](../prayer-times/) |
+| Learn the astronomy terms behind Moon, Hijri and Qibla | [Astronomy Fundamentals](../fundamentals/) |
+| Pick the right method for my community | [Calculation Methods](../calculation-methods/) |
+| Understand Shafi vs Hanafi Asr | [Madhab](../madhab/) |
+| Serve users in Oslo, Tromsø, or Anchorage | [High Latitude Rules](../high-latitude/) and [Polar Regions](../polar-regions/) |
+| Build a monthly timetable or a "next prayer in…" badge | [Timetable & Next Prayer](../timetable/) |
+| Point people toward Makkah | [Qibla Direction](../qibla/) |
+| Divide the night for tahajjud | [Sunnah Times](../sunnah-times/) |
+| Predict the new crescent | [Moon Sighting](../moon-sighting/) |
+| Convert Gregorian dates to Hijri | [Hijri Converter](../hijri-converter/) |
+| Show times in the user's timezone | [Timezones & Display](../timezone/) |
+| Wire this into Laravel, Symfony, or WordPress | [Framework Integration](../integration/) |
+| Handle failures gracefully | [Errors](../errors/) |
+| See every class and method | [API Reference](../api-reference/) |
 
 ## Requirements
 
@@ -93,4 +93,4 @@ Three ideas carry the whole design, and they are worth learning once:
 
 ## License
 
-MIT. Astronomical sources and method provenance are cited in [Citations](citations/).
+MIT. Astronomical sources and method provenance are cited in [Citations](../citations/).

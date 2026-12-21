@@ -65,5 +65,5 @@ new ledger revision and ADR. Widening a tolerance needs the same treatment.
 
 * [GeographicLib test set (Zenodo)](https://zenodo.org/records/32156) — the published Qibla comparison data.
 * [Karney, *Algorithms for geodesics* (2013)](https://doi.org/10.1007/s00190-012-0578-z) — the algorithm behind the comparison.
-* [Citations](citations/)
-* [Calculation Metadata](calculation-metadata/)
+* [Citations](../citations/)
+* [Calculation Metadata](../calculation-metadata/)

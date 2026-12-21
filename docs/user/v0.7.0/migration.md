@@ -79,7 +79,7 @@ and pass `$profile->parameters` where they previously passed
 
 `SchemaId`, `SerializesToSchema` and `SchemaSerializer` are new opt-in types.
 No existing `toArray()` shape changes — notably the prayer schedule shape in
-[Framework Integration](integration/) is byte-for-byte the same. Wrap a value
+[Framework Integration](../integration/) is byte-for-byte the same. Wrap a value
 only when you need a versioned envelope; the wrapper adds `envelope`,
 `envelope_version`, `schema`, `schema_version`, optional `display` and `data`,
 and never rewrites a payload key. A `LocalDateContext` adds `display` at the
@@ -120,8 +120,8 @@ Every preset's metadata now reports
 `CalculationMethod::SOURCE_VERSION = 'method-defaults-v2'`. JAKIM's golden is
 an official e-Solat timetable record at the authority's published zone
 reference points, drift-gated to ±5 minutes rather than checked for minute
-parity against the old Python pin. See [Citations](citations/) for the sources
-and the [changelog](changelog/) for the full release note.
+parity against the old Python pin. See [Citations](../citations/) for the sources
+and the [changelog](../changelog/) for the full release note.
 
 ## 0.4.0
 
@@ -132,8 +132,8 @@ recording validity ranges, assumptions and decision kinds. If you parse
 metadata, ignore unknown keys; a result written under schema `1.0` stays
 readable, and a stored payload without the new block is not a failed
 calculation. Compact methods, return types, exception behavior and numeric
-results are unchanged. See [Applicability](applicability/) for what the block
-means and [Calculation Metadata](calculation-metadata/) for the full envelope
+results are unchanged. See [Applicability](../applicability/) for what the block
+means and [Calculation Metadata](../calculation-metadata/) for the full envelope
 shape.
 
 ## 0.3.0
@@ -143,7 +143,7 @@ shape.
 The calculation-metadata surface is purely additive. Existing methods, return
 types, exception behavior, and numeric results are unchanged. Adopt the
 opt-in methods only where you need the provenance envelope; see
-[Calculation Metadata](calculation-metadata/):
+[Calculation Metadata](../calculation-metadata/):
 
 * Prayer: `PrayerTimesCalculator::calculateWithMetadata()` and
   `TimetableService::monthlyWithMetadata()`;
@@ -183,7 +183,7 @@ The guiding promise for the architecture changes: `default()` / `defaultFor()` f
 
 ### Architecture deepening
 
-One batch of seam-clarifying changes. If you wire with factories (as the [Framework Integration](integration/) page recommends), skip to the next section — nothing here touches you.
+One batch of seam-clarifying changes. If you wire with factories (as the [Framework Integration](../integration/) page recommends), skip to the next section — nothing here touches you.
 
 1. **`PrayerTimesCalculator::__construct` takes the day engine first.** Inject `SolarDayEngine` (`MeanSolarCalculator` is the stable default adapter) ahead of the three strategies:
 
@@ -237,13 +237,13 @@ Three intentional breaks, all SemVer-minor justified because the previous shapes
    $calendar->shift($date, 1);
    ```
 
-2. **`HijriCalendar::fromGregorian()` narrowed to `CivilDate`.** The old `DateTimeImmutable|CivilDate` union forced the calendar to guess a frame; the caller now decides (see [Hijri Converter](hijri-converter/)) and the calendar stays date-only. The interface also gained `toGregorian()` and `shift()`.
+2. **`HijriCalendar::fromGregorian()` narrowed to `CivilDate`.** The old `DateTimeImmutable|CivilDate` union forced the calendar to guess a frame; the caller now decides (see [Hijri Converter](../hijri-converter/)) and the calendar stays date-only. The interface also gained `toGregorian()` and `shift()`.
 
 3. **Calendar coverage is explicit.** `UmmAlQuraCalendar` covers 1423-01…1500-12 AH and `MabimsCalendar` covers 1445-01…1500-12 AH; outside those spans they raise `HijriOutOfRangeException` instead of extrapolating. `HijriOutOfRangeException::forDate()` takes a range label as its third argument.
 
 ## See also
 
-* [Changelog](changelog/) — the release-by-release record
-* [Errors](errors/) — the exception hierarchy these changes throw into
-* [Framework Integration](integration/) — factory-first wiring that avoids most breakage
-* [Independent Validation](validation/) — what is checked against evidence outside the pinned implementation
+* [Changelog](../changelog/) — the release-by-release record
+* [Errors](../errors/) — the exception hierarchy these changes throw into
+* [Framework Integration](../integration/) — factory-first wiring that avoids most breakage
+* [Independent Validation](../validation/) — what is checked against evidence outside the pinned implementation
