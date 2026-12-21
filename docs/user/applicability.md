@@ -8,7 +8,7 @@ description: What al-falaq's calculation validity ranges, extrapolation states, 
 A computed answer can be usable outside the range it was checked for, and a
 correct computation can still need a human or an authority before it becomes a
 religious decision. The `applicability` block records those facts next to the
-rest of a result's [Calculation Metadata](calculation-metadata/). It is built
+rest of a result's [Calculation Metadata](../calculation-metadata/). It is built
 from the same calculation that produced the numbers — it is not a second check
 and it does not read a clock.
 
@@ -16,7 +16,7 @@ The block is present on every successful metadata result. The compact methods
 (`calculate()`, `monthly()`, `atSunset()`, `evaluate()`, `convert()` and their
 Qibla equivalent) keep returning only the numbers and are unchanged.
 
-The current release is `0.6.0`. All examples below show `library_version` as
+The current release is `0.7.0`. All examples below show `library_version` as
 `0.4.1`, an earlier release. Development builds before a final version bump
 report a `-dev` suffix instead.
 
@@ -57,7 +57,7 @@ report a `-dev` suffix instead.
 ```
 
 This is an excerpt of the metadata object; the full envelope is described in
-[Calculation Metadata](calculation-metadata/). The four fields mean:
+[Calculation Metadata](../calculation-metadata/). The four fields mean:
 
 - **`state`** — the highest state among the models in this block. It describes
   the *calculation's documented validity*, which is separate from the envelope
@@ -200,7 +200,7 @@ Keep the result, the full metadata (including `applicability`), and the
 **requested** inputs together — not only the effective ones, so a fallback can
 run again. Replay with the same `library_version` and the same injected
 components. The wire shape and the full recipe are in
-[Calculation Metadata](calculation-metadata/#storing-a-result-for-reproduction).
+[Calculation Metadata](../calculation-metadata/#storing-a-result-for-reproduction).
 
 ## Schema compatibility
 
@@ -213,7 +213,7 @@ require a major schema bump.
 
 ## Learn more
 
-- [Calculation Metadata](calculation-metadata/) — the full wire shape, warning
+- [Calculation Metadata](../calculation-metadata/) — the full wire shape, warning
   codes and reproduction recipe.
 - [Applicability matrix](https://github.com/Al-Falaq/al-falaq/blob/main/docs/applicability.md)
   — contributor-only internals: exact model ids, assumptions, coherence rules

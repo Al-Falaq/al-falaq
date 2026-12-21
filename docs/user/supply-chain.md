@@ -33,13 +33,15 @@ range takes a new identity. See [Compatibility and Deprecation Policy](../compat
 
 ## Who owns what
 
-Each optional package publishes its own manifest and attestation, owns its
-dependency audit (`composer audit` or equivalent) and SBOM, and tags its own
-release. The core does not centralize these checks.
+Each optional package owns its release manifest, dependency audit
+(`composer audit` or equivalent), SBOM and release tag. The signed
+attestations and tags referenced by the manifests are package-owned and
+pending until each package publishes them; a digest alone proves integrity,
+not authenticity. The core does not centralize these checks.
 
 | Package | Repository | Responsibility |
 |---|---|---|
-| Official Saudi Hijri data | [al-falaq/hijri-data-saudi](https://github.com/Al-Falaq/hijri-data-saudi) | Signed manifest and rollback revisions for the KACST 1446–1450 AH dataset (`uqu_saudi`), its CC BY 4.0 attribution, audit and SBOM. |
+| Official Saudi Hijri data | [al-falaq/hijri-data-saudi](https://github.com/Al-Falaq/hijri-data-saudi) | Release manifest and rollback revisions for the KACST 1446–1450 AH dataset (`uqu_saudi`), its CC BY 4.0 attribution, audit and SBOM; signed release attestation pending package tag. |
 | Presentation labels | [al-falaq/locale](https://github.com/Al-Falaq/locale) | Source, licence and owner attestation for the `en`/`ar`/`fa` seed labels and the community-pack acceptance fields, audit and SBOM. |
 | Laravel bridge | [al-falaq/laravel](https://github.com/Al-Falaq/laravel) | Dependency audit and SBOM, and proof its cache key is unchanged. |
 

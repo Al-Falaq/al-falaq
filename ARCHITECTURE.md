@@ -702,3 +702,30 @@ flowchart TB
   `AlFalaq\Data\Hijri\Saudi\*` in `al-falaq/hijri-data-saudi`) are outside core
   `src/`: their namespace rows stay `reserved` in the core inventory, and PR 9
   integrates only their core-scope dataset id and calendar key identities.
+
+## 10. Optional packages (external boundary)
+
+Release C keeps the core a single zero-dependency package; adoption and
+ecosystem features ship as separately versioned packages, never as new `src/`
+namespaces:
+
+| Package | Namespace | Role |
+| --- | --- | --- |
+| `al-falaq/cli` | `AlFalaq\Cli\*` | deterministic CLI with explicit selection and a reproducibility bundle |
+| `al-falaq/ics-export` | `AlFalaq\Export\Ics\*` | ICS prayer-event export |
+| `al-falaq/timetable-export` | `AlFalaq\Export\Tabular\*` | CSV/JSON tabular timetable export |
+| `al-falaq/locale` | `AlFalaq\Locale\*` | localized labels and numbering |
+| `al-falaq/hijri-data-saudi` | `AlFalaq\Data\Hijri\Saudi\*` | official Saudi Umm al-Qura dataset and release manifests (signed attestation pending the package tag) |
+| `al-falaq/laravel` | `AlFalaq\Laravel\*` | Laravel bridge/facade and optional cache adapter |
+
+The core keeps only the contracts these packages implement plus plain-`new`
+wiring recipes in [`docs/integrations.md`](docs/integrations.md); no
+framework, I/O or package dependency crosses into `src/`. Every external
+namespace row (`AlFalaq\Cli\*`, `AlFalaq\Export\Ics\*`,
+`AlFalaq\Export\Tabular\*`, `AlFalaq\Locale\*`,
+`AlFalaq\Data\Hijri\Saudi\*`, `AlFalaq\Laravel\*`, plus the named-owner
+`AlFalaq\Symfony\*`, `AlFalaq\WordPress\*` and `AlFalaq\Psr15\*` families)
+stays `reserved`/`external` in the generated core inventory by design.
+Package identities, versions and owners are documented in
+[`docs/user/api-reference.md`](docs/user/api-reference.md); the core neither
+discovers, versions nor maintains them.
