@@ -28,7 +28,7 @@
 4. Fingerprint: every new field/payload declares `reference_frame` (apparent geocentric vs topocentric), `time_scale` (UTC instants vs TT ephemeris input), `sampling_interval` (where a series applies), horizon/atmosphere assumptions and explicit null/undefined behavior. These are additive scalar keys in the assumptions map; reuse `refraction_model`, `pressure_hpa`, `temperature_c` from PR 2 — do not rename them.
 5. PR 2 seams are consumed: services accept an injected `Moon\Contracts\DeltaTProvider` and `SharedKernel\ValueObjects\ObservationConditions` through `with*()` copy methods; `default()` uses the existing Espenak provider and `ObservationConditions::standard()`. The direct `?float $deltaTOverride` on `CrescentCalculator` is untouched.
 6. Degenerate polar cases (no rise/set or no conjunction in window) return documented null fields, not a new status; `unavailable` stays a rejected-input documentation state and `INDETERMINATE`/`extrapolated` are reused unchanged.
-7. Same-commit inventory work: ten new class rows added as `shipped` at `v0.8.0` with notes; five Moon schema rows flipped from `reserved` to `shipped` at `1.0` and pinned in `SHIPPED_SCHEMA_VERSIONS` to `v0.8.0`; artifact regenerated; api-reference and changelog updated; any new `docs/` page's `docs/README.md` row lands in the same commit.
+7. **Same-commit registration.** The six value-object rows and their schema flips are staged with the Task 1 implementation commit; the four service rows are staged with the Task 2 commit. Use the exact generator edits in Task 4, regenerate `docs/artifacts/public-api-inventory.json` and add the api-reference entries in those same commits; do not run `composer arch` until registration is staged. All ten classes ship at `v0.8.0`; the five Moon schemas flip `reserved → shipped` at `1.0` and are pinned in `SHIPPED_SCHEMA_VERSIONS` to `v0.8.0`. Task 4 is the final cross-check plus changelog. Any new `docs/` page's `docs/README.md` row lands in the same commit as that page.
 
 ---
 
@@ -85,14 +85,15 @@ final class RichMoonValueObjectsTest extends TestCase
 
     public function testEachPayloadCarriesItsFrozenSchemaId(): void
     {
-        self::assertSame('alfalaq.moon.sky_position', SkyPosition::sample()->schemaId()->id());
-        self::assertSame('alfalaq.moon.conjunction', ConjunctionEvent::sample()->schemaId()->id());
-        self::assertSame('alfalaq.moon.moonset_diagnostics', MoonsetDiagnostics::sample()->schemaId()->id());
-        self::assertSame('alfalaq.moon.series', IlluminationSample::sample()->schemaId()->id());
-        self::assertSame('alfalaq.moon.series', MoonSeries::sample()->schemaId()->id());
-        self::assertSame('alfalaq.observation_report', ObservationReport::sample()->schemaId()->id());
+        self::assertSame('alfalaq.moon.sky_position', SkyPosition::sample()->schemaId()->id);
+        self::assertSame('alfalaq.moon.conjunction', ConjunctionEvent::sample()->schemaId()->id);
+        self::assertSame('alfalaq.moon.moonset_diagnostics', MoonsetDiagnostics::sample()->schemaId()->id);
+        self::assertSame('alfalaq.moon.series', IlluminationSample::sample()->schemaId()->id);
+        self::assertSame('alfalaq.moon.series', MoonSeries::sample()->schemaId()->id);
+        self::assertSame('alfalaq.observation_report', ObservationReport::sample()->schemaId()->id);
     }
 
+    // SchemaId::id is a public readonly property, not a method — read ->id.
     public function testObservationReportIsEvidenceAndNeverAnnouncesAnAuthority(): void
     {
         $row = ObservationReport::sample()->toArray();
@@ -134,7 +135,7 @@ Expected: FAIL — six classes not found.
 ```bash
 vendor/bin/phpunit tests/Moon/RichMoonValueObjectsTest.php --no-coverage
 composer arch
-git add src/Moon/ValueObjects tests/Moon/RichMoonValueObjectsTest.php
+git add src/Moon/ValueObjects tests/Moon/RichMoonValueObjectsTest.php tools/generate_api_inventory.php docs/artifacts/public-api-inventory.json docs/user/api-reference.md
 git commit -m "feat(moon): add six rich Moon payload value objects with explicit fingerprints"
 ```
 
@@ -270,7 +271,7 @@ vendor/bin/phpunit tests/Moon/RichMoonServicesTest.php --no-coverage
 vendor/bin/phpunit tests/Goldens/MoonGoldensTest.php --no-coverage
 vendor/bin/phpunit tests/Moon/CrescentCalculatorTest.php --no-coverage
 composer arch
-git add src/Moon/Services tests/Moon/RichMoonServicesTest.php
+git add src/Moon/Services tests/Moon/RichMoonServicesTest.php tools/generate_api_inventory.php docs/artifacts/public-api-inventory.json docs/user/api-reference.md
 git commit -m "feat(moon): add four rich Moon services over PR 2 model seams"
 ```
 
@@ -293,7 +294,7 @@ git commit -m "docs(moon): document rich payload fingerprints and four-way disti
 **Files:** `tools/generate_api_inventory.php`, `docs/artifacts/public-api-inventory.json` (generated), `docs/user/api-reference.md`, `CHANGELOG.md`, `docs/user/changelog.md` (generated).
 
 - [ ] **Step 1: Seed the ten class rows** in `tools/generate_api_inventory.php`: add each of `SkyPosition`, `ConjunctionEvent`, `MoonsetDiagnostics`, `IlluminationSample`, `MoonSeries`, `ObservationReport`, `ConjunctionCalculator`, `TopocentricPositionCalculator`, `MoonsetDiagnosticsCalculator`, `SeriesCalculator` to `$classOwners` (owner `P2 §5`) and `$shippedClasses` (`v0.8.0`), with a `$shippedNotes` entry for each (the generator throws `LogicException('Missing shipped note for …')` otherwise). Use FQCN-short ids matching the discovered class short names.
-- [ ] **Step 2: Flip the five Moon schemas and pin their first version** — in `schemaRows()` change each of `alfalaq.moon.sky_position`, `alfalaq.moon.conjunction`, `alfalaq.moon.moonset_diagnostics`, `alfalaq.moon.series`, `alfalaq.observation_report` from `reserved` to `shipped` (still `1.0`, owner `P2 §10`), and add each to `SHIPPED_SCHEMA_VERSIONS` with `'v0.8.0'`.
+- [ ] **Step 2: Flip the five Moon schemas and pin their first version** — in `schemaRows()` change each of `alfalaq.moon.sky_position`, `alfalaq.moon.conjunction`, `alfalaq.moon.moonset_diagnostics`, `alfalaq.moon.series`, `alfalaq.observation_report` from `reserved` to `shipped` (still `1.0`, owner `P2 §10`), and add each to `SHIPPED_SCHEMA_VERSIONS` with `'v0.8.0'`. For **each** of the five ids also create `docs/schemas/<id>.schema.json`, `<id>.valid.json` and `<id>.invalid.json` in the same commit as its flip: `SchemaDocumentsTest` reads shipped ids from the regenerated inventory and requires all three files for every id, so a flip without its documents fails `composer arch`. Stage those files alongside the generator, artifact and api-reference in the implementation commit that ships the matching VO.
 - [ ] **Step 3: Regenerate and check**
 
 ```bash
@@ -307,8 +308,8 @@ Expected: the six schemas (five Moon + `alfalaq.observation_report`) are `shippe
 - [ ] **Step 5: Commit the inventory/docs change together**
 
 ```bash
-git add tools/generate_api_inventory.php docs/artifacts/public-api-inventory.json docs/user/api-reference.md CHANGELOG.md docs/user/changelog.md
-git commit -m "docs(moon): flip P2.2 schema rows and document rich Moon API"
+git add CHANGELOG.md docs/user/changelog.md
+git commit -m "docs(moon): add P2.2 changelog entry"
 ```
 
 ## Verification (final)
@@ -334,7 +335,7 @@ Expected: green; `alfalaq.moon.geometry`/`alfalaq.moon.evaluation` goldens uncha
 - `feat(moon): add six rich Moon payload value objects with explicit fingerprints`
 - `feat(moon): add four rich Moon services over PR 2 model seams`
 - `docs(moon): document rich payload fingerprints and four-way distinction`
-- `docs(moon): flip P2.2 schema rows and document rich Moon API`
+- `docs(moon): add P2.2 changelog entry`
 
 ## Reviewer pass
 

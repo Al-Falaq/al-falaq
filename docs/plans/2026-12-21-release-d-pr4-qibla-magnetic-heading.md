@@ -291,11 +291,11 @@ composer validate --strict
 - [ ] **Step 3: Commit in logical units**
 
 ```bash
-git add src/Qibla docs/qibla.md docs/schemas/alfalaq.qibla.outcome.schema.json docs/schemas/alfalaq.qibla.outcome.valid.json tests/Qibla
+git add src/Qibla docs/qibla.md docs/schemas/alfalaq.qibla.outcome.schema.json docs/schemas/alfalaq.qibla.outcome.valid.json docs/schemas/alfalaq.qibla.outcome.invalid.json docs/schemas/alfalaq.magnetic_heading.schema.json docs/schemas/alfalaq.magnetic_heading.valid.json docs/schemas/alfalaq.magnetic_heading.invalid.json tests/Qibla tools/generate_api_inventory.php docs/artifacts/public-api-inventory.json docs/user/api-reference.md
 git commit -m "feat(qibla): add diagnostics payload and magnetic heading types"
 
-git add tools/generate_api_inventory.php docs/artifacts/public-api-inventory.json docs/user/qibla.md docs/user/api-reference.md CHANGELOG.md docs/user/changelog.md
-git commit -m "chore(inventory): ship P2.3 Qibla identities and schema 1.1"
+git add docs/user/qibla.md CHANGELOG.md docs/user/changelog.md
+git commit -m "docs(qibla): add P2.3 release note and user guide"
 ```
 
 - [ ] **Step 4: Reviewer pass** — `al-falaq-reviewer` over `origin/main...HEAD`; fix actionable findings before recording the pass.

@@ -16,7 +16,7 @@
 - Governing design: P2 spec §7 (P2.4 frozen design), §10 (`prayer.profile.<namespace>.<name>.v<int>` and `method_case.new` forbidden), §2 constraint 7 (before/after + ADR + changelog), §12 (profile verification); P3 spec §10 (P3.23 governance record: the eight fields), §14 (P3.23 definition of ready), §2 constraint 7 (policy legitimacy); Release D design spec (`docs/design/2026-12-21-release-d-advanced-astronomy.md`, §8, §10). These in-repo documents are the frozen contract.
 - **Repository:** `al-falaq/al-falaq` docs only. No external repository is edited. `al-falaq/locale` and `al-falaq/hijri-data-saudi` are named only as existing owners whose labels/datasets may be cited as sources; no change is made to them.
 - **Branch:** `impl/release-d-pr6-profile-research-adr`.
-- **In scope:** `docs/governance/profile-decision-record.md` (new), `docs/governance/README.md` (extend), `docs/user/calculation-methods.md` or `docs/user/prayer-times.md` (published process summary), `tests/Tools/GovernanceRecordTest.php` (extend existing test only), `docs/README.md` map row for the new record, `CHANGELOG.md` + generated `docs/user/changelog.md`.
+- **In scope:** `docs/governance/profile-decision-record.md` (new), `docs/governance/README.md` (extend), `docs/user/calculation-methods.md` (the single canonical published process summary; no alternative page), `tests/Tools/GovernanceRecordTest.php` (extend existing test only), `docs/README.md` map row for the new record, `CHANGELOG.md` + generated `docs/user/changelog.md`.
 - **Out of scope:** any `src/` change; a new `CalculationMethod` case; flipping `profile_id.community` / `profile_id.authority` in the inventory (PR 7 does that when concrete revisions ship); new warning codes or status meanings; unaccepted community rules presented as official profiles; silent overrides of caller adjustments or jurisdictional choices; a version bump or tag.
 
 ## Decisions this plan locks
@@ -100,7 +100,7 @@ composer arch
 
 ## Task 3: Publish the process and sync docs (docs-only)
 
-**Files:** `docs/user/calculation-methods.md` (or `docs/user/prayer-times.md`), `docs/README.md`, `CHANGELOG.md`, `docs/user/changelog.md` (generated)
+**Files:** `docs/user/calculation-methods.md` (canonical, no alternative), `docs/README.md`, `CHANGELOG.md`, `docs/user/changelog.md` (generated)
 
 - [ ] **Step 1: Add a short published process summary** under `docs/user/` linking to — not duplicating — `docs/governance/profile-decision-record.md` and `docs/governance/adr-template.md`, stating that community rules need a source, dated interpretation, scope, dissent, vectors, independent reviewer and migration note, and that a rule without them stays a research note/extension recipe. Reuse canonical facts in `docs/applicability.md`, `docs/validation.md` and `docs/user/compatibility.md` rather than restating them.
 

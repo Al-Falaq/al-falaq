@@ -53,9 +53,15 @@ use PHPUnit\Framework\TestCase;
 
 final class DeclinationProviderTest extends TestCase
 {
+    /** @return array<string, mixed> Explicit inert fixture: valid 2020..2030, never 1900. */
+    private static function fixtureData(): array
+    {
+        return ['valid_from' => 2020.0, 'valid_to' => 2030.0, 'degrees_east' => 10.5];
+    }
+
     public function testProviderImplementsTheCorePortWithCallerSuppliedData(): void
     {
-        $provider = new ExampleDeclinationProvider();
+        $provider = new ExampleDeclinationProvider(self::fixtureData());
 
         self::assertInstanceOf(ProvidesMagneticDeclination::class, $provider);
 
@@ -70,7 +76,7 @@ final class DeclinationProviderTest extends TestCase
     {
         $this->expectException(\AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException::class);
 
-        (new ExampleDeclinationProvider())->at(Coordinates::fromDegrees(3.1390, 101.6869), 1900.0);
+        (new ExampleDeclinationProvider(self::fixtureData()))->at(Coordinates::fromDegrees(3.1390, 101.6869), 1900.0);
     }
 }
 ```
@@ -196,7 +202,7 @@ git commit -m "docs(magnetic): publish optional declination adapter recipe"
 - [ ] **Step 3: Commit in the adapter repository**
 
 ```bash
-git add composer.json src tests docs tools README.md DESIGN.md .github/workflows/test.yml
+git add composer.json phpunit.xml phpstan.neon src tests docs tools README.md DESIGN.md .github/workflows/test.yml
 git commit -m "feat(magnetic): add caller-supplied declination port adapter"
 ```
 

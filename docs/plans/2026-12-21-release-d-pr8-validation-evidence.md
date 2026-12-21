@@ -17,7 +17,7 @@
 - Exit-gate wording: improvement report `docs/artifacts/2026-11-11-project-improvement-report.md` §"Release D — Advanced astronomy" — "advanced outputs expose model version, input assumptions, uncertainty/applicability status, and independent validation evidence."
 - P0.3 contract: `docs/validation.md` (ledger path, source categories, tolerance rules, accepted families, no-source findings, offline commands); canonical applicability facts in `docs/applicability.md` (frozen states, ranges, decision kinds — never widened here).
 - **Repository:** `al-falaq/al-falaq` only. External sources are cited by stable identity (title, locator, version/date, access date, SPDX licence, verified digest) where one is accepted; no external repository is edited.
-- **In scope:** `tests/Goldens/validation-ledger.json`, new fixtures under `tests/Goldens/validation/`, `tests/Goldens/Validation/` tests, `docs/validation.md`, one new ADR/no-source-findings page under `docs/artifacts/`, `docs/README.md` map row(s), `CHANGELOG.md` + generated `docs/user/changelog.md`, and `docs_site/astro.config.mjs` + docs-site build **only if** a published user page is added.
+- **In scope:** `tests/Goldens/validation-ledger.json`, new fixtures under `tests/Goldens/validation/`, `tests/Goldens/Validation/` (new evidence test plus `ValidationVector.php`, `ValidationLedger.php`, `LedgerTest.php` and `IndependentReferenceTest.php` extended), `tools/reference_validation.py` (source-specific fixture verification), `docs/validation.md`, one new ADR/no-source-findings page under `docs/artifacts/`, `docs/README.md` map row(s), `docs/user/validation.md` when evidence claims change, `CHANGELOG.md` + generated `docs/user/changelog.md`, and `docs_site/astro.config.mjs` + docs-site build when a published user page is added or its evidence claims change. The frozen context allow-list lives in `ValidationVector::CONTEXTS` and `ValidationLedger::CONTEXTS` (`prayer`, `qibla`, `moon`, `hijri`); the `p2.*` contexts in this plan are rejected until both lists and their non-vacuity tests are extended in this PR.
 - **Out of scope:** new warning codes or `CalculationStatus` meanings, widening a tolerance without a ledger revision and ADR, relabelling a `pin_parity` vector as independent evidence, changes to `src/`, to any numeric output or golden row, to enum cases, to metadata schema `1.1`, to `toArray()` shapes or to runtime dependencies; running `python3 tools/reference_validation.py fetch` in CI; a version bump, tag or GitHub Release.
 - Every new `docs/artifacts/` page gets its `docs/README.md` map row in the **same commit** as the page (`ArchDocsTest::testDocsMapLinksResolve` fails while the target is absent).
 
@@ -49,8 +49,11 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Tests\Goldens\Validation;
 
+use AlFalaq\AlFalaq\Tests\Goldens\Validation\ValidationLedger;
 use PHPUnit\Framework\TestCase;
 
+// ValidationVector gains an optional `bindings` array in this PR; implement
+// hasMoonGap() as a private test helper that checks documentedGaps for the payload.
 final class ReleaseDEvidenceTest extends TestCase
 {
     public function testEveryAdvancedContextHasAVectorOrADocumentedGap(): void
@@ -60,20 +63,41 @@ final class ReleaseDEvidenceTest extends TestCase
         self::assertSame('1.0', $ledger['schema_version']);
         self::assertNotSame([], $ledger['vectors']);
 
+        // Load via ValidationLedger so the extended context allow-list is enforced.
+        $validated = ValidationLedger::load(__DIR__ . '/../validation-ledger.json');
+        $validated->assertValid();
+
         foreach (['p2.1.models', 'p2.2.moon', 'p2.3.qibla.magnetic', 'p2.4.profiles'] as $context) {
-            $hasVector = false;
-            foreach ($ledger['vectors'] as $vector) {
-                if ($vector['context'] === $context && $vector['category'] !== 'pin_parity') {
-                    $hasVector = true;
+            $independent = [];
+            foreach ($validated->vectors as $vector) {
+                // Use the ledger's independence predicate, not "any non-parity category".
+                if ($vector->context !== $context || ! $vector->isIndependentEvidence()) {
+                    continue;
+                }
+                $independent[] = $vector;
+                foreach (['model_version', 'input_assumptions', 'applicability_status', 'source_id'] as $binding) {
+                    self::assertArrayHasKey($binding, $vector->bindings, "$vector->id lacks $binding");
                 }
             }
             $hasGap = false;
-            foreach ($ledger['documented_gaps'] as $gap) {
+            foreach ($validated->documentedGaps as $gap) {
                 if ($gap['context'] === $context && is_file(__DIR__ . '/../../../' . $gap['adr'])) {
                     $hasGap = true;
                 }
             }
-            self::assertTrue($hasVector || $hasGap, "no evidence or gap for $context");
+            self::assertTrue(count($independent) > 0 || $hasGap, "no independent evidence or gap for $context");
+        }
+
+        // One Moon vector is not enough for the whole context: every covered
+        // payload needs its own binding row or an ADR-backed gap.
+        foreach (['sky_position', 'conjunction', 'moonset_diagnostics', 'series', 'observation_report'] as $payload) {
+            $covered = false;
+            foreach ($validated->vectors as $vector) {
+                if ($vector->context === 'p2.2.moon' && ($vector->bindings['payload'] ?? null) === $payload && $vector->isIndependentEvidence()) {
+                    $covered = true;
+                }
+            }
+            self::assertTrue($covered || self::hasMoonGap($validated, $payload), "no evidence or gap for $payload");
         }
     }
 }
@@ -102,13 +126,15 @@ Work stream by stream; for each, add a `source` row only if the PR 1 model-inven
 | P2.3 Qibla / magnetic heading | An authoritative geomagnetic model with stated epoch and uncertainty (e.g. a named WMM release) | `declination_degrees` (`degree`), `magnetic_heading_degrees`; `reference_frame`/`epoch` in assumptions; never overwrite true-north `direction` |
 | P2.4 profiles | A jurisdiction's published timetable with named edition, zone and effective date for a PR 6 revision | per-marker wall-clock minutes at the source's stated zone; a one-day/one-marker policy difference uses `policy_difference_adr`, not a widened tolerance |
 
-Copy fixture rows **verbatim** from the source into `tests/Goldens/validation/*.csv`, keep `expected_unit` per vector (never infer it from the field name), keep the frozen tolerance vocabulary (`minute`, `degree`, `arcminute`, `day`, `raw`; `abs_le`/`rel_le`/`abs_or_rel`), and never widen a bound to force a pass.
+Copy fixture rows **verbatim** from the source into `tests/Goldens/validation/*.csv`, keep `expected_unit` per vector (never infer it from the field name), keep the frozen tolerance vocabulary (`minute`, `degree`, `arcminute`, `day`, `raw`; `abs_le`/`rel_le`/`abs_or_rel`), and never widen a bound to force a pass. Extend `tools/reference_validation.py` so each vector is verified against **its designated source** and that source's column projection; today it compares every CSV vector with every gzip source using the hard-coded GeodTest `SOURCE_COLUMNS`, so a verbatim Moon or ΔT fixture would fail merely because the GeographicLib gzip remains in the ledger. Keep `fetch` maintainer-only and offline in `check`.
 
 - [ ] **Step 2: Record honest no-source findings**
 
 For every stream above without an accepted source, add a `documented_gaps` row: `{"context": "<stream>", "reason": "…", "adr": "docs/artifacts/2026-12-21-release-d-validation-evidence-adr.md"}`. Keep the existing C2 Qibla family and the C2 Prayer/Moon/Hijri gaps untouched; do not relabel any pin-parity vector.
 
-- [ ] **Step 3: Gate offline**
+- [ ] **Step 3: Compare each accepted vector against its output** — extend `tests/Goldens/Validation/IndependentReferenceTest.php` with a data provider and comparison case for every accepted Release D family (the existing provider is hard-coded to the two Qibla GeodTest vectors). `composer validate:references` only checks ledger shape and paths; it does not run comparisons. Report `pass` / `fail` / `policy_difference` / `skipped_with_adr` per vector with its id, category, expected/actual and explanation. Honest no-source gaps are checked by the evidence test, not fabricated into vectors.
+
+- [ ] **Step 4: Gate offline**
 
 ```bash
 composer validate:references
@@ -130,18 +156,18 @@ Under `docs/artifacts/`, record for each stream: source identity (or explicit no
 
 In `docs/validation.md`, extend "Accepted families" and "No-source findings" with the new rows, reaffirm the ledger path `tests/Goldens/validation-ledger.json` and the two offline commands, and cross-link `docs/applicability.md` without widening any range. Add the artifact row to `docs/README.md` **in the same commit** as the page. Add an `### Added` bullet under `## [Unreleased]` in `CHANGELOG.md` and run `composer changelog`.
 
-- [ ] **Step 3: User page only if added** — if a published user summary page is added or materially extended, wire it into `docs_site/astro.config.mjs`, keep `docs/user/validation.md` as a link-only summary of the contributor contract, and run `(cd docs_site && npm run build)`. No new user page ⇒ skip this step and the build.
+- [ ] **Step 3: Published evidence summary** — whenever an accepted family changes, update `docs/user/validation.md` so it no longer claims Qibla is the only accepted family, while keeping it a link-only summary of the contributor contract. If a page is added or materially extended, wire it into `docs_site/astro.config.mjs` and run `(cd docs_site && npm run build)`. An evidence-only change with no new page still updates the existing page and rebuilds the site; only a change that neither adds a page nor changes an evidence claim skips this step.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add tests/Goldens/validation-ledger.json tests/Goldens/validation tests/Goldens/Validation
-git commit -m "test(validation): extend P0.3 ledger with Release D families and gaps"
-git add docs/artifacts/2026-12-21-release-d-validation-evidence-adr.md docs/validation.md docs/README.md CHANGELOG.md docs/user/changelog.md
-git commit -m "docs(validation): record Release D evidence ADR and no-source findings"
-# only when a user page was added:
+git add tests/Goldens/validation-ledger.json tests/Goldens/validation tests/Goldens/Validation tools/reference_validation.py docs/artifacts/2026-12-21-release-d-validation-evidence-adr.md docs/README.md
+git commit -m "test(validation): extend P0.3 ledger, checker and evidence ADR together"
+git add docs/validation.md CHANGELOG.md docs/user/changelog.md
+git commit -m "docs(validation): update contributor contract and changelog"
+# only when a published evidence claim changed (or a page was added):
 git add docs/user/validation.md docs_site/astro.config.mjs
-git commit -m "docs(validation): publish Release D evidence summary"
+git commit -m "docs(validation): publish updated Release D evidence summary"
 ```
 
 ## Verification
@@ -164,9 +190,9 @@ composer ci
 
 ## Commit messages
 
-- `test(validation): extend P0.3 ledger with Release D families and gaps`
-- `docs(validation): record Release D evidence ADR and no-source findings`
-- `docs(validation): publish Release D evidence summary` (only if a user page is added)
+- `test(validation): extend P0.3 ledger, checker and evidence ADR together`
+- `docs(validation): update contributor contract and changelog`
+- `docs(validation): publish updated Release D evidence summary` (when an evidence claim changed or a page was added)
 
 ## Reviewer pass
 

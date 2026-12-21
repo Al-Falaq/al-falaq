@@ -65,10 +65,20 @@ final class CalculationProfileRevisionTest extends TestCase
     public function testCallerAdjustmentIsNotSilentlyOverridden(): void
     {
         $profile = ProfileRegistry::default()->get('prayer.profile.<namespace>.<name>.v<int>');
-        $adjusted = $profile->parameters->withFajrAngle(18.0);
+        // Use an angle clearly different from the revision's frozen default.
+        $adjusted = $profile->parameters->withFajrAngle(12.0);
+        $c = \AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates::fromDegrees(3.1390, 101.6869);
+        $d = \AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate::fromYmd(2026, 12, 14);
 
-        // The facade/resolver must use the adjusted parameters verbatim.
-        self::assertSame(18.0, $adjusted->fajrAngle);
+        $profileResult = \AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator::defaultFor($profile->parameters)
+            ->calculate($c, $d);
+        $adjustedResult = \AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator::defaultFor($adjusted)
+            ->calculate($c, $d);
+
+        // Exercise the consumer: a resolver that restores profile defaults would
+        // produce the same Fajr and pass a wither-only assertion.
+        self::assertSame(12.0, $adjusted->fajrAngle);
+        self::assertNotSame($profileResult->fajr, $adjustedResult->fajr);
     }
 
     public function testNoNewCalculationMethodCase(): void
@@ -130,7 +140,7 @@ Expected: `PR7 profile register complete`; `composer arch` passes with every shi
 
 - [ ] **Step 3: Document the shipped rows**
 
-Add each concrete revision id to the identity-register table in `docs/user/api-reference.md` (`profile_id | <id> | PR 6 ADR revision, opt-in`), and one row per revision to the profile table in `docs/user/calculation-methods.md` with its source, scope and before/after marker delta. State explicitly that no `CalculationMethod` case changed and `default()`/`defaultParameters()` are byte-identical. Commit.
+Add each concrete revision id **and both shipped reservation ids** (`profile_id.community`, `profile_id.authority`) to the identity-register table in `docs/user/api-reference.md` (`profile_id | <id> | PR 6 ADR revision, opt-in`; reservation rows: `profile_id | <id> | shipped reservation, opt-in`), and one row per revision to the profile table in `docs/user/calculation-methods.md` with its source, scope and before/after marker delta. `ArchApiReferenceTest` requires every shipped identity to be documented, so omitting either reservation id fails `composer arch`. State explicitly that no `CalculationMethod` case changed and `default()`/`defaultParameters()` are byte-identical. Commit.
 
 ## Task 4: Migration note, changelog and docs map
 
@@ -141,12 +151,14 @@ Add each concrete revision id to the identity-register table in `docs/user/api-r
 - [ ] **Step 3: Commit**
 
 ```bash
-git add src/Prayer/Services/ProfileRegistry.php tests/Prayer/CalculationProfileRevisionTest.php tests/Prayer/ProfileRegistryTest.php
+git add src/Prayer/Services/ProfileRegistry.php tests/Prayer/CalculationProfileRevisionTest.php tests/Prayer/ProfileRegistryTest.php tools/generate_api_inventory.php docs/artifacts/public-api-inventory.json docs/user/api-reference.md
 git commit -m "feat(prayer): register PR 6 calculation-profile revisions"
-git add tools/generate_api_inventory.php docs/artifacts/public-api-inventory.json docs/user/api-reference.md docs/user/calculation-methods.md
-git commit -m "chore(inventory): flip profile revision ids to shipped v0.8.0"
+
+git add docs/user/calculation-methods.md
+git commit -m "docs(profiles): document PR 6 revisions in the method guide"
+
 git add docs/user/migration.md CHANGELOG.md docs/user/changelog.md docs/README.md
-git commit -m "docs(profiles): document PR 6 revisions and 0.8.0 migration note"
+git commit -m "docs(profiles): add 0.8.0 migration note and changelog"
 ```
 
 ## Verification
@@ -168,8 +180,8 @@ composer ci && composer bench
 ## Commit messages
 
 - `feat(prayer): register PR 6 calculation-profile revisions`
-- `chore(inventory): flip profile revision ids to shipped v0.8.0`
-- `docs(profiles): document PR 6 revisions and 0.8.0 migration note`
+- `docs(profiles): document PR 6 revisions in the method guide`
+- `docs(profiles): add 0.8.0 migration note and changelog`
 
 ## Reviewer pass
 

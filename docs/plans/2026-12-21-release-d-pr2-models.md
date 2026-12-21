@@ -29,7 +29,7 @@
 5. `Moon\Contracts\DeltaTProvider::forDecimalYear(float $decimalYear): DeltaTValue`. `DeltaTValue` carries only scalar seconds, source id, valid range and applicability facts and never imports `Astro`. The internal `Astro\Services\DeltaTProvider` keeps its short name and is imported as `use AlFalaq\AlFalaq\Astro\Services\DeltaTProvider as EspenakDeltaT;` at the call site — both short names must never share one import block (AGENTS.md PHP-fatal gotcha).
 6. The ΔT revision id is exactly `moon.delta-t.espenak-2005-2050.v1` for source `moon.delta-t.espenak-2005-2050`, range `2005..2050`. A year outside the defined computational range throws a typed exception; extrapolation reuses `ModelApplicability::extrapolated`, never a new warning code. A new table/range gets a new revision id, never a silent substitution.
 7. `CrescentCalculator::withDeltaTProvider(DeltaTProvider $provider): self` is opt-in. The direct `?float $deltaTOverride` on `atSunset()`, `evaluate()` and `evaluateWithMetadata()` is preserved and wins when supplied; `default()` numeric output is unchanged.
-8. Inventory flip, in the implementing commit: the four pre-reserved class rows and `dataset_id.delta_t` flip to `shipped` with `shipped_in: "v0.8.0"`; the ADR-frozen concrete source ids and the ΔT revision id are added as shipped rows at `v0.8.0`; generic grammar rows stay reserved; `docs/artifacts/public-api-inventory.json` is regenerated and the api-reference updated.
+8. **Same-commit registration.** Every implementation commit that adds a public class or identity (Tasks 1–3) also flips that identity's inventory row, regenerates `docs/artifacts/public-api-inventory.json` and adds its `docs/user/api-reference.md` entry, using the exact edits listed in Task 4. Do not run `composer arch` until those registration edits are staged; Task 4 is the final cross-check plus changelog, not a second registration commit. The four pre-reserved class rows and `dataset_id.delta_t` flip to `shipped` with `shipped_in: "v0.8.0"`; the ADR-frozen concrete source ids and the ΔT revision id are added as shipped rows at `v0.8.0`; generic grammar rows stay reserved; `docs/artifacts/public-api-inventory.json` is regenerated and the api-reference updated.
 
 ---
 
@@ -103,7 +103,7 @@ Expected: FAIL — class not found.
 ```bash
 vendor/bin/phpunit tests/SharedKernel/ObservationConditionsTest.php --no-coverage
 composer arch
-git add src/SharedKernel/ValueObjects/ObservationConditions.php tests/SharedKernel/ObservationConditionsTest.php
+git add src/SharedKernel/ValueObjects/ObservationConditions.php tests/SharedKernel/ObservationConditionsTest.php tools/generate_api_inventory.php docs/artifacts/public-api-inventory.json docs/user/api-reference.md
 git commit -m "feat(models): add validated ObservationConditions value object"
 ```
 
@@ -191,7 +191,7 @@ Expected: FAIL — port and `withObservationConditions()` missing.
 vendor/bin/phpunit tests/SharedKernel/RefractionModelTest.php --no-coverage
 vendor/bin/phpunit tests/Prayer/PrayerTimesCalculatorTest.php --no-coverage
 composer arch
-git add src/SharedKernel/Contracts/RefractionModel.php src/Astro/Strategies src/Prayer/Services/PrayerTimesCalculator.php tests/SharedKernel/RefractionModelTest.php tests/ArchShapeTest.php tests/ArchApiReferenceTest.php
+git add src/SharedKernel/Contracts/RefractionModel.php src/Astro/Strategies src/Prayer/Services/PrayerTimesCalculator.php tests/SharedKernel/RefractionModelTest.php tests/ArchShapeTest.php tests/ArchApiReferenceTest.php tools/generate_api_inventory.php docs/artifacts/public-api-inventory.json docs/user/api-reference.md
 git commit -m "feat(models): add RefractionModel port and opt-in prayer observation conditions"
 ```
 
@@ -303,7 +303,7 @@ Expected: FAIL — port/value/factory missing.
 vendor/bin/phpunit tests/Moon/DeltaTProviderTest.php --no-coverage
 vendor/bin/phpunit tests/Goldens/MoonGoldensTest.php --no-coverage
 composer arch
-git add src/Moon/Contracts/DeltaTProvider.php src/Moon/ValueObjects/DeltaTValue.php src/Moon/Services/CrescentCalculator.php src/Astro tests/Moon/DeltaTProviderTest.php
+git add src/Moon/Contracts/DeltaTProvider.php src/Moon/ValueObjects/DeltaTValue.php src/Moon/Services/CrescentCalculator.php src/Astro tests/Moon/DeltaTProviderTest.php tools/generate_api_inventory.php docs/artifacts/public-api-inventory.json docs/user/api-reference.md
 git commit -m "feat(moon): add DeltaTProvider port, DeltaTValue and opt-in CrescentCalculator seam"
 ```
 
@@ -311,9 +311,9 @@ git commit -m "feat(moon): add DeltaTProvider port, DeltaTValue and opt-in Cresc
 
 **Files:** `tools/generate_api_inventory.php`, `docs/artifacts/public-api-inventory.json` (generated), `docs/user/api-reference.md`, `CHANGELOG.md`, `docs/user/changelog.md` (generated).
 
-- [ ] **Step 1: Flip the pre-reserved class rows and add notes**
+- [ ] **Step 1: Cross-check the flips already staged in Tasks 1–3 and add the remaining notes**
 
-In `tools/generate_api_inventory.php`, add to `$shippedClasses` (around lines 443–465):
+The exact edits below belong in the implementation commits (decision 8), not in a separate registration commit. Verify they are present in the staged generator/artifact/api-reference; if a slice is missing, amend that implementation commit. In `tools/generate_api_inventory.php`, add to `$shippedClasses` (around lines 443–465):
 
 ```php
             'ObservationConditions' => 'v0.8.0',
@@ -364,8 +364,8 @@ Expected: the four classes, the three concrete ids, `solar.horizon-dip`, `datase
 - [ ] **Step 5: Commit doc/inventory changes together**
 
 ```bash
-git add tools/generate_api_inventory.php docs/artifacts/public-api-inventory.json docs/user/api-reference.md CHANGELOG.md docs/user/changelog.md
-git commit -m "docs(models): flip P2.1 inventory rows, api-reference and ADR link"
+git add CHANGELOG.md docs/user/changelog.md
+git commit -m "docs(models): add P2.1 changelog entry and ADR link"
 ```
 
 ## Verification (final)
@@ -390,7 +390,7 @@ Expected: green; generated inventory matches the committed artifact; no golden r
 - `feat(models): add validated ObservationConditions value object`
 - `feat(models): add RefractionModel port and opt-in prayer observation conditions`
 - `feat(moon): add DeltaTProvider port, DeltaTValue and opt-in CrescentCalculator seam`
-- `docs(models): flip P2.1 inventory rows, api-reference and ADR link`
+- `docs(models): add P2.1 changelog entry and ADR link`
 
 ## Reviewer pass
 

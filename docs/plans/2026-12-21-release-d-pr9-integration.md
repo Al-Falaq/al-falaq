@@ -28,7 +28,7 @@
 1. Only the P2 core rows flipped in PRs 2–4 and 7 are `shipped`; `AlFalaq\Magnetic\*` and every other external namespace row stay `reserved`/`external`.
 2. `alfalaq.qibla.outcome` ships at payload schema `1.1` (additive `diagnostics` key, minor from `1.0`); the common provenance envelope stays `1.1`, and `schema_key.qibla.diagnostics` flips to `shipped`. New Moon/magnetic schemas ship at `1.0`.
 3. `0.8.0` is the exact version (the eventual tag points at the merged commit); historical `0.7.0` fixtures/snapshots stay untouched.
-4. Release notes are curated from `## [Unreleased]` into `## [0.8.0] - TBD`, then closed with the exact dated header at merge time; generated pages are never hand-edited.
+4. Release notes are curated from `## [Unreleased]` into `## [0.8.0] - YYYY-MM-DD`, then closed with the exact dated header at merge time; generated pages are never hand-edited.
 5. No executable magnetic-declination snippet goes into `docs/integrations.md`; use prose and links in `docs/user/`.
 6. No tag, tag push or GitHub Release is created by this PR — `RELEASING.md` §7 runs only after merge.
 
@@ -53,7 +53,7 @@ Expected: every concrete core row is `core`/`shipped`/`v0.8.0` and the three gra
 Schema ids use their own version as `shipped_in` (they are independent of the Composer version), so assert status + version rather than `v0.8.0`:
 
 ```bash
-php -r '$d=json_decode(file_get_contents("docs/artifacts/public-api-inventory.json"),true); $want=["alfalaq.moon.sky_position"=>"1.0","alfalaq.moon.conjunction"=>"1.0","alfalaq.moon.moonset_diagnostics"=>"1.0","alfalaq.moon.series"=>"1.0","alfalaq.observation_report"=>"1.0","alfalaq.magnetic_heading"=>"1.0","alfalaq.qibla.outcome"=>"1.1"]; foreach($want as $id=>$v){ $found=false; foreach($d["schemas"] as $x){ if(($x["id"]??null)===$id){ $found=true; if(($x["version"]??null)!==$v){fwrite(STDERR,"bad schema version: $id\n");exit(1);} break; } } if(!$found){fwrite(STDERR,"missing schema row: $id\n");exit(1);} } foreach($d["reserved_identifiers"] as $x){ if($x["id"]==="schema_key.qibla.diagnostics" && ($x["status"]!=="shipped"||$x["scope"]!=="core")){fwrite(STDERR,"diagnostics key not shipped\n");exit(1);} } echo "Release D schema register complete\n";'
+php -r '$d=json_decode(file_get_contents("docs/artifacts/public-api-inventory.json"),true); $want=["alfalaq.moon.sky_position"=>"1.0","alfalaq.moon.conjunction"=>"1.0","alfalaq.moon.moonset_diagnostics"=>"1.0","alfalaq.moon.series"=>"1.0","alfalaq.observation_report"=>"1.0","alfalaq.magnetic_heading"=>"1.0","alfalaq.qibla.outcome"=>"1.1"]; foreach($want as $id=>$v){ $found=false; foreach($d["schemas"] as $x){ if(($x["id"]??null)===$id){ $found=true; if(($x["version"]??null)!==$v || ($x["status"]??null)!=="shipped"){fwrite(STDERR,"bad schema row: $id\n");exit(1);} break; } } if(!$found){fwrite(STDERR,"missing schema row: $id\n");exit(1);} } $diagnostics=false; foreach($d["reserved_identifiers"] as $x){ if($x["id"]==="schema_key.qibla.diagnostics"){ $diagnostics=true; if(($x["status"]??null)!=="shipped"||($x["scope"]??null)!=="core"){fwrite(STDERR,"diagnostics key not shipped\n");exit(1);} } } if(!$diagnostics){fwrite(STDERR,"missing diagnostics key row\n");exit(1);} echo "Release D schema register complete\n";'
 ```
 
 Expected: `Release D schema register complete`; the common `alfalaq.metadata` envelope stays `1.1` and no other schema version moved.
@@ -102,14 +102,14 @@ git commit -m "chore(release): bump runtime version to 0.8.0"
 
 **Files:** `CHANGELOG.md`, `docs/user/changelog.md` (generated)
 
-- [ ] **Step 1: Promote `## [Unreleased]` into a dated section**
+- [ ] **Step 1: Promote and curate `## [Unreleased]` into a dated section**
 
-Replace the opening `## [Unreleased]` block (through the end of its `### Changed` list, stopping at `## [0.7.0]`) with:
+Move the bullets accumulated by PRs 1–8 into a new dated section (do **not** overwrite them with fixed template text — `CHANGELOG.md` is the source of truth and `RELEASING.md` §5 requires curation of what actually landed). Keep `## [Unreleased]` in place for the next cycle and stop before `## [0.7.0]`. Replace `YYYY-MM-DD` with the actual merge date **before** running any changelog or release-notes command; a `TBD` header makes `composer changelog` omit the section and `composer release-notes` fail. Target shape:
 
 ```markdown
 ## [Unreleased]
 
-## [0.8.0] - TBD
+## [0.8.0] - YYYY-MM-DD
 
 > **Release D — Advanced astronomy (minor).** Callers can now opt into
 > configurable observation/refraction and ΔT models, rich Moon geometry and
@@ -118,8 +118,11 @@ Replace the opening `## [Unreleased]` block (through the end of its `### Changed
 > version, input assumptions, uncertainty/applicability status and independent
 > validation evidence exposed on each advanced output. Every addition is
 > opt-in: no signature, default output, golden row, warning code, status
-> meaning, method-enum case, metadata schema, `toArray()` shape or runtime
-> dependency changed. The magnetic adapter ships in its own package.
+> meaning, method-enum case, metadata schema or runtime dependency changed.
+> Existing `toArray()` fields are unchanged everywhere; the sole additive
+> exception is a `diagnostics` key on `alfalaq.qibla.outcome` (payload minor
+> `1.0` → `1.1`, common envelope still `1.1`), which consumers may ignore.
+> The magnetic adapter ships in its own package.
 
 ### Added
 
@@ -159,7 +162,7 @@ Replace the opening `## [Unreleased]` block (through the end of its `### Changed
 composer changelog && composer changelog:check && composer release-notes -- 0.8.0
 ```
 
-Expected: published changelog starts with the dated `0.8.0` section; preview ends before `## [0.7.0]`. Replace `TBD` with the actual merge date only at freeze (`RELEASING.md` §5.3); never ship a `TBD` header.
+Expected: published changelog starts with the dated `0.8.0` section; preview ends before `## [0.7.0]`. The date was set in Step 1 before these commands (`RELEASING.md` §5.3); never ship a `TBD` or `YYYY-MM-DD` header.
 
 - [ ] **Step 3: Commit**
 
@@ -172,7 +175,7 @@ git commit -m "docs(changelog): freeze 0.8.0 release notes"
 
 **Files:** `docs/user/migration.md`, `docs/README.md`, `AGENTS.md`, `CONTEXT.md`, `ARCHITECTURE.md`, `docs_site/versions.json`, generated snapshot
 
-- [ ] **Step 1: Add a migration note** — `docs/user/migration.md`: a new `## 0.8.0` section in the `0.7.0` shape: "Advanced astronomy additions are additive — no migration required." ΔT provider / observation-conditions / rich-Moon / Qibla-diagnostics / magnetic-heading / profile-revision types are opt-in; no signature, result, golden row, warning code, status meaning, metadata schema or `toArray()` shape changed; consumers ignore unknown payload keys; `alfalaq.qibla.outcome` is `1.1` with the same result fields; magnetic declination is a caller-supplied/external-package fact, never a built-in model; a criterion is never a sighting.
+- [ ] **Step 1: Add a migration note** — `docs/user/migration.md`: a new `## 0.8.0` section in the `0.7.0` shape: "Advanced astronomy additions are additive — no migration required." ΔT provider / observation-conditions / rich-Moon / Qibla-diagnostics / magnetic-heading / profile-revision types are opt-in; no signature, result, golden row, warning code, status meaning, metadata schema or existing `toArray()` field changed; the only shape change is the additive `diagnostics` key on `alfalaq.qibla.outcome` (`1.0` → `1.1`) while `result` fields and the common envelope stay byte-identical; consumers ignore unknown payload keys; magnetic declination is a caller-supplied/external-package fact, never a built-in model; a criterion is never a sighting.
 - [ ] **Step 2: Sync status files** — state in `AGENTS.md`, `CONTEXT.md` and `ARCHITECTURE.md` that **Release D is complete as `0.8.0`** and that **no further P2 work is deferred** (P2.1–P2.4 landed). Verify the Release D design spec, PR-plan artifact and all nine implementation plans resolve from `docs/README.md` (they landed on the documentation branch; `ArchDocsTest::testDocsMapLinksResolve`). Add the external magnetic package boundary note to `ARCHITECTURE.md` alongside the Release C adapter notes.
 - [ ] **Step 3: Freeze the docs snapshot**
 
@@ -180,8 +183,8 @@ In `docs_site/versions.json`, append `{ "slug": "v0.8.0", "label": "v0.8.0" }` t
 
 ```bash
 (cd docs_site && npm run build)
-git add docs_site/versions.json docs/user/v0.8.0 docs_site/src/content/versions/v0.8.0.json
-git commit -m "docs(release): freeze v0.8.0 docs snapshot"
+git add docs/user/migration.md docs/README.md AGENTS.md CONTEXT.md ARCHITECTURE.md docs_site/versions.json docs/user/v0.8.0 docs_site/src/content/versions/v0.8.0.json
+git commit -m "docs(release): sync status and freeze v0.8.0 docs snapshot"
 ```
 
 If a partial snapshot exists from a failed run, delete `docs/user/v0.8.0/` and `docs_site/src/content/versions/v0.8.0.json` before rebuilding. Never hand-edit generated pages.
@@ -208,7 +211,7 @@ composer ci && composer bench
 - `feat(release): integrate Release D identities into inventory and docs`
 - `chore(release): bump runtime version to 0.8.0`
 - `docs(changelog): freeze 0.8.0 release notes`
-- `docs(release): freeze v0.8.0 docs snapshot`
+- `docs(release): sync status and freeze v0.8.0 docs snapshot`
 
 ## Reviewer pass
 
