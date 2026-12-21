@@ -13,7 +13,7 @@
 ## Sources and scope
 
 - Delivery plan: `docs/artifacts/2026-12-21-release-d-pr-plan.md` (PR 5 row; dependency `4 → 5`).
-- Governing design: P2 spec §6 (adapter namespace `AlFalaq\Magnetic\<Model>`), §10 (`AlFalaq\Magnetic\<Model>` reserved/external, package `0.1.0`), §2 constraint 6 (package boundary), §9.3 item 8 (external namespaces never fail the core gate); P3 §2 constraints 6 and 12 (adapters stay adapters, data packages stay inert), P3 §11 (manifest fields, digest, rollback identity). Frozen fact sheet: `/tmp/opencode/release-d-facts.md`.
+- Governing design: P2 spec §6 (adapter namespace `AlFalaq\Magnetic\<Model>`), §10 (`AlFalaq\Magnetic\<Model>` reserved/external, package `0.1.0`), §2 constraint 6 (package boundary), §9.3 item 8 (external namespaces never fail the core gate); P3 §2 constraints 6 and 12 (adapters stay adapters, data packages stay inert), P3 §11 (manifest fields, digest, rollback identity); Release D design spec (`docs/design/2026-12-21-release-d-advanced-astronomy.md`, §3, §7, §10). These in-repo documents are the frozen contract.
 - **Repository (primary, NEW):** `al-falaq/magnetic-declination` — namespace `AlFalaq\Magnetic\<Model>`, own `0.1.0` and own CI. This repository is created here; it is not a core package.
 - **Repository (docs-only spill):** `al-falaq/al-falaq` — contributor and published integration recipes only, no `src/` change.
 - **Branches:** `impl/release-d-pr5-magnetic-adapter` in `al-falaq/magnetic-declination`; `impl/release-d-pr5-magnetic-adapter-docs` in `al-falaq/al-falaq`.
@@ -22,7 +22,7 @@
 
 ## Decisions this plan locks
 
-1. The package is `al-falaq/magnetic-declination`, version `0.1.0`, namespace `AlFalaq\Magnetic\<Model>`, at `main`. It requires `php >=8.2` and the core `^0.8.0`; the core's `require` stays `php`-only and never lists this package.
+1. The package is `al-falaq/magnetic-declination`, version `0.1.0`, namespace `AlFalaq\Magnetic\<Model>`, at `main`. It requires `php >=8.2` and the core `^0.8.0`; the core's `require` stays `php`-only and never lists this package. Because PR 5 merges **before** the `0.8.0` version bump (PR 9) and before the `v0.8.0` tag (post-merge per `RELEASING.md`), its `composer.json` declares a local path repository that pins the sibling core checkout to `0.8.0` for CI: `{"type":"path","url":"../al-falaq","options":{"versions":{"al-falaq/al-falaq":"0.8.0"}}}`. This is a package-local development repository only — it never changes core `composer.json` and never weakens the published `^0.8.0` constraint. The package's `0.1.0` tag is cut only after core `v0.8.0` exists.
 2. The concrete adapter implements the PR 4 port exactly: `at(AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates $coordinates, float $decimalYear): AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticDeclination`. Method name and signature are frozen here; no `Interface` suffix is added to the port.
 3. Declination values are **caller-supplied/authoritative** and shipped as `final readonly` inert arrays with a source manifest, SHA-256 digest and rollback identity. No field is recomputed from a model at runtime; no network access, file read or clock read occurs in the adapter.
 4. **Model-source gate:** no concrete `<Model>` name, coefficients, owner, epoch or validity range may be written until an ADR in this package accepts a primary source with access date, version and licence, a named maintenance owner, and a dated interpretation. Until then the package ships a documented research/example recipe only — no WMM/IGRF data and no invented constants.
@@ -155,7 +155,14 @@ vendor/bin/phpunit --no-coverage
 vendor/bin/phpunit tests/NoIoTest.php --no-coverage
 ```
 
-- [ ] **Step 3: Add CI** — ubuntu, PHP 8.2/8.3/8.4 matrix, `composer validate --strict`, lint, cs, stan, PHPUnit, manifest verifier, and no-core-runtime-dependency assertion (core `composer.json` unchanged is checked in the core PR). Actions pinned to full commit SHAs with a `# vX.Y.Z` comment. Do not add a second tag-triggered workflow here; tag/release is a separate decision.
+- [ ] **Step 3: Add CI** — ubuntu, PHP 8.2/8.3/8.4 matrix, `composer validate --strict`, lint, cs, stan, PHPUnit, manifest verifier, and no-core-runtime-dependency assertion (core `composer.json` unchanged is checked in the core PR). The CI checkout must place the core checkout at `../al-falaq` so the path repository from decision 1 resolves `^0.8.0` before the core tag exists; assert that resolution explicitly:
+
+```bash
+composer install --no-interaction --no-progress
+composer show al-falaq/al-falaq | grep -E '^versions'
+```
+
+Expected: the core resolves to the pinned `0.8.0` path package; no `Could not find a version` error. Actions pinned to full commit SHAs with a `# vX.Y.Z` comment. Do not add a second tag-triggered workflow here; tag/release is a separate decision.
 
 ## Task 4 (repository `al-falaq/al-falaq`): Publish core recipes only
 

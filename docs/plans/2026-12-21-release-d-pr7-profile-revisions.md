@@ -68,7 +68,7 @@ final class CalculationProfileRevisionTest extends TestCase
         $adjusted = $profile->parameters->withFajrAngle(18.0);
 
         // The facade/resolver must use the adjusted parameters verbatim.
-        self::assertSame(18.0, $adjusted->fajrAngle());
+        self::assertSame(18.0, $adjusted->fajrAngle);
     }
 
     public function testNoNewCalculationMethodCase(): void

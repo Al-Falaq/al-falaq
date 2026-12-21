@@ -13,7 +13,7 @@
 ## Sources and scope
 
 - Delivery plan: `docs/artifacts/2026-12-21-release-d-pr-plan.md` (PR 6 row; dependency `6 → 7`).
-- Governing design: P2 spec §7 (P2.4 frozen design), §10 (`prayer.profile.<namespace>.<name>.v<int>` and `method_case.new` forbidden), §2 constraint 7 (before/after + ADR + changelog), §12 (profile verification); P3 spec §10 (P3.23 governance record: the eight fields), §14 (P3.23 definition of ready), §2 constraint 7 (policy legitimacy). Frozen fact sheet: `/tmp/opencode/release-d-facts.md`.
+- Governing design: P2 spec §7 (P2.4 frozen design), §10 (`prayer.profile.<namespace>.<name>.v<int>` and `method_case.new` forbidden), §2 constraint 7 (before/after + ADR + changelog), §12 (profile verification); P3 spec §10 (P3.23 governance record: the eight fields), §14 (P3.23 definition of ready), §2 constraint 7 (policy legitimacy); Release D design spec (`docs/design/2026-12-21-release-d-advanced-astronomy.md`, §8, §10). These in-repo documents are the frozen contract.
 - **Repository:** `al-falaq/al-falaq` docs only. No external repository is edited. `al-falaq/locale` and `al-falaq/hijri-data-saudi` are named only as existing owners whose labels/datasets may be cited as sources; no change is made to them.
 - **Branch:** `impl/release-d-pr6-profile-research-adr`.
 - **In scope:** `docs/governance/profile-decision-record.md` (new), `docs/governance/README.md` (extend), `docs/user/calculation-methods.md` or `docs/user/prayer-times.md` (published process summary), `tests/Tools/GovernanceRecordTest.php` (extend existing test only), `docs/README.md` map row for the new record, `CHANGELOG.md` + generated `docs/user/changelog.md`.

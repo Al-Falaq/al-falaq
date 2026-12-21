@@ -358,8 +358,9 @@ ADRs freeze those.
 | `SharedKernel\Contracts\RefractionModel` | reserved → shipped | core | package minor | §5 | Additive short-named driven port; adapters internal |
 | `Moon\Contracts\DeltaTProvider` | reserved → shipped | core | package minor | §5 | Additive short-named driven port; direct override preserved |
 | `Moon\ValueObjects\DeltaTValue` | reserved → shipped | core | package minor | §5 | Additive scalar id/version/range/seconds/applicability |
-| `solar.refraction.<model>`, `solar.horizon-dip`, `solar.radius.<convention>` | reserved → shipped | core | `v1` | §5 | Immutable source ids; concrete ids frozen by PR 1 ADR; changed model → new revision |
-| `moon.delta-t.<model>.v<int>` | reserved → shipped (keep existing) | core | `v1` | §5 | Keep `moon.delta-t.espenak-2005-2050.v1`; new table revision only if a source is accepted |
+| `solar.refraction.<model>`, `solar.radius.<convention>`, `moon.delta-t.<model>.v<int>` (grammar) | reserved (permanent) | core | `v1` | §5 | Grammar patterns, not shippable ids; PR 2 keeps these rows reserved; PR 9 must not assert them shipped |
+| `solar.horizon-dip`, concrete `solar.refraction.<model>` / `solar.radius.<convention>` ids | reserved → shipped | core | `v1` | §5 | Immutable concrete ids frozen by the PR 1 ADR; changed model → new revision |
+| `moon.delta-t.espenak-2005-2050.v1` | reserved → shipped (keep existing) | core | `v1` | §5 | Existing polynomial revision; a new table revision only if a source is accepted |
 | `dataset_id.delta_t` | reserved → shipped | core | `v1` | §5 | Immutable dataset identity; SHA-256 manifest, stated intervals |
 | `alfalaq.moon.sky_position`, `alfalaq.moon.conjunction`, `alfalaq.moon.moonset_diagnostics`, `alfalaq.moon.series`, `alfalaq.observation_report` | reserved → shipped | core | `1.0` | §6 | New payload schemas; independent of package version; additive minor |
 | `alfalaq.magnetic_heading` | reserved → shipped | core | `1.0` | §7 | New payload, never replaces `direction` |

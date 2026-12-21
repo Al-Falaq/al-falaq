@@ -13,7 +13,7 @@
 ## Sources and scope
 
 - Delivery plan: `docs/artifacts/2026-12-21-release-d-pr-plan.md` (PR 4 row; dependency order `4 → 5`).
-- Governing design: P2 spec §6 (P2.3 frozen design), §10 (reserved register), §2 (frozen constraints), §12 verification, §13 acceptance. Frozen fact sheet: `/tmp/opencode/release-d-facts.md`.
+- Governing design: P2 spec §6 (P2.3 frozen design), §10 (reserved register), §2 (frozen constraints), §12 verification, §13 acceptance; Release D design spec (`docs/design/2026-12-21-release-d-advanced-astronomy.md`, §7, §10). These in-repo documents are the frozen contract.
 - **Repository:** `al-falaq/al-falaq` only. No external repository is edited; `al-falaq/magnetic-declination` is named in docs as the future adapter owner but is not implemented here.
 - **Branch:** `impl/release-d-pr4-qibla-magnetic-heading`.
 - **In scope:** `src/Qibla/ValueObjects/QiblaDiagnostics.php`, `src/Qibla/ValueObjects/MagneticDeclination.php`, `src/Qibla/ValueObjects/MagneticHeading.php`, `src/Qibla/Contracts/ProvidesMagneticDeclination.php`, additive `diagnostics` key in `QiblaCalculationOutcome::toArray()`, new `magneticHeadingWith()` on `QiblaResult`, diagnostics derivation in `QiblaCalculator`, reserved-register flips and schema-version edits in `tools/generate_api_inventory.php`, regenerated `docs/artifacts/public-api-inventory.json`, schema version `1.1` for `alfalaq.qibla.outcome` plus new `alfalaq.magnetic_heading` schema/fixtures, `tests/Qibla/*`, `docs/user/qibla.md`, `docs/user/api-reference.md`, `docs/qibla.md`, `CHANGELOG.md` + generated `docs/user/changelog.md`.
