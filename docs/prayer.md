@@ -159,6 +159,10 @@ The [Release D model-inventory ADR](artifacts/2026-12-21-release-d-model-invento
 owns the immutable source ids and the full transcription; this table mirrors its
 prayer entries. No number changes here.
 
+Opt-in non-standard pressure/temperature conditions scale the pinned `-50/60`
+horizon depression as documented in the
+[API reference](user/api-reference.md) (`SharedKernel\Contracts\RefractionModel`).
+
 | Constant / rule | Value as documented | Unit | Validity / range | Source |
 |---|---|---|---|---|
 | Solar model | `solar.mean-meeus` | source id | `1900-01-01..2100-12-31 CE` | Meeus 2nd ed. Ch.7/15/25/28 |

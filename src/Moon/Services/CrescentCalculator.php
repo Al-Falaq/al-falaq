@@ -6,11 +6,12 @@ namespace AlFalaq\AlFalaq\Moon\Services;
 
 use AlFalaq\AlFalaq\Astro\Contracts\SolarDayEngine;
 use AlFalaq\AlFalaq\Astro\Services\CrescentEphemeris;
-use AlFalaq\AlFalaq\Astro\Services\DeltaTProvider;
+use AlFalaq\AlFalaq\Astro\Services\DeltaTProvider as EspenakDeltaT;
 use AlFalaq\AlFalaq\Astro\Services\MeanSolarCalculator;
 use AlFalaq\AlFalaq\Astro\Traits\SharesSolarTheory;
 use AlFalaq\AlFalaq\Moon\Contracts\ConjunctionSearch;
 use AlFalaq\AlFalaq\Moon\Contracts\CrescentEvaluator;
+use AlFalaq\AlFalaq\Moon\Contracts\DeltaTProvider;
 use AlFalaq\AlFalaq\Moon\Strategies\Mabims1992Evaluator;
 use AlFalaq\AlFalaq\Moon\Strategies\NeoMabims2021Evaluator;
 use AlFalaq\AlFalaq\Moon\Strategies\OdehEvaluator;
@@ -80,6 +81,7 @@ final class CrescentCalculator
      * @param CrescentEvaluator $odeh Odeh V-criterion strategy.
      * @param CrescentEvaluator $mabims1992 MABIMS-1992 strategy.
      * @param CrescentEvaluator $neoMabims2021 Neo-MABIMS-2021 strategy.
+     * @param DeltaTProvider|null $deltaTProvider Optional ΔT provider; null keeps the shipped Espenak polynomial.
      */
     public function __construct(
         private readonly SolarDayEngine $solar,
@@ -89,6 +91,7 @@ final class CrescentCalculator
         private readonly CrescentEvaluator $odeh,
         private readonly CrescentEvaluator $mabims1992,
         private readonly CrescentEvaluator $neoMabims2021,
+        private readonly ?DeltaTProvider $deltaTProvider = null,
     ) {}
 
     /**
@@ -109,6 +112,41 @@ final class CrescentCalculator
             new Mabims1992Evaluator(),
             new NeoMabims2021Evaluator(),
         );
+    }
+
+    /**
+     * Opt into a caller-supplied ΔT provider, keeping all other wiring.
+     *
+     * @param DeltaTProvider $provider Provider resolving ΔT for a decimal year.
+     * @return self New calculator using the provider when no direct ΔT override is passed.
+     */
+    public function withDeltaTProvider(DeltaTProvider $provider): self
+    {
+        return new self(
+            $this->solar,
+            $this->ephemeris,
+            $this->conjunctionSearch,
+            $this->yallop,
+            $this->odeh,
+            $this->mabims1992,
+            $this->neoMabims2021,
+            $provider,
+        );
+    }
+
+    /**
+     * Recommended ΔT provider adapter for opt-in wiring.
+     *
+     * `default()` leaves the provider unset and uses the legacy static
+     * `EspenakDeltaT::forYear` path (revision-less id, extrapolation outside
+     * 2005..2050); this method returns the `EspenakDeltaTProvider` adapter so
+     * callers can wire it explicitly via `withDeltaTProvider()`.
+     *
+     * @return DeltaTProvider Recommended adapter for explicit wiring; not the path used by `default()`.
+     */
+    public function deltaTProvider(): DeltaTProvider
+    {
+        return $this->deltaTProvider ?? EspenakDeltaTProvider::default();
     }
 
     /**
@@ -162,7 +200,15 @@ final class CrescentCalculator
         $deltaTOrigin = $trace['deltaTSource']->kind === SourceKind::CALLER_INPUT
             ? MoonCalculationMetadata::DELTA_T_OVERRIDE
             : MoonCalculationMetadata::DELTA_T_PROVIDER;
-        $applicability = self::applicability($deltaTOrigin, $trace['decimalYear'], false, DecisionKind::NONE);
+        $applicability = self::applicability(
+            $deltaTOrigin,
+            $trace['decimalYear'],
+            $trace['deltaTModelId'],
+            $trace['deltaTRange'],
+            $trace['deltaTExtrapolated'],
+            false,
+            DecisionKind::NONE,
+        );
 
         return new CrescentGeometryOutcome(
             $trace['geometry'],
@@ -192,6 +238,9 @@ final class CrescentCalculator
      *     deltaTSource: CalculationSource,
      *     sources: list<CalculationSource>,
      *     decimalYear: float,
+     *     deltaTModelId: string,
+     *     deltaTRange: string,
+     *     deltaTExtrapolated: bool,
      * } Geometry plus the trace metadata needs.
      */
     private function sunset(
@@ -227,21 +276,48 @@ final class CrescentCalculator
         if ($deltaTOverride !== null) {
             $deltaT = $deltaTOverride;
             $deltaTSource = CalculationSource::callerInput('caller.delta-t');
-        } else {
-            $deltaT = DeltaTProvider::forYear($decimalYear);
-            $deltaTSource = CalculationSource::algorithm(DeltaTProvider::MODEL_ID, range: DeltaTProvider::MODEL_RANGE);
+            $deltaTModelId = 'caller.delta-t';
+            $deltaTRange = 'caller_supplied';
+            $deltaTExtrapolated = false;
+        } elseif ($this->deltaTProvider !== null) {
+            $value = $this->deltaTProvider->forDecimalYear($decimalYear);
+            $deltaT = $value->seconds;
+            $range = sprintf('%d..%d', $value->validFrom, $value->validThrough);
+            $deltaTSource = CalculationSource::algorithm($value->sourceId, range: $range);
+            $deltaTModelId = $value->sourceId;
+            $deltaTRange = $range;
+            $deltaTExtrapolated = $value->applicability === ApplicabilityState::EXTRAPOLATED;
 
-            if ($decimalYear < DeltaTProvider::VALID_FROM_YEAR || $decimalYear > DeltaTProvider::VALID_TO_YEAR) {
+            if ($deltaTExtrapolated) {
+                $warnings[] = new CalculationWarning(
+                    WarningCode::DELTA_T_EXTRAPOLATED,
+                    sprintf('The ΔT provider is outside its calibrated range %s.', $range),
+                    [
+                        'year' => $decimalYear,
+                        'calibrated_from_year' => $value->validFrom,
+                        'calibrated_to_year' => $value->validThrough,
+                    ],
+                );
+            }
+        } else {
+            $deltaT = EspenakDeltaT::forYear($decimalYear);
+            $deltaTSource = CalculationSource::algorithm(EspenakDeltaT::MODEL_ID, range: EspenakDeltaT::MODEL_RANGE);
+            $deltaTModelId = EspenakDeltaT::MODEL_ID;
+            $deltaTRange = EspenakDeltaT::MODEL_RANGE;
+            $deltaTExtrapolated = $decimalYear < EspenakDeltaT::VALID_FROM_YEAR
+                || $decimalYear > EspenakDeltaT::VALID_TO_YEAR;
+
+            if ($deltaTExtrapolated) {
                 $warnings[] = new CalculationWarning(
                     WarningCode::DELTA_T_EXTRAPOLATED,
                     sprintf(
                         'The ΔT provider is outside its calibrated range %s.',
-                        DeltaTProvider::MODEL_RANGE,
+                        EspenakDeltaT::MODEL_RANGE,
                     ),
                     [
                         'year' => $decimalYear,
-                        'calibrated_from_year' => DeltaTProvider::VALID_FROM_YEAR,
-                        'calibrated_to_year' => DeltaTProvider::VALID_TO_YEAR,
+                        'calibrated_from_year' => EspenakDeltaT::VALID_FROM_YEAR,
+                        'calibrated_to_year' => EspenakDeltaT::VALID_TO_YEAR,
                     ],
                 );
             }
@@ -335,6 +411,9 @@ final class CrescentCalculator
             'deltaTSource' => $deltaTSource,
             'sources' => $sources,
             'decimalYear' => $decimalYear,
+            'deltaTModelId' => $deltaTModelId,
+            'deltaTRange' => $deltaTRange,
+            'deltaTExtrapolated' => $deltaTExtrapolated,
         ];
     }
 
@@ -343,6 +422,9 @@ final class CrescentCalculator
      *
      * @param string|null $deltaTOrigin Provider/override origin, null for caller geometry.
      * @param float|null $decimalYear Decimal year from the same sunset trace that emits the warning.
+     * @param string|null $deltaTModelId ΔT model id from the same sunset trace, null for caller geometry.
+     * @param string|null $deltaTRange Calibrated ΔT range from the same sunset trace, null for caller geometry.
+     * @param bool $deltaTExtrapolated Whether the sunset trace emitted the ΔT extrapolation warning.
      * @param bool $callerGeometry True when geometry came from the caller.
      * @param DecisionKind $decision Observation for evaluations, none for geometry-only outcomes.
      * @return Applicability Model facts consistent with the outcome's warnings.
@@ -350,6 +432,9 @@ final class CrescentCalculator
     private static function applicability(
         ?string $deltaTOrigin,
         ?float $decimalYear,
+        ?string $deltaTModelId,
+        ?string $deltaTRange,
+        bool $deltaTExtrapolated,
         bool $callerGeometry,
         DecisionKind $decision,
     ): Applicability {
@@ -382,16 +467,14 @@ final class CrescentCalculator
             );
             $state = ApplicabilityState::SUPPORTED;
         } else {
-            $extrapolated = $decimalYear !== null
-                && ($decimalYear < DeltaTProvider::VALID_FROM_YEAR || $decimalYear > DeltaTProvider::VALID_TO_YEAR);
+            $state = $deltaTExtrapolated ? ApplicabilityState::EXTRAPOLATED : ApplicabilityState::SUPPORTED;
             $models[] = new ModelApplicability(
-                DeltaTProvider::MODEL_ID,
-                $extrapolated ? ApplicabilityState::EXTRAPOLATED : ApplicabilityState::SUPPORTED,
-                DeltaTProvider::MODEL_RANGE,
+                $deltaTModelId ?? EspenakDeltaT::MODEL_ID,
+                $state,
+                $deltaTRange ?? EspenakDeltaT::MODEL_RANGE,
                 $decimalYear,
                 'decimal_year',
             );
-            $state = $extrapolated ? ApplicabilityState::EXTRAPOLATED : ApplicabilityState::SUPPORTED;
         }
 
         return new Applicability($state, $models, $assumptions, $decision);
@@ -487,7 +570,15 @@ final class CrescentCalculator
         $deltaTOrigin = $trace['deltaTSource']->kind === SourceKind::CALLER_INPUT
             ? MoonCalculationMetadata::DELTA_T_OVERRIDE
             : MoonCalculationMetadata::DELTA_T_PROVIDER;
-        $applicability = self::applicability($deltaTOrigin, $trace['decimalYear'], false, DecisionKind::OBSERVATION);
+        $applicability = self::applicability(
+            $deltaTOrigin,
+            $trace['decimalYear'],
+            $trace['deltaTModelId'],
+            $trace['deltaTRange'],
+            $trace['deltaTExtrapolated'],
+            false,
+            DecisionKind::OBSERVATION,
+        );
 
         return new CrescentEvaluationOutcome(
             $trace['geometry'],
@@ -525,7 +616,7 @@ final class CrescentCalculator
 
         $warnings[] = self::criterionWarning();
 
-        $applicability = self::applicability(null, null, true, DecisionKind::OBSERVATION);
+        $applicability = self::applicability(null, null, null, null, false, true, DecisionKind::OBSERVATION);
 
         return new CrescentEvaluationOutcome(
             $geometry,

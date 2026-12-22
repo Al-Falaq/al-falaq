@@ -215,6 +215,9 @@ final class ArchShapeTest extends ArchSupport
             => 'AlFalaq\\AlFalaq\\Astro\\Contracts\\SolarDayEngine',
         'AlFalaq\\AlFalaq\\Moon\\Services\\EphemerisConjunctionSearch'
             => 'AlFalaq\\AlFalaq\\Moon\\Contracts\\ConjunctionSearch',
+        // Wraps the internal Astro polynomial: Astro cannot reference Moon and Moon Strategies stay engine-free.
+        'AlFalaq\\AlFalaq\\Moon\\Services\\EspenakDeltaTProvider'
+            => 'AlFalaq\\AlFalaq\\Moon\\Contracts\\DeltaTProvider',
         'AlFalaq\\AlFalaq\\Hijri\\Data\\UmmAlQuraMonthStartTable'
             => 'AlFalaq\\AlFalaq\\Hijri\\Contracts\\MonthStartTable',
         'AlFalaq\\AlFalaq\\Hijri\\Data\\MabimsMonthStartTable'

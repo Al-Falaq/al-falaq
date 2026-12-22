@@ -200,6 +200,14 @@
             "first_version": "v0.1.0",
             "methods": [
                 {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
                     "name": "afternoon",
                     "classification": "stable",
                     "deprecated_since": null,
@@ -257,6 +265,14 @@
                 },
                 {
                     "name": "solarTime",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withObservationConditions",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -1257,6 +1273,27 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Contracts\\DeltaTProvider",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "forDecimalYear",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\CrescentCalculator",
             "role": "Services",
             "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
@@ -1300,6 +1337,14 @@
                     "adr": null
                 },
                 {
+                    "name": "deltaTProvider",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
                     "name": "evaluate",
                     "classification": "stable",
                     "deprecated_since": null,
@@ -1325,6 +1370,14 @@
                 },
                 {
                     "name": "evaluateWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withDeltaTProvider",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -1378,6 +1431,35 @@
                 },
                 {
                     "name": "separation",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\EspenakDeltaTProvider",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "unreleased",
+            "methods": [
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "forDecimalYear",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -1618,6 +1700,35 @@
                 },
                 {
                     "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\ValueObjects\\DeltaTValue",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "exact",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "extrapolated",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -2162,6 +2273,14 @@
                     "adr": null
                 },
                 {
+                    "name": "observationConditions",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
                     "name": "polarCircleHandler",
                     "classification": "stable",
                     "deprecated_since": null,
@@ -2179,6 +2298,14 @@
                 },
                 {
                     "name": "twilightModel",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withObservationConditions",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -3660,6 +3787,27 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Contracts\\RefractionModel",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "correctionDegrees",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Contracts\\SerializesToSchema",
             "role": "Contracts",
             "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Contracts",
@@ -4531,6 +4679,67 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\ObservationConditions",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "standard",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withHorizonDipDeg",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withPressureHpa",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withRefractionModelId",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withSolarRadiusArcmin",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withTemperatureC",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\SchemaId",
             "role": "ValueObjects",
             "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
@@ -5259,12 +5468,12 @@
         {
             "id": "DeltaTProvider",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a74",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.1 (PR 2); driven port resolving \u0394T seconds and revision identity for a decimal year.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -5276,12 +5485,12 @@
         {
             "id": "DeltaTValue",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a74",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.1 (PR 2); validated \u0394T seconds, revision identity, calibrated range and applicability.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -5412,12 +5621,12 @@
         {
             "id": "ObservationConditions",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a74",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.1 (PR 2); validated scalar atmosphere/horizon inputs, default reproduces current behavior.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -5446,12 +5655,12 @@
         {
             "id": "RefractionModel",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a74",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.1 (PR 2); driven port resolving a horizon refraction correction in degrees.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -5990,12 +6199,12 @@
         {
             "id": "dataset_id.delta_t",
             "kind": "dataset_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a76 / P2 \u00a74",
             "first_version": "v1",
-            "notes": "Immutable dataset identity; a changed source or range needs a new revision.",
-            "shipped_in": null,
+            "notes": "\u0394T dataset identity; revision moon.delta-t.espenak-2005-2050.v1.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -6421,6 +6630,23 @@
             "first_version": "v1",
             "notes": "Immutable \u0394T revision id; digest and range live in the manifest.",
             "shipped_in": null,
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "moon.delta-t.espenak-2005-2050.v1",
+            "kind": "source_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a74 / P2 \u00a710",
+            "first_version": "v1",
+            "notes": "Frozen Espenak 2005\u20132050 \u0394T polynomial revision; calibrated range 2005..2050.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -6942,12 +7168,12 @@
         {
             "id": "solar.horizon-dip",
             "kind": "source_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a74 / P2 \u00a710",
             "first_version": "v1",
-            "notes": "Immutable model source id; a changed model gets a new revision.",
-            "shipped_in": null,
+            "notes": "Frozen horizon-dip source id; a changed model gets a new revision.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -6974,6 +7200,23 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "solar.radius.standard",
+            "kind": "source_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a74 / P2 \u00a710",
+            "first_version": "v1",
+            "notes": "Frozen standard solar-radius source id; a changed convention gets a new revision.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "solar.refraction.<model>",
             "kind": "source_id",
             "status": "reserved",
@@ -6982,6 +7225,23 @@
             "first_version": "v1",
             "notes": "Immutable model source id; a changed model gets a new revision.",
             "shipped_in": null,
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "solar.refraction.standard",
+            "kind": "source_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a74 / P2 \u00a710",
+            "first_version": "v1",
+            "notes": "Frozen standard refraction source id; a changed model gets a new revision.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
