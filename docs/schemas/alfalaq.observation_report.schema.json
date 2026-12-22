@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.observation_report",
+  "title": "al-falaq caller observation evidence payload",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": [
+    "source",
+    "observed_at_utc",
+    "location",
+    "criterion_id",
+    "note",
+    "reference_frame",
+    "time_scale",
+    "horizon_assumption",
+    "null_behavior"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "source": { "type": "string", "pattern": "\\S" },
+    "observed_at_utc": { "type": "string", "format": "date-time" },
+    "location": { "type": "string", "pattern": "\\S" },
+    "criterion_id": { "type": "string", "pattern": "\\S" },
+    "note": { "type": "string" },
+    "reference_frame": { "type": "string", "const": "caller_supplied" },
+    "time_scale": { "type": "string", "const": "utc" },
+    "horizon_assumption": { "type": "string", "const": "caller_supplied" },
+    "null_behavior": { "type": "string", "const": "none" }
+  }
+}

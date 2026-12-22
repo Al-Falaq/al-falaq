@@ -1,0 +1,1 @@
+{"source":"caller.observation.local","observed_at_utc":"2025-03-01T18:10:00+00:00","location":"Kuala Lumpur","criterion_id":"moon.criterion.odeh","note":"Caller-supplied sighting evidence; no authority claim.","reference_frame":"caller_supplied","time_scale":"utc","horizon_assumption":"caller_supplied","null_behavior":"none"}

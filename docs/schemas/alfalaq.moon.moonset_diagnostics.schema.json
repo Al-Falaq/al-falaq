@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.moon.moonset_diagnostics",
+  "title": "al-falaq apparent geocentric moonset diagnostics payload",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": [
+    "date",
+    "latitude",
+    "longitude",
+    "moonset_utc",
+    "delta_t_seconds",
+    "reference_frame",
+    "time_scale",
+    "horizon_assumption",
+    "null_behavior",
+    "refraction_model",
+    "pressure_hpa",
+    "temperature_c"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["moonset_utc", "null_behavior"],
+      "properties": {
+        "moonset_utc": { "type": "null" },
+        "null_behavior": { "const": "undefined_no_moonset" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["moonset_utc", "null_behavior"],
+      "properties": {
+        "moonset_utc": { "type": "string", "format": "date-time" },
+        "null_behavior": { "const": "none" }
+      }
+    }
+  ],
+  "properties": {
+    "date": { "type": "string", "format": "date" },
+    "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+    "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+    "moonset_utc": { "type": ["string", "null"], "format": "date-time" },
+    "delta_t_seconds": { "type": "number" },
+    "reference_frame": { "type": "string", "const": "apparent_geocentric" },
+    "time_scale": { "type": "string", "const": "utc" },
+    "horizon_assumption": { "type": "string", "pattern": "\\S" },
+    "null_behavior": { "type": "string", "enum": ["none", "undefined_no_moonset"] },
+    "refraction_model": { "type": "string", "pattern": "^solar\\.refraction\\.[a-z0-9][a-z0-9._-]*$" },
+    "pressure_hpa": { "type": "number", "minimum": 300, "maximum": 1100 },
+    "temperature_c": { "type": "number", "minimum": -273.15, "maximum": 60 }
+  }
+}

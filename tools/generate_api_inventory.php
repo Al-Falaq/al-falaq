@@ -44,6 +44,11 @@ final class ApiInventoryGenerator
      */
     private const SHIPPED_SCHEMA_VERSIONS = [
         'alfalaq.batch.row' => 'v0.7.0',
+        'alfalaq.moon.sky_position' => 'v0.8.0',
+        'alfalaq.moon.conjunction' => 'v0.8.0',
+        'alfalaq.moon.moonset_diagnostics' => 'v0.8.0',
+        'alfalaq.moon.series' => 'v0.8.0',
+        'alfalaq.observation_report' => 'v0.8.0',
     ];
 
     /**
@@ -360,11 +365,11 @@ final class ApiInventoryGenerator
             ['alfalaq.profile', '1.0', 'shipped', 'P1 §9'],
             ['alfalaq.local_context', '1.0', 'shipped', 'P1 §9'],
             ['alfalaq.formatted_labels', '1.0', 'shipped', 'P1 §9'],
-            ['alfalaq.moon.sky_position', '1.0', 'reserved', 'P2 §10'],
-            ['alfalaq.moon.conjunction', '1.0', 'reserved', 'P2 §10'],
-            ['alfalaq.moon.moonset_diagnostics', '1.0', 'reserved', 'P2 §10'],
-            ['alfalaq.moon.series', '1.0', 'reserved', 'P2 §10'],
-            ['alfalaq.observation_report', '1.0', 'reserved', 'P2 §10'],
+            ['alfalaq.moon.sky_position', '1.0', 'shipped', 'P2 §10'],
+            ['alfalaq.moon.conjunction', '1.0', 'shipped', 'P2 §10'],
+            ['alfalaq.moon.moonset_diagnostics', '1.0', 'shipped', 'P2 §10'],
+            ['alfalaq.moon.series', '1.0', 'shipped', 'P2 §10'],
+            ['alfalaq.observation_report', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.magnetic_heading', '1.0', 'reserved', 'P2 §10'],
             ['alfalaq.batch.row', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.benchmark.report', '1.0', 'shipped', 'P3 §9'],
@@ -438,6 +443,12 @@ final class ApiInventoryGenerator
             'CalculationCache' => 'P2 §8',
             'BatchTimetableService' => 'P2 §8',
             'BatchRow' => 'P2 §8',
+            'SkyPosition' => 'P2 §5',
+            'ConjunctionEvent' => 'P2 §5',
+            'MoonsetDiagnostics' => 'P2 §5',
+            'IlluminationSample' => 'P2 §5',
+            'MoonSeries' => 'P2 §5',
+            'ObservationReport' => 'P2 §5',
         ];
 
         $shippedClasses = [
@@ -466,6 +477,12 @@ final class ApiInventoryGenerator
             'SchemaId' => 'v0.6.0',
             'SerializesToSchema' => 'v0.6.0',
             'SchemaSerializer' => 'v0.6.0',
+            'SkyPosition' => 'v0.8.0',
+            'ConjunctionEvent' => 'v0.8.0',
+            'MoonsetDiagnostics' => 'v0.8.0',
+            'IlluminationSample' => 'v0.8.0',
+            'MoonSeries' => 'v0.8.0',
+            'ObservationReport' => 'v0.8.0',
         ];
 
         $shippedNotes = [
@@ -494,6 +511,12 @@ final class ApiInventoryGenerator
             'SchemaId' => 'Shipped by P1.6 (PR 5); versioned canonical schema identity.',
             'SerializesToSchema' => 'Shipped by P1.6 (PR 5); driven payload-serialization capability.',
             'SchemaSerializer' => 'Shipped by P1.6 (PR 5); opt-in canonical envelope wrapper.',
+            'SkyPosition' => 'Shipped by P2.2 (PR 3); topocentric lunar position payload with explicit fingerprint.',
+            'ConjunctionEvent' => 'Shipped by P2.2 (PR 3); apparent geocentric conjunction window payload with explicit null behavior.',
+            'MoonsetDiagnostics' => 'Shipped by P2.2 (PR 3); apparent geocentric moonset diagnostics payload with explicit null behavior.',
+            'IlluminationSample' => 'Shipped by P2.2 (PR 3); single apparent geocentric elongation/illumination sample.',
+            'MoonSeries' => 'Shipped by P2.2 (PR 3); regularly sampled apparent geocentric illumination series.',
+            'ObservationReport' => 'Shipped by P2.2 (PR 3); caller-supplied sighting evidence, never an authority announcement.',
         ];
 
         foreach (array_keys($classOwners) as $class) {

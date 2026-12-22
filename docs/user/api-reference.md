@@ -140,6 +140,13 @@ Conventions: public services are `final` with explicit constructor injection and
 | `Moon\ValueObjects\MoonCalculationMetadata` | `GEOMETRY_CALCULATED`, `GEOMETRY_CALLER_SUPPLIED`, `DELTA_T_PROVIDER`, `DELTA_T_OVERRIDE`; `CRITERIA = ['yallop', 'odeh', 'mabims1992', 'neomabims2021']`; `__construct(CalculationMetadata $common, ?Coordinates, ?CivilDate, ?float $deltaTSeconds, ?CalculationSource, string $geometrySource, list<string> $criteria)`; `toArray()` (common keys, `input`, `delta_t`, `geometry_source`, `criteria`) |
 | `Moon\ValueObjects\CrescentGeometryOutcome` | `__construct(CrescentGeometry $result, MoonCalculationMetadata $metadata)`; `toArray()` (`result` + `metadata`) |
 | `Moon\ValueObjects\CrescentEvaluationOutcome` | `__construct(CrescentGeometry $result, array $verdicts, MoonCalculationMetadata $metadata)` (exactly the four `CRITERIA` keys); `toArray()` (geometry + fixed-order verdicts, then metadata) |
+| `Moon\ValueObjects\SkyPosition` | Implements `SerializesToSchema`; `schemaId() = alfalaq.moon.sky_position` 1.0; `__construct(\DateTimeImmutable $instantUtc, Coordinates $coordinates, float $altitudeDeg, float $azimuthDeg, float $deltaTSeconds, ObservationConditions $conditions, string $horizonAssumption = 'refraction_standard_-0.8333_deg')`; `sample(): self`; `toArray()` declares `reference_frame: topocentric`, `time_scale: utc`, `horizon_assumption`, `null_behavior: none` plus `refraction_model`/`pressure_hpa`/`temperature_c` from `ObservationConditions`, `altitude_deg`, `azimuth_deg`, `delta_t_seconds`, `instant_utc`, `latitude`, `longitude`; `time_scale: utc` describes the emitted instant, while the TT/ΔT ephemeris correction is carried by `delta_t_seconds`. See the [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md). |
+| `Moon\ValueObjects\ConjunctionEvent` | Implements `SerializesToSchema`; `schemaId() = alfalaq.moon.conjunction` 1.0; `__construct(\DateTimeImmutable $windowStartUtc, \DateTimeImmutable $windowEndUtc, ?\DateTimeImmutable $conjunctionUtc, ?float $minimumSeparationDeg, ObservationConditions $conditions, string $horizonAssumption = 'none_geocentric')`; `sample(): self`; `toArray()` declares `reference_frame: apparent_geocentric`, `time_scale: utc`, `horizon_assumption`, `null_behavior` (`none` or `no_conjunction_in_window`), `refraction_model`, `pressure_hpa`, `temperature_c`, `conjunction_utc`, `minimum_separation_deg`, `window_start_utc`, `window_end_utc`; a populated conjunction must lie inside the window with `minimum_separation_deg` in `[0, 180]`, while both-null emits `no_conjunction_in_window`. See the [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md). |
+| `Moon\ValueObjects\MoonsetDiagnostics` | Implements `SerializesToSchema`; `schemaId() = alfalaq.moon.moonset_diagnostics` 1.0; `__construct(CivilDate $date, Coordinates $coordinates, ?\DateTimeImmutable $moonsetUtc, float $deltaTSeconds, ObservationConditions $conditions, string $horizonAssumption = 'refraction_standard_-0.8333_deg')`; `sample(): self`; `toArray()` declares `reference_frame: apparent_geocentric`, `time_scale: utc`, `horizon_assumption`, `null_behavior` (`none` or `undefined_no_moonset`), `refraction_model`, `pressure_hpa`, `temperature_c`, `moonset_utc`, `date`, `latitude`, `longitude`, `delta_t_seconds`. See the [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md). |
+| `Moon\ValueObjects\IlluminationSample` | Implements `SerializesToSchema`; `schemaId() = alfalaq.moon.series` 1.0; `__construct(\DateTimeImmutable $instantUtc, float $elongationDeg, float $illuminatedFraction, ObservationConditions $conditions, string $horizonAssumption = 'none_geocentric')`; `sample(): self`; `toArray()` declares `reference_frame: apparent_geocentric`, `time_scale: utc`, `horizon_assumption`, `null_behavior: none`, `refraction_model`, `pressure_hpa`, `temperature_c`, `instant_utc`, `elongation_deg`, `illuminated_fraction`. See the [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md). |
+| `Moon\ValueObjects\MoonSeries` | Implements `SerializesToSchema`; `schemaId() = alfalaq.moon.series` 1.0; `__construct(\DateTimeImmutable $startUtc, \DateTimeImmutable $endUtc, int $samplingIntervalMinutes, array $samples, ObservationConditions $conditions, string $horizonAssumption = 'none_geocentric')`; `sample(): self`; `toArray()` declares `reference_frame: apparent_geocentric`, `time_scale: utc`, `horizon_assumption`, `null_behavior: none`, `refraction_model`, `pressure_hpa`, `temperature_c`, `sampling_interval`, `sampling_interval_minutes`, `start_utc`, `end_utc`, `samples` (non-empty list of `IlluminationSample` arrays inside `[start_utc, end_utc]` at exact `sampling_interval_minutes` cadence). See the [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md). |
+| `Moon\ValueObjects\ObservationReport` | Implements `SerializesToSchema`; `schemaId() = alfalaq.observation_report` 1.0; `__construct(string $source, \DateTimeImmutable $observedAtUtc, string $location, string $criterionId, string $note = '')`; `sample(): self`; `toArray()` carries `source`, `observed_at_utc`, `location`, `criterion_id`, `note` and `reference_frame: caller_supplied`, `time_scale: utc`, `horizon_assumption: caller_supplied`, `null_behavior: none` — caller evidence only, with no `status`, `decision`, `visible` or `authority_announcement` key or method. See the [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md). |
+| `Moon\Traits\ValidatesMoonPayloads` | Stateless private helpers shared by the rich Moon payload value objects: `assertUtc()` rejects non-zero-offset instants and `assertText()` rejects blank or whitespace-only strings; no clock, I/O or `Astro` import |
 | `Moon\Contracts\CrescentEvaluator` | `evaluate(CrescentGeometry): CrescentVerdict` |
 | `Moon\Contracts\ConjunctionSearch` | Port for moon-age search (tests substitute doubles): `ageDays(float $julianDayTt): float`, `separation(float, float, float, float): float` |
 | `Moon\Contracts\DeltaTProvider` | Driven port supplying ΔT: `forDecimalYear(float $decimalYear): DeltaTValue` — an injected provider reports its own `DeltaTValue` id/range and `extrapolated` state through `applicability`, with no vocabulary change; a direct `$deltaTOverride` still takes precedence. See the [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md). |
@@ -233,6 +240,21 @@ The shipped ΔT revision id is `moon.delta-t.espenak-2005-2050.v1` under the
 [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md)
 for the frozen model and revision inventory.
 
+The five P2.2 Moon payload schemas declare an explicit fingerprint block
+(`reference_frame`, `time_scale`, `horizon_assumption`, `null_behavior`) plus
+`refraction_model`, `pressure_hpa` and `temperature_c` on computed payloads
+(reused unrenamed from `ObservationConditions`), with `sampling_interval` where
+a series applies. `alfalaq.moon.sky_position` is `topocentric`;
+`alfalaq.moon.conjunction`, `alfalaq.moon.moonset_diagnostics` and
+`alfalaq.moon.series` are `apparent_geocentric`; `alfalaq.observation_report` is
+`caller_supplied` evidence with no visibility verdict or authority announcement.
+All five emit zero-offset UTC instants described by `time_scale: utc`; the
+TT/ΔT ephemeris correction is carried by `delta_t_seconds` only on payloads
+that have it (`SkyPosition`, `MoonsetDiagnostics`), and each payload states
+explicit null behavior (`none`, `no_conjunction_in_window`,
+`undefined_no_moonset`). See the
+[model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md).
+
 | Kind | Identity | Notes |
 | --- | --- | --- |
 | class | `AlFalaq\AlFalaq\AlFalaq` | P1.5 facade; delegates only, no hidden defaults |
@@ -265,8 +287,13 @@ for the frozen model and revision inventory.
 | schema_id | `alfalaq.hijri.outcome` | payload 1.0 |
 | schema_id | `alfalaq.local_context` | payload 1.0 |
 | schema_id | `alfalaq.metadata` | common metadata envelope 1.1 (frozen) |
+| schema_id | `alfalaq.moon.conjunction` | payload 1.0; apparent geocentric, UTC, `none`/`no_conjunction_in_window` — [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md) |
 | schema_id | `alfalaq.moon.evaluation` | payload 1.0 |
 | schema_id | `alfalaq.moon.geometry` | payload 1.0 |
+| schema_id | `alfalaq.moon.moonset_diagnostics` | payload 1.0; apparent geocentric, UTC, `none`/`undefined_no_moonset` — [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md) |
+| schema_id | `alfalaq.moon.series` | payload 1.0; apparent geocentric, UTC, `sampling_interval`, `none` — [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md) |
+| schema_id | `alfalaq.moon.sky_position` | payload 1.0; topocentric, UTC, `none` — [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md) |
+| schema_id | `alfalaq.observation_report` | payload 1.0; caller-supplied evidence, UTC, `none`, no verdict — [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md) |
 | schema_id | `alfalaq.prayer.outcome` | payload 1.0 |
 | schema_id | `alfalaq.prayer.schedule` | payload 1.0 |
 | schema_id | `alfalaq.prayer.timetable` | payload 1.0 |

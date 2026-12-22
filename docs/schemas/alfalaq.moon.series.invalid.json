@@ -1,0 +1,1 @@
+{"start_utc":"2025-03-01T12:00:00+00:00","end_utc":"2025-03-01T13:00:00+00:00","sampling_interval":"0_minutes","sampling_interval_minutes":0,"samples":[],"reference_frame":"apparent_geocentric","time_scale":"utc","horizon_assumption":"none_geocentric","null_behavior":"none","refraction_model":"solar.refraction.standard","pressure_hpa":1010,"temperature_c":10}

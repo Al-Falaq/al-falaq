@@ -1,0 +1,1 @@
+{"instant_utc":"2025-03-01T18:00:00+00:00","latitude":3.139,"longitude":101.6869,"altitude_deg":12.345,"azimuth_deg":265.432,"delta_t_seconds":69.184,"reference_frame":"apparent_geocentric","time_scale":"utc","horizon_assumption":"refraction_standard_-0.8333_deg","null_behavior":"none","refraction_model":"solar.refraction.standard","pressure_hpa":1010,"temperature_c":10}
