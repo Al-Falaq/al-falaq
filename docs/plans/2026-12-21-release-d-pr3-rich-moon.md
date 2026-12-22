@@ -294,15 +294,16 @@ git commit -m "docs(moon): document rich payload fingerprints and four-way disti
 **Files:** `tools/generate_api_inventory.php`, `docs/artifacts/public-api-inventory.json` (generated), `docs/user/api-reference.md`, `CHANGELOG.md`, `docs/user/changelog.md` (generated).
 
 - [ ] **Step 1: Seed the ten class rows** in `tools/generate_api_inventory.php`: add each of `SkyPosition`, `ConjunctionEvent`, `MoonsetDiagnostics`, `IlluminationSample`, `MoonSeries`, `ObservationReport`, `ConjunctionCalculator`, `TopocentricPositionCalculator`, `MoonsetDiagnosticsCalculator`, `SeriesCalculator` to `$classOwners` (owner `P2 §5`) and `$shippedClasses` (`v0.8.0`), with a `$shippedNotes` entry for each (the generator throws `LogicException('Missing shipped note for …')` otherwise). Use FQCN-short ids matching the discovered class short names.
-- [ ] **Step 2: Flip the five Moon schemas and pin their first version** — in `schemaRows()` change each of `alfalaq.moon.sky_position`, `alfalaq.moon.conjunction`, `alfalaq.moon.moonset_diagnostics`, `alfalaq.moon.series`, `alfalaq.observation_report` from `reserved` to `shipped` (still `1.0`, owner `P2 §10`), and add each to `SHIPPED_SCHEMA_VERSIONS` with `'v0.8.0'`. For **each** of the five ids also create `docs/schemas/<id>.schema.json`, `<id>.valid.json` and `<id>.invalid.json` in the same commit as its flip: `SchemaDocumentsTest` reads shipped ids from the regenerated inventory and requires all three files for every id, so a flip without its documents fails `composer arch`. Stage those files alongside the generator, artifact and api-reference in the implementation commit that ships the matching VO.
+- [ ] **Step 2: Flip the five Moon schemas and pin their first version** — in `schemaRows()` change each of `alfalaq.moon.sky_position`, `alfalaq.moon.conjunction`, `alfalaq.moon.moonset_diagnostics`, `alfalaq.moon.series`, `alfalaq.observation_report` from `reserved` to `shipped` (still `1.0`, owner `P2 §10`), and add each to `SHIPPED_SCHEMA_VERSIONS` with `'v0.8.0'`. For **each** of the five ids also create `docs/schemas/<id>.schema.json`, `<id>.valid.json` and `<id>.invalid.json` in the same commit as its flip: `SchemaDocumentsTest` reads shipped ids from the regenerated inventory and requires all three files for every id. **That test is not in the `arch` group**, so `composer arch` alone will not catch a missing document — run the dedicated command below before committing. Stage those files alongside the generator, artifact and api-reference in the implementation commit that ships the matching VO.
 - [ ] **Step 3: Regenerate and check**
 
 ```bash
 php tools/generate_api_inventory.php --out docs/artifacts/public-api-inventory.json
 composer api-inventory:check
+vendor/bin/phpunit tests/SharedKernel/SchemaDocumentsTest.php --no-coverage
 ```
 
-Expected: the six schemas (five Moon + `alfalaq.observation_report`) are `shipped 1.0` at `v0.8.0`; `alfalaq.magnetic_heading`, `schema_key.qibla.diagnostics`, `profile_id.community` and `profile_id.authority` remain reserved; `AlFalaq\Magnetic\*` stays `reserved`/`external`.
+Expected: the six schemas (five Moon + `alfalaq.observation_report`) are `shipped 1.0` at `v0.8.0`, and the dedicated schema-document test passes with all three files per shipped id; `alfalaq.magnetic_heading`, `schema_key.qibla.diagnostics`, `profile_id.community` and `profile_id.authority` remain reserved; `AlFalaq\Magnetic\*` stays `reserved`/`external`.
 
 - [ ] **Step 4: Api-reference and changelog** — add the ten classes and five schema ids to `docs/user/api-reference.md`, each with its fingerprint summary and the ADR link. Add an `### Added` bullet under `## [Unreleased]` in `CHANGELOG.md` containing: "new additive Moon payloads and services; no new warning code, status meaning, golden row, `toArray()` key order change to existing payloads, enum case or metadata schema `1.1` change." Then `composer changelog`.
 - [ ] **Step 5: Commit the inventory/docs change together**
@@ -319,6 +320,7 @@ Narrow first, then the full gate with the 95% coverage ratchet intact:
 ```bash
 vendor/bin/phpunit tests/Moon/RichMoonValueObjectsTest.php --no-coverage
 vendor/bin/phpunit tests/Moon/RichMoonServicesTest.php --no-coverage
+vendor/bin/phpunit tests/SharedKernel/SchemaDocumentsTest.php --no-coverage
 vendor/bin/phpunit --filter 'Moon' --no-coverage
 composer api-inventory:check
 composer arch

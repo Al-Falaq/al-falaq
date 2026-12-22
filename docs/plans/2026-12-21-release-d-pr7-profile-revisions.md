@@ -39,7 +39,7 @@
 
 - [ ] **Step 1: Write the failing vector and precedence tests**
 
-Using the **concrete ids and vectors from the PR 6 ADR**, add a test class that asserts: (a) each revision resolves from `ProfileRegistry::default()`; (b) its `parameters->toArray()` equals the ADR's frozen expected record; (c) feeding those parameters through `PrayerTimesCalculator::defaultFor()` yields the ADR's before/after marker vectors; (d) a caller-adjusted profile keeps the adjusted value; (e) no `CalculationMethod` case was added (`count(CalculationMethod::cases()) === 19`). Sketch:
+Using the **concrete ids and vectors from the PR 6 ADR**, add a test class that asserts: (a) each revision resolves from `ProfileRegistry::default()`; (b) its `parameters->toArray()` equals the ADR's frozen expected record; (c) feeding those parameters through `PrayerTimesCalculator::defaultFor()` yields the ADR's before/after marker vectors; (d) a caller-adjusted profile keeps the adjusted value **through `AlFalaq::prayerTimes()`**, so the facade's `params()` resolver is exercised, not just the service; (e) no `CalculationMethod` case was added (`count(CalculationMethod::cases()) === 19`). Sketch:
 
 ```php
 <?php
@@ -50,6 +50,7 @@ namespace AlFalaq\AlFalaq\Tests\Prayer;
 
 use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
 use AlFalaq\AlFalaq\Prayer\Services\ProfileRegistry;
+use AlFalaq\AlFalaq\Prayer\ValueObjects\CalculationProfile;
 use PHPUnit\Framework\TestCase;
 
 final class CalculationProfileRevisionTest extends TestCase
@@ -67,16 +68,22 @@ final class CalculationProfileRevisionTest extends TestCase
         $profile = ProfileRegistry::default()->get('prayer.profile.<namespace>.<name>.v<int>');
         // Use an angle clearly different from the revision's frozen default.
         $adjusted = $profile->parameters->withFajrAngle(12.0);
+        $adjustedProfile = CalculationProfile::create(
+            $profile->id,
+            $adjusted,
+            $profile->authority ?? 'test-authority',
+            $profile->source ?? 'test-source',
+            $profile->version ?? 'v1',
+        );
         $c = \AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates::fromDegrees(3.1390, 101.6869);
         $d = \AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate::fromYmd(2026, 12, 14);
 
-        $profileResult = \AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator::defaultFor($profile->parameters)
-            ->calculate($c, $d);
-        $adjustedResult = \AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator::defaultFor($adjusted)
-            ->calculate($c, $d);
+        // Exercise the facade resolver (AlFalaq::params), not just the service:
+        // a resolver that restores profile defaults would produce the same Fajr.
+        $facade = \AlFalaq\AlFalaq\AlFalaq::default();
+        $profileResult = $facade->prayerTimes($c, $d, $profile);
+        $adjustedResult = $facade->prayerTimes($c, $d, $adjustedProfile);
 
-        // Exercise the consumer: a resolver that restores profile defaults would
-        // produce the same Fajr and pass a wither-only assertion.
         self::assertSame(12.0, $adjusted->fajrAngle);
         self::assertNotSame($profileResult->fajr, $adjustedResult->fajr);
     }

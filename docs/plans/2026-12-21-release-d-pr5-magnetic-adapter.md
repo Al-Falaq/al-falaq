@@ -22,7 +22,7 @@
 
 ## Decisions this plan locks
 
-1. The package is `al-falaq/magnetic-declination`, version `0.1.0`, namespace `AlFalaq\Magnetic\<Model>`, at `main`. It requires `php >=8.2` and the core `^0.8.0`; the core's `require` stays `php`-only and never lists this package. Because PR 5 merges **before** the `0.8.0` version bump (PR 9) and before the `v0.8.0` tag (post-merge per `RELEASING.md`), its `composer.json` declares a local path repository that pins the sibling core checkout to `0.8.0` for CI: `{"type":"path","url":"../al-falaq","options":{"versions":{"al-falaq/al-falaq":"0.8.0"}}}`. This is a package-local development repository only — it never changes core `composer.json` and never weakens the published `^0.8.0` constraint. The package's `0.1.0` tag is cut only after core `v0.8.0` exists.
+1. The package is `al-falaq/magnetic-declination`, version `0.1.0`, namespace `AlFalaq\Magnetic\<Model>`, at `main`. It requires `php >=8.2` and the core `^0.8.0`; the core's `require` stays `php`-only and never lists this package. Because PR 5 merges **before** the `0.8.0` version bump (PR 9) and before the `v0.8.0` tag (post-merge per `RELEASING.md`), CI **adds** a path repository that pins the sibling core checkout to `0.8.0` via a CI-only `composer config` command (Task 3 Step 3). The committed package `composer.json` keeps only `require: php >=8.2` plus `al-falaq/al-falaq: ^0.8.0`: a normal checkout without `../al-falaq` must remain installable once core 0.8.0 exists. The CI-only override never changes core `composer.json` and never weakens the published constraint. The package's `0.1.0` tag is cut only after core `v0.8.0` exists.
 2. The concrete adapter implements the PR 4 port exactly: `at(AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates $coordinates, float $decimalYear): AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticDeclination`. Method name and signature are frozen here; no `Interface` suffix is added to the port.
 3. Declination values are **caller-supplied/authoritative** and shipped as `final readonly` inert arrays with a source manifest, SHA-256 digest and rollback identity. No field is recomputed from a model at runtime; no network access, file read or clock read occurs in the adapter.
 4. **Model-source gate:** no concrete `<Model>` name, coefficients, owner, epoch or validity range may be written until an ADR in this package accepts a primary source with access date, version and licence, a named maintenance owner, and a dated interpretation. Until then the package ships a documented research/example recipe only — no WMM/IGRF data and no invented constants.
@@ -56,7 +56,12 @@ final class DeclinationProviderTest extends TestCase
     /** @return array<string, mixed> Explicit inert fixture: valid 2020..2030, never 1900. */
     private static function fixtureData(): array
     {
-        return ['valid_from' => 2020.0, 'valid_to' => 2030.0, 'degrees_east' => 10.5];
+        return [
+            'valid_from' => 2020.0,
+            'valid_to' => 2030.0,
+            'degrees_east' => 10.5,
+            'uncertainty_degrees' => 0.25,
+        ];
     }
 
     public function testProviderImplementsTheCorePortWithCallerSuppliedData(): void
@@ -68,7 +73,9 @@ final class DeclinationProviderTest extends TestCase
         $declination = $provider->at(Coordinates::fromDegrees(3.1390, 101.6869), 2026.5);
 
         self::assertInstanceOf(MagneticDeclination::class, $declination);
-        self::assertTrue(is_finite($declination->degreesEast));
+        // Assert the injected value survives: a provider returning 0.0 must fail.
+        self::assertSame(10.5, $declination->degreesEast);
+        self::assertSame(0.25, $declination->uncertaintyDegrees);
         self::assertSame('example.authoritative.research-only.v1', $declination->modelId);
     }
 
@@ -89,7 +96,7 @@ vendor/bin/phpunit tests/DeclinationProviderTest.php --no-coverage
 
 Expected: FAIL — package/port implementation absent.
 
-- [ ] **Step 3: Implement** — `final` provider, explicit constructor injection of an inert data array (no default source, no network), `at()` validates the epoch against the declared range and returns a `MagneticDeclination` built from a caller-supplied value. The data file returns a `final readonly` array literal only; no autoload side effects, no I/O. Keep the placeholder id `example.authoritative.research-only.v1` until decision 4 is satisfied.
+- [ ] **Step 3: Implement** — `final` provider, explicit constructor injection of an inert data array (no default source, no network), `at()` validates the epoch against the declared range and returns a `MagneticDeclination` built from the caller-supplied degrees and finite uncertainty in that array. The data file returns a `final readonly` array literal only; no autoload side effects, no I/O. Keep the placeholder id `example.authoritative.research-only.v1` until decision 4 is satisfied.
 
 - [ ] **Step 4: Verify**
 
@@ -161,14 +168,16 @@ vendor/bin/phpunit --no-coverage
 vendor/bin/phpunit tests/NoIoTest.php --no-coverage
 ```
 
-- [ ] **Step 3: Add CI** — ubuntu, PHP 8.2/8.3/8.4 matrix, `composer validate --strict`, lint, cs, stan, PHPUnit, manifest verifier, and no-core-runtime-dependency assertion (core `composer.json` unchanged is checked in the core PR). The CI checkout must place the core checkout at `../al-falaq` so the path repository from decision 1 resolves `^0.8.0` before the core tag exists; assert that resolution explicitly:
+- [ ] **Step 3: Add CI** — ubuntu, PHP 8.2/8.3/8.4 matrix, `composer validate --strict`, lint, cs, stan, PHPUnit, manifest verifier, and no-core-runtime-dependency assertion (core `composer.json` unchanged is checked in the core PR). Place the core checkout at `../al-falaq` and configure the path repository **in CI only** — do not commit it to the package's root `composer.json`, so a normal checkout without `../al-falaq` still installs against the released core 0.8.0:
 
 ```bash
+composer config --json repositories.core '{"type":"path","url":"../al-falaq","options":{"versions":{"al-falaq/al-falaq":"0.8.0"}}}'
+composer validate --strict
 composer install --no-interaction --no-progress
 composer show al-falaq/al-falaq | grep -E '^versions'
 ```
 
-Expected: the core resolves to the pinned `0.8.0` path package; no `Could not find a version` error. Actions pinned to full commit SHAs with a `# vX.Y.Z` comment. Do not add a second tag-triggered workflow here; tag/release is a separate decision.
+Expected: the core resolves to the pinned `0.8.0` path package in CI; no `Could not find a version` error. Add a second CI job (or a local assertion) that runs `composer validate --strict` with **no** path repository configured, proving the committed manifest is installable once core 0.8.0 is published. Actions pinned to full commit SHAs with a `# vX.Y.Z` comment. Do not add a second tag-triggered workflow here; tag/release is a separate decision.
 
 ## Task 4 (repository `al-falaq/al-falaq`): Publish core recipes only
 
