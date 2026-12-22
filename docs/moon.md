@@ -136,6 +136,24 @@ and `none` for geometry-only outcomes. Caller-supplied geometry through
 list is empty. See the [applicability matrix](applicability.md) for the full
 ranges and assumptions.
 
+## Model constants, units and validity
+
+The [Release D model-inventory ADR](artifacts/2026-12-21-release-d-model-inventory-adr.md)
+owns the immutable source ids and the full transcription; this table mirrors its
+moon entries. No number changes here.
+
+| Constant / rule | Value as documented | Unit | Validity / range | Source |
+|---|---|---|---|---|
+| Sunset depression | `-50/60`; horizon-dip id `solar.horizon-dip` | degrees | All sunset evaluations | §Pinned inputs |
+| Earth equatorial radius | `6378.137` | km (parallax) | All topocentric geometry | §Pinned inputs |
+| Moon-age search | 30-day window, hourly steps, `0.1`-day floor | days / hours | Youngest-minimum + forward-slope guard | §Pinned inputs |
+| Ephemeris / conjunction | `moon.ephemeris.meeus-2ed`, `moon.conjunction-search.meeus-hourly` | source ids | `1900-01-01..2100-12-31 CE` | Meeus 2nd ed. Ch.47, Ch.15; §Applicability |
+| Delta-T polynomial | `moon.delta-t.espenak-2005-2050`, revision `moon.delta-t.espenak-2005-2050.v1`, ~70 s | seconds (TT−UT1) | Calibrated `2005..2050` inclusive at `2050.0`; extrapolated outside | Espenak polynomial; §Applicability |
+| TT/UTC split | sidereal time on UTC, ephemeris on TT | time scale | ~0.3° altitude bias if merged | §Frame discipline |
+| Odeh / Yallop limits | cubic with `+ 7.1651` / `+ 11.8371`; zones at `0.216/−0.014/−0.160/−0.232/−0.293` | degrees / zones | Width epsilon `1e-6`; Danjon floor `ARCL < 6.4 → D` | §Pinned inputs |
+| MABIMS 1992 / Neo-2021 | `(alt ≥ 2 and elong ≥ 3) or age_at_moonset ≥ 8 h` / `alt ≥ 3 and elong ≥ 6.4` | degrees / hours | Altitude, elongation, age at moonset or sunset | §Pinned inputs |
+| Illumination / width | `(1 − cos ARCL)/2`; `semi_diameter = 0.27245 × parallax × 60′` | fraction / arcminutes | Zero width clamps to `1e-6′` | §Frame discipline |
+
 ## See also
 
 - [Moon Sighting](user/moon-sighting.md) — the published user guide

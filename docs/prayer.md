@@ -153,6 +153,23 @@ timetable. The decision kind is `none`: the schedule is the whole answer.
 Ranges, states and the full vocabulary are in the
 [applicability matrix](applicability.md).
 
+## Model constants, units and validity
+
+The [Release D model-inventory ADR](artifacts/2026-12-21-release-d-model-inventory-adr.md)
+owns the immutable source ids and the full transcription; this table mirrors its
+prayer entries. No number changes here.
+
+| Constant / rule | Value as documented | Unit | Validity / range | Source |
+|---|---|---|---|---|
+| Solar model | `solar.mean-meeus` | source id | `1900-01-01..2100-12-31 CE` | Meeus 2nd ed. Ch.7/15/25/28 |
+| Dip of horizon (pin-verbatim) | `-50/60 − 0.0293·√h` (`-0.833` is rounded display) | degrees, `h` in metres | Caller elevation from parameters | `MeanSolarCalculator::solarAltitude`, pin `SolarTime.__init__` |
+| Refraction baseline | `refraction_model=standard` → `solar.refraction.standard` | scalar / source id | `supported` over `CivilDate` span | §Applicability; `solar.horizon-dip`, `solar.radius.standard` |
+| Pressure / temperature | `1010` / `10` | hPa / °C | Documented baseline | §Applicability |
+| Assumptions | `elevation_m`, `rounding=half_up_to_minute_utc`, `polar_fallback_rule` | scalar keys | Caller / handler-dependent | §Applicability |
+| Seasonal twilight caps | `int(round(adj·60))`; `intdiv(nightSec, 7)` at signed latitude `>= 55` | seconds | Every MSC row | Pin `timedelta(seconds=±int(round(adjustment * 60.0)))` |
+| Umm al-Qura Ramadan Isha | `maghrib + 120 min` in Ramadan, `+90` otherwise | minutes | UQU with `isRamadan` only | §Algorithm appendix |
+| Adjustment layers | `[-60, 60]` per layer, sum invariant | minutes | Outside throws `ValidationException` | `PrayerAdjustments::combinedWith` |
+
 ## See also
 
 - [Prayer Times](user/prayer-times.md) — the published user guide
