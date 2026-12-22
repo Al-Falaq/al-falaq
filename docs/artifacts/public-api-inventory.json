@@ -1273,6 +1273,27 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Contracts\\DeltaTProvider",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "forDecimalYear",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\CrescentCalculator",
             "role": "Services",
             "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
@@ -1316,6 +1337,14 @@
                     "adr": null
                 },
                 {
+                    "name": "deltaTProvider",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
                     "name": "evaluate",
                     "classification": "stable",
                     "deprecated_since": null,
@@ -1341,6 +1370,14 @@
                 },
                 {
                     "name": "evaluateWithMetadata",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withDeltaTProvider",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -1394,6 +1431,35 @@
                 },
                 {
                     "name": "separation",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\EspenakDeltaTProvider",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "unreleased",
+            "methods": [
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "forDecimalYear",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -1634,6 +1700,35 @@
                 },
                 {
                     "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\ValueObjects\\DeltaTValue",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "exact",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "extrapolated",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -5373,12 +5468,12 @@
         {
             "id": "DeltaTProvider",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a74",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.1 (PR 3); driven port resolving \u0394T seconds and revision identity for a decimal year.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -5390,12 +5485,12 @@
         {
             "id": "DeltaTValue",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a74",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.1 (PR 3); validated \u0394T seconds, revision identity, calibrated range and applicability.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -6104,12 +6199,12 @@
         {
             "id": "dataset_id.delta_t",
             "kind": "dataset_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a76 / P2 \u00a74",
             "first_version": "v1",
-            "notes": "Immutable dataset identity; a changed source or range needs a new revision.",
-            "shipped_in": null,
+            "notes": "\u0394T dataset identity; revision moon.delta-t.espenak-2005-2050.v1.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -6535,6 +6630,23 @@
             "first_version": "v1",
             "notes": "Immutable \u0394T revision id; digest and range live in the manifest.",
             "shipped_in": null,
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "moon.delta-t.espenak-2005-2050.v1",
+            "kind": "source_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a74 / P2 \u00a710",
+            "first_version": "v1",
+            "notes": "Frozen Espenak 2005\u20132050 \u0394T polynomial revision; calibrated range 2005..2050.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,

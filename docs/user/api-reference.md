@@ -133,7 +133,7 @@ Conventions: public services are `final` with explicit constructor injection and
 
 | Class | Key members |
 | --- | --- |
-| `Moon\Services\CrescentCalculator` | `default(): self`; `atSunset(Coordinates, CivilDate, ?float $deltaTOverride): CrescentGeometry`; `atSunsetWithMetadata(...): CrescentGeometryOutcome`; `evaluate(...): array{yallop, odeh, mabims1992, neomabims2021}`; `evaluateGeometry(CrescentGeometry): same`; `evaluateWithMetadata(...): CrescentEvaluationOutcome`; `evaluateGeometryWithMetadata(CrescentGeometry): CrescentEvaluationOutcome` |
+| `Moon\Services\CrescentCalculator` | `default(): self`; `withDeltaTProvider(DeltaTProvider): self`; `deltaTProvider(): DeltaTProvider`; `atSunset(Coordinates, CivilDate, ?float $deltaTOverride): CrescentGeometry`; `atSunsetWithMetadata(...): CrescentGeometryOutcome`; `evaluate(...): array{yallop, odeh, mabims1992, neomabims2021}`; `evaluateGeometry(CrescentGeometry): same`; `evaluateWithMetadata(...): CrescentEvaluationOutcome`; `evaluateGeometryWithMetadata(CrescentGeometry): CrescentEvaluationOutcome` |
 | `Moon\Services\EphemerisConjunctionSearch` | The `ConjunctionSearch` implementation (30-day hourly ARCL-minimum moon-age search); `default(): self`; `IdentifiesCalculationSource` with `SOURCE_ID = 'moon.conjunction-search.meeus-hourly'` |
 | `Moon\ValueObjects\CrescentGeometry` | `sunAltitude, moonAltitude, elongationDeg, moonAgeHours, ?lagMinutes, deltaAzimuthDeg, illuminatedFraction, arcvGeoDeg, widthArcmin, ?ageAtMoonsetHours`; `toArray()` (ten-key wire shape) |
 | `Moon\ValueObjects\CrescentVerdict` | `__construct(string $criterion, bool $visible, float $score, string $zone)`; `toArray()` |
@@ -142,6 +142,9 @@ Conventions: public services are `final` with explicit constructor injection and
 | `Moon\ValueObjects\CrescentEvaluationOutcome` | `__construct(CrescentGeometry $result, array $verdicts, MoonCalculationMetadata $metadata)` (exactly the four `CRITERIA` keys); `toArray()` (geometry + fixed-order verdicts, then metadata) |
 | `Moon\Contracts\CrescentEvaluator` | `evaluate(CrescentGeometry): CrescentVerdict` |
 | `Moon\Contracts\ConjunctionSearch` | Port for moon-age search (tests substitute doubles): `ageDays(float $julianDayTt): float`, `separation(float, float, float, float): float` |
+| `Moon\Contracts\DeltaTProvider` | Driven port supplying ΔT: `forDecimalYear(float $decimalYear): DeltaTValue` — an injected provider reports its own `DeltaTValue` id/range and `extrapolated` state through `applicability`, with no vocabulary change; a direct `$deltaTOverride` still takes precedence |
+| `Moon\ValueObjects\DeltaTValue` | `exact(float $seconds, string $sourceId, int $validFrom, int $validThrough): self`; `extrapolated(...)`: same signature with `applicability = extrapolated`; public readonly `seconds`, `sourceId`, `validFrom`, `validThrough`, `applicability`; validates finite seconds, lowercase dotted source id grammar and `validFrom < validThrough` |
+| `Moon\Services\EspenakDeltaTProvider` | Default `DeltaTProvider` adapter: `default(): self`; `forDecimalYear(float $decimalYear): DeltaTValue` over the frozen Espenak 2005–2050 polynomial; rejects years outside 2005..2050 with `AstronomicalException` and emits revision `moon.delta-t.espenak-2005-2050.v1` |
 | `Moon\Strategies\YallopEvaluator`, `Moon\Strategies\OdehEvaluator`, `Moon\Strategies\Mabims1992Evaluator`, `Moon\Strategies\NeoMabims2021Evaluator` | The four visibility criteria; `IdentifiesCalculationSource` with `SOURCE_ID` (`moon.criterion.yallop`, `moon.criterion.odeh`, `moon.criterion.mabims-1992`, `moon.criterion.neo-mabims-2021`) |
 
 ## Hijri — calendars and the bridge
@@ -224,6 +227,9 @@ the published versioning and deprecation policy.
 The shipped solar source ids are `solar.refraction.standard`, `solar.horizon-dip`
 and `solar.radius.standard`; the `solar.refraction.<model>` and
 `solar.radius.<convention>` grammars remain reserved for future models.
+The shipped ΔT revision id is `moon.delta-t.espenak-2005-2050.v1` under the
+`dataset_id.delta_t` dataset identity; the `moon.delta-t.<model>.v<int>` and
+`dataset_id.hijri` rows remain reserved.
 
 | Kind | Identity | Notes |
 | --- | --- | --- |
