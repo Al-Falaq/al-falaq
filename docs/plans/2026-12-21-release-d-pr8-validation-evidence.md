@@ -17,7 +17,7 @@
 - Exit-gate wording: improvement report `docs/artifacts/2026-11-11-project-improvement-report.md` §"Release D — Advanced astronomy" — "advanced outputs expose model version, input assumptions, uncertainty/applicability status, and independent validation evidence."
 - P0.3 contract: `docs/validation.md` (ledger path, source categories, tolerance rules, accepted families, no-source findings, offline commands); canonical applicability facts in `docs/applicability.md` (frozen states, ranges, decision kinds — never widened here).
 - **Repository:** `al-falaq/al-falaq` only. External sources are cited by stable identity (title, locator, version/date, access date, SPDX licence, verified digest) where one is accepted; no external repository is edited.
-- **In scope:** `tests/Goldens/validation-ledger.json`, new fixtures under `tests/Goldens/validation/`, `tests/Goldens/Validation/` (new evidence test plus `ValidationVector.php`, `ValidationLedger.php`, `LedgerTest.php` and `IndependentReferenceTest.php` extended), `tools/reference_validation.py` (source-specific fixture verification), `docs/validation.md`, one new ADR/no-source-findings page under `docs/artifacts/`, `docs/README.md` map row(s), `docs/user/validation.md` when evidence claims change, `CHANGELOG.md` + generated `docs/user/changelog.md`, and `docs_site/astro.config.mjs` + docs-site build when a published user page is added or its evidence claims change. The frozen context allow-list lives in `ValidationVector::CONTEXTS` and `ValidationLedger::CONTEXTS` (`prayer`, `qibla`, `moon`, `hijri`); the `p2.*` contexts in this plan are rejected until both lists and their non-vacuity tests are extended in this PR.
+- **In scope:** `tests/Goldens/validation-ledger.json`, new fixtures under `tests/Goldens/validation/`, `tests/Goldens/Validation/` (new evidence test plus `ValidationVector.php`, `ValidationLedger.php`, `LedgerTest.php` and `IndependentReferenceTest.php` extended), `tools/reference_validation.py` (source-specific fixture verification), `docs/validation.md`, one new ADR/no-source-findings page under `docs/artifacts/`, `docs/README.md` map row(s), `docs/user/validation.md` when evidence claims change, `CHANGELOG.md` + generated `docs/user/changelog.md`, and `docs_site/astro.config.mjs` + docs-site build when a published user page is added or its evidence claims change. The frozen context allow-list lives in `ValidationVector::CONTEXTS` and `ValidationLedger::CONTEXTS` (`prayer`, `qibla`, `moon`, `hijri`); the `p2.*` contexts in this plan are rejected until both lists and their non-vacuity tests are extended in this PR. `ValidationVector` gains an optional `bindings` array and `ValidationLedger::load()` must map it (with validation tests in `LedgerTest.php`), otherwise the JSON bindings are dropped before the test sees them. `documented_gaps` rows gain an optional `payload` field for per-payload Moon gaps, also preserved by `ValidationLedger::load()`; every gap keeps its existing `context`, `reason` and `adr` path check.
 - **Out of scope:** new warning codes or `CalculationStatus` meanings, widening a tolerance without a ledger revision and ADR, relabelling a `pin_parity` vector as independent evidence, changes to `src/`, to any numeric output or golden row, to enum cases, to metadata schema `1.1`, to `toArray()` shapes or to runtime dependencies; running `python3 tools/reference_validation.py fetch` in CI; a version bump, tag or GitHub Release.
 - Every new `docs/artifacts/` page gets its `docs/README.md` map row in the **same commit** as the page (`ArchDocsTest::testDocsMapLinksResolve` fails while the target is absent).
 
@@ -28,7 +28,7 @@
 1. The ledger file is `tests/Goldens/validation-ledger.json` — a checked-in test artifact, not a `docs/` page — and its schema version stays `1.0`. Adding a source or vector is a new ledger revision with an ADR id; `pin_parity` remains regression-only and `ValidationVector::isIndependentEvidence()` is never forced true.
 2. An accepted family requires a reviewed primary/authority publication or independent implementation, `independent_of_pin = true` with evidence, a stable id + version/date + access date + SPDX licence, and a SHA-256-verified `fetch` descriptor checked offline. At most a parse of a checked-in fixture; never a network call in CI.
 3. Where no adequate source exists, record an ADR-backed `documented_gaps` row (context + reason + ADR path). An honest no-source finding is a pass of the gate, not a failed vector; a zero-vector run still fails.
-4. Each new advanced-output vector binds all four exit-gate facts: model version (e.g. `solar.refraction.<model>`, `moon.delta-t.espenak-2005-2050.v1`), input assumptions (observation conditions, reference frame, time scale, sampling interval, horizon assumption), uncertainty/applicability status from `docs/applicability.md` (`supported`/`extrapolated`, decision kind) and the independent source id. Facts are read from the shipped result/metadata — never recomputed and never from the clock.
+4. Each new advanced-output vector binds all four exit-gate facts: model version (e.g. `solar.refraction.<model>`, `moon.delta-t.espenak-2005-2050.v1`), input assumptions (observation conditions, reference frame, time scale, sampling interval, horizon assumption), uncertainty/applicability status from `docs/applicability.md` (`supported`/`extrapolated`, decision kind) and the independent source id. Assert those bindings **against the shipped output/metadata** — not mere key presence — for every covered output, including outputs covered by a `documented_gaps` row. Facts are read from the shipped result/metadata — never recomputed and never from the clock; independent evidence stays conditional on an accepted source.
 5. No new status or warning: `policy_difference` and `skipped_with_adr` stay report findings with ADR ids, not serialized statuses. A legitimate disagreement (authority convention, local observation, refraction assumption) is never folded into a tolerance.
 6. `docs/` is canonical for the contributor contract; a published `docs/user/validation.md` summary only links to it. If added, the user page is wired into `docs_site/astro.config.mjs` and verified with `npm run build`.
 
@@ -52,8 +52,9 @@ namespace AlFalaq\AlFalaq\Tests\Goldens\Validation;
 use AlFalaq\AlFalaq\Tests\Goldens\Validation\ValidationLedger;
 use PHPUnit\Framework\TestCase;
 
-// ValidationVector gains an optional `bindings` array in this PR; implement
-// hasMoonGap() as a private test helper that checks documentedGaps for the payload.
+// ValidationVector gains an optional `bindings` array mapped by ValidationLedger::load().
+// documentedGaps gains an optional `payload` field; hasMoonGap() checks both that
+// field and the existing ADR-path check for the gap.
 final class ReleaseDEvidenceTest extends TestCase
 {
     public function testEveryAdvancedContextHasAVectorOrADocumentedGap(): void
@@ -77,6 +78,13 @@ final class ReleaseDEvidenceTest extends TestCase
                 $independent[] = $vector;
                 foreach (['model_version', 'input_assumptions', 'applicability_status', 'source_id'] as $binding) {
                     self::assertArrayHasKey($binding, $vector->bindings, "$vector->id lacks $binding");
+                    // Assert the binding against the shipped output/metadata for
+                    // this fixture (helper reads the result, never recomputes it):
+                    self::assertSame(
+                        $vector->bindings[$binding],
+                        self::shippedOutputFact($vector, $binding),
+                        "$vector->id has a stale $binding fact",
+                    );
                 }
             }
             $hasGap = false;
@@ -130,7 +138,7 @@ Copy fixture rows **verbatim** from the source into `tests/Goldens/validation/*.
 
 - [ ] **Step 2: Record honest no-source findings**
 
-For every stream above without an accepted source, add a `documented_gaps` row: `{"context": "<stream>", "reason": "…", "adr": "docs/artifacts/2026-12-21-release-d-validation-evidence-adr.md"}`. Keep the existing C2 Qibla family and the C2 Prayer/Moon/Hijri gaps untouched; do not relabel any pin-parity vector.
+For every stream above without an accepted source, add a `documented_gaps` row: `{"context": "<stream>", "reason": "…", "adr": "docs/artifacts/2026-12-21-release-d-validation-evidence-adr.md"}`; for Moon gaps also include `"payload": "<sky_position|conjunction|moonset_diagnostics|series|observation_report>"` so `hasMoonGap()` can identify which payload a gap covers. Preserve that field in `ValidationLedger::load()` while keeping the existing ADR-path check for every gap. Keep the existing C2 Qibla family and the C2 Prayer/Moon/Hijri gaps untouched; do not relabel any pin-parity vector.
 
 - [ ] **Step 3: Compare each accepted vector against its output** — extend `tests/Goldens/Validation/IndependentReferenceTest.php` with a data provider and comparison case for every accepted Release D family (the existing provider is hard-coded to the two Qibla GeodTest vectors). `composer validate:references` only checks ledger shape and paths; it does not run comparisons. Report `pass` / `fail` / `policy_difference` / `skipped_with_adr` per vector with its id, category, expected/actual and explanation. Honest no-source gaps are checked by the evidence test, not fabricated into vectors.
 

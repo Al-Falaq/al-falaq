@@ -177,7 +177,7 @@ composer install --no-interaction --no-progress
 composer show al-falaq/al-falaq | grep -E '^versions'
 ```
 
-Expected: the core resolves to the pinned `0.8.0` path package in CI; no `Could not find a version` error. Add a second CI job (or a local assertion) that runs `composer validate --strict` with **no** path repository configured, proving the committed manifest is installable once core 0.8.0 is published. Actions pinned to full commit SHAs with a `# vX.Y.Z` comment. Do not add a second tag-triggered workflow here; tag/release is a separate decision.
+Expected: the core resolves to the pinned `0.8.0` path package in CI; no `Could not find a version` error. `composer validate --strict` alone does **not** prove dependency resolution, so once core `0.8.0` is published, also run a clean-checkout `composer install --no-interaction --no-progress` with **no** path repository and no path-based `composer.lock` against the available `0.8.0` package, then re-check that published install after the core release. That check proves installability for a normal adapter checkout; the pre-tag CI job covers only the sibling-core path case. Actions pinned to full commit SHAs with a `# vX.Y.Z` comment. Do not add a second tag-triggered workflow here; tag/release is a separate decision.
 
 ## Task 4 (repository `al-falaq/al-falaq`): Publish core recipes only
 
