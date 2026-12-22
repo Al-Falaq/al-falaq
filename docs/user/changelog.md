@@ -11,6 +11,17 @@ Versioned snapshots of the whole documentation site are kept per release — use
 
 ## [Unreleased]
 
+### Added
+
+- P2.1 configurable model seams (Release D, PR 2): opt-in
+  `ObservationConditions`, `RefractionModel` with internal `Astro` refraction
+  adapters, `PrayerTimesCalculator::withObservationConditions()`,
+  `Moon\Contracts\DeltaTProvider`, `DeltaTValue`,
+  `CrescentCalculator::withDeltaTProvider()` and the frozen model/revision ids
+  `solar.horizon-dip`, `solar.refraction.standard`, `solar.radius.standard`,
+  `moon.delta-t.espenak-2005-2050.v1` and `dataset_id.delta_t`. All seams are
+  additive: no new warning code, status meaning, golden row, `toArray()` key order, enum case or metadata schema `1.1` change; `default()` and all numeric outputs are byte-identical.
+
 ## [0.7.0] - 2026-12-21
 
 > **Release C — Ecosystem delivery and adoption (minor).** A new PHP
