@@ -84,9 +84,16 @@ final class CalculationProfileRevisionTest extends TestCase
         $profileResult = $facade->prayerTimes($c, $d, $profile);
         $adjustedResult = $facade->prayerTimes($c, $d, $adjustedProfile);
 
+        // Direct calculation with the same adjusted parameters, for a case
+        // where the 12° angle materially affects Fajr.
+        $directAdjusted = \AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator::defaultFor($adjusted)
+            ->calculate($c, $d);
+
         self::assertSame(12.0, $adjusted->fajrAngle);
         // Compare timestamps, not DateTimeImmutable object identity (two objects
-        // for the same instant are not identical).
+        // for the same instant are not identical). A resolver that rewrites 12°
+        // to 15° would differ from the 18° profile but fail this equality.
+        self::assertSame($directAdjusted->fajr->getTimestamp(), $adjustedResult->fajr->getTimestamp());
         self::assertNotSame($profileResult->fajr->getTimestamp(), $adjustedResult->fajr->getTimestamp());
     }
 
@@ -135,11 +142,11 @@ Expected: PASS — vectors match, aliases unchanged, precedence holds, 19 enum c
 
 - [ ] **Step 1: Flip the pre-reserved profile rows**
 
-In `reserved()`, change the `profile_id.community` / `profile_id.authority` rows from `reserved` to `shipped` with `shipped_in` `v0.8.0` and notes naming P2 §7 / PR 6 / PR 7. Add one `profile_id` row per concrete revision id (`prayer.profile.<namespace>.<name>.v<int>` from PR 6), `shipped_in: v0.8.0`, `owner_spec: P2 §7 / PR 6`, note "Immutable jurisprudence revision; source/scope/vectors in the PR 6 ADR." Keep `method_case.new` reserved and the eight warning codes / five statuses frozen.
+Only when PR 6's ADR actually accepts and freezes concrete revisions: in `reserved()`, change the `profile_id.community` / `profile_id.authority` rows from `reserved` to `shipped` with `shipped_in` `v0.8.0` and notes naming P2 §7 / PR 6 / PR 7, and add one `profile_id` row per concrete revision id (`prayer.profile.<namespace>.<name>.v<int>` from PR 6), `shipped_in: v0.8.0`, `owner_spec: P2 §7 / PR 6`, note "Immutable jurisprudence revision; source/scope/vectors in the PR 6 ADR." If every PR 6 candidate remains research because no qualified source or independent reviewer was available, **skip PR 7** or keep both reservation rows `reserved` — never flip or document them as shipped without a registered revision. Keep `method_case.new` reserved and the eight warning codes / five statuses frozen.
 
 - [ ] **Step 2: Document the shipped rows BEFORE running composer arch**
 
-Add each concrete revision id **and both shipped reservation ids** (`profile_id.community`, `profile_id.authority`) to the identity-register table in `docs/user/api-reference.md` (`profile_id | <id> | PR 6 ADR revision, opt-in`; reservation rows: `profile_id | <id> | shipped reservation, opt-in`), and one row per revision to the profile table in `docs/user/calculation-methods.md` with its source, scope and before/after marker delta. `ArchApiReferenceTest` requires every shipped identity to be documented, so omitting either reservation id fails `composer arch` — this documentation step must precede the check in Step 3. State explicitly that no `CalculationMethod` case changed and `default()`/`defaultParameters()` are byte-identical.
+For every concrete revision actually accepted and registered by PR 6 — and, only then, both shipped reservation ids (`profile_id.community`, `profile_id.authority`) — add rows to the identity-register table in `docs/user/api-reference.md`. **Wrap each identity in backticks in the identity cell**, e.g. a row with cells `` `profile_id` ``, `` `<id>` ``, `PR 6 ADR revision, opt-in` and a reservation row with cells `` `profile_id` ``, `` `<id>` ``, `shipped reservation, opt-in`; `ArchApiReferenceTest` collects only backticked identities, so unbackticked examples make `composer arch` report shipped ids as undocumented. Add one row per revision to the profile table in `docs/user/calculation-methods.md` with its source, scope and before/after marker delta. If no revision was accepted, skip this PR and leave both reservation rows `reserved`. When revisions do ship, this documentation step must precede the check in Step 3. State explicitly that no `CalculationMethod` case changed and `default()`/`defaultParameters()` are byte-identical.
 
 - [ ] **Step 3: Regenerate and assert**
 
