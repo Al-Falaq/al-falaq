@@ -11,6 +11,7 @@ use AlFalaq\AlFalaq\SharedKernel\Contracts\IdentifiesCalculationSource;
 use AlFalaq\AlFalaq\SharedKernel\Contracts\RefractionModel;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\AstronomicalException;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
+use AlFalaq\AlFalaq\SharedKernel\Traits\ValidatesFinite;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
@@ -32,6 +33,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
 final class MeanSolarCalculator implements SolarDayEngine, IdentifiesCalculationSource
 {
     use SharesSolarTheory;
+    use ValidatesFinite;
 
     /**
      * Registry id: shared solar engine, used by Prayer and Moon.
@@ -49,11 +51,34 @@ final class MeanSolarCalculator implements SolarDayEngine, IdentifiesCalculation
     private const DEFAULT_REFRACTION_DEG = self::SUNSET_DEPRESSION_DEG;
 
     /**
+     * Upper magnitude bound on a horizon refraction correction in degrees.
+     */
+    private const MAX_REFRACTION_DEG = 5.0;
+
+    private readonly float $refractionCorrectionDeg;
+
+    /**
      * Bind this engine's rise/set refraction correction in degrees.
      *
-     * @param float $refractionCorrectionDeg Horizon refraction correction; -50/60 by default.
+     * Requires a finite correction inside [-5.0, 5.0] degrees so a custom
+     * `RefractionModel` cannot inject non-finite or out-of-range geometry;
+     * invalid values throw `ValidationException` at construction.
+     *
+     * @param float $refractionCorrectionDeg Horizon refraction correction in [-5.0, 5.0] degrees; -50/60 by default.
      */
-    public function __construct(private readonly float $refractionCorrectionDeg = self::DEFAULT_REFRACTION_DEG) {}
+    public function __construct(float $refractionCorrectionDeg = self::DEFAULT_REFRACTION_DEG)
+    {
+        $correction = self::assertFinite($refractionCorrectionDeg, 'refractionCorrectionDeg');
+
+        if (abs($correction) > self::MAX_REFRACTION_DEG) {
+            throw new ValidationException(sprintf(
+                'Invalid refractionCorrectionDeg %.2f: expected finite degrees in [-5.0, 5.0].',
+                $correction,
+            ));
+        }
+
+        $this->refractionCorrectionDeg = $correction;
+    }
 
     /**
      * Engine wired with a caller-supplied refraction model and conditions.

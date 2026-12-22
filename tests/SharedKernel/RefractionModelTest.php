@@ -15,9 +15,11 @@ use AlFalaq\AlFalaq\Prayer\Strategies\NearestLatitudeHandler;
 use AlFalaq\AlFalaq\Prayer\Strategies\SeasonAdjustedTwilight;
 use AlFalaq\AlFalaq\SharedKernel\Contracts\RefractionModel;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ConfigurationException;
+use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class RefractionModelTest extends TestCase
@@ -189,6 +191,49 @@ final class RefractionModelTest extends TestCase
         $this->expectExceptionMessage('MeanSolarCalculator');
 
         $calculator->withObservationConditions(ObservationConditions::standard());
+    }
+
+    /**
+     * @param float $correction Candidate correction returned by a spy model.
+     * @param string $expectedMessage Expected exception message substring.
+     */
+    #[DataProvider('invalidRefractionCorrectionProvider')]
+    public function testNonFiniteAndOutOfRangeCorrectionsAreRejected(float $correction, string $expectedMessage): void
+    {
+        $spy = new class ($correction) implements RefractionModel {
+            public function __construct(private readonly float $correction) {}
+
+            public function correctionDegrees(float $trueAltitudeDeg, ObservationConditions $conditions): float
+            {
+                return $this->correction;
+            }
+        };
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        MeanSolarCalculator::withObservationConditions(ObservationConditions::standard(), $spy);
+    }
+
+    /**
+     * @return iterable<string, array{float, string}>
+     */
+    public static function invalidRefractionCorrectionProvider(): iterable
+    {
+        yield 'nan' => [NAN, 'Invalid refractionCorrectionDeg: non-finite value rejected.'];
+        yield 'positive infinity' => [INF, 'Invalid refractionCorrectionDeg: non-finite value rejected.'];
+        yield 'negative infinity' => [-INF, 'Invalid refractionCorrectionDeg: non-finite value rejected.'];
+        yield 'below lower bound' => [-5.1, 'Invalid refractionCorrectionDeg -5.10: expected finite degrees in [-5.0, 5.0].'];
+        yield 'above upper bound' => [5.1, 'Invalid refractionCorrectionDeg 5.10: expected finite degrees in [-5.0, 5.0].'];
+    }
+
+    public function testRefractionCorrectionBoundsAreAccepted(): void
+    {
+        $c = Coordinates::fromDegrees(3.1390, 101.6869);
+        $d = CivilDate::fromYmd(2026, 12, 14);
+
+        self::assertInstanceOf(SolarTime::class, (new MeanSolarCalculator(-5.0))->solarTime($c, $d, 0.0));
+        self::assertInstanceOf(SolarTime::class, (new MeanSolarCalculator(5.0))->solarTime($c, $d, 0.0));
     }
 
     public function testStandardRefractionFormula(): void

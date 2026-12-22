@@ -135,9 +135,14 @@ final class CrescentCalculator
     }
 
     /**
-     * Expose the active ΔT provider (the shipped Espenak adapter by default).
+     * Recommended ΔT provider adapter for opt-in wiring.
      *
-     * @return DeltaTProvider Provider used when no direct ΔT override is passed.
+     * `default()` leaves the provider unset and uses the legacy static
+     * `EspenakDeltaT::forYear` path (revision-less id, extrapolation outside
+     * 2005..2050); this method returns the `EspenakDeltaTProvider` adapter so
+     * callers can wire it explicitly via `withDeltaTProvider()`.
+     *
+     * @return DeltaTProvider Recommended adapter for explicit wiring; not the path used by `default()`.
      */
     public function deltaTProvider(): DeltaTProvider
     {
