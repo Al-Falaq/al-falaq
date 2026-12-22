@@ -4531,6 +4531,67 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\ObservationConditions",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "standard",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withHorizonDipDeg",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withPressureHpa",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withRefractionModelId",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withSolarRadiusArcmin",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withTemperatureC",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects\\SchemaId",
             "role": "ValueObjects",
             "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\ValueObjects",
@@ -5412,12 +5473,12 @@
         {
             "id": "ObservationConditions",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a74",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.1 (PR 2); validated scalar atmosphere/horizon inputs, default reproduces current behavior.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
