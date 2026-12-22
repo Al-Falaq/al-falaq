@@ -160,11 +160,8 @@ owns the immutable source ids and the full transcription; this table mirrors its
 prayer entries. No number changes here.
 
 Opt-in non-standard pressure/temperature conditions scale the pinned `-50/60`
-horizon depression by `(P/1010) * (283/(273+T))` around the documented
-`1010 hPa / 10 °C` (283 K) baseline. That factor is a first-order air-density
-scaling, not an independent refraction publication or a new
-`solar.refraction.<model>` revision; its numeric authority remains an open
-no-source finding in the PR 1 ADR, carried into PR 8's validation ledger.
+horizon depression as documented in the
+[API reference](user/api-reference.md) (`SharedKernel\Contracts\RefractionModel`).
 
 | Constant / rule | Value as documented | Unit | Validity / range | Source |
 |---|---|---|---|---|

@@ -14,6 +14,7 @@ use AlFalaq\AlFalaq\Prayer\Strategies\MiddleOfNightCorrection;
 use AlFalaq\AlFalaq\Prayer\Strategies\NearestLatitudeHandler;
 use AlFalaq\AlFalaq\Prayer\Strategies\SeasonAdjustedTwilight;
 use AlFalaq\AlFalaq\SharedKernel\Contracts\RefractionModel;
+use AlFalaq\AlFalaq\SharedKernel\Exceptions\AlFalaqException;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ConfigurationException;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
@@ -232,8 +233,12 @@ final class RefractionModelTest extends TestCase
         $c = Coordinates::fromDegrees(3.1390, 101.6869);
         $d = CivilDate::fromYmd(2026, 12, 14);
 
-        self::assertInstanceOf(SolarTime::class, (new MeanSolarCalculator(-5.0))->solarTime($c, $d, 0.0));
-        self::assertInstanceOf(SolarTime::class, (new MeanSolarCalculator(5.0))->solarTime($c, $d, 0.0));
+        $lower = (new MeanSolarCalculator(-5.0))->solarTime($c, $d, 0.0);
+        $upper = (new MeanSolarCalculator(5.0))->solarTime($c, $d, 0.0);
+
+        self::assertSame('2026-12-13 22:51:14', $lower->sunrise->format('Y-m-d H:i:s'));
+        self::assertSame('2026-12-13 23:34:51', $upper->sunrise->format('Y-m-d H:i:s'));
+        self::assertLessThan($upper->sunrise->getTimestamp(), $lower->sunrise->getTimestamp());
     }
 
     public function testStandardRefractionFormula(): void
@@ -241,16 +246,79 @@ final class RefractionModelTest extends TestCase
         $model = new StandardRefraction();
         $standard = ObservationConditions::standard();
 
+        self::assertSame(1.0, 283.15 / (273.15 + $standard->temperatureC));
         self::assertSame(-50.0 / 60.0, $model->correctionDegrees(0.0, $standard));
 
         $warmer = $standard->withTemperatureC(20.0);
         self::assertSame(
-            (-50.0 / 60.0) * (283.0 / 293.0),
+            (-50.0 / 60.0) * (283.15 / 293.15),
             $model->correctionDegrees(0.0, $warmer),
         );
         self::assertNotSame(
             $model->correctionDegrees(0.0, $standard),
             $model->correctionDegrees(0.0, $warmer),
         );
+    }
+
+    /**
+     * @param float $temperatureC Accepted temperature near absolute zero.
+     */
+    #[DataProvider('nearAbsoluteZeroTemperatureProvider')]
+    public function testNearAbsoluteZeroTemperatureThrowsValidationException(float $temperatureC): void
+    {
+        $c = Coordinates::fromDegrees(3.1390, 101.6869);
+        $d = CivilDate::fromYmd(2026, 12, 14);
+        $p = CalculationMethod::JAKIM->defaultParameters();
+        $conditions = ObservationConditions::standard()->withTemperatureC($temperatureC);
+
+        try {
+            PrayerTimesCalculator::default()
+                ->withObservationConditions($conditions)
+                ->calculate($c, $d, $p);
+            self::fail('Expected a ValidationException, not a PHP DivisionByZeroError.');
+        } catch (ValidationException $e) {
+            self::assertInstanceOf(AlFalaqException::class, $e);
+            self::assertStringContainsString('refractionCorrectionDeg', $e->getMessage());
+        }
+    }
+
+    /**
+     * @return iterable<string, array{float}>
+     */
+    public static function nearAbsoluteZeroTemperatureProvider(): iterable
+    {
+        yield 'minus 273 celsius' => [-273.0];
+        yield 'lower accepted bound' => [-273.14];
+        yield 'extreme refraction correction' => [-270.0];
+    }
+
+    /**
+     * @param float $temperatureC Non-positive or non-finite absolute temperature.
+     */
+    #[DataProvider('invalidKelvinDenominatorProvider')]
+    public function testStandardRefractionGuardsInvalidKelvinDenominator(float $temperatureC): void
+    {
+        $ref = new \ReflectionClass(ObservationConditions::class);
+        $conditions = $ref->newInstanceWithoutConstructor();
+        (new \ReflectionProperty($conditions, 'temperatureC'))->setValue($conditions, $temperatureC);
+
+        try {
+            (new StandardRefraction())->correctionDegrees(0.0, $conditions);
+            self::fail('Expected a ValidationException for a non-positive Kelvin denominator.');
+        } catch (ValidationException $e) {
+            self::assertInstanceOf(AlFalaqException::class, $e);
+            self::assertStringContainsString('absolute temperature must be finite and positive', $e->getMessage());
+        }
+    }
+
+    /**
+     * @return iterable<string, array{float}>
+     */
+    public static function invalidKelvinDenominatorProvider(): iterable
+    {
+        yield 'absolute zero' => [-273.15];
+        yield 'below absolute zero' => [-300.0];
+        yield 'nan' => [NAN];
+        yield 'infinity' => [INF];
     }
 }
