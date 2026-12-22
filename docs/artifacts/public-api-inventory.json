@@ -200,6 +200,14 @@
             "first_version": "v0.1.0",
             "methods": [
                 {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
                     "name": "afternoon",
                     "classification": "stable",
                     "deprecated_since": null,
@@ -257,6 +265,14 @@
                 },
                 {
                     "name": "solarTime",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withObservationConditions",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -2162,6 +2178,14 @@
                     "adr": null
                 },
                 {
+                    "name": "observationConditions",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
                     "name": "polarCircleHandler",
                     "classification": "stable",
                     "deprecated_since": null,
@@ -2179,6 +2203,14 @@
                 },
                 {
                     "name": "twilightModel",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withObservationConditions",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -3651,6 +3683,27 @@
             "methods": [
                 {
                     "name": "calculationSource",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\SharedKernel\\Contracts\\RefractionModel",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\SharedKernel\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "correctionDegrees",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -5507,12 +5560,12 @@
         {
             "id": "RefractionModel",
             "kind": "class",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a74",
-            "first_version": "unreleased",
-            "notes": "Reserved class; flips to shipped in its implementation commit.",
-            "shipped_in": null,
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.1 (PR 2); driven port resolving a horizon refraction correction in degrees.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -7003,12 +7056,12 @@
         {
             "id": "solar.horizon-dip",
             "kind": "source_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a74 / P2 \u00a710",
             "first_version": "v1",
-            "notes": "Immutable model source id; a changed model gets a new revision.",
-            "shipped_in": null,
+            "notes": "Frozen horizon-dip source id; a changed model gets a new revision.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -7035,6 +7088,23 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "solar.radius.standard",
+            "kind": "source_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a74 / P2 \u00a710",
+            "first_version": "v1",
+            "notes": "Frozen standard solar-radius source id; a changed convention gets a new revision.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "solar.refraction.<model>",
             "kind": "source_id",
             "status": "reserved",
@@ -7043,6 +7113,23 @@
             "first_version": "v1",
             "notes": "Immutable model source id; a changed model gets a new revision.",
             "shipped_in": null,
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "solar.refraction.standard",
+            "kind": "source_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a74 / P2 \u00a710",
+            "first_version": "v1",
+            "notes": "Frozen standard refraction source id; a changed model gets a new revision.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,

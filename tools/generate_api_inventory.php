@@ -456,6 +456,7 @@ final class ApiInventoryGenerator
             'ProfileRegistry' => 'v0.6.0',
             'AlFalaq\\AlFalaq\\AlFalaq' => 'v0.7.0',
             'ObservationConditions' => 'v0.8.0',
+            'RefractionModel' => 'v0.8.0',
             'CacheKey' => 'v0.7.0',
             'CalculationCache' => 'v0.7.0',
             'BatchTimetableService' => 'v0.7.0',
@@ -481,6 +482,7 @@ final class ApiInventoryGenerator
             'ProfileRegistry' => 'Shipped by P1.4 (PR 4); keyed lookup of the 18 legacy profile aliases.',
             'AlFalaq\\AlFalaq\\AlFalaq' => 'Shipped by P1.5 (PR 1); delegates to shipped services, no hidden defaults.',
             'ObservationConditions' => 'Shipped by P2.1 (PR 2); validated scalar atmosphere/horizon inputs, default reproduces current behavior.',
+            'RefractionModel' => 'Shipped by P2.1 (PR 2); driven port resolving a horizon refraction correction in degrees.',
             'CacheKey' => 'Shipped by P2.5 (PR 2); deterministic hash over a canonical key record.',
             'CalculationCache' => 'Shipped by P2.5 (PR 2); caller-owned driven port, no core implementation.',
             'BatchTimetableService' => 'Shipped by P2.5 (PR 2); per-day delegate with partial-failure rows.',
@@ -585,10 +587,13 @@ final class ApiInventoryGenerator
         $add('manifest_key.dataset_id', 'schema_key', 'shipped', 'core', 'P1 §6 / P1 §11', '1.1', 'Additive manifest key; consumers ignore unknown keys.', true, true, 'v0.6.0');
         $add('manifest_key.effective_date', 'schema_key', 'shipped', 'core', 'P1 §6 / P1 §11', '1.1', 'Additive manifest key; consumers ignore unknown keys.', true, true, 'v0.6.0');
         $add('manifest_key.revision', 'schema_key', 'shipped', 'core', 'P1 §6 / P1 §11', '1.1', 'Derived from the dataset id; never an independent revision.', true, true, 'v0.6.0');
-        foreach (['solar.refraction.<model>', 'solar.horizon-dip', 'solar.radius.<convention>'] as $id) {
+        foreach (['solar.refraction.<model>', 'solar.radius.<convention>'] as $id) {
             $add($id, 'source_id', 'reserved', 'core', 'P2 §4 / P2 §10', 'v1', 'Immutable model source id; a changed model gets a new revision.');
         }
         $add('moon.delta-t.<model>.v<int>', 'source_id', 'reserved', 'core', 'P2 §4 / P2 §10', 'v1', 'Immutable ΔT revision id; digest and range live in the manifest.');
+        $add('solar.horizon-dip', 'source_id', 'shipped', 'core', 'P2 §4 / P2 §10', 'v1', 'Frozen horizon-dip source id; a changed model gets a new revision.', false, false, 'v0.8.0');
+        $add('solar.refraction.standard', 'source_id', 'shipped', 'core', 'P2 §4 / P2 §10', 'v1', 'Frozen standard refraction source id; a changed model gets a new revision.', false, false, 'v0.8.0');
+        $add('solar.radius.standard', 'source_id', 'shipped', 'core', 'P2 §4 / P2 §10', 'v1', 'Frozen standard solar-radius source id; a changed convention gets a new revision.', false, false, 'v0.8.0');
         $add('method_case.new', 'enum_value', 'reserved', 'core', 'P2 §7 / P2 §10', 'unreleased', 'New CalculationMethod cases are forbidden without a major ADR; use a profile revision.');
         $add('compatibility_inventory', 'artifact', 'shipped', 'core', 'P2 §9', 'unreleased', 'Generated inventory artefact delivered by P2.6.');
         $add('compatibility_policy_page', 'artifact', 'shipped', 'core', 'P2 §9', 'unreleased', 'Published policy page delivered by P2.6.');

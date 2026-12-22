@@ -6,6 +6,7 @@ namespace AlFalaq\AlFalaq\Prayer\Services;
 
 use AlFalaq\AlFalaq\Astro\Contracts\SolarDayEngine;
 use AlFalaq\AlFalaq\Astro\Services\MeanSolarCalculator;
+use AlFalaq\AlFalaq\Astro\Strategies\StandardRefraction;
 use AlFalaq\AlFalaq\Prayer\Contracts\HighLatitudeCorrection;
 use AlFalaq\AlFalaq\Prayer\Contracts\MaghribRule;
 use AlFalaq\AlFalaq\Prayer\Contracts\PolarCircleHandler;
@@ -30,6 +31,7 @@ use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerAdjustments;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerCalculationMetadata;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerCalculationOutcome;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerSchedule;
+use AlFalaq\AlFalaq\SharedKernel\Contracts\RefractionModel;
 use AlFalaq\AlFalaq\SharedKernel\Enums\ApplicabilityState;
 use AlFalaq\AlFalaq\SharedKernel\Enums\CalculationContext;
 use AlFalaq\AlFalaq\SharedKernel\Enums\DecisionKind;
@@ -45,6 +47,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Minutes;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ModelApplicability;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
 
 /**
  * Single-day prayer-time pipeline; strategies injected, no computation in ctor.
@@ -70,12 +73,14 @@ final class PrayerTimesCalculator implements PrayerMetadataCalculatorInterface
      * @param HighLatitudeCorrection $highLatitudeCorrection Night splitting above ~48° latitude.
      * @param PolarCircleHandler $polarCircleHandler Polar day/night fallback.
      * @param TwilightModel $twilightModel Seasonal angles for MSC method.
+     * @param ObservationConditions|null $observationConditions Caller atmosphere/horizon inputs, or null for shipped defaults.
      */
     public function __construct(
         private readonly SolarDayEngine $solar,
         private readonly HighLatitudeCorrection $highLatitudeCorrection,
         private readonly PolarCircleHandler $polarCircleHandler,
         private readonly TwilightModel $twilightModel,
+        private readonly ?ObservationConditions $observationConditions = null,
     ) {
         $this->night = new NightResolver($solar, $highLatitudeCorrection, $twilightModel);
     }
@@ -176,6 +181,16 @@ final class PrayerTimesCalculator implements PrayerMetadataCalculatorInterface
     }
 
     /**
+     * Expose the opt-in observation conditions (introspection/testing).
+     *
+     * @return ObservationConditions|null Caller conditions, or null for shipped defaults.
+     */
+    public function observationConditions(): ?ObservationConditions
+    {
+        return $this->observationConditions;
+    }
+
+    /**
      * Recommended wiring: middle-of-night + nearest-latitude + seasonal twilight.
      *
      * @return self Ready calculator covering 95% of use cases.
@@ -222,6 +237,49 @@ final class PrayerTimesCalculator implements PrayerMetadataCalculatorInterface
             $polar,
             $twilight,
         );
+    }
+
+    /**
+     * Calculator using caller-supplied observation conditions for rise/set.
+     *
+     * Standard conditions reproduce the shipped numeric output byte for byte;
+     * non-standard conditions are an explicit opt-in. Only the shipped engine
+     * owns the refraction seam, so a custom engine must wire its own.
+     *
+     * @param ObservationConditions $conditions Validated atmosphere/horizon and model inputs.
+     * @return self New calculator wired against the conditioned engine.
+     */
+    public function withObservationConditions(ObservationConditions $conditions): self
+    {
+        if (! $this->solar instanceof MeanSolarCalculator) {
+            throw new ConfigurationException(
+                'Observation conditions require the shipped MeanSolarCalculator; custom engines own their refraction seam.',
+            );
+        }
+
+        $solar = MeanSolarCalculator::withObservationConditions(
+            $conditions,
+            self::refractionModelFor($conditions),
+        );
+
+        return new self($solar, $this->highLatitudeCorrection, $this->polarCircleHandler, $this->twilightModel, $conditions);
+    }
+
+    /**
+     * Resolve the built-in refraction model for a validated model id.
+     *
+     * @param ObservationConditions $conditions Conditions carrying an already grammar-validated model id.
+     * @return RefractionModel The shipped model for that id.
+     */
+    private static function refractionModelFor(ObservationConditions $conditions): RefractionModel
+    {
+        return match ($conditions->refractionModelId) {
+            'solar.refraction.standard' => new StandardRefraction(),
+            default => throw new ConfigurationException(sprintf(
+                'Unsupported refraction model id "%s": this engine ships only solar.refraction.standard.',
+                $conditions->refractionModelId,
+            )),
+        };
     }
 
     /**
@@ -281,7 +339,7 @@ final class PrayerTimesCalculator implements PrayerMetadataCalculatorInterface
                     $warnings,
                     $sources,
                     null,
-                    self::applicability($parameters, $trace['polarFallbackRule']),
+                    $this->applicability($parameters, $trace['polarFallbackRule']),
                 ),
                 $requested,
                 $date,
@@ -456,14 +514,14 @@ final class PrayerTimesCalculator implements PrayerMetadataCalculatorInterface
      * @param PolarCircleRule|null $fallbackRule Rule that ran, or null when no polar fallback applied.
      * @return Applicability Supported solar model plus the run's assumptions.
      */
-    private static function applicability(
+    private function applicability(
         CalculationParameters $parameters,
         ?PolarCircleRule $fallbackRule,
     ): Applicability {
         $assumptions = [
             'refraction_model' => 'standard',
-            'pressure_hpa' => 1010,
-            'temperature_c' => 10,
+            'pressure_hpa' => $this->observationConditions->pressureHpa ?? 1010,
+            'temperature_c' => $this->observationConditions->temperatureC ?? 10,
             'elevation_m' => $parameters->elevationM,
             'rounding' => PrayerCalculationMetadata::ROUNDING,
         ];

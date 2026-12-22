@@ -8,12 +8,14 @@ use AlFalaq\AlFalaq\Astro\Contracts\SolarDayEngine;
 use AlFalaq\AlFalaq\Astro\Traits\SharesSolarTheory;
 use AlFalaq\AlFalaq\Astro\ValueObjects\SolarTime;
 use AlFalaq\AlFalaq\SharedKernel\Contracts\IdentifiesCalculationSource;
+use AlFalaq\AlFalaq\SharedKernel\Contracts\RefractionModel;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\AstronomicalException;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\JulianDay;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
 
 /**
  * Mean-sun solar calculator (Meeus transcription, M1).
@@ -40,6 +42,30 @@ final class MeanSolarCalculator implements SolarDayEngine, IdentifiesCalculation
      * Model version of the Meeus transcription.
      */
     public const SOURCE_VERSION = 'meeus-2ed';
+
+    /**
+     * Frozen default rise/set refraction correction in degrees (-50/60).
+     */
+    private const DEFAULT_REFRACTION_DEG = self::SUNSET_DEPRESSION_DEG;
+
+    /**
+     * Bind this engine's rise/set refraction correction in degrees.
+     *
+     * @param float $refractionCorrectionDeg Horizon refraction correction; -50/60 by default.
+     */
+    public function __construct(private readonly float $refractionCorrectionDeg = self::DEFAULT_REFRACTION_DEG) {}
+
+    /**
+     * Engine wired with a caller-supplied refraction model and conditions.
+     *
+     * @param ObservationConditions $conditions Validated observer conditions.
+     * @param RefractionModel $model Model resolving the horizon correction.
+     * @return self Engine using the model's correction at the horizon.
+     */
+    public static function withObservationConditions(ObservationConditions $conditions, RefractionModel $model): self
+    {
+        return new self($model->correctionDegrees(0.0, $conditions));
+    }
 
     /**
      * Solar declination in degrees (M1).
@@ -467,7 +493,7 @@ final class MeanSolarCalculator implements SolarDayEngine, IdentifiesCalculation
      */
     private function solarAltitude(float $elevationM): float
     {
-        return self::SUNSET_DEPRESSION_DEG - 0.0293 * sqrt($elevationM);
+        return $this->refractionCorrectionDeg - 0.0293 * sqrt($elevationM);
     }
 
     /**
