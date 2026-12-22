@@ -84,6 +84,7 @@ still cite the original root filenames; the links above are canonical.
 | [2026-12-05-release-b-design-gate-adr.md](artifacts/2026-12-05-release-b-design-gate-adr.md) | PR 1 readiness decisions for civil time, formatter source/license, schema ownership, calendar identity and profile aliases |
 | [2026-12-14-release-c-pr-plan.md](artifacts/2026-12-14-release-c-pr-plan.md) | 10-PR Release C decomposition (facade, batch/cache, exports, CLI, adapters, benchmark, comparison/governance, supply chain, integration), dependency order, per-PR gates and named first-party repos |
 | [2026-12-21-release-d-pr-plan.md](artifacts/2026-12-21-release-d-pr-plan.md) | 9-PR Release D decomposition (model-inventory ADR, configurable models, rich Moon/observation, Qibla diagnostics + magnetic heading, external magnetic adapter, profile research ADR + revisions, validation evidence, integration), dependency order, per-PR gates and count variants; no tag in the integration PR |
+| [2026-12-21-release-d-model-inventory-adr.md](artifacts/2026-12-21-release-d-model-inventory-adr.md) | Release D ADR: model constants/units/validity inventory and frozen refraction, horizon-dip, radius and ΔT-revision ids; gates PR 2 |
 | [public-api-inventory.json](artifacts/public-api-inventory.json) | generated public class, schema and reserved-identifier register; regenerate with `php tools/generate_api_inventory.php --out docs/artifacts/public-api-inventory.json` |
 
 ## Editing rules

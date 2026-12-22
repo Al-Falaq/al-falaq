@@ -246,6 +246,23 @@ P3 supply-chain workstream. Resolving a key — and why the generic `mabims` key
 is absent — is documented in
 [Hijri Converter](user/hijri-converter.md#choosing-a-dataset-explicitly).
 
+## Model constants, units and validity
+
+The [Release D model-inventory ADR](artifacts/2026-12-21-release-d-model-inventory-adr.md)
+owns the immutable dataset and model ids and the full transcription; this table
+mirrors its hijri entries. No number changes here.
+
+| Constant / rule | Value as documented | Unit | Validity / range | Source |
+|---|---|---|---|---|
+| CivilDate span | `1900-01-01..2100-12-31 CE` | Gregorian dates | Outside throws `HijriOutOfRangeException` / `ValidationException` | §When a date is out of range |
+| Tabular Type IIa epoch | `1 Muharram 1 AH` = JD `1948439.5` (`622-07-19` proleptic Gregorian) | Julian Day | Arithmetic year ≥ 1; conversion bounded by `CivilDate` | §Algorithm appendix |
+| 30-year leap cycle | `{2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29}` mod 30 — 11 leaps of 355 days | days / years | Odd months 30, even 29, Dhu al-Hijjah 30 in leap years | §Algorithm appendix |
+| `adjustmentDays` | int `−2…2` | days | Shifts whole conversion | §Algorithm appendix |
+| Umm al-Qura generated rule | 29 days iff moonset lag positive and moon age < 15 days at Makkah sunset, else 30 | days / hours | Table span (`uqu` before `2002-03-15` out of range) | `PYTHON_PIN` via `tools/gen_hijri.py` |
+| Neo-MABIMS generated rule | altitude ≥ 3° and elongation ≥ 6.4° at national proxy point | degrees | Generated table span | `PYTHON_PIN` via `tools/gen_hijri.py` |
+| Table digest | `sha256("\n".join(starts))` — ASCII LF, no trailing newline | hex digest | Embedded as PHP constant; determinism gate | §Algorithm appendix |
+| Shift magnitude | ±3650 days | days | Beyond throws `ValidationException` | §When a date is out of range |
+
 ## See also
 
 - [Hijri Converter](user/hijri-converter.md) — the published user guide
