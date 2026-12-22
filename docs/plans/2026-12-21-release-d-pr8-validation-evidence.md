@@ -54,7 +54,14 @@ use PHPUnit\Framework\TestCase;
 
 // ValidationVector gains an optional `bindings` array mapped by ValidationLedger::load().
 // documentedGaps gains an optional `payload` field; hasMoonGap() checks both that
-// field and the existing ADR-path check for the gap.
+// field and the existing ADR-path check for the gap. Implement the test helpers:
+// - assertOutputFacts($expected, $shippedOutput, $id) compares all four facts
+//   against the shipped result/metadata, never recomputing them.
+// - assertGapOutputFacts($ledger, $gap, $shippedOutput) asserts model_version,
+//   input_assumptions and applicability_status on the shipped output, then
+//   checks source_id when an accepted source exists for that output or the
+//   documented gap (adr + reason) otherwise. Independent evidence stays
+//   conditional on an accepted source.
 final class ReleaseDEvidenceTest extends TestCase
 {
     public function testEveryAdvancedContextHasAVectorOrADocumentedGap(): void
@@ -89,23 +96,36 @@ final class ReleaseDEvidenceTest extends TestCase
             }
             $hasGap = false;
             foreach ($validated->documentedGaps as $gap) {
-                if ($gap['context'] === $context && is_file(__DIR__ . '/../../../' . $gap['adr'])) {
-                    $hasGap = true;
+                if ($gap['context'] !== $context || ! is_file(__DIR__ . '/../../../' . $gap['adr'])) {
+                    continue;
                 }
+                $hasGap = true;
+                // Gap-covered outputs are not exempt from output-level fact
+                // checks: verify the four facts against the shipped output here
+                // too, independent of the context's vector count.
+                self::assertGapOutputFacts($validated, $gap, self::shippedOutputForGap($gap));
             }
             self::assertTrue(count($independent) > 0 || $hasGap, "no independent evidence or gap for $context");
         }
 
         // One Moon vector is not enough for the whole context: every covered
-        // payload needs its own binding row or an ADR-backed gap.
+        // payload needs its own binding row or an ADR-backed gap, with the same
+        // output-level fact checks in either case.
         foreach (['sky_position', 'conjunction', 'moonset_diagnostics', 'series', 'observation_report'] as $payload) {
             $covered = false;
             foreach ($validated->vectors as $vector) {
                 if ($vector->context === 'p2.2.moon' && ($vector->bindings['payload'] ?? null) === $payload && $vector->isIndependentEvidence()) {
                     $covered = true;
+                    self::assertOutputFacts($vector->bindings, self::shippedOutputForPayload($payload), $vector->id);
                 }
             }
-            self::assertTrue($covered || self::hasMoonGap($validated, $payload), "no evidence or gap for $payload");
+            $gap = self::hasMoonGap($validated, $payload);
+            if (! $covered) {
+                self::assertNotFalse($gap, "no evidence or gap for $payload");
+            }
+            if ($gap !== false) {
+                self::assertGapOutputFacts($validated, $gap, self::shippedOutputForPayload($payload));
+            }
         }
     }
 }
