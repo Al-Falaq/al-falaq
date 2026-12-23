@@ -7,6 +7,7 @@ namespace AlFalaq\AlFalaq\Tests\SharedKernel;
 use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
 use AlFalaq\AlFalaq\Prayer\Services\BatchTimetableService;
 use AlFalaq\AlFalaq\Qibla\Services\QiblaCalculator;
+use AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticDeclination;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use PHPUnit\Framework\TestCase;
 
@@ -66,6 +67,7 @@ final class SchemaDocumentsTest extends TestCase
             ['alfalaq.schema-envelope', 'timetable.valid', true],
             ['alfalaq.qibla.outcome', 'valid-legacy', true],
             ['alfalaq.qibla.outcome', 'invalid-diagnostics', false],
+            ['alfalaq.magnetic_heading', 'invalid-reference', false],
             ['alfalaq.prayer.timetable', 'invalid-row', false],
             ['alfalaq.batch.row', 'valid-failure', true],
             ['alfalaq.batch.row', 'invalid-top-status', false],
@@ -149,6 +151,26 @@ final class SchemaDocumentsTest extends TestCase
                 );
             }
         }
+    }
+
+    /**
+     * A live magnetic heading payload validates against the 1.0 schema.
+     *
+     * @return void
+     */
+    public function testLiveMagneticHeadingPayloadValidatesAgainstTheSchema(): void
+    {
+        $schema = JsonSchemaValidator::stringKeyed(self::decode('alfalaq.magnetic_heading', 'schema'));
+        $result = QiblaCalculator::default()->calculate(Coordinates::fromDegrees(3.1390, 101.6869));
+        $declination = new MagneticDeclination(10.0, 'custom.authoritative.v1', 2026.5, 2020.0, 2030.0, 0.25);
+
+        self::assertNull(
+            JsonSchemaValidator::validate(
+                self::jsonRoundTrip($result->magneticHeadingWith($declination)->toArray()),
+                $schema,
+                'alfalaq.magnetic_heading',
+            ),
+        );
     }
 
     /**

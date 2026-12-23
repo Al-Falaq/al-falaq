@@ -59,6 +59,25 @@ final readonly class QiblaResult
     }
 
     /**
+     * Magnetic compass sibling of the immutable true-north Qibla bearing.
+     *
+     * Delegates to magneticHeading() so east-positive subtraction and
+     * Angle::normalized() remain the single arithmetic and unwind owner. The
+     * returned payload is always labeled magnetic and derived from
+     * qibla_true_north, never "the Qibla bearing"; no rounding is applied.
+     *
+     * @param MagneticDeclination $declination Caller-supplied east-positive declination with provenance.
+     * @return MagneticHeading Magnetic heading carrying the declination's model facts.
+     */
+    public function magneticHeadingWith(MagneticDeclination $declination): MagneticHeading
+    {
+        return new MagneticHeading(
+            $this->magneticHeading($declination->degreesEast),
+            $declination,
+        );
+    }
+
+    /**
      * Wire shape: direction then distance.
      *
      * @return array{direction_degrees: float, distance_km: float}

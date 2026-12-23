@@ -125,7 +125,8 @@ Conventions: public services are `final` with explicit constructor injection and
 | `Qibla\Contracts\GeodesyCalculator` | `MAKKAH_LATITUDE = 21.4225241`, `MAKKAH_LONGITUDE = 39.8261818` (both referencing `SharedKernel\ValueObjects\Kaaba`), `SELF_DISTANCE_KM = 0.001`; `inverse(Coordinates): array{direction, distanceKm}` |
 | `Qibla\Contracts\ProvidesMagneticDeclination` | Driven port implemented by optional external `AlFalaq\Magnetic\*` packages, never by the core: `at(Coordinates, float $decimalYear): MagneticDeclination` — east-positive declination with model identity, epoch, declared range and uncertainty |
 | `Qibla\ValueObjects\MagneticDeclination` | `__construct(float $degreesEast [-180,180] east-positive, string $modelId non-blank, float $epoch, float $validFrom, float $validTo, float $uncertaintyDegrees >= 0)`; finite fields, `validFrom <= epoch <= validTo`; `toArray()` JSON-safe helper (not an independent schema id; `modelId` is the caller's model/source identity, not a `CalculationSource` id) |
-| `Qibla\ValueObjects\QiblaResult` | `__construct(float $direction [0,360), float $distanceKm)`; `magneticHeading(mixed $declinationEast): float`; `toArray()` (`direction_degrees` then `distance_km`) |
+| `Qibla\ValueObjects\MagneticHeading` | Implements `SerializesToSchema`; `schemaId() = alfalaq.magnetic_heading` 1.0; `__construct(float $headingDegrees [0,360), MagneticDeclination $declination)`; `toArray()` (`heading_degrees`, `heading_reference: magnetic`, `derived_from: qibla_true_north`, `model_id`, `epoch`, `valid_range: {from, to}`, `uncertainty_degrees`); magnetic compass heading derived from the immutable true-north Qibla bearing, never "the Qibla bearing", no rounding, no `status` or `unavailable` outcome |
+| `Qibla\ValueObjects\QiblaResult` | `__construct(float $direction [0,360), float $distanceKm)`; `magneticHeading(mixed $declinationEast): float`; `magneticHeadingWith(MagneticDeclination): MagneticHeading` (delegates to the numeric path, records declination provenance); `toArray()` (`direction_degrees` then `distance_km`) |
 | `Qibla\ValueObjects\QiblaCalculationMetadata` | `HEADING_REFERENCE = 'true_north'`; `__construct(CalculationMetadata $common, Coordinates $coordinates)`; `toArray()` (common keys, `input`, `heading_reference`, always-null `magnetic_declination_degrees`) |
 | `Qibla\ValueObjects\QiblaDiagnostics` | `__construct(float $convergenceDegrees, bool $nearAntipodal, float $bearingPrecisionDegrees = 1e-9)`; `toArray()` (`convergence_degrees`, `near_antipodal`, `bearing_precision_degrees`); documented solver residual, near-antipodal band (~0.7°), and 1e-9° bearing precision, no status or warning code |
 | `Qibla\ValueObjects\QiblaCalculationOutcome` | `__construct(QiblaResult $result, QiblaCalculationMetadata $metadata, ?QiblaDiagnostics $diagnostics = null)`; `toArray()` (`result` + `metadata` unchanged, plus trailing optional `diagnostics` — additive key bumping `alfalaq.qibla.outcome` to payload 1.1) |
@@ -282,6 +283,7 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | class | `LocalWallTime` | caller wall clock |
 | class | `LocaleId` | restricted BCP 47 identity |
 | class | `MagneticDeclination` | P2.3 east-positive declination value with model id, epoch, range and uncertainty |
+| class | `MagneticHeading` | P2.3 magnetic sibling of the immutable true-north bearing |
 | class | `MonthStartTable` | inert month-start data port |
 | class | `MonthStartTableCalendar` | validating table adapter |
 | class | `ProfileRegistry` | keyed profile lookup |
@@ -299,6 +301,7 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | schema_id | `alfalaq.hijri.date` | payload 1.0 |
 | schema_id | `alfalaq.hijri.outcome` | payload 1.0 |
 | schema_id | `alfalaq.local_context` | payload 1.0 |
+| schema_id | `alfalaq.magnetic_heading` | payload 1.0 |
 | schema_id | `alfalaq.metadata` | common metadata envelope 1.1 (frozen) |
 | schema_id | `alfalaq.moon.conjunction` | payload 1.0; apparent geocentric, UTC, `none`/`no_conjunction_in_window` — [Moon Sighting](moon-sighting.md) |
 | schema_id | `alfalaq.moon.evaluation` | payload 1.0 |

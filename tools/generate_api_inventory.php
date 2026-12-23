@@ -44,6 +44,7 @@ final class ApiInventoryGenerator
      */
     private const SHIPPED_SCHEMA_VERSIONS = [
         'alfalaq.batch.row' => 'v0.7.0',
+        'alfalaq.magnetic_heading' => 'v0.8.0',
         'alfalaq.moon.sky_position' => 'v0.8.0',
         'alfalaq.moon.conjunction' => 'v0.8.0',
         'alfalaq.moon.moonset_diagnostics' => 'v0.8.0',
@@ -371,7 +372,7 @@ final class ApiInventoryGenerator
             ['alfalaq.moon.moonset_diagnostics', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.moon.series', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.observation_report', '1.0', 'shipped', 'P2 §10'],
-            ['alfalaq.magnetic_heading', '1.0', 'reserved', 'P2 §10'],
+            ['alfalaq.magnetic_heading', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.batch.row', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.benchmark.report', '1.0', 'shipped', 'P3 §9'],
             ['alfalaq.benchmark.run', '1.0', 'shipped', 'P3 §9'],
@@ -458,6 +459,7 @@ final class ApiInventoryGenerator
             'ValidatesMoonPayloads' => 'P2 §5',
             'QiblaDiagnostics' => 'P2 §6 / P2 §10',
             'MagneticDeclination' => 'P2 §6 / P2 §10',
+            'MagneticHeading' => 'P2 §6 / P2 §10',
             'ProvidesMagneticDeclination' => 'P2 §6 / P2 §10',
         ];
 
@@ -501,6 +503,7 @@ final class ApiInventoryGenerator
             'ValidatesMoonPayloads' => 'v0.8.0',
             'QiblaDiagnostics' => 'v0.8.0',
             'MagneticDeclination' => 'v0.8.0',
+            'MagneticHeading' => 'v0.8.0',
             'ProvidesMagneticDeclination' => 'v0.8.0',
         ];
 
@@ -544,6 +547,7 @@ final class ApiInventoryGenerator
             'ValidatesMoonPayloads' => 'Shipped by P2.2 (PR 3); stateless private UTC instant and non-blank text helper trait for the rich Moon payloads.',
             'QiblaDiagnostics' => 'Shipped by P2.3 (PR 4); additive diagnostics key on alfalaq.qibla.outcome 1.1.',
             'MagneticDeclination' => 'Shipped by P2.3 (PR 4); east-positive declination value with model id, epoch, range and uncertainty.',
+            'MagneticHeading' => 'Shipped by P2.3 (PR 4); magnetic sibling of the immutable true-north bearing.',
             'ProvidesMagneticDeclination' => 'Shipped by P2.3 (PR 4); driven port implemented by optional external packages.',
         ];
 
