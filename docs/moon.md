@@ -173,7 +173,9 @@ The first string in the `horizon/atmosphere assumptions` column is the emitted
 `horizon_assumption` scalar; the `carries ...` list names the other scalar keys
 in that payload's `toArray()` (`ObservationConditions` verbatim, plus
 `delta_t_seconds` where the ephemeris correction is applied). `—` means the
-payload has no sampling interval.
+payload has no sampling interval. For the full published payload contracts and
+service-by-service assumptions, see the
+[API reference](user/api-reference.md).
 
 The four-way distinction is load-bearing: **geometry ≠ visibility category ≠
 local observation ≠ authority announcement**. `CrescentGeometry` /
@@ -189,19 +191,6 @@ no new warning code or `CalculationStatus` meaning.
 - `time_scale: utc` describes emitted instants only. TT/ΔT ephemeris input is
   carried by `delta_t_seconds` on `SkyPosition` and `MoonsetDiagnostics` alone;
   the other geometry payloads do not emit that key.
-- The four services — `TopocentricPositionCalculator`,
-  `MoonsetDiagnosticsCalculator`, `SeriesCalculator`, and
-  `ConjunctionCalculator` — carry `ObservationConditions` verbatim as caller
-  assumption metadata on their payloads, and emit no metadata, warning, or
-  status block. `TopocentricPositionCalculator`, `SeriesCalculator`, and
-  `ConjunctionCalculator` produce unrefracted geometric outputs.
-  `MoonsetDiagnosticsCalculator` uses the fixed `-50/60°` depression
-  (`solar.horizon-dip` pin) in its moonset search, so caller
-  `pressure_hpa`, `temperature_c`, and `refraction_model` are metadata only
-  and do not numerically alter moonset. Their default-wired ΔT envelope is
-  `2005-01-01..2050-01-01 CE` (callers needing later years inject a
-  `DeltaTProvider`), so an injected `DeltaTValue`'s `extrapolated` state is not
-  surfaced on these payloads.
 
 See the [Release D model-inventory ADR](artifacts/2026-12-21-release-d-model-inventory-adr.md)
 for the frozen model constants, [provenance.md](provenance.md) for the

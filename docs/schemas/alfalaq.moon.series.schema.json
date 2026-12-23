@@ -17,16 +17,49 @@
   "oneOf": [
     {
       "type": "object",
-      "required": ["instant_utc", "elongation_deg", "illuminated_fraction"],
+      "required": [
+        "instant_utc",
+        "elongation_deg",
+        "illuminated_fraction",
+        "reference_frame",
+        "time_scale",
+        "horizon_assumption",
+        "null_behavior",
+        "refraction_model",
+        "pressure_hpa",
+        "temperature_c"
+      ],
+      "additionalProperties": false,
       "properties": {
         "instant_utc": { "type": "string", "format": "date-time" },
         "elongation_deg": { "type": "number" },
-        "illuminated_fraction": { "type": "number", "minimum": 0, "maximum": 1 }
+        "illuminated_fraction": { "type": "number", "minimum": 0, "maximum": 1 },
+        "reference_frame": { "type": "string", "const": "apparent_geocentric" },
+        "time_scale": { "type": "string", "const": "utc" },
+        "horizon_assumption": { "type": "string", "pattern": "\\S" },
+        "null_behavior": { "type": "string", "const": "none" },
+        "refraction_model": { "type": "string", "pattern": "^solar\\.refraction\\.[a-z0-9][a-z0-9._-]*$" },
+        "pressure_hpa": { "type": "number", "minimum": 300, "maximum": 1100 },
+        "temperature_c": { "type": "number", "minimum": -273.15, "maximum": 60 }
       }
     },
     {
       "type": "object",
-      "required": ["start_utc", "end_utc", "sampling_interval", "sampling_interval_minutes", "samples"],
+      "required": [
+        "start_utc",
+        "end_utc",
+        "sampling_interval",
+        "sampling_interval_minutes",
+        "samples",
+        "reference_frame",
+        "time_scale",
+        "horizon_assumption",
+        "null_behavior",
+        "refraction_model",
+        "pressure_hpa",
+        "temperature_c"
+      ],
+      "additionalProperties": false,
       "properties": {
         "start_utc": { "type": "string", "format": "date-time" },
         "end_utc": { "type": "string", "format": "date-time" },
@@ -63,7 +96,14 @@
               "temperature_c": { "type": "number", "minimum": -273.15, "maximum": 60 }
             }
           }
-        }
+        },
+        "reference_frame": { "type": "string", "const": "apparent_geocentric" },
+        "time_scale": { "type": "string", "const": "utc" },
+        "horizon_assumption": { "type": "string", "pattern": "\\S" },
+        "null_behavior": { "type": "string", "const": "none" },
+        "refraction_model": { "type": "string", "pattern": "^solar\\.refraction\\.[a-z0-9][a-z0-9._-]*$" },
+        "pressure_hpa": { "type": "number", "minimum": 300, "maximum": 1100 },
+        "temperature_c": { "type": "number", "minimum": -273.15, "maximum": 60 }
       }
     }
   ],

@@ -30,7 +30,7 @@ trait ValidatesMoonPayloads
     }
 
     /**
-     * Reject blank or whitespace-only descriptive strings.
+     * Reject strings without any non-whitespace character, including form feeds.
      *
      * @param string $value Candidate text.
      * @param string $name Field name for error messages.
@@ -38,7 +38,7 @@ trait ValidatesMoonPayloads
      */
     private static function assertText(string $value, string $name): void
     {
-        if (trim($value) === '') {
+        if (preg_match('/\S/', $value) !== 1) {
             throw new ValidationException(sprintf('Invalid %s: must not be blank.', $name));
         }
     }

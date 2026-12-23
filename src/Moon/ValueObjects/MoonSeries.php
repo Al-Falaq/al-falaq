@@ -58,25 +58,26 @@ final readonly class MoonSeries implements SerializesToSchema
             throw new ValidationException('Invalid samples: expected a non-empty list of IlluminationSample.');
         }
 
-        $stepSeconds = $samplingIntervalMinutes * 60;
-        $previousTimestamp = null;
+        $previousInstant = null;
 
         foreach ($samples as $index => $sample) {
             if (! $sample instanceof IlluminationSample) {
                 throw new ValidationException(sprintf('Invalid samples[%d]: expected IlluminationSample.', $index));
             }
 
-            $timestamp = $sample->instantUtc->getTimestamp();
-
-            if ($timestamp < $startUtc->getTimestamp() || $timestamp > $endUtc->getTimestamp()) {
+            if ($sample->instantUtc < $startUtc || $sample->instantUtc > $endUtc) {
                 throw new ValidationException(sprintf('Invalid samples[%d]: instantUtc must lie within the series span.', $index));
             }
 
-            if ($previousTimestamp !== null && $timestamp !== $previousTimestamp + $stepSeconds) {
-                throw new ValidationException(sprintf('Invalid samples[%d]: consecutive samples must advance by exactly %d minutes.', $index, $samplingIntervalMinutes));
+            if ($previousInstant !== null) {
+                $expected = $previousInstant->add(new \DateInterval('PT' . $samplingIntervalMinutes . 'M'));
+
+                if ($sample->instantUtc->format('U.u') !== $expected->format('U.u')) {
+                    throw new ValidationException(sprintf('Invalid samples[%d]: consecutive samples must advance by exactly %d minutes.', $index, $samplingIntervalMinutes));
+                }
             }
 
-            $previousTimestamp = $timestamp;
+            $previousInstant = $sample->instantUtc;
         }
 
         self::assertText($horizonAssumption, 'horizonAssumption');

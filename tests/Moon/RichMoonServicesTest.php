@@ -193,6 +193,20 @@ final class RichMoonServicesTest extends TestCase
                 'startUtc must not exceed endUtc',
                 static fn(): mixed => SeriesCalculator::default()->between($end, $start),
             ],
+            'fractional series start' => [
+                'startUtc and endUtc must be whole-second UTC instants',
+                static fn(): mixed => SeriesCalculator::default()->between(
+                    new \DateTimeImmutable('2026-12-14T00:00:00.500000+00:00'),
+                    $end,
+                ),
+            ],
+            'fractional series end' => [
+                'startUtc and endUtc must be whole-second UTC instants',
+                static fn(): mixed => SeriesCalculator::default()->between(
+                    $start,
+                    new \DateTimeImmutable('2026-12-15T00:00:00.000001+00:00'),
+                ),
+            ],
             'zero stepMinutes' => [
                 'Invalid stepMinutes',
                 static fn(): mixed => SeriesCalculator::default()->between($start, $end, 0),
@@ -279,6 +293,20 @@ final class RichMoonServicesTest extends TestCase
         self::assertNull($rejectedGlobal['conjunction_utc']);
         self::assertNull($rejectedGlobal['minimum_separation_deg']);
         self::assertSame('no_conjunction_in_window', $rejectedGlobal['null_behavior']);
+    }
+
+    public function testYoungestConjunctionInFinalSampledHourWinsOverEarlierInteriorMinimum(): void
+    {
+        // The 2026-12-01..2027-01-07 window spans the 2026-12-09 conjunction
+        // and a second conjunction refined from the final sampled hour.
+        $row = ConjunctionCalculator::default()
+            ->withDeltaTProvider(self::fixedProvider(-9000.0))
+            ->search(CivilDate::fromYmd(2026, 12, 1), CivilDate::fromYmd(2027, 1, 7))
+            ->toArray();
+
+        self::assertSame('2027-01-07T23:27:44+00:00', $row['conjunction_utc']);
+        self::assertEqualsWithDelta(2.8610604620734317, $row['minimum_separation_deg'], 1e-9);
+        self::assertSame('none', $row['null_behavior']);
     }
 
     public function testExtrapolatedDeltaTValueIsAppliedWithoutNewMetadata(): void

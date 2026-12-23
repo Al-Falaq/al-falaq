@@ -164,6 +164,7 @@ final class RichMoonValueObjectsTest extends TestCase
             'sky_inf_azimuth' => [SkyPosition::class, self::with($sky, 'azimuthDeg', INF), 'non-finite'],
             'sky_neg_inf_delta_t' => [SkyPosition::class, self::with($sky, 'deltaTSeconds', -INF), 'non-finite'],
             'sky_blank_horizon' => [SkyPosition::class, self::with($sky, 'horizonAssumption', " \t "), 'must not be blank'],
+            'sky_form_feed_horizon' => [SkyPosition::class, self::with($sky, 'horizonAssumption', "\f"), 'must not be blank'],
 
             'conjunction_reversed_window' => [ConjunctionEvent::class, self::with($conjunction, 'windowStartUtc', new \DateTimeImmutable('2025-04-01T00:00:00+00:00')), 'windowStartUtc must not exceed'],
             'conjunction_non_utc_window' => [ConjunctionEvent::class, self::with($conjunction, 'windowEndUtc', new \DateTimeImmutable('2025-03-31T00:00:00+08:00')), 'expected zero-offset UTC instant'],
@@ -175,10 +176,12 @@ final class RichMoonValueObjectsTest extends TestCase
             'conjunction_null_separation' => [ConjunctionEvent::class, self::with($conjunction, 'minimumSeparationDeg', null), 'both null or both populated'],
             'conjunction_null_instant' => [ConjunctionEvent::class, self::with(self::with($conjunction, 'conjunctionUtc', null), 'minimumSeparationDeg', 0.21), 'both null or both populated'],
             'conjunction_blank_horizon' => [ConjunctionEvent::class, self::with($conjunction, 'horizonAssumption', ''), 'must not be blank'],
+            'conjunction_form_feed_horizon' => [ConjunctionEvent::class, self::with($conjunction, 'horizonAssumption', " \f\t "), 'must not be blank'],
 
             'moonset_non_utc_instant' => [MoonsetDiagnostics::class, self::with($moonset, 'moonsetUtc', new \DateTimeImmutable('2025-03-01T20:14:00-05:00')), 'expected zero-offset UTC instant'],
             'moonset_inf_delta_t' => [MoonsetDiagnostics::class, self::with($moonset, 'deltaTSeconds', INF), 'non-finite'],
             'moonset_blank_horizon' => [MoonsetDiagnostics::class, self::with($moonset, 'horizonAssumption', '   '), 'must not be blank'],
+            'moonset_form_feed_horizon' => [MoonsetDiagnostics::class, self::with($moonset, 'horizonAssumption', "\f"), 'must not be blank'],
 
             'sample_non_utc_instant' => [IlluminationSample::class, self::with($sample, 'instantUtc', new \DateTimeImmutable('2025-03-01T12:00:00+02:00')), 'expected zero-offset UTC instant'],
             'sample_nan_elongation' => [IlluminationSample::class, self::with($sample, 'elongationDeg', NAN), 'non-finite'],
@@ -186,6 +189,7 @@ final class RichMoonValueObjectsTest extends TestCase
             'sample_negative_fraction' => [IlluminationSample::class, self::with($sample, 'illuminatedFraction', -0.01), 'expected a finite fraction in [0, 1]'],
             'sample_above_one_fraction' => [IlluminationSample::class, self::with($sample, 'illuminatedFraction', 1.01), 'expected a finite fraction in [0, 1]'],
             'sample_blank_horizon' => [IlluminationSample::class, self::with($sample, 'horizonAssumption', "\n"), 'must not be blank'],
+            'sample_form_feed_horizon' => [IlluminationSample::class, self::with($sample, 'horizonAssumption', " \f\t "), 'must not be blank'],
 
             'series_reversed_span' => [MoonSeries::class, self::with($series, 'startUtc', new \DateTimeImmutable('2025-03-01T14:00:00+00:00')), 'startUtc must not exceed endUtc'],
             'series_non_utc_span' => [MoonSeries::class, self::with($series, 'endUtc', new \DateTimeImmutable('2025-03-01T13:00:00+08:00')), 'expected zero-offset UTC instant'],
@@ -199,14 +203,30 @@ final class RichMoonValueObjectsTest extends TestCase
                 $firstSample,
             ]), 'must lie within the series span'],
             'series_sample_after_span' => [MoonSeries::class, self::with($series, 'samples', [$firstSample, $lateSample]), 'must lie within the series span'],
+            'series_sample_microseconds_before_span' => [MoonSeries::class, self::with(self::with($series, 'startUtc', new \DateTimeImmutable('2025-03-01T12:00:00.500000+00:00')), 'samples', [$firstSample, MoonSeries::sample()->samples[1]]), 'must lie within the series span'],
+            'series_sample_microseconds_after_span' => [MoonSeries::class, self::with($series, 'samples', [
+                $firstSample,
+                new IlluminationSample(new \DateTimeImmutable('2025-03-01T13:00:00.500000+00:00'), 19.12, 0.051, ObservationConditions::standard()),
+            ]), 'must lie within the series span'],
+            'series_cadence_microseconds' => [MoonSeries::class, self::with(self::with($series, 'endUtc', new \DateTimeImmutable('2025-03-01T13:00:00.500000+00:00')), 'samples', [
+                $firstSample,
+                new IlluminationSample(new \DateTimeImmutable('2025-03-01T13:00:00.500000+00:00'), 19.12, 0.051, ObservationConditions::standard()),
+            ]), 'consecutive samples must advance by exactly 60 minutes'],
             'series_wrong_cadence' => [MoonSeries::class, self::with(self::with($series, 'endUtc', new \DateTimeImmutable('2025-03-01T13:30:00+00:00')), 'samples', [$firstSample, $lateSample]), 'consecutive samples must advance by exactly 60 minutes'],
             'series_decreasing_cadence' => [MoonSeries::class, self::with($series, 'samples', [MoonSeries::sample()->samples[1], MoonSeries::sample()->samples[0]]), 'consecutive samples must advance by exactly 60 minutes'],
             'series_blank_horizon' => [MoonSeries::class, self::with($series, 'horizonAssumption', ' '), 'must not be blank'],
+            'series_form_feed_horizon' => [MoonSeries::class, self::with($series, 'horizonAssumption', " \f\t "), 'must not be blank'],
 
             'observation_non_utc_instant' => [ObservationReport::class, self::with($observation, 'observedAtUtc', new \DateTimeImmutable('2025-03-01T18:10:00+03:00')), 'expected zero-offset UTC instant'],
             'observation_blank_source' => [ObservationReport::class, self::with($observation, 'source', '   '), 'must not be blank'],
+            'observation_form_feed_source' => [ObservationReport::class, self::with($observation, 'source', "\f"), 'must not be blank'],
+            'observation_form_feed_wrapped_source' => [ObservationReport::class, self::with($observation, 'source', " \f\t "), 'must not be blank'],
             'observation_blank_location' => [ObservationReport::class, self::with($observation, 'location', "\t"), 'must not be blank'],
+            'observation_form_feed_location' => [ObservationReport::class, self::with($observation, 'location', "\f"), 'must not be blank'],
+            'observation_form_feed_wrapped_location' => [ObservationReport::class, self::with($observation, 'location', " \f\t "), 'must not be blank'],
             'observation_blank_criterion' => [ObservationReport::class, self::with($observation, 'criterionId', ''), 'must not be blank'],
+            'observation_form_feed_criterion' => [ObservationReport::class, self::with($observation, 'criterionId', "\f"), 'must not be blank'],
+            'observation_form_feed_wrapped_criterion' => [ObservationReport::class, self::with($observation, 'criterionId', " \f\t "), 'must not be blank'],
         ];
     }
 
@@ -303,6 +323,18 @@ final class RichMoonValueObjectsTest extends TestCase
             $schema = JsonSchemaValidator::stringKeyed(self::decodeJson(self::schemaPath($id, 'schema')));
             self::assertNotNull(JsonSchemaValidator::validate(self::decodeJson(self::schemaPath($id, 'invalid')), $schema, $id));
         }
+    }
+
+    public function testSeriesSchemaRejectsSampleFieldsCombinedWithEmptySamples(): void
+    {
+        $schema = JsonSchemaValidator::stringKeyed(self::decodeJson(self::schemaPath('alfalaq.moon.series', 'schema')));
+
+        self::assertNull(JsonSchemaValidator::validate(self::jsonRoundTrip(IlluminationSample::sample()->toArray()), $schema, 'alfalaq.moon.series'));
+        self::assertNull(JsonSchemaValidator::validate(self::jsonRoundTrip(MoonSeries::sample()->toArray()), $schema, 'alfalaq.moon.series'));
+
+        $hybrid = IlluminationSample::sample()->toArray();
+        $hybrid['samples'] = [];
+        self::assertNotNull(JsonSchemaValidator::validate(self::jsonRoundTrip($hybrid), $schema, 'alfalaq.moon.series'));
     }
 
     /** @return array<string, array{0: string}> */

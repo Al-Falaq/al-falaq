@@ -329,15 +329,14 @@ Moon dependency rules:
 
 ### Rich Moon payloads (P2.2)
 
-The P2.2 payloads (`SkyPosition`, `ConjunctionEvent`, `MoonsetDiagnostics`,
-`IlluminationSample`, `MoonSeries`, `ObservationReport`) add five additive
-scalar fingerprint keys to their own `toArray()` output: `reference_frame`,
-`time_scale`, `sampling_interval` (where a cadence exists, alongside
-`sampling_interval_minutes`), `horizon_assumption`, and `null_behavior`. They
-reuse `refraction_model`, `pressure_hpa`, and `temperature_c` from PR 2
-verbatim and never rename them; `delta_t_seconds` appears only on
-`SkyPosition` and `MoonsetDiagnostics`. The full per-payload values are in
-[moon.md](moon.md#rich-moon-payload-fingerprints-p22).
+The P2.2 payloads add four additive scalar fingerprint keys —
+`reference_frame`, `time_scale`, `sampling_interval` (where a cadence exists),
+and `horizon_assumption` — alongside `null_behavior`. `refraction_model`,
+`pressure_hpa`, and `temperature_c` are reused from PR 2 verbatim and never
+renamed. The published per-payload contracts, horizon and refraction
+assumptions, and null behavior are in [API reference](user/api-reference.md)
+and [Moon Sighting](user/moon-sighting.md#rich-moon-outputs); the contributor
+fingerprint table is in [moon.md](moon.md#rich-moon-payload-fingerprints-p22).
 
 The shared `CalculationMetadata` envelope stays at schema `1.1`: consumers
 must ignore unknown keys, and no new warning code or `CalculationStatus`
@@ -349,14 +348,12 @@ observation ≠ authority announcement.
 - These pure geometry payloads carry no verdict; `CrescentGeometry` /
   `CrescentVerdict`, `DecisionKind::OBSERVATION`, and
   `crescent_criterion_is_not_observation` remain the sole visibility-category
-  vocabulary.
-- `ObservationReport` is caller evidence (`source`, `observed_at_utc`,
-  `location`, `criterion_id`) with no `status`, `decision`, `visible`, or
-  `authority_announcement` key; it never upgrades a criterion into an authority
-  announcement. Authority announcements are outside library scope.
-- The four geometry services emit no metadata, warning, or status block, so an
-  injected `DeltaTValue`'s `extrapolated` applicability is not surfaced on
-  their payloads. Callers needing that provenance use the opt-in
+  vocabulary. `ObservationReport` is caller evidence outside that vocabulary;
+  it never upgrades a criterion into an authority announcement, which is
+  outside library scope.
+- Gate reasoning: the four geometry services emit no metadata, warning, or
+  status block, so an injected `DeltaTValue`'s `extrapolated` applicability is
+  not surfaced on their payloads. Callers needing that provenance use the opt-in
   `*WithMetadata()` crescent methods.
 
 ## Hijri metadata

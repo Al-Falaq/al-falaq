@@ -385,6 +385,30 @@ final class CrescentEphemeris implements IdentifiesCalculationSource
     }
 
     /**
+     * Illuminated fraction of the lunar disk from apparent geocentric elongation.
+     *
+     * The single owner of `(1 - cos(ARCL)) / 2` shared by crescent geometry
+     * and illumination series (pin `CrescentGeometry.py` illumination).
+     *
+     * @param float $elongationDeg Apparent geocentric sun–moon elongation in degrees.
+     * @return float Illuminated fraction in [0, 1].
+     */
+    public static function illuminatedFraction(float $elongationDeg): float
+    {
+        if (! is_finite($elongationDeg)) {
+            throw new AstronomicalException('CrescentEphemeris::illuminatedFraction requires a finite elongation.');
+        }
+
+        $fraction = (1.0 - cos(deg2rad($elongationDeg))) / 2.0;
+
+        if (! is_finite($fraction)) {
+            throw new AstronomicalException('CrescentEphemeris::illuminatedFraction produced a non-finite fraction.');
+        }
+
+        return $fraction;
+    }
+
+    /**
      * Greenwich sidereal time in degrees (pin SolarCoordinates collar).
      *
      * Pin a7baa8b: apparent_sidereal_time is GREENWICH (unwound mean plus

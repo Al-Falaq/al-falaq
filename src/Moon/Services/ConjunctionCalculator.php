@@ -28,9 +28,10 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
  * `DeltaTValue::applicability` state is not surfaced on them.
  *
  * `FALLBACK_MAX_SEPARATION_DEG = 5.0` is a bounded-work heuristic applied only
- * to the boundary forward-slope and global-minimum fallback branches: it keeps
- * a short window far from new moon from promoting a monotonic ARCL edge into a
- * spurious conjunction. Interior hourly local minima are not gated by it.
+ * to the boundary forward-slope, final-hour slope and global-minimum fallback
+ * branches: it keeps a window far from new moon from promoting a monotonic ARCL
+ * edge into a spurious conjunction. Interior hourly local minima are not gated
+ * by it.
  */
 final class ConjunctionCalculator
 {
@@ -141,6 +142,19 @@ final class ConjunctionCalculator
             if ($arcls[$i] <= $arcls[$i - 1] && $arcls[$i] <= $arcls[$i + 1]) {
                 $youngestIndex = $i;
             }
+        }
+
+        // The last sample has no right neighbour, so a conjunction still
+        // shrinking at the window end can only be detected by its slope;
+        // the separation ceiling keeps a distant downward ARCL edge from
+        // overriding an interior conjunction.
+        if (
+            $count >= 2
+            && $arcls[$count - 1] < $arcls[$count - 2]
+            && $arcls[$count - 1] <= self::FALLBACK_MAX_SEPARATION_DEG
+            && ($youngestIndex === null || $count - 1 > $youngestIndex)
+        ) {
+            $youngestIndex = $count - 1;
         }
 
         if ($youngestIndex !== null) {

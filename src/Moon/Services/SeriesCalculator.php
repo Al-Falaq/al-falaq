@@ -16,7 +16,9 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
  * Regular apparent geocentric elongation/illumination series over a UTC span (P2 §5).
  *
  * Samples advance by the caller's whole-minute interval; ΔT comes from the
- * injected provider for every sampling instant. No clock or I/O is read. The
+ * injected provider for every sampling instant. Both span bounds must be
+ * whole-second zero-offset UTC instants so generated samples never precede
+ * `startUtc` through fractional-second truncation. No clock or I/O is read. The
  * default wiring uses `EspenakDeltaTProvider::default()`, so its effective
  * default-wired envelope is 2005-01-01..2050-01-01 CE; callers needing later
  * instants inject a `DeltaTProvider`. `ObservationConditions` are carried
@@ -92,8 +94,8 @@ final class SeriesCalculator
     /**
      * Sample geocentric elongation and illuminated fraction at a fixed cadence.
      *
-     * @param \DateTimeImmutable $startUtc Zero-offset UTC series start.
-     * @param \DateTimeImmutable $endUtc Zero-offset UTC series end.
+     * @param \DateTimeImmutable $startUtc Whole-second zero-offset UTC series start.
+     * @param \DateTimeImmutable $endUtc Whole-second zero-offset UTC series end.
      * @param int $stepMinutes Whole-minute sampling interval in [1, 1440].
      * @return MoonSeries Series of illumination samples inside the span.
      */
@@ -107,6 +109,10 @@ final class SeriesCalculator
 
         if ($startUtc > $endUtc) {
             throw new ValidationException('Invalid moon series: startUtc must not exceed endUtc.');
+        }
+
+        if ($startUtc->format('u') !== '000000' || $endUtc->format('u') !== '000000') {
+            throw new ValidationException('Invalid moon series: startUtc and endUtc must be whole-second UTC instants.');
         }
 
         if ($stepMinutes < 1 || $stepMinutes > self::MAX_STEP_MINUTES) {
@@ -168,7 +174,7 @@ final class SeriesCalculator
         return new IlluminationSample(
             $instant,
             $elongationDeg,
-            (1.0 - cos(deg2rad($elongationDeg))) / 2.0,
+            CrescentEphemeris::illuminatedFraction($elongationDeg),
             $this->conditions,
         );
     }
