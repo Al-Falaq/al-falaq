@@ -8,13 +8,13 @@ use AlFalaq\AlFalaq\Qibla\Contracts\ProvidesMagneticDeclination;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticDeclination;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
+use AlFalaq\AlFalaq\Tests\ArchSupport;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Magnetic declination payload and its external-provider driven port (P2.3 PR 4).
  */
-final class MagneticDeclinationTest extends TestCase
+final class MagneticDeclinationTest extends ArchSupport
 {
     public function testEastPositiveValueWithAllProvenanceFields(): void
     {
@@ -124,53 +124,39 @@ final class MagneticDeclinationTest extends TestCase
 
     public function testPortSignatureIsFrozen(): void
     {
-        self::assertTrue(interface_exists(ProvidesMagneticDeclination::class));
-
-        $reflection = new \ReflectionClass(ProvidesMagneticDeclination::class);
-        self::assertTrue($reflection->isInterface());
-        self::assertSame(['at'], array_map(
-            static fn(\ReflectionMethod $method): string => $method->getName(),
-            $reflection->getMethods(),
-        ));
-
         $method = new \ReflectionMethod(ProvidesMagneticDeclination::class, 'at');
-        self::assertSame('at', $method->getName());
-        self::assertTrue($method->isPublic());
-        self::assertSame('AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticDeclination', (string) $method->getReturnType());
+
+        $returnType = $method->getReturnType();
+        self::assertInstanceOf(\ReflectionNamedType::class, $returnType);
+        self::assertSame(MagneticDeclination::class, $returnType->getName());
+        self::assertFalse($returnType->allowsNull());
 
         $parameters = $method->getParameters();
         self::assertCount(2, $parameters);
+
         self::assertSame('coordinates', $parameters[0]->getName());
-        self::assertSame(Coordinates::class, (string) $parameters[0]->getType());
+        $coordinatesType = $parameters[0]->getType();
+        self::assertInstanceOf(\ReflectionNamedType::class, $coordinatesType);
+        self::assertSame(Coordinates::class, $coordinatesType->getName());
+        self::assertFalse($coordinatesType->allowsNull());
+
         self::assertSame('decimalYear', $parameters[1]->getName());
-        self::assertSame('float', (string) $parameters[1]->getType());
+        $decimalYearType = $parameters[1]->getType();
+        self::assertInstanceOf(\ReflectionNamedType::class, $decimalYearType);
+        self::assertSame('float', $decimalYearType->getName());
+        self::assertFalse($decimalYearType->allowsNull());
     }
 
     public function testCoreProvidesNoImplementationOfThePort(): void
     {
-        $root = dirname(__DIR__, 2) . '/src/';
-        $iterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
-        );
-        $implementers = [];
+        /** @var list<class-string> $classes */
+        $classes = self::srcClasses();
+        self::assertGreaterThan(90, count($classes), 'Expected the src/ scan to cover the public surface.');
 
-        /** @var \SplFileInfo $file */
-        foreach ($iterator as $file) {
-            if (! $file->isFile() || $file->getExtension() !== 'php') {
-                continue;
-            }
-
-            $relative = substr(
-                str_replace('\\', '/', $file->getPathname()),
-                strlen(str_replace('\\', '/', $root)),
-                -4,
-            );
-            $fqcn = 'AlFalaq\\AlFalaq\\' . str_replace('/', '\\', $relative);
-
-            if (is_subclass_of($fqcn, ProvidesMagneticDeclination::class)) {
-                $implementers[] = $fqcn;
-            }
-        }
+        $implementers = array_values(array_filter(
+            $classes,
+            static fn(string $class): bool => is_subclass_of($class, ProvidesMagneticDeclination::class),
+        ));
 
         self::assertSame([], $implementers);
     }

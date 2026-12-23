@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AlFalaq\AlFalaq\Qibla\Contracts;
 
 use AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticDeclination;
+use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 
 /**
@@ -23,6 +24,7 @@ interface ProvidesMagneticDeclination
      * @param Coordinates $coordinates Location at which the declination applies.
      * @param float $decimalYear Decimal year at which the declination applies.
      * @return MagneticDeclination Declination with model identity and validity facts.
+     * @throws ValidationException When the coordinates or decimal year are outside the provider model's declared coverage.
      */
     public function at(Coordinates $coordinates, float $decimalYear): MagneticDeclination;
 }
