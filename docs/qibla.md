@@ -148,7 +148,7 @@ is documented in
 `calculateWithMetadata()` also publishes a shared `applicability` block with
 one model: the injected geodesy's id (`qibla.spherical` or
 `qibla.wgs84-karney`), `supported`, with range `global`; near-antipodal
-diagnostics are deferred to P2.3. Its assumptions are
+diagnostics are reported in the additive diagnostics key. Its assumptions are
 `heading_reference=true_north` and `magnetic_declination_degrees=null` — no
 magnetic model ships. The decision kind is `none`. The full vocabulary and the
 other contexts' facts are in the [applicability matrix](applicability.md).
