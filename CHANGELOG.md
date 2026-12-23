@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- P2.2 rich Moon payloads and services (Release D, PR 3): new additive Moon payloads and services; no new warning code, status meaning, golden row, `toArray()` key order change to existing payloads, enum case or metadata schema `1.1` change. `SkyPosition`, `ConjunctionEvent`, `MoonsetDiagnostics`, `IlluminationSample`/`MoonSeries` and `ObservationReport` join `TopocentricPositionCalculator`, `MoonsetDiagnosticsCalculator`, `SeriesCalculator` and `ConjunctionCalculator` over the P2.1 `DeltaTProvider`/`ObservationConditions` seams, with five shipped 1.0 schemas (`alfalaq.moon.sky_position`, `alfalaq.moon.conjunction`, `alfalaq.moon.moonset_diagnostics`, `alfalaq.moon.series`, `alfalaq.observation_report`). The explicit four-way fingerprint distinguishes `reference_frame`, `time_scale`, `horizon_assumption` and `null_behavior`, documents `no_conjunction_in_window` and `undefined_no_moonset` null behavior, and keeps `alfalaq.observation_report` as caller-supplied sighting evidence with no visibility verdict or authority announcement.
+
 - P2.1 configurable model seams (Release D, PR 2): opt-in
   `ObservationConditions`, `RefractionModel` with internal `Astro` refraction
   adapters, `PrayerTimesCalculator::withObservationConditions()`,
