@@ -65,6 +65,7 @@ final class SchemaDocumentsTest extends TestCase
         $cases = [
             ['alfalaq.schema-envelope', 'timetable.valid', true],
             ['alfalaq.qibla.outcome', 'valid-legacy', true],
+            ['alfalaq.qibla.outcome', 'invalid-diagnostics', false],
             ['alfalaq.prayer.timetable', 'invalid-row', false],
             ['alfalaq.batch.row', 'valid-failure', true],
             ['alfalaq.batch.row', 'invalid-top-status', false],

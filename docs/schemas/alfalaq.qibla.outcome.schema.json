@@ -22,7 +22,7 @@
       "required": ["convergence_degrees", "near_antipodal", "bearing_precision_degrees"],
       "additionalProperties": false,
       "properties": {
-        "convergence_degrees": { "type": "number", "minimum": 0 },
+        "convergence_degrees": { "type": "number", "minimum": 0, "maximum": 360 },
         "near_antipodal": { "type": "boolean" },
         "bearing_precision_degrees": { "type": "number", "minimum": 0 }
       }

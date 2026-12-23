@@ -61,6 +61,8 @@ final class QiblaDiagnosticsTest extends TestCase
     public static function nearAntipodalCases(): iterable
     {
         yield 'Makkah antipode' => [-21.4225241, -140.1738182, true];
+        yield '~0.5° from Makkah antipode' => [-20.9225241, -140.1738182, true];
+        yield '~1.0° from Makkah antipode' => [-20.4225241, -140.1738182, false];
         yield 'Kuala Lumpur' => [3.1390, 101.6869, false];
         yield 'Makkah self' => [21.4225241, 39.8261818, false];
     }
@@ -86,22 +88,23 @@ final class QiblaDiagnosticsTest extends TestCase
     public function testDiagnosticsRejectsNonFinitePrecision(): void
     {
         $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('bearingPrecisionDegrees');
 
-        new QiblaDiagnostics(NAN, false);
+        new QiblaDiagnostics(0.0, false, NAN);
     }
 
     /**
-     * @return iterable<string, array{float, bool, float}>
+     * @return iterable<string, array{float, bool, float, string}>
      */
     public static function invalidDiagnosticsCases(): iterable
     {
-        yield 'NaN convergence' => [NAN, false, 1e-9];
-        yield 'INF convergence' => [INF, false, 1e-9];
-        yield 'negative convergence' => [-1e-9, false, 1e-9];
-        yield 'convergence above 360' => [360.0001, false, 1e-9];
-        yield 'NaN precision' => [0.0, false, NAN];
-        yield 'INF precision' => [0.0, false, INF];
-        yield 'negative precision' => [0.0, false, -1e-9];
+        yield 'NaN convergence' => [NAN, false, 1e-9, 'convergenceDegrees'];
+        yield 'INF convergence' => [INF, false, 1e-9, 'convergenceDegrees'];
+        yield 'negative convergence' => [-1e-9, false, 1e-9, 'convergenceDegrees'];
+        yield 'convergence above 360' => [360.0001, false, 1e-9, 'convergenceDegrees'];
+        yield 'NaN precision' => [0.0, false, NAN, 'bearingPrecisionDegrees'];
+        yield 'INF precision' => [0.0, false, INF, 'bearingPrecisionDegrees'];
+        yield 'negative precision' => [0.0, false, -1e-9, 'bearingPrecisionDegrees'];
     }
 
     #[DataProvider('invalidDiagnosticsCases')]
@@ -109,8 +112,10 @@ final class QiblaDiagnosticsTest extends TestCase
         float $convergence,
         bool $nearAntipodal,
         float $precision,
+        string $expectedMessage,
     ): void {
         $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage($expectedMessage);
 
         new QiblaDiagnostics($convergence, $nearAntipodal, $precision);
     }
@@ -159,16 +164,7 @@ final class QiblaDiagnosticsTest extends TestCase
 
     public function testDiagnosticsComeFromTheSingleSolveTrace(): void
     {
-        $geodesy = new class implements GeodesyCalculator {
-            public int $calls = 0;
-
-            public function inverse(Coordinates $from): array
-            {
-                ++$this->calls;
-
-                return ['direction' => 45.0, 'distanceKm' => 19980.0];
-            }
-        };
+        $geodesy = self::geodesySpy(45.0, 19980.0);
         $outcome = (new QiblaCalculator($geodesy))->calculateWithMetadata(Coordinates::fromDegrees(0.0, 0.0));
 
         self::assertSame(1, $geodesy->calls);
@@ -179,6 +175,89 @@ final class QiblaDiagnosticsTest extends TestCase
             'near_antipodal' => true,
             'bearing_precision_degrees' => 1e-9,
         ], $outcome->toArray()['diagnostics']);
+    }
+
+    /**
+     * @return iterable<string, array{float, bool}>
+     */
+    public static function nearAntipodalBoundaryCases(): iterable
+    {
+        yield 'just below 0.7° band' => [19937.29, false];
+        yield 'at 0.7° band' => [19937.30, true];
+    }
+
+    #[DataProvider('nearAntipodalBoundaryCases')]
+    public function testNearAntipodalBoundaryUsesDocumentedThreshold(float $distanceKm, bool $expected): void
+    {
+        $geodesy = self::geodesySpy(45.0, $distanceKm);
+        $outcome = (new QiblaCalculator($geodesy))->calculateWithMetadata(Coordinates::fromDegrees(0.0, 0.0));
+        $diagnostics = $outcome->diagnostics;
+        self::assertNotNull($diagnostics);
+
+        self::assertSame(1, $geodesy->calls);
+        self::assertSame($distanceKm, $outcome->result->distanceKm);
+        self::assertSame($expected, $diagnostics->nearAntipodal);
+        self::assertSame($expected, $diagnostics->toArray()['near_antipodal']);
+    }
+
+    /**
+     * @return iterable<string, array{float, float, string}>
+     */
+    public static function invalidGeodesyCases(): iterable
+    {
+        yield 'NaN direction' => [NAN, 100.0, 'Qibla direction'];
+        yield 'INF direction' => [INF, 100.0, 'Qibla direction'];
+        yield 'INF distance' => [45.0, INF, 'Qibla distance'];
+        yield 'negative distance' => [45.0, -1.0, 'Qibla distance'];
+    }
+
+    #[DataProvider('invalidGeodesyCases')]
+    public function testInvalidGeodesyOutputFailsBothPaths(
+        float $direction,
+        float $distanceKm,
+        string $expectedMessage,
+    ): void {
+        $calculator = new QiblaCalculator(self::geodesySpy($direction, $distanceKm));
+        $coordinates = Coordinates::fromDegrees(3.1390, 101.6869);
+        $paths = [
+            'calculate' => static fn(): mixed => $calculator->calculate($coordinates),
+            'calculateWithMetadata' => static fn(): mixed => $calculator->calculateWithMetadata($coordinates),
+        ];
+
+        foreach ($paths as $path => $call) {
+            try {
+                $call();
+                self::fail(sprintf('Expected ValidationException on %s.', $path));
+            } catch (ValidationException $exception) {
+                self::assertStringContainsString($expectedMessage, $exception->getMessage());
+            }
+        }
+    }
+
+    /**
+     * Geodesy double returning a fixed trace and counting inverse calls.
+     *
+     * @param float $direction Bearing returned by inverse().
+     * @param float $distanceKm Distance returned by inverse().
+     * @return GeodesyCalculator&object{calls: int} Spy geodesy.
+     */
+    private static function geodesySpy(float $direction, float $distanceKm): GeodesyCalculator
+    {
+        return new class ($direction, $distanceKm) implements GeodesyCalculator {
+            public int $calls = 0;
+
+            public function __construct(
+                private readonly float $direction,
+                private readonly float $distanceKm,
+            ) {}
+
+            public function inverse(Coordinates $from): array
+            {
+                ++$this->calls;
+
+                return ['direction' => $this->direction, 'distanceKm' => $this->distanceKm];
+            }
+        };
     }
 
     private static function outcome(): QiblaCalculationOutcome

@@ -94,7 +94,7 @@ final class QiblaMetadataTest extends TestCase
                 'range' => 'global',
                 'checked_value' => null,
                 'unit' => null,
-                'detail' => 'Near-antipodal diagnostics are deferred to P2.3.',
+                'detail' => 'Near-antipodal diagnostics are reported in the additive diagnostics key.',
             ]],
             'assumptions' => [
                 'heading_reference' => 'true_north',

@@ -27,10 +27,18 @@ final class QiblaCalculator
 {
     use ResolvesCalculationSources;
 
-    /** Distance threshold in km for the documented near-antipodal band (~0.7° from Makkah's antipode). */
-    private const NEAR_ANTIPODAL_DISTANCE_KM = 19950.0;
+    /**
+     * Distance threshold in km for the documented near-antipodal band (~0.7° from Makkah's antipode).
+     *
+     * Derived from the spherical model: π · 6371.0088 km ≈ 20015.114 km at the
+     * antipode, minus 0.7° · π/180 · 6371.0088 km ≈ 77.84 km, giving ≈ 19937.27 km
+     * (rounded to 19937.3 km). On WGS84/Karney the antipodal distance is
+     * ≈ 20003.93 km, so the same threshold corresponds to ≈ 0.6° — within the
+     * same documented "~0.7°" band on both geodesies.
+     */
+    private const NEAR_ANTIPODAL_DISTANCE_KM = 19937.3;
 
-    /** Documented bearing rounding precision in degrees. */
+    /** Documented bearing precision in degrees (no rounding is applied). */
     private const BEARING_PRECISION_DEGREES = 1e-9;
 
     /** Documented solver convergence residual in degrees (closed-form inverse). */
@@ -107,7 +115,7 @@ final class QiblaCalculator
                 'global',
                 null,
                 null,
-                'Near-antipodal diagnostics are deferred to P2.3.',
+                'Near-antipodal diagnostics are reported in the additive diagnostics key.',
             )],
             [
                 'heading_reference' => 'true_north',

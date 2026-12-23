@@ -15,8 +15,11 @@ use AlFalaq\AlFalaq\SharedKernel\Traits\ValidatesFinite;
  * and distance with no iterative residual). `nearAntipodal` reports whether
  * the solved distance falls in the documented near-antipodal band (within
  * ~0.7° of Makkah's antipode, where small position changes can swing the
- * bearing). `bearingPrecisionDegrees` is the documented bearing rounding
- * precision (1e-9°). Diagnostics add no status or warning code.
+ * bearing: distance >= 19937.3 km, i.e. π · 6371.0088 − 0.7° · π/180 · 6371.0088
+ * ≈ 19937.27 km on the spherical model and ≈ 0.6° on WGS84/Karney).
+ * `bearingPrecisionDegrees` is the documented bearing precision (1e-9°);
+ * no rounding is applied to `QiblaResult::direction`. Diagnostics add no
+ * status or warning code.
  */
 final readonly class QiblaDiagnostics
 {

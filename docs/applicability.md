@@ -42,7 +42,7 @@ and in the `polar_fallback_applied` warning's requested/effective pair.
 
 | Model id | State | range/span | Assumptions | Decision |
 |---|---|---|---|---|
-| `qibla.spherical` or `qibla.wgs84-karney` (the injected geodesy's registered source id) | `supported` | `global`; detail: "Near-antipodal diagnostics are deferred to P2.3." | `heading_reference=true_north`; `magnetic_declination_degrees=null` | `none` |
+| `qibla.spherical` or `qibla.wgs84-karney` (the injected geodesy's registered source id) | `supported` | `global`; detail: "Near-antipodal diagnostics are reported in the additive diagnostics key." | `heading_reference=true_north`; `magnetic_declination_degrees=null` | `none` |
 
 No magnetic model is claimed: the declination is always `null`, and a consumer
 that displays a compass bearing applies its own model. A custom geodesy without
