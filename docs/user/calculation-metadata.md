@@ -179,12 +179,29 @@ $metadata = $outcome->metadata;  // provenance
     "schema_version": "1.1",
     "context": "qibla",
     "status": "complete",
-    "library_version": "0.4.1",
+    "library_version": "0.7.0",
     "warnings": [],
     "sources": [
       {"id": "qibla.wgs84-karney", "kind": "algorithm", "version": "geographiclib-2.1", "digest": null, "range": null}
     ],
-    "applicability": null,
+    "applicability": {
+      "state": "supported",
+      "models": [
+        {
+          "id": "qibla.wgs84-karney",
+          "state": "supported",
+          "range": "global",
+          "checked_value": null,
+          "unit": null,
+          "detail": "Near-antipodal diagnostics are reported in the additive diagnostics key."
+        }
+      ],
+      "assumptions": {
+        "heading_reference": "true_north",
+        "magnetic_declination_degrees": null
+      },
+      "decision": "none"
+    },
     "input": {"coordinates": {"latitude": 3.139, "longitude": 101.6869}},
     "heading_reference": "true_north",
     "magnetic_declination_degrees": null
