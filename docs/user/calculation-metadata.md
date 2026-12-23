@@ -220,8 +220,9 @@ Exactly one geodesy source is listed: `qibla.spherical` for `default()` or
 sourced magnetic model ships — see [True north is not magnetic
 north](#true-north-is-not-magnetic-north). The trailing `diagnostics` key is
 additive (`alfalaq.qibla.outcome` 1.1; consumers ignore unknown keys) and
-reports a near-antipodal fact, the convergence residual and the documented
-`1e-9°` bearing precision; see [Qibla Direction](../qibla/).
+reports a near-antipodal fact, the fixed `0.0` port-level convergence value
+(not a measured iterative residual) and the documented `1e-9°` bearing
+precision; see [Qibla Direction](../qibla/).
 
 ## Crescent geometry
 

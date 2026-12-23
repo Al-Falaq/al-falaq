@@ -34,6 +34,20 @@ final class MagneticHeadingTest extends TestCase
         self::assertArrayNotHasKey('status', $heading->toArray());
     }
 
+    public function testUtf8ModelIdSurvivesHeadingSerializationAsValidJson(): void
+    {
+        $modelId = 'modèle.مكة.v1';
+        $heading = (new QiblaResult(55.825083, 10943.598))->magneticHeadingWith(
+            new MagneticDeclination(10.0, $modelId, 2026.5, 2020.0, 2030.0, 0.25),
+        );
+
+        self::assertSame($modelId, $heading->toArray()['model_id']);
+        self::assertEquals(
+            $heading->toArray(),
+            json_decode(json_encode($heading->toArray(), JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR),
+        );
+    }
+
     public function testMakkahSelfProducesAHeadingNotAnUnavailableOutcome(): void
     {
         $heading = (new QiblaResult(0.0, 0.0))->magneticHeadingWith(

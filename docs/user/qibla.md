@@ -60,7 +60,7 @@ The sign convention follows NOAA: declination is positive east of true north, an
 
 ## Magnetic headings with provenance
 
-To keep a record of *which* declination produced a compass heading, pass a `MagneticDeclination` to `magneticHeadingWith()`. It carries the east-positive declination plus your model's identity, epoch, declared validity range and uncertainty; the returned `MagneticHeading` (`alfalaq.magnetic_heading` 1.0) repeats those facts alongside explicit `heading_reference: 'magnetic'` and `derived_from: 'qibla_true_north'` labels:
+To keep a record of *which* declination produced a compass heading, pass a `MagneticDeclination` to `magneticHeadingWith()`. It carries the east-positive declination plus your model's identity, epoch, declared validity range and uncertainty; the returned `MagneticHeading` (`alfalaq.magnetic_heading` 1.0) **retains** the original `MagneticDeclination` on `$heading->declination` (including `degreesEast`), while its `toArray()` payload serializes the heading plus `heading_reference: 'magnetic'`, `derived_from: 'qibla_true_north'`, `model_id`, `epoch`, `valid_range` and `uncertainty_degrees` — it does **not** serialize `degrees_east`. If you persist the payload, store the declination degrees separately alongside it (or read `$heading->declination->degreesEast`) so you can reproduce the heading later:
 
 ```php
 use AlFalaq\AlFalaq\Qibla\Services\QiblaCalculator;
@@ -79,11 +79,11 @@ echo $heading->toArray()['derived_from'];      // qibla_true_north
 
 The arithmetic is the east-positive subtraction already used by `magneticHeading()`: `magnetic = true − declination_east`, wrapped into `[0, 360)` with no rounding. The result is a **magnetic compass heading** derived from the immutable true-north Qibla bearing — never "the Qibla bearing". `$result->direction` and `$result->toArray()` always stay true north.
 
-`MagneticDeclination` requires east-positive degrees in `[-180, 180]`, a non-blank model id, a finite epoch inside `[validFrom, validTo]`, a valid range (`validFrom <= validTo`), and a finite non-negative uncertainty. A non-finite or out-of-range value, blank model id or reversed range throws `ValidationException`; there is no `unavailable` success outcome and no new status.
+`MagneticDeclination` requires east-positive degrees in `[-180, 180]`, a non-blank valid UTF-8 model id, a finite epoch inside `[validFrom, validTo]`, a valid range (`validFrom <= validTo`), and a finite non-negative uncertainty. A non-finite or out-of-range value, blank or malformed UTF-8 model id or reversed range throws `ValidationException`; there is no `unavailable` success outcome and no new status.
 
 If you would rather ask a provider than construct the value object yourself, implement the `ProvidesMagneticDeclination` port (`at(Coordinates, float): MagneticDeclination`). The core declares the port but ships no geomagnetic model; the optional future `al-falaq/magnetic-declination` package (`AlFalaq\Magnetic\<Model>`) will own the concrete adapter. Until then, supply a declination from a source appropriate to the user's location and date.
 
-`calculateWithMetadata()` also includes an additive `diagnostics` key (`alfalaq.qibla.outcome` 1.1; consumers ignore unknown keys) reporting a near-antipodal fact, the solver convergence residual and the documented `1e-9°` bearing precision; see [Calculation Metadata](../calculation-metadata/#qibla).
+`calculateWithMetadata()` also includes an additive `diagnostics` key (`alfalaq.qibla.outcome` 1.1; consumers ignore unknown keys) reporting a near-antipodal fact, the fixed `0.0` port-level convergence value (not a measured iterative residual) and the documented `1e-9°` bearing precision; see [Calculation Metadata](../calculation-metadata/#qibla).
 
 ## Edge cases that never raise
 

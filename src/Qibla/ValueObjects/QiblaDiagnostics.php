@@ -10,9 +10,9 @@ use AlFalaq\AlFalaq\SharedKernel\Traits\ValidatesFinite;
 /**
  * Additive solver diagnostics for one Qibla calculation (payload 1.1).
  *
- * `convergenceDegrees` is the documented solver convergence residual in
- * degrees (0.0: `GeodesyCalculator::inverse()` exposes a finite solved bearing
- * and distance with no iterative residual). `nearAntipodal` reports whether
+ * `convergenceDegrees` is the fixed `0.0` port-level convergence value in
+ * degrees, not a measured iterative residual: `GeodesyCalculator::inverse()`
+ * exposes a finite solved bearing and distance or throws. `nearAntipodal` reports whether
  * the solved distance falls in the documented near-antipodal band (within
  * ~0.7° of Makkah's antipode, where small position changes can swing the
  * bearing: distance >= 19937.3 km, i.e. π · 6371.0088 − 0.7° · π/180 · 6371.0088
@@ -28,7 +28,7 @@ final readonly class QiblaDiagnostics
     /**
      * Bind validated solver diagnostics.
      *
-     * @param float $convergenceDegrees Solver residual in degrees, finite in [0, 360].
+     * @param float $convergenceDegrees Fixed port-level convergence value in degrees, finite in [0, 360].
      * @param bool $nearAntipodal True when the solved distance is near Makkah's antipode.
      * @param float $bearingPrecisionDegrees Documented bearing precision in degrees, finite >= 0.
      */

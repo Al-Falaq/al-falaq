@@ -23,7 +23,7 @@ final readonly class MagneticDeclination
      * Validated east-positive declination and declared model provenance.
      *
      * @param float $degreesEast East-positive declination in [-180.0, 180.0].
-     * @param string $modelId Non-blank source/model identity for this declination.
+     * @param string $modelId Non-blank, valid UTF-8 source/model identity for this declination.
      * @param float $epoch Decimal year at which the declination applies.
      * @param float $validFrom Inclusive lower decimal-year bound of the model range.
      * @param float $validTo Inclusive upper decimal-year bound of the model range.
@@ -43,7 +43,11 @@ final readonly class MagneticDeclination
             throw new ValidationException('Invalid degreesEast: expected a finite value in [-180, 180].');
         }
 
-        if (trim($modelId) === '') {
+        if (preg_match('//u', $modelId) !== 1) {
+            throw new ValidationException('Invalid modelId: must be valid UTF-8.');
+        }
+
+        if (preg_match('/\S/u', $modelId) !== 1) {
             throw new ValidationException('Invalid modelId: must not be blank.');
         }
 

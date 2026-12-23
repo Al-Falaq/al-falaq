@@ -84,6 +84,9 @@ final class MagneticDeclinationTest extends ArchSupport
         yield 'degreesEast above 180' => [180.0001, $model, 2026.5, 2020.0, 2030.0, 0.25, 'degreesEast'];
         yield 'empty modelId' => [10.5, '', 2026.5, 2020.0, 2030.0, 0.25, 'modelId'];
         yield 'whitespace modelId' => [10.5, " \t\n ", 2026.5, 2020.0, 2030.0, 0.25, 'modelId'];
+        yield 'form-feed modelId' => [10.5, "\f", 2026.5, 2020.0, 2030.0, 0.25, 'modelId'];
+        yield 'unicode-whitespace modelId' => [10.5, "\u{00A0}\u{2003}", 2026.5, 2020.0, 2030.0, 0.25, 'modelId'];
+        yield 'invalid UTF-8 modelId' => [10.5, "model.\xFF", 2026.5, 2020.0, 2030.0, 0.25, 'modelId'];
         yield 'NaN epoch' => [10.5, $model, NAN, 2020.0, 2030.0, 0.25, 'epoch'];
         yield 'INF epoch' => [10.5, $model, INF, 2020.0, 2030.0, 0.25, 'epoch'];
         yield 'NaN validFrom' => [10.5, $model, 2026.5, NAN, 2030.0, 0.25, 'validFrom'];
@@ -112,6 +115,19 @@ final class MagneticDeclinationTest extends ArchSupport
         $this->expectExceptionMessage($expectedField);
 
         new MagneticDeclination($degreesEast, $modelId, $epoch, $validFrom, $validTo, $uncertaintyDegrees);
+    }
+
+    public function testValidUtf8ModelIdIsPreservedAndJsonSafe(): void
+    {
+        $modelId = "modèle.مكة.v1";
+        $declination = new MagneticDeclination(10.5, $modelId, 2026.5, 2020.0, 2030.0, 0.25);
+
+        self::assertSame($modelId, $declination->modelId);
+        self::assertSame($modelId, $declination->toArray()['model_id']);
+        self::assertEquals(
+            $declination->toArray(),
+            json_decode(json_encode($declination->toArray(), JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR),
+        );
     }
 
     public function testEpochOutsideDeclaredRangeIsRejected(): void

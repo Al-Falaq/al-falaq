@@ -41,7 +41,7 @@ final class QiblaCalculator
     /** Documented bearing precision in degrees (no rounding is applied). */
     private const BEARING_PRECISION_DEGREES = 1e-9;
 
-    /** Documented solver convergence residual in degrees: inverse() returns a finite bearing/distance or throws, with no iterative residual. */
+    /** Fixed port-level convergence value in degrees: inverse() returns a finite bearing/distance or throws, with no iterative residual. */
     private const CONVERGENCE_DEGREES = 0.0;
 
     /**
