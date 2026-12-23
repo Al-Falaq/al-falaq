@@ -128,7 +128,7 @@ final class MagneticHeadingTest extends TestCase
             self::assertSame('magnetic', $payload['heading_reference']);
             self::assertSame('qibla_true_north', $payload['derived_from']);
             self::assertArrayNotHasKey('status', $payload);
-            self::assertNotContains('unavailable', $payload);
+            self::assertArrayNotHasKey('unavailable', $payload);
         }
     }
 

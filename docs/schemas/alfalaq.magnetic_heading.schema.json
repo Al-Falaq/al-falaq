@@ -19,9 +19,13 @@
     "heading_reference": { "type": "string", "const": "magnetic" },
     "derived_from": { "type": "string", "const": "qibla_true_north" },
     "model_id": { "type": "string", "pattern": "\\S" },
-    "epoch": { "type": "number" },
+    "epoch": {
+      "type": "number",
+      "description": "Decimal year of the declination; within valid_range.from..valid_range.to as enforced by MagneticDeclination."
+    },
     "valid_range": {
       "type": "object",
+      "description": "Inclusive from..to decimal-year range (from <= to as enforced by MagneticDeclination); from <= epoch <= to.",
       "required": ["from", "to"],
       "additionalProperties": false,
       "properties": {
