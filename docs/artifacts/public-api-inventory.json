@@ -3920,6 +3920,27 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\Contracts\\ProvidesMagneticDeclination",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "at",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Qibla\\Services\\QiblaCalculator",
             "role": "Services",
             "namespace": "AlFalaq\\AlFalaq\\Qibla\\Services",
@@ -4065,6 +4086,35 @@
             "adr": null,
             "first_version": "v0.1.0",
             "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\MagneticDeclination",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
         },
         {
             "fqcn": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\QiblaCalculationMetadata",
@@ -6147,6 +6197,23 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "MagneticDeclination",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a76 / P2 \u00a710",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.3 (PR 4); east-positive declination value with model id, epoch, range and uncertainty.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "MonthStartTable",
             "kind": "class",
             "status": "shipped",
@@ -6274,6 +6341,23 @@
             "first_version": "v0.6.0",
             "notes": "Shipped by P1.4 (PR 4); keyed lookup of the 18 legacy profile aliases.",
             "shipped_in": "v0.6.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "ProvidesMagneticDeclination",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a76 / P2 \u00a710",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.3 (PR 4); driven port implemented by optional external packages.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,

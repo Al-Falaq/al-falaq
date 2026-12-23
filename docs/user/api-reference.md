@@ -123,6 +123,8 @@ Conventions: public services are `final` with explicit constructor injection and
 | --- | --- |
 | `Qibla\Services\QiblaCalculator` | `default(): self` (spherical); `wgs84(): self` (Karney); `calculate(Coordinates\|array): QiblaResult`; `calculateWithMetadata(Coordinates\|array): QiblaCalculationOutcome` (shares the private `solve()` trace, which also derives the additive diagnostics key) |
 | `Qibla\Contracts\GeodesyCalculator` | `MAKKAH_LATITUDE = 21.4225241`, `MAKKAH_LONGITUDE = 39.8261818` (both referencing `SharedKernel\ValueObjects\Kaaba`), `SELF_DISTANCE_KM = 0.001`; `inverse(Coordinates): array{direction, distanceKm}` |
+| `Qibla\Contracts\ProvidesMagneticDeclination` | Driven port implemented by optional external `AlFalaq\Magnetic\*` packages, never by the core: `at(Coordinates, float $decimalYear): MagneticDeclination` — east-positive declination with model identity, epoch, declared range and uncertainty |
+| `Qibla\ValueObjects\MagneticDeclination` | `__construct(float $degreesEast [-180,180] east-positive, string $modelId non-blank, float $epoch, float $validFrom, float $validTo, float $uncertaintyDegrees >= 0)`; finite fields, `validFrom <= epoch <= validTo`; `toArray()` JSON-safe helper (not an independent schema id; `modelId` is the caller's model/source identity, not a `CalculationSource` id) |
 | `Qibla\ValueObjects\QiblaResult` | `__construct(float $direction [0,360), float $distanceKm)`; `magneticHeading(mixed $declinationEast): float`; `toArray()` (`direction_degrees` then `distance_km`) |
 | `Qibla\ValueObjects\QiblaCalculationMetadata` | `HEADING_REFERENCE = 'true_north'`; `__construct(CalculationMetadata $common, Coordinates $coordinates)`; `toArray()` (common keys, `input`, `heading_reference`, always-null `magnetic_declination_degrees`) |
 | `Qibla\ValueObjects\QiblaDiagnostics` | `__construct(float $convergenceDegrees, bool $nearAntipodal, float $bearingPrecisionDegrees = 1e-9)`; `toArray()` (`convergence_degrees`, `near_antipodal`, `bearing_precision_degrees`); documented solver residual, near-antipodal band (~0.7°), and 1e-9° bearing precision, no status or warning code |
@@ -279,9 +281,11 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | class | `LocalTimeDisambiguation` | gap/fold policy enum |
 | class | `LocalWallTime` | caller wall clock |
 | class | `LocaleId` | restricted BCP 47 identity |
+| class | `MagneticDeclination` | P2.3 east-positive declination value with model id, epoch, range and uncertainty |
 | class | `MonthStartTable` | inert month-start data port |
 | class | `MonthStartTableCalendar` | validating table adapter |
 | class | `ProfileRegistry` | keyed profile lookup |
+| class | `ProvidesMagneticDeclination` | P2.3 driven port implemented by optional external packages |
 | class | `QiblaDiagnostics` | P2.3 additive diagnostics key on `alfalaq.qibla.outcome` 1.1 |
 | class | `ResolvesIanaZone` | stateless zone resolver |
 | class | `SchemaId` | versioned canonical schema identity |

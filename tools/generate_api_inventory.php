@@ -457,6 +457,8 @@ final class ApiInventoryGenerator
             'ResolvesUtcJulianDay' => 'P2 §5',
             'ValidatesMoonPayloads' => 'P2 §5',
             'QiblaDiagnostics' => 'P2 §6 / P2 §10',
+            'MagneticDeclination' => 'P2 §6 / P2 §10',
+            'ProvidesMagneticDeclination' => 'P2 §6 / P2 §10',
         ];
 
         $shippedClasses = [
@@ -498,6 +500,8 @@ final class ApiInventoryGenerator
             'ResolvesUtcJulianDay' => 'v0.8.0',
             'ValidatesMoonPayloads' => 'v0.8.0',
             'QiblaDiagnostics' => 'v0.8.0',
+            'MagneticDeclination' => 'v0.8.0',
+            'ProvidesMagneticDeclination' => 'v0.8.0',
         ];
 
         $shippedNotes = [
@@ -539,6 +543,8 @@ final class ApiInventoryGenerator
             'ResolvesUtcJulianDay' => 'Shipped by P2.2 (PR 3); stateless private UTC/Julian-day and decimal-year helper trait for the rich Moon services.',
             'ValidatesMoonPayloads' => 'Shipped by P2.2 (PR 3); stateless private UTC instant and non-blank text helper trait for the rich Moon payloads.',
             'QiblaDiagnostics' => 'Shipped by P2.3 (PR 4); additive diagnostics key on alfalaq.qibla.outcome 1.1.',
+            'MagneticDeclination' => 'Shipped by P2.3 (PR 4); east-positive declination value with model id, epoch, range and uncertainty.',
+            'ProvidesMagneticDeclination' => 'Shipped by P2.3 (PR 4); driven port implemented by optional external packages.',
         ];
 
         foreach (array_keys($classOwners) as $class) {
