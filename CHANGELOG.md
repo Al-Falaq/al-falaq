@@ -7,7 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> **Qibla outcome wire upgrade — accept the additive `diagnostics` key.** `QiblaCalculationOutcome::toArray()`
+> now emits a trailing `diagnostics` key, including `null` for legacy two-argument
+> constructors, bumping `alfalaq.qibla.outcome` to 1.1. Consumers must accept the
+> new key (ignoring unknown keys, including `null`); `result` and `metadata` are unchanged.
+
 ### Added
+
+- P2.3 Qibla diagnostics ([Release D, PR 4](https://github.com/Al-Falaq/al-falaq/pull/99)): `QiblaDiagnostics` ships as an additive trailing `diagnostics` key on `alfalaq.qibla.outcome` 1.1, derived from the shared `QiblaCalculator::solve()` trace (fixed `0.0` port-level convergence value, near-antipodal fact at `>= 19937.3 km`, and documented `1e-9°` bearing precision). No new warning code or status meaning, no `unavailable` in a successful outcome, and no change to `direction_degrees`/`distance_km` order, `magneticHeading()` signature, golden rows or runtime `require`.
+
+- P2.3 magnetic heading with provenance ([Release D, PR 4](https://github.com/Al-Falaq/al-falaq/pull/99)): `MagneticDeclination`, `MagneticHeading` (`alfalaq.magnetic_heading` 1.0) and the short-named driven port `Qibla\Contracts\ProvidesMagneticDeclination` ship with `QiblaResult::magneticHeadingWith(MagneticDeclination): MagneticHeading`, recording the caller's model id, epoch, validity range and uncertainty on a magnetic compass heading derived from the immutable true-north bearing (`heading_reference: 'magnetic'`, `derived_from: 'qibla_true_north'`). The core declares the port but never implements or bundles a geomagnetic model, leaving `AlFalaq\Magnetic\*` to the optional external `al-falaq/magnetic-declination` adapter; no change to `magneticHeading()` signature, `direction_degrees`/`distance_km`, golden rows or runtime `require`, and `AlFalaq\Magnetic\*` stays reserved/external.
 
 - P2.2 rich Moon payloads and services ([Release D, PR 3](https://github.com/Al-Falaq/al-falaq/pull/95)): `SkyPosition`, `ConjunctionEvent`, `MoonsetDiagnostics`, `IlluminationSample`/`MoonSeries` and `ObservationReport` join `TopocentricPositionCalculator`, `MoonsetDiagnosticsCalculator`, `SeriesCalculator` and `ConjunctionCalculator` over the P2.1 `DeltaTProvider`/`ObservationConditions` seams, with five shipped 1.0 schemas (`alfalaq.moon.sky_position`, `alfalaq.moon.conjunction`, `alfalaq.moon.moonset_diagnostics`, `alfalaq.moon.series`, `alfalaq.observation_report`). The explicit four-way fingerprint distinguishes `reference_frame`, `time_scale`, `horizon_assumption` and `null_behavior`, documents `no_conjunction_in_window` and `undefined_no_moonset` null behavior, and keeps `alfalaq.observation_report` as caller-supplied sighting evidence with no visibility verdict or authority announcement. No new warning code, status meaning, golden row, `toArray()` key order change to existing payloads, enum case or metadata schema `1.1` change.
 

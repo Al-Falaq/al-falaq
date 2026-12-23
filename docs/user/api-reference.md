@@ -121,11 +121,15 @@ Conventions: public services are `final` with explicit constructor injection and
 
 | Class | Key members |
 | --- | --- |
-| `Qibla\Services\QiblaCalculator` | `default(): self` (spherical); `wgs84(): self` (Karney); `calculate(Coordinates\|array): QiblaResult`; `calculateWithMetadata(Coordinates\|array): QiblaCalculationOutcome` (shares the numeric solve) |
+| `Qibla\Services\QiblaCalculator` | `default(): self` (spherical); `wgs84(): self` (Karney); `calculate(Coordinates\|array): QiblaResult`; `calculateWithMetadata(Coordinates\|array): QiblaCalculationOutcome` (shares the private `solve()` trace, which also derives the additive diagnostics key) |
 | `Qibla\Contracts\GeodesyCalculator` | `MAKKAH_LATITUDE = 21.4225241`, `MAKKAH_LONGITUDE = 39.8261818` (both referencing `SharedKernel\ValueObjects\Kaaba`), `SELF_DISTANCE_KM = 0.001`; `inverse(Coordinates): array{direction, distanceKm}` |
-| `Qibla\ValueObjects\QiblaResult` | `__construct(float $direction [0,360), float $distanceKm)`; `magneticHeading(mixed $declinationEast): float`; `toArray()` (`direction_degrees` then `distance_km`) |
+| `Qibla\Contracts\ProvidesMagneticDeclination` | Driven port implemented by optional external `AlFalaq\Magnetic\*` packages, never by the core: `at(Coordinates, float $decimalYear): MagneticDeclination` — east-positive declination with model identity, epoch, declared range and uncertainty |
+| `Qibla\ValueObjects\MagneticDeclination` | `__construct(float $degreesEast [-180,180] east-positive, string $modelId non-blank valid UTF-8, float $epoch, float $validFrom, float $validTo, float $uncertaintyDegrees >= 0)`; finite fields, `validFrom <= epoch <= validTo`; `toArray()` JSON-safe helper (not an independent schema id; `modelId` is the caller's model/source identity, not a `CalculationSource` id) |
+| `Qibla\ValueObjects\MagneticHeading` | Implements `SerializesToSchema`; `schemaId() = alfalaq.magnetic_heading` 1.0; `__construct(float $headingDegrees [0,360), MagneticDeclination $declination)`; retains `$declination` (including `degreesEast`); `toArray()` (`heading_degrees`, `heading_reference: magnetic`, `derived_from: qibla_true_north`, `model_id`, `epoch`, `valid_range: {from, to}`, `uncertainty_degrees`; no `degrees_east` — persist declination degrees separately if needed); magnetic compass heading derived from the immutable true-north Qibla bearing, never "the Qibla bearing", no rounding, no `status` or `unavailable` outcome |
+| `Qibla\ValueObjects\QiblaResult` | `__construct(float $direction [0,360), float $distanceKm)`; `magneticHeading(mixed $declinationEast): float`; `magneticHeadingWith(MagneticDeclination): MagneticHeading` (delegates to the numeric path, records declination provenance); `toArray()` (`direction_degrees` then `distance_km`) |
 | `Qibla\ValueObjects\QiblaCalculationMetadata` | `HEADING_REFERENCE = 'true_north'`; `__construct(CalculationMetadata $common, Coordinates $coordinates)`; `toArray()` (common keys, `input`, `heading_reference`, always-null `magnetic_declination_degrees`) |
-| `Qibla\ValueObjects\QiblaCalculationOutcome` | `__construct(QiblaResult $result, QiblaCalculationMetadata $metadata)`; `toArray()` (`result` + `metadata`) |
+| `Qibla\ValueObjects\QiblaDiagnostics` | `__construct(float $convergenceDegrees, bool $nearAntipodal, float $bearingPrecisionDegrees = 1e-9)`; `toArray()` (`convergence_degrees`, `near_antipodal`, `bearing_precision_degrees`); fixed `0.0` port-level convergence value (not a measured iterative residual), near-antipodal band (≈0.7° spherical / ≈0.6° WGS84 at 19937.3 km), and 1e-9° bearing precision, no status or warning code |
+| `Qibla\ValueObjects\QiblaCalculationOutcome` | `__construct(QiblaResult $result, QiblaCalculationMetadata $metadata, ?QiblaDiagnostics $diagnostics = null)`; `toArray()` (`result` + `metadata` unchanged, plus trailing optional `diagnostics` — additive key bumping `alfalaq.qibla.outcome` to payload 1.1) |
 | `Qibla\Strategies\SphericalCalculator`, `Qibla\Strategies\Wgs84KarneyCalculator` | The two `GeodesyCalculator` implementations (spherical default; WGS84/Karney opt-in); `IdentifiesCalculationSource` with `SOURCE_ID`/`SOURCE_VERSION` (`qibla.spherical`/`todhunter-haversine`, `qibla.wgs84-karney`/`geographiclib-2.1`) |
 | `Qibla\Traits\ClampsMakkahSelf` | Helper that clamps bearing and distance to 0.0 below `GeodesyCalculator::SELF_DISTANCE_KM` |
 
@@ -278,9 +282,13 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | class | `LocalTimeDisambiguation` | gap/fold policy enum |
 | class | `LocalWallTime` | caller wall clock |
 | class | `LocaleId` | restricted BCP 47 identity |
+| class | `MagneticDeclination` | P2.3 east-positive declination value with model id, epoch, range and uncertainty |
+| class | `MagneticHeading` | P2.3 magnetic sibling of the immutable true-north bearing |
 | class | `MonthStartTable` | inert month-start data port |
 | class | `MonthStartTableCalendar` | validating table adapter |
 | class | `ProfileRegistry` | keyed profile lookup |
+| class | `ProvidesMagneticDeclination` | P2.3 driven port implemented by optional external packages |
+| class | `QiblaDiagnostics` | P2.3 additive diagnostics key on `alfalaq.qibla.outcome` 1.1 |
 | class | `ResolvesIanaZone` | stateless zone resolver |
 | class | `SchemaId` | versioned canonical schema identity |
 | class | `SchemaSerializer` | opt-in envelope wrapper |
@@ -293,6 +301,7 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | schema_id | `alfalaq.hijri.date` | payload 1.0 |
 | schema_id | `alfalaq.hijri.outcome` | payload 1.0 |
 | schema_id | `alfalaq.local_context` | payload 1.0 |
+| schema_id | `alfalaq.magnetic_heading` | payload 1.0 |
 | schema_id | `alfalaq.metadata` | common metadata envelope 1.1 (frozen) |
 | schema_id | `alfalaq.moon.conjunction` | payload 1.0; apparent geocentric, UTC, `none`/`no_conjunction_in_window` — [Moon Sighting](moon-sighting.md) |
 | schema_id | `alfalaq.moon.evaluation` | payload 1.0 |
@@ -305,7 +314,7 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | schema_id | `alfalaq.prayer.schedule` | payload 1.0 |
 | schema_id | `alfalaq.prayer.timetable` | payload 1.0 |
 | schema_id | `alfalaq.profile` | payload 1.0 |
-| schema_id | `alfalaq.qibla.outcome` | payload 1.0 |
+| schema_id | `alfalaq.qibla.outcome` | payload 1.1 |
 | schema_id | `alfalaq.release.attestation` | P3 §11 release attestation 1.0 |
 | schema_id | `alfalaq.schema-envelope` | wrapper 1.0 |
 | enum_value | `calculation_status.frozen` | five frozen meanings |
@@ -354,6 +363,7 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | schema_key | `schema_key.display` | wrapper key |
 | schema_key | `schema_key.envelope` | wrapper key |
 | schema_key | `schema_key.envelope_version` | wrapper key |
+| schema_key | `schema_key.qibla.diagnostics` | additive diagnostics key |
 | schema_key | `schema_key.schema` | wrapper key |
 | schema_key | `schema_key.schema_version` | wrapper key |
 | calendar_key | `uqu_saudi` | official KACST dataset key (external package) |

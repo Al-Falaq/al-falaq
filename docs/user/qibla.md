@@ -58,6 +58,33 @@ $compass = $result->magneticHeading(-8.0); // 8° west declination (synthetic)
 
 The sign convention follows NOAA: declination is positive east of true north, and `magnetic = true − declination_east`. Eastern values subtract; pass western values as negative and they add. Get a current value from a compass app, chart, or magnetic model (e.g. WMM, noting its epoch — model values drift year to year), and always state the model and date wherever you publish compass headings.
 
+## Magnetic headings with provenance
+
+To keep a record of *which* declination produced a compass heading, pass a `MagneticDeclination` to `magneticHeadingWith()`. It carries the east-positive declination plus your model's identity, epoch, declared validity range and uncertainty; the returned `MagneticHeading` (`alfalaq.magnetic_heading` 1.0) **retains** the original `MagneticDeclination` on `$heading->declination` (including `degreesEast`), while its `toArray()` payload serializes the heading plus `heading_reference: 'magnetic'`, `derived_from: 'qibla_true_north'`, `model_id`, `epoch`, `valid_range` and `uncertainty_degrees` — it does **not** serialize `degrees_east`. If you persist the payload, store the declination degrees separately alongside it (or read `$heading->declination->degreesEast`) so you can reproduce the heading later:
+
+```php
+use AlFalaq\AlFalaq\Qibla\Services\QiblaCalculator;
+use AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticDeclination;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
+
+$coordinates = Coordinates::fromDegrees(3.1390, 101.6869); // Kuala Lumpur
+$result = QiblaCalculator::default()->calculate($coordinates);
+$declination = new MagneticDeclination(10.0, 'custom.authoritative.v1', 2026.5, 2020.0, 2030.0, 0.25);
+$heading = $result->magneticHeadingWith($declination);
+
+echo round($heading->headingDegrees, 2);        // ~282.54
+echo $heading->toArray()['heading_reference']; // magnetic
+echo $heading->toArray()['derived_from'];      // qibla_true_north
+```
+
+The arithmetic is the east-positive subtraction already used by `magneticHeading()`: `magnetic = true − declination_east`, wrapped into `[0, 360)` with no rounding. The result is a **magnetic compass heading** derived from the immutable true-north Qibla bearing — never "the Qibla bearing". `$result->direction` and `$result->toArray()` always stay true north.
+
+`MagneticDeclination` requires east-positive degrees in `[-180, 180]`, a non-blank valid UTF-8 model id, a finite epoch inside `[validFrom, validTo]`, a valid range (`validFrom <= validTo`), and a finite non-negative uncertainty. A non-finite or out-of-range value, blank or malformed UTF-8 model id or reversed range throws `ValidationException`; there is no `unavailable` success outcome and no new status.
+
+If you would rather ask a provider than construct the value object yourself, implement the `ProvidesMagneticDeclination` port (`at(Coordinates, float): MagneticDeclination`). The core declares the port but ships no geomagnetic model; the optional future `al-falaq/magnetic-declination` package (`AlFalaq\Magnetic\<Model>`) will own the concrete adapter. Until then, supply a declination from a source appropriate to the user's location and date.
+
+`calculateWithMetadata()` also includes an additive `diagnostics` key (`alfalaq.qibla.outcome` 1.1; consumers ignore unknown keys) reporting a near-antipodal fact, the fixed `0.0` port-level convergence value (not a measured iterative residual) and the documented `1e-9°` bearing precision; see [Calculation Metadata](../calculation-metadata/#qibla).
+
 ## Edge cases that never raise
 
 Two places on Earth have no meaningful bearing, and the library refuses to pretend otherwise:
@@ -72,5 +99,5 @@ Qibla never raises polar or high-latitude errors (those are a prayer-times conce
 - [Astronomy Fundamentals](../fundamentals/) — geodesics, bearings and true north explained
 - [Timezones & Display](../timezone/) — Qibla has no timezone; bearings are pure geometry
 - [Calculation Metadata](../calculation-metadata/#qibla) — opt-in provenance for a stored Qibla result
-- [API Reference](../api-reference/) — `QiblaCalculator`, `QiblaResult::magneticHeading()`
+- [API Reference](../api-reference/#qibla--bearings-and-distances) — `QiblaCalculator`, `QiblaResult::magneticHeading()`, `QiblaResult::magneticHeadingWith()`, `MagneticDeclination`, `MagneticHeading`, `ProvidesMagneticDeclination`
 - [Citations](../citations/) — Karney (2013), Todhunter, IUGG radius

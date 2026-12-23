@@ -9,6 +9,7 @@ use AlFalaq\AlFalaq\Qibla\Strategies\SphericalCalculator;
 use AlFalaq\AlFalaq\Qibla\Strategies\Wgs84KarneyCalculator;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaCalculationMetadata;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaCalculationOutcome;
+use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaDiagnostics;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaResult;
 use AlFalaq\AlFalaq\SharedKernel\Enums\ApplicabilityState;
 use AlFalaq\AlFalaq\SharedKernel\Enums\CalculationContext;
@@ -25,6 +26,23 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ModelApplicability;
 final class QiblaCalculator
 {
     use ResolvesCalculationSources;
+
+    /**
+     * Distance threshold in km for the documented near-antipodal band (~0.7° from Makkah's antipode).
+     *
+     * Derived from the spherical model: π · 6371.0088 km ≈ 20015.114 km at the
+     * antipode, minus 0.7° · π/180 · 6371.0088 km ≈ 77.84 km, giving ≈ 19937.27 km
+     * (rounded to 19937.3 km). On WGS84/Karney the antipodal distance is
+     * ≈ 20003.93 km, so the same threshold corresponds to ≈ 0.6° — within the
+     * same documented "~0.7°" band on both geodesies.
+     */
+    private const NEAR_ANTIPODAL_DISTANCE_KM = 19937.3;
+
+    /** Documented bearing precision in degrees (no rounding is applied). */
+    private const BEARING_PRECISION_DEGREES = 1e-9;
+
+    /** Fixed port-level convergence value in degrees: inverse() returns a finite bearing/distance or throws, with no iterative residual. */
+    private const CONVERGENCE_DEGREES = 0.0;
 
     /**
      * Inject the geodesic algorithm (factories are the easy path).
@@ -71,7 +89,7 @@ final class QiblaCalculator
      */
     public function calculate(Coordinates|array $coordinates): QiblaResult
     {
-        return $this->solve(self::normalize($coordinates));
+        return $this->solve(self::normalize($coordinates))[0];
     }
 
     /**
@@ -97,7 +115,7 @@ final class QiblaCalculator
                 'global',
                 null,
                 null,
-                'Near-antipodal diagnostics are deferred to P2.3.',
+                'Near-antipodal diagnostics are reported in the additive diagnostics key.',
             )],
             [
                 'heading_reference' => 'true_north',
@@ -106,26 +124,38 @@ final class QiblaCalculator
             DecisionKind::NONE,
         );
 
+        [$result, $diagnostics] = $this->solve($observer);
+
         return new QiblaCalculationOutcome(
-            $this->solve($observer),
+            $result,
             new QiblaCalculationMetadata(
                 CalculationMetadata::create(CalculationContext::QIBLA, $warnings, $sources, null, $applicability),
                 $observer,
             ),
+            $diagnostics,
         );
     }
 
     /**
      * One numeric solve, shared by calculate() and calculateWithMetadata().
      *
+     * Diagnostics come from the same inverse trace as the result; no second
+     * solve and no clock read.
+     *
      * @param Coordinates $observer Normalized observer location.
-     * @return QiblaResult Bearing [0,360) and distance in km.
+     * @return array{QiblaResult, QiblaDiagnostics} Result and solver diagnostics.
      */
-    private function solve(Coordinates $observer): QiblaResult
+    private function solve(Coordinates $observer): array
     {
         $solved = $this->geodesy->inverse($observer);
+        $result = new QiblaResult($solved['direction'], $solved['distanceKm']);
+        $diagnostics = new QiblaDiagnostics(
+            self::CONVERGENCE_DEGREES,
+            $result->distanceKm >= self::NEAR_ANTIPODAL_DISTANCE_KM,
+            self::BEARING_PRECISION_DEGREES,
+        );
 
-        return new QiblaResult($solved['direction'], $solved['distanceKm']);
+        return [$result, $diagnostics];
     }
 
     /**

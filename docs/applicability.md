@@ -42,7 +42,7 @@ and in the `polar_fallback_applied` warning's requested/effective pair.
 
 | Model id | State | range/span | Assumptions | Decision |
 |---|---|---|---|---|
-| `qibla.spherical` or `qibla.wgs84-karney` (the injected geodesy's registered source id) | `supported` | `global`; detail: "Near-antipodal diagnostics are deferred to P2.3." | `heading_reference=true_north`; `magnetic_declination_degrees=null` | `none` |
+| `qibla.spherical` or `qibla.wgs84-karney` (the injected geodesy's registered source id) | `supported` | `global`; detail: "Near-antipodal diagnostics are reported in the additive diagnostics key." | `heading_reference=true_north`; `magnetic_declination_degrees=null` | `none` |
 
 No magnetic model is claimed: the declination is always `null`, and a consumer
 that displays a compass bearing applies its own model. A custom geodesy without
@@ -147,7 +147,7 @@ geodesy/ΔT/calendar wiring) are in
 
 These are **deferred, not solved**; the matrix does not claim them:
 
-- Magnetic declination provider and near-antipodal diagnostics — P2.3.
+- Magnetic declination provider — P2.3 (external package); near-antipodal diagnostics ship in the additive diagnostics key.
 - Configurable refraction/pressure/temperature (atmospheric) models — P2.1.
 - Official calendar datasets and calendar manifest/adapter — P1.3.
 - Locale formatting, civil-time context and DST gap/fold policy — P1.1/P1.2.

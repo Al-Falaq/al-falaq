@@ -44,11 +44,13 @@ final class ApiInventoryGenerator
      */
     private const SHIPPED_SCHEMA_VERSIONS = [
         'alfalaq.batch.row' => 'v0.7.0',
+        'alfalaq.magnetic_heading' => 'v0.8.0',
         'alfalaq.moon.sky_position' => 'v0.8.0',
         'alfalaq.moon.conjunction' => 'v0.8.0',
         'alfalaq.moon.moonset_diagnostics' => 'v0.8.0',
         'alfalaq.moon.series' => 'v0.8.0',
         'alfalaq.observation_report' => 'v0.8.0',
+        'alfalaq.qibla.outcome' => 'v0.8.0',
     ];
 
     /**
@@ -356,7 +358,7 @@ final class ApiInventoryGenerator
             ['alfalaq.prayer.schedule', '1.0', 'shipped', 'P1 §9'],
             ['alfalaq.prayer.outcome', '1.0', 'shipped', 'P1 §9'],
             ['alfalaq.prayer.timetable', '1.0', 'shipped', 'P1 §9'],
-            ['alfalaq.qibla.outcome', '1.0', 'shipped', 'P1 §9'],
+            ['alfalaq.qibla.outcome', '1.1', 'shipped', 'P1 §9'],
             ['alfalaq.moon.geometry', '1.0', 'shipped', 'P1 §9'],
             ['alfalaq.moon.evaluation', '1.0', 'shipped', 'P1 §9'],
             ['alfalaq.hijri.date', '1.0', 'shipped', 'P1 §9'],
@@ -370,7 +372,7 @@ final class ApiInventoryGenerator
             ['alfalaq.moon.moonset_diagnostics', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.moon.series', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.observation_report', '1.0', 'shipped', 'P2 §10'],
-            ['alfalaq.magnetic_heading', '1.0', 'reserved', 'P2 §10'],
+            ['alfalaq.magnetic_heading', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.batch.row', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.benchmark.report', '1.0', 'shipped', 'P3 §9'],
             ['alfalaq.benchmark.run', '1.0', 'shipped', 'P3 §9'],
@@ -455,6 +457,10 @@ final class ApiInventoryGenerator
             'ConjunctionCalculator' => 'P2 §5',
             'ResolvesUtcJulianDay' => 'P2 §5',
             'ValidatesMoonPayloads' => 'P2 §5',
+            'QiblaDiagnostics' => 'P2 §6 / P2 §10',
+            'MagneticDeclination' => 'P2 §6 / P2 §10',
+            'MagneticHeading' => 'P2 §6 / P2 §10',
+            'ProvidesMagneticDeclination' => 'P2 §6 / P2 §10',
         ];
 
         $shippedClasses = [
@@ -495,6 +501,10 @@ final class ApiInventoryGenerator
             'ConjunctionCalculator' => 'v0.8.0',
             'ResolvesUtcJulianDay' => 'v0.8.0',
             'ValidatesMoonPayloads' => 'v0.8.0',
+            'QiblaDiagnostics' => 'v0.8.0',
+            'MagneticDeclination' => 'v0.8.0',
+            'MagneticHeading' => 'v0.8.0',
+            'ProvidesMagneticDeclination' => 'v0.8.0',
         ];
 
         $shippedNotes = [
@@ -535,6 +545,10 @@ final class ApiInventoryGenerator
             'ConjunctionCalculator' => 'Shipped by P2.2 (PR 3); capped-window geocentric conjunction search with documented no_conjunction_in_window null behavior.',
             'ResolvesUtcJulianDay' => 'Shipped by P2.2 (PR 3); stateless private UTC/Julian-day and decimal-year helper trait for the rich Moon services.',
             'ValidatesMoonPayloads' => 'Shipped by P2.2 (PR 3); stateless private UTC instant and non-blank text helper trait for the rich Moon payloads.',
+            'QiblaDiagnostics' => 'Shipped by P2.3 (PR 4); additive diagnostics key on alfalaq.qibla.outcome 1.1.',
+            'MagneticDeclination' => 'Shipped by P2.3 (PR 4); east-positive declination value with model id, epoch, range and uncertainty.',
+            'MagneticHeading' => 'Shipped by P2.3 (PR 4); magnetic sibling of the immutable true-north bearing.',
+            'ProvidesMagneticDeclination' => 'Shipped by P2.3 (PR 4); driven port implemented by optional external packages.',
         ];
 
         foreach (array_keys($classOwners) as $class) {
@@ -629,7 +643,7 @@ final class ApiInventoryGenerator
         }
         $add('schema_key.display', 'schema_key', 'shipped', 'core', 'P1 §8–§9 / P1 §11', '1.0', 'Optional display wrapper block; never a payload key.', true, true, 'v0.6.0');
 
-        $add('schema_key.qibla.diagnostics', 'schema_key', 'reserved', 'core', 'P2 §6 / P2 §10', '1.1', 'Additive key bumps alfalaq.qibla.outcome to 1.1; common envelope stays 1.1.', true, true);
+        $add('schema_key.qibla.diagnostics', 'schema_key', 'shipped', 'core', 'P2 §6 / P2 §10', '1.1', 'Additive key bumps alfalaq.qibla.outcome to 1.1; common envelope stays 1.1.', true, true, 'v0.8.0');
         $add('manifest_key.dataset_id', 'schema_key', 'shipped', 'core', 'P1 §6 / P1 §11', '1.1', 'Additive manifest key; consumers ignore unknown keys.', true, true, 'v0.6.0');
         $add('manifest_key.effective_date', 'schema_key', 'shipped', 'core', 'P1 §6 / P1 §11', '1.1', 'Additive manifest key; consumers ignore unknown keys.', true, true, 'v0.6.0');
         $add('manifest_key.revision', 'schema_key', 'shipped', 'core', 'P1 §6 / P1 §11', '1.1', 'Derived from the dataset id; never an independent revision.', true, true, 'v0.6.0');

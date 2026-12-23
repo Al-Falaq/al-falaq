@@ -148,10 +148,51 @@ is documented in
 `calculateWithMetadata()` also publishes a shared `applicability` block with
 one model: the injected geodesy's id (`qibla.spherical` or
 `qibla.wgs84-karney`), `supported`, with range `global`; near-antipodal
-diagnostics are deferred to P2.3. Its assumptions are
+diagnostics are reported in the additive diagnostics key. Its assumptions are
 `heading_reference=true_north` and `magnetic_declination_degrees=null` — no
 magnetic model ships. The decision kind is `none`. The full vocabulary and the
 other contexts' facts are in the [applicability matrix](applicability.md).
+
+## P2.3 diagnostics and magnetic heading
+
+`QiblaCalculator::solve()` makes one `$this->geodesy->inverse($observer)` call
+and builds both `QiblaResult` and `QiblaDiagnostics` from that same trace;
+`calculate()` shares it with `calculateWithMetadata()`. Diagnostics never
+recompute astronomy and never read a clock:
+
+- `convergence_degrees` is a fixed `0.0` port-level value, not a measured
+  iterative residual: `GeodesyCalculator::inverse()` exposes only a finite
+  solved bearing and distance (Karney's ellipsoidal engine raises
+  `AstronomicalException` rather than falling back on non-convergence).
+- `near_antipodal` is `distance >= 19937.3 km`, derived on the spherical model
+  as `π · 6371.0088 − 0.7° · π/180 · 6371.0088 ≈ 19937.27 km` (rounded to
+  `19937.3 km`): within ~0.7° of Makkah's antipode, where small position
+  changes can swing the bearing. On WGS84/Karney (antipodal distance
+  ≈ `20003.93 km`) the same threshold corresponds to ≈ 0.6°, so one constant
+  covers both geodesies.
+- `bearing_precision_degrees` is the documented `1e-9` bearing precision; no
+  rounding is applied to `QiblaResult::direction`.
+
+`QiblaCalculationOutcome::toArray()` appends `diagnostics` **last** as a
+top-level additive key (null for legacy two-argument callers), bumping
+`alfalaq.qibla.outcome` `1.0 → 1.1`; `result` and the common
+`alfalaq.metadata` envelope stay `1.1`, and consumers ignore unknown keys.
+Diagnostics add no warning code or status meaning.
+
+`QiblaResult::magneticHeadingWith(MagneticDeclination)` is an additive sibling
+of the unchanged `magneticHeading(mixed): float`: it delegates to the same
+east-positive subtraction and `Angle::normalized()` unwind owner and returns a
+`MagneticHeading` (`alfalaq.magnetic_heading` 1.0) labeled `magnetic` and
+`derived_from: 'qibla_true_north'`, leaving `QiblaResult::direction` and
+`toArray()` the immutable true-north geodetic answer. Usage, validation and
+serialization details live only in the published guide:
+[Qibla Direction — Magnetic headings with provenance](user/qibla.md#magnetic-headings-with-provenance).
+
+The short-named driven port
+`Qibla\Contracts\ProvidesMagneticDeclination::at(Coordinates, float)` has no
+core implementation; the optional external `al-falaq/magnetic-declination`
+package (`AlFalaq\Magnetic\<Model>`) owns the concrete adapter, and that
+namespace stays `reserved`/`external` in the core API inventory.
 
 ## See also
 

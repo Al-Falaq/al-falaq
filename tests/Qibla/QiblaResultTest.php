@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Tests\Qibla;
 
+use AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticDeclination;
+use AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticHeading;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaResult;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -95,6 +98,42 @@ final class QiblaResultTest extends TestCase
         $result = new QiblaResult(10.0, 100.0);
 
         self::assertSame(0.0, $result->magneticHeading(10.0));
+    }
+
+    #[DataProvider('magneticHeadingAgreementCases')]
+    public function testMagneticHeadingWithAgreesWithTheFrozenNumericPath(
+        float $direction,
+        float $distanceKm,
+        float $declinationEast,
+    ): void {
+        $result = new QiblaResult($direction, $distanceKm);
+        $declination = new MagneticDeclination(
+            $declinationEast,
+            'custom.authoritative.v1',
+            2026.5,
+            2020.0,
+            2030.0,
+            0.25,
+        );
+        $heading = $result->magneticHeadingWith($declination);
+
+        self::assertInstanceOf(MagneticHeading::class, $heading);
+        self::assertSame($result->magneticHeading($declinationEast), $heading->headingDegrees);
+    }
+
+    /**
+     * @return array<string, array{0: float, 1: float, 2: float}>
+     */
+    public static function magneticHeadingAgreementCases(): array
+    {
+        return [
+            'east subtracts' => [55.825083, 10943.598, 10.0],
+            'west adds' => [55.825083, 10943.598, -10.0],
+            'zero declination' => [292.4, 7070.0, 0.0],
+            'wrap below zero' => [5.0, 1000.0, 10.0],
+            'wrap above zero' => [355.0, 1000.0, -10.0],
+            'makkah self' => [0.0, 0.0, 10.0],
+        ];
     }
 
     public function testToArrayHasTheWireShape(): void

@@ -3920,6 +3920,27 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\Contracts\\ProvidesMagneticDeclination",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "at",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Qibla\\Services\\QiblaCalculator",
             "role": "Services",
             "namespace": "AlFalaq\\AlFalaq\\Qibla\\Services",
@@ -4067,6 +4088,72 @@
             "methods": []
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\MagneticDeclination",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\MagneticHeading",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "schemaId",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\QiblaCalculationMetadata",
             "role": "ValueObjects",
             "namespace": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects",
@@ -4125,6 +4212,35 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\QiblaDiagnostics",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\QiblaResult",
             "role": "ValueObjects",
             "namespace": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects",
@@ -4145,6 +4261,14 @@
                 },
                 {
                     "name": "magneticHeading",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "magneticHeadingWith",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -5351,7 +5475,7 @@
         {
             "id": "alfalaq.magnetic_heading",
             "version": "1.0",
-            "status": "reserved",
+            "status": "shipped",
             "kind": "schema_id",
             "scope": "core",
             "owner_spec": "P2 \u00a710",
@@ -5361,7 +5485,7 @@
             "removal_target": null,
             "adr": null,
             "minor": false,
-            "unknown_key_tolerance": true,
+            "unknown_key_tolerance": false,
             "notes": "Payload schema; independent of the Composer version."
         },
         {
@@ -5558,7 +5682,7 @@
         },
         {
             "id": "alfalaq.qibla.outcome",
-            "version": "1.0",
+            "version": "1.1",
             "status": "shipped",
             "kind": "schema_id",
             "scope": "core",
@@ -6118,6 +6242,40 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "MagneticDeclination",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a76 / P2 \u00a710",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.3 (PR 4); east-positive declination value with model id, epoch, range and uncertainty.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "MagneticHeading",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a76 / P2 \u00a710",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.3 (PR 4); magnetic sibling of the immutable true-north bearing.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "MonthStartTable",
             "kind": "class",
             "status": "shipped",
@@ -6245,6 +6403,40 @@
             "first_version": "v0.6.0",
             "notes": "Shipped by P1.4 (PR 4); keyed lookup of the 18 legacy profile aliases.",
             "shipped_in": "v0.6.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "ProvidesMagneticDeclination",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a76 / P2 \u00a710",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.3 (PR 4); driven port implemented by optional external packages.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "QiblaDiagnostics",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a76 / P2 \u00a710",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.3 (PR 4); additive diagnostics key on alfalaq.qibla.outcome 1.1.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -6562,19 +6754,19 @@
         {
             "id": "alfalaq.magnetic_heading",
             "kind": "schema_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a710",
             "first_version": "1.0",
             "notes": "Payload schema id from the frozen register.",
-            "shipped_in": null,
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
             "removal_target": null,
             "adr": null,
             "minor": false,
-            "unknown_key_tolerance": true
+            "unknown_key_tolerance": false
         },
         {
             "id": "alfalaq.metadata",
@@ -6786,9 +6978,9 @@
             "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a79",
-            "first_version": "1.0",
+            "first_version": "1.1",
             "notes": "Payload schema id from the frozen register.",
-            "shipped_in": "1.0",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -7803,12 +7995,12 @@
         {
             "id": "schema_key.qibla.diagnostics",
             "kind": "schema_key",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a76 / P2 \u00a710",
             "first_version": "1.1",
             "notes": "Additive key bumps alfalaq.qibla.outcome to 1.1; common envelope stays 1.1.",
-            "shipped_in": null,
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
