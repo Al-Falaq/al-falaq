@@ -83,6 +83,16 @@ final readonly class MoonSeries implements SerializesToSchema
     }
 
     /**
+     * Ordered illumination samples of this series.
+     *
+     * @return non-empty-list<IlluminationSample> Samples at the declared cadence.
+     */
+    public function samples(): array
+    {
+        return $this->samples;
+    }
+
+    /**
      * Deterministic fixture payload for tests and schema examples.
      *
      * @return self Sample series with two hourly illumination points.

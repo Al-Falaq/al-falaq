@@ -1294,6 +1294,51 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\ConjunctionCalculator",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "search",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withDeltaTProvider",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withObservationConditions",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\CrescentCalculator",
             "role": "Services",
             "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
@@ -1469,6 +1514,141 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\MoonsetDiagnosticsCalculator",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "at",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withDeltaTProvider",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withObservationConditions",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\SeriesCalculator",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "between",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withDeltaTProvider",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withObservationConditions",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\TopocentricPositionCalculator",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "at",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withDeltaTProvider",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withObservationConditions",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Moon\\Strategies\\Mabims1992Evaluator",
             "role": "Strategies",
             "namespace": "AlFalaq\\AlFalaq\\Moon\\Strategies",
@@ -1583,6 +1763,18 @@
                     "adr": null
                 }
             ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Traits\\ResolvesUtcJulianDay",
+            "role": "Traits",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Traits",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": []
         },
         {
             "fqcn": "AlFalaq\\AlFalaq\\Moon\\Traits\\ValidatesMoonPayloads",
@@ -1889,6 +2081,14 @@
                 },
                 {
                     "name": "sample",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "samples",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -5731,6 +5931,23 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "ConjunctionCalculator",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); capped-window geocentric conjunction search with documented no_conjunction_in_window null behavior.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "ConjunctionEvent",
             "kind": "class",
             "status": "shipped",
@@ -5969,6 +6186,23 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "MoonsetDiagnosticsCalculator",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); moonset diagnostics service with documented undefined_no_moonset null behavior.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "ObservationConditions",
             "kind": "class",
             "status": "shipped",
@@ -6054,6 +6288,23 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "ResolvesUtcJulianDay",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); stateless private UTC/Julian-day and decimal-year helper trait for the rich Moon services.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "SchemaId",
             "kind": "class",
             "status": "shipped",
@@ -6105,6 +6356,23 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "SeriesCalculator",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); bounded regular geocentric illumination series service.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "SkyPosition",
             "kind": "class",
             "status": "shipped",
@@ -6112,6 +6380,23 @@
             "owner_spec": "P2 \u00a75",
             "first_version": "v0.8.0",
             "notes": "Shipped by P2.2 (PR 3); topocentric lunar position payload with explicit fingerprint.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "TopocentricPositionCalculator",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); topocentric lunar position service over the injected \u0394T provider and conditions.",
             "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,

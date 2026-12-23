@@ -449,6 +449,11 @@ final class ApiInventoryGenerator
             'IlluminationSample' => 'P2 §5',
             'MoonSeries' => 'P2 §5',
             'ObservationReport' => 'P2 §5',
+            'TopocentricPositionCalculator' => 'P2 §5',
+            'MoonsetDiagnosticsCalculator' => 'P2 §5',
+            'SeriesCalculator' => 'P2 §5',
+            'ConjunctionCalculator' => 'P2 §5',
+            'ResolvesUtcJulianDay' => 'P2 §5',
         ];
 
         $shippedClasses = [
@@ -483,6 +488,11 @@ final class ApiInventoryGenerator
             'IlluminationSample' => 'v0.8.0',
             'MoonSeries' => 'v0.8.0',
             'ObservationReport' => 'v0.8.0',
+            'TopocentricPositionCalculator' => 'v0.8.0',
+            'MoonsetDiagnosticsCalculator' => 'v0.8.0',
+            'SeriesCalculator' => 'v0.8.0',
+            'ConjunctionCalculator' => 'v0.8.0',
+            'ResolvesUtcJulianDay' => 'v0.8.0',
         ];
 
         $shippedNotes = [
@@ -517,6 +527,11 @@ final class ApiInventoryGenerator
             'IlluminationSample' => 'Shipped by P2.2 (PR 3); single apparent geocentric elongation/illumination sample.',
             'MoonSeries' => 'Shipped by P2.2 (PR 3); regularly sampled apparent geocentric illumination series.',
             'ObservationReport' => 'Shipped by P2.2 (PR 3); caller-supplied sighting evidence, never an authority announcement.',
+            'TopocentricPositionCalculator' => 'Shipped by P2.2 (PR 3); topocentric lunar position service over the injected ΔT provider and conditions.',
+            'MoonsetDiagnosticsCalculator' => 'Shipped by P2.2 (PR 3); moonset diagnostics service with documented undefined_no_moonset null behavior.',
+            'SeriesCalculator' => 'Shipped by P2.2 (PR 3); bounded regular geocentric illumination series service.',
+            'ConjunctionCalculator' => 'Shipped by P2.2 (PR 3); capped-window geocentric conjunction search with documented no_conjunction_in_window null behavior.',
+            'ResolvesUtcJulianDay' => 'Shipped by P2.2 (PR 3); stateless private UTC/Julian-day and decimal-year helper trait for the rich Moon services.',
         ];
 
         foreach (array_keys($classOwners) as $class) {

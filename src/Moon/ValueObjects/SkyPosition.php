@@ -87,7 +87,21 @@ final readonly class SkyPosition implements SerializesToSchema
     /**
      * Canonical JSON-safe topocentric position payload.
      *
-     * @return array<string, mixed> Payload with explicit fingerprint keys.
+     * @return array{
+     *     instant_utc: string,
+     *     latitude: float,
+     *     longitude: float,
+     *     altitude_deg: float,
+     *     azimuth_deg: float,
+     *     delta_t_seconds: float,
+     *     reference_frame: string,
+     *     time_scale: string,
+     *     horizon_assumption: string,
+     *     null_behavior: string,
+     *     refraction_model: string,
+     *     pressure_hpa: float,
+     *     temperature_c: float,
+     * } Payload with explicit fingerprint keys.
      */
     public function toArray(): array
     {
