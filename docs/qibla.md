@@ -153,6 +153,48 @@ diagnostics are reported in the additive diagnostics key. Its assumptions are
 magnetic model ships. The decision kind is `none`. The full vocabulary and the
 other contexts' facts are in the [applicability matrix](applicability.md).
 
+## P2.3 diagnostics and magnetic heading
+
+`QiblaCalculator::solve()` makes one `$this->geodesy->inverse($observer)` call
+and builds both `QiblaResult` and `QiblaDiagnostics` from that same trace;
+`calculate()` shares it with `calculateWithMetadata()`. Diagnostics never
+recompute astronomy and never read a clock:
+
+- `convergence_degrees` is the documented `0.0` residual:
+  `GeodesyCalculator::inverse()` exposes only a finite solved bearing and
+  distance with no iterative residual (Karney's ellipsoidal engine raises
+  `AstronomicalException` rather than falling back on non-convergence).
+- `near_antipodal` is `distance >= 19937.3 km`, derived on the spherical model
+  as `π · 6371.0088 − 0.7° · π/180 · 6371.0088 ≈ 19937.27 km` (rounded to
+  `19937.3 km`): within ~0.7° of Makkah's antipode, where small position
+  changes can swing the bearing. On WGS84/Karney (antipodal distance
+  ≈ `20003.93 km`) the same threshold corresponds to ≈ 0.6°, so one constant
+  covers both geodesies.
+- `bearing_precision_degrees` is the documented `1e-9` bearing precision; no
+  rounding is applied to `QiblaResult::direction`.
+
+`QiblaCalculationOutcome::toArray()` appends `diagnostics` **last** as a
+top-level additive key (null for legacy two-argument callers), bumping
+`alfalaq.qibla.outcome` `1.0 → 1.1`; `result` and the common
+`alfalaq.metadata` envelope stay `1.1`, and consumers ignore unknown keys.
+Diagnostics add no warning code or status meaning.
+
+`QiblaResult::magneticHeadingWith(MagneticDeclination)` is an additive sibling
+of the unchanged `magneticHeading(mixed): float`: it delegates to the same
+east-positive subtraction and `Angle::normalized()` unwind owner and returns a
+`MagneticHeading` with the `alfalaq.magnetic_heading` 1.0 payload
+(`heading_reference: 'magnetic'`, `derived_from: 'qibla_true_north'`,
+`model_id`, `epoch`, `valid_range`, `uncertainty_degrees`, no `status` or
+`unavailable`). `QiblaResult::direction` and `toArray()` stay the immutable
+true-north geodetic answer with no rounding. Invalid or out-of-range declination
+facts throw `ValidationException`, never an `unavailable` success outcome. The short-named driven port
+`Qibla\Contracts\ProvidesMagneticDeclination::at(Coordinates, float)` has no
+core implementation; the optional external `al-falaq/magnetic-declination`
+package (`AlFalaq\Magnetic\<Model>`) owns the concrete adapter, and that
+namespace stays `reserved`/`external` in the core API inventory.
+
+For published usage and signatures see [Qibla Direction](user/qibla.md).
+
 ## See also
 
 - [Qibla](user/qibla.md) — the published user guide

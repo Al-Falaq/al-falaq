@@ -188,6 +188,11 @@ $metadata = $outcome->metadata;  // provenance
     "input": {"coordinates": {"latitude": 3.139, "longitude": 101.6869}},
     "heading_reference": "true_north",
     "magnetic_declination_degrees": null
+  },
+  "diagnostics": {
+    "convergence_degrees": 0.0,
+    "near_antipodal": false,
+    "bearing_precision_degrees": 1e-9
   }
 }
 ```
@@ -196,7 +201,10 @@ Exactly one geodesy source is listed: `qibla.spherical` for `default()` or
 `qibla.wgs84-karney` for `wgs84()`. `heading_reference` is always
 `true_north`, and `magnetic_declination_degrees` is always `null` until a
 sourced magnetic model ships — see [True north is not magnetic
-north](#true-north-is-not-magnetic-north).
+north](#true-north-is-not-magnetic-north). The trailing `diagnostics` key is
+additive (`alfalaq.qibla.outcome` 1.1; consumers ignore unknown keys) and
+reports a near-antipodal fact, the convergence residual and the documented
+`1e-9°` bearing precision; see [Qibla Direction](../qibla/).
 
 ## Crescent geometry
 
@@ -716,7 +724,10 @@ and date, and state that you did so; do not silently relabel the true-north
 bearing as a compass bearing. The Qibla metadata path reports
 `heading_reference: true_north` and always serializes
 `magnetic_declination_degrees: null`, making the absence of a model explicit.
-A sourced magnetic model remains a later phase (P2.3).
+For caller-supplied declinations, see [Qibla Direction](../qibla/#magnetic-headings-with-provenance)
+and the [API Reference](../api-reference/#qibla--bearings-and-distances) for
+`MagneticDeclination`, `MagneticHeading`, `magneticHeadingWith()` and the
+external `ProvidesMagneticDeclination` port.
 
 ## Moon criteria are not observations
 
