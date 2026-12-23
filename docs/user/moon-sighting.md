@@ -176,6 +176,30 @@ A `visible: true` from Yallop does not declare Ramadan open, and a `false` does 
 
 The `score` field is also **not comparable across criteria**. Yallop exposes `q` (normalised by a factor of 10), Odeh exposes `V` (a raw surplus in degrees over its own fitted curve), and both MABIMS evaluators expose elongation in degrees. MABIMS does not have a separate "exposure" value: its score is the same elongation it tests against the threshold. A larger `q` than `V` says nothing about which criterion is more confident; compare the `visible` booleans and read each criterion on its own scale.
 
+## Rich Moon outputs
+
+Four additional services expose the underlying astronomy and caller evidence
+directly: `TopocentricPositionCalculator` (`SkyPosition`, the moon's apparent
+altitude and azimuth at one UTC instant), `MoonsetDiagnosticsCalculator`
+(`MoonsetDiagnostics`, the moonset instant for a date and observer),
+`SeriesCalculator` (`MoonSeries` of `IlluminationSample` points at a chosen
+whole-minute cadence), and `ConjunctionCalculator` (`ConjunctionEvent`, the
+youngest sun–moon conjunction in a UTC window). A fifth payload,
+`ObservationReport`, records caller-supplied sighting evidence (`source`,
+`observed_at_utc`, `location`, `criterion_id`).
+
+These are **geometric and evidence payloads, not a universal visibility flag or
+an authority announcement**. Each states its own reference frame, time scale,
+assumptions and null behavior in its payload; none adds a `visible` decision or
+declares a month start. `ObservationReport` records what a caller reported and
+under which criterion it was interpreted — nothing more. Degenerate cases such
+as a circumpolar moon with no moonset or a window with no conjunction use
+documented null fields (`undefined_no_moonset`, `no_conjunction_in_window`)
+rather than a new status; polar night with no sunset still raises
+`AstronomicalException` for sunset-based crescent evaluation. No new warning
+code or status meaning is added. For opt-in provenance on the sunset geometry and
+criteria, see [Calculation Metadata](../calculation-metadata/#crescent-geometry).
+
 ## See also
 
 - [Calculation Metadata](../calculation-metadata/#crescent-geometry) — opt-in provenance for geometry and verdicts

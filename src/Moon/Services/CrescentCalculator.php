@@ -366,7 +366,7 @@ final class CrescentCalculator
 
         $semiDiameter = self::SEMI_DIAMETER_FACTOR * $parallax * 60.0;
         $width = $semiDiameter * (1.0 - cos(deg2rad($arcl)));
-        $illumination = (1.0 - cos(deg2rad($arcl))) / 2.0;
+        $illumination = CrescentEphemeris::illuminatedFraction($arcl);
 
         $moonsetJdUt = $this->ephemeris->moonsetJulianDay($jdMidnightUt, $deltaT, $coordinates);
         $ageDays = $this->conjunctionSearch->ageDays($jdSunsetTt);

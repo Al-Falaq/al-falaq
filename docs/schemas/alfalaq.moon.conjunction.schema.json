@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.moon.conjunction",
+  "title": "al-falaq apparent geocentric conjunction payload",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": [
+    "window_start_utc",
+    "window_end_utc",
+    "conjunction_utc",
+    "minimum_separation_deg",
+    "reference_frame",
+    "time_scale",
+    "horizon_assumption",
+    "null_behavior",
+    "refraction_model",
+    "pressure_hpa",
+    "temperature_c"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["conjunction_utc", "minimum_separation_deg", "null_behavior"],
+      "properties": {
+        "conjunction_utc": { "type": "null" },
+        "minimum_separation_deg": { "type": "null" },
+        "null_behavior": { "const": "no_conjunction_in_window" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["conjunction_utc", "minimum_separation_deg", "null_behavior"],
+      "properties": {
+        "conjunction_utc": { "type": "string", "format": "date-time" },
+        "minimum_separation_deg": { "type": "number", "minimum": 0, "maximum": 180 },
+        "null_behavior": { "const": "none" }
+      }
+    }
+  ],
+  "properties": {
+    "window_start_utc": { "type": "string", "format": "date-time" },
+    "window_end_utc": { "type": "string", "format": "date-time" },
+    "conjunction_utc": { "type": ["string", "null"], "format": "date-time" },
+    "minimum_separation_deg": { "type": ["number", "null"], "minimum": 0, "maximum": 180 },
+    "reference_frame": { "type": "string", "const": "apparent_geocentric" },
+    "time_scale": { "type": "string", "const": "utc" },
+    "horizon_assumption": { "type": "string", "pattern": "\\S" },
+    "null_behavior": { "type": "string", "enum": ["none", "no_conjunction_in_window"] },
+    "refraction_model": { "type": "string", "pattern": "^solar\\.refraction\\.[a-z0-9][a-z0-9._-]*$" },
+    "pressure_hpa": { "type": "number", "minimum": 300, "maximum": 1100 },
+    "temperature_c": { "type": "number", "minimum": -273.15, "maximum": 60 }
+  }
+}

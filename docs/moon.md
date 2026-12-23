@@ -154,6 +154,49 @@ moon entries. No number changes here.
 | MABIMS 1992 / Neo-2021 | `(alt ≥ 2 and elong ≥ 3) or age_at_moonset ≥ 8 h` / `alt ≥ 3 and elong ≥ 6.4` | degrees / hours | Altitude, elongation, age at moonset or sunset | §Pinned inputs |
 | Illumination / width | `(1 − cos ARCL)/2`; `semi_diameter = 0.27245 × parallax × 60′` | fraction / arcminutes | Zero width clamps to `1e-6′` | §Frame discipline |
 
+## Rich Moon payload fingerprints (P2.2)
+
+The six P2.2 payload value objects publish explicit scalar fingerprints from
+`toArray()` so a consumer can tell what frame, time scale, cadence and
+assumptions produced a value without guessing:
+
+| Payload | reference_frame | time_scale | sampling_interval | horizon/atmosphere assumptions | null behavior |
+|---|---|---|---|---|---|
+| `SkyPosition` (`alfalaq.moon.sky_position`) | `topocentric` | `utc` | — | `none_topocentric`; carries `refraction_model`, `pressure_hpa`, `temperature_c`, `delta_t_seconds` (conditions metadata only) | `none` |
+| `ConjunctionEvent` (`alfalaq.moon.conjunction`) | `apparent_geocentric` | `utc` | — | `none_geocentric`; carries `refraction_model`, `pressure_hpa`, `temperature_c` | `none` or `no_conjunction_in_window` (both `conjunction_utc` and `minimum_separation_deg` null) |
+| `MoonsetDiagnostics` (`alfalaq.moon.moonset_diagnostics`) | `apparent_geocentric` | `utc` | — | `fixed_depression_-0.8333_deg`; carries `refraction_model`, `pressure_hpa`, `temperature_c`, `delta_t_seconds` (conditions metadata only) | `none` or `undefined_no_moonset` (`moonset_utc` null) |
+| `IlluminationSample` (`alfalaq.moon.series`) | `apparent_geocentric` | `utc` | — | `none_geocentric`; carries `refraction_model`, `pressure_hpa`, `temperature_c` | `none` |
+| `MoonSeries` (`alfalaq.moon.series`) | `apparent_geocentric` | `utc` | `<N>_minutes` and `sampling_interval_minutes` | `none_geocentric`; carries `refraction_model`, `pressure_hpa`, `temperature_c` | `none` |
+| `ObservationReport` (`alfalaq.observation_report`) | `caller_supplied` | `utc` | — | `caller_supplied` | `none` |
+
+The first string in the `horizon/atmosphere assumptions` column is the emitted
+`horizon_assumption` scalar; the `carries ...` list names the other scalar keys
+in that payload's `toArray()` (`ObservationConditions` verbatim, plus
+`delta_t_seconds` where the ephemeris correction is applied). `—` means the
+payload has no sampling interval. For the full published payload contracts and
+service-by-service assumptions, see the
+[API reference](user/api-reference.md).
+
+The four-way distinction is load-bearing: **geometry ≠ visibility category ≠
+local observation ≠ authority announcement**. `CrescentGeometry` /
+`CrescentVerdict`, `DecisionKind::OBSERVATION`, and
+`crescent_criterion_is_not_observation` remain the sole visibility-category
+vocabulary; there is no universal `visible: true|false` on these payloads and
+no new warning code or `CalculationStatus` meaning.
+
+- `ObservationReport` is caller evidence (`source`, `observed_at_utc`,
+  `location`, `criterion_id`, optional `note`) and never upgrades a criterion
+  into an authority announcement. It carries no `status`, `decision`,
+  `visible`, or `authority_announcement` key.
+- `time_scale: utc` describes emitted instants only. TT/ΔT ephemeris input is
+  carried by `delta_t_seconds` on `SkyPosition` and `MoonsetDiagnostics` alone;
+  the other geometry payloads do not emit that key.
+
+See the [Release D model-inventory ADR](artifacts/2026-12-21-release-d-model-inventory-adr.md)
+for the frozen model constants, [provenance.md](provenance.md) for the
+metadata vocabulary and envelope rules, and
+[user/moon-sighting.md](user/moon-sighting.md) for the published user guide.
+
 ## See also
 
 - [Moon Sighting](user/moon-sighting.md) — the published user guide

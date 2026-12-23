@@ -1,0 +1,1 @@
+{"window_start_utc":"2025-03-01T00:00:00+00:00","window_end_utc":"2025-03-31T00:00:00+00:00","conjunction_utc":null,"minimum_separation_deg":null,"reference_frame":"apparent_geocentric","time_scale":"utc","horizon_assumption":"none_geocentric","null_behavior":"undefined_no_moonset","refraction_model":"solar.refraction.standard","pressure_hpa":1010,"temperature_c":10}

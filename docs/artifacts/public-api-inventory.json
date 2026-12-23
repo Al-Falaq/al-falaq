@@ -1294,6 +1294,51 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\ConjunctionCalculator",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "search",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withDeltaTProvider",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withObservationConditions",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\CrescentCalculator",
             "role": "Services",
             "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
@@ -1469,6 +1514,141 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\MoonsetDiagnosticsCalculator",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "at",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withDeltaTProvider",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withObservationConditions",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\SeriesCalculator",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "between",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withDeltaTProvider",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withObservationConditions",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Services\\TopocentricPositionCalculator",
+            "role": "Services",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Services",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "at",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "default",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withDeltaTProvider",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "withObservationConditions",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Moon\\Strategies\\Mabims1992Evaluator",
             "role": "Strategies",
             "namespace": "AlFalaq\\AlFalaq\\Moon\\Strategies",
@@ -1576,6 +1756,75 @@
                 },
                 {
                     "name": "evaluate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Traits\\ResolvesUtcJulianDay",
+            "role": "Traits",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Traits",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\Traits\\ValidatesMoonPayloads",
+            "role": "Traits",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\Traits",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": []
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\ValueObjects\\ConjunctionEvent",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "sample",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "schemaId",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -1738,6 +1987,51 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\ValueObjects\\IlluminationSample",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "sample",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "schemaId",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Moon\\ValueObjects\\MoonCalculationMetadata",
             "role": "ValueObjects",
             "namespace": "AlFalaq\\AlFalaq\\Moon\\ValueObjects",
@@ -1750,6 +2044,194 @@
             "methods": [
                 {
                     "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\ValueObjects\\MoonSeries",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "sample",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "samples",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "schemaId",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\ValueObjects\\MoonsetDiagnostics",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "sample",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "schemaId",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\ValueObjects\\ObservationReport",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "sample",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "schemaId",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Moon\\ValueObjects\\SkyPosition",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Moon\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "sample",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "schemaId",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -4901,7 +5383,7 @@
         {
             "id": "alfalaq.moon.conjunction",
             "version": "1.0",
-            "status": "reserved",
+            "status": "shipped",
             "kind": "schema_id",
             "scope": "core",
             "owner_spec": "P2 \u00a710",
@@ -4911,7 +5393,7 @@
             "removal_target": null,
             "adr": null,
             "minor": false,
-            "unknown_key_tolerance": true,
+            "unknown_key_tolerance": false,
             "notes": "Payload schema; independent of the Composer version."
         },
         {
@@ -4949,7 +5431,7 @@
         {
             "id": "alfalaq.moon.moonset_diagnostics",
             "version": "1.0",
-            "status": "reserved",
+            "status": "shipped",
             "kind": "schema_id",
             "scope": "core",
             "owner_spec": "P2 \u00a710",
@@ -4959,13 +5441,13 @@
             "removal_target": null,
             "adr": null,
             "minor": false,
-            "unknown_key_tolerance": true,
+            "unknown_key_tolerance": false,
             "notes": "Payload schema; independent of the Composer version."
         },
         {
             "id": "alfalaq.moon.series",
             "version": "1.0",
-            "status": "reserved",
+            "status": "shipped",
             "kind": "schema_id",
             "scope": "core",
             "owner_spec": "P2 \u00a710",
@@ -4975,13 +5457,13 @@
             "removal_target": null,
             "adr": null,
             "minor": false,
-            "unknown_key_tolerance": true,
+            "unknown_key_tolerance": false,
             "notes": "Payload schema; independent of the Composer version."
         },
         {
             "id": "alfalaq.moon.sky_position",
             "version": "1.0",
-            "status": "reserved",
+            "status": "shipped",
             "kind": "schema_id",
             "scope": "core",
             "owner_spec": "P2 \u00a710",
@@ -4991,13 +5473,13 @@
             "removal_target": null,
             "adr": null,
             "minor": false,
-            "unknown_key_tolerance": true,
+            "unknown_key_tolerance": false,
             "notes": "Payload schema; independent of the Composer version."
         },
         {
             "id": "alfalaq.observation_report",
             "version": "1.0",
-            "status": "reserved",
+            "status": "shipped",
             "kind": "schema_id",
             "scope": "core",
             "owner_spec": "P2 \u00a710",
@@ -5007,7 +5489,7 @@
             "removal_target": null,
             "adr": null,
             "minor": false,
-            "unknown_key_tolerance": true,
+            "unknown_key_tolerance": false,
             "notes": "Payload schema; independent of the Composer version."
         },
         {
@@ -5449,6 +5931,40 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "ConjunctionCalculator",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); capped-window geocentric conjunction search with documented no_conjunction_in_window null behavior.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "ConjunctionEvent",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); apparent geocentric conjunction window payload with explicit null behavior.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "DayRollover",
             "kind": "class",
             "status": "shipped",
@@ -5508,6 +6024,23 @@
             "first_version": "v0.6.0",
             "notes": "Shipped by P1.1 (PR 6); key-based presentation port.",
             "shipped_in": "v0.6.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "IlluminationSample",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); single apparent geocentric elongation/illumination sample.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -5619,6 +6152,57 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "MoonSeries",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); regularly sampled apparent geocentric illumination series.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "MoonsetDiagnostics",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); apparent geocentric moonset diagnostics payload with explicit null behavior.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "MoonsetDiagnosticsCalculator",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); moonset diagnostics service with documented undefined_no_moonset null behavior.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "ObservationConditions",
             "kind": "class",
             "status": "shipped",
@@ -5626,6 +6210,23 @@
             "owner_spec": "P2 \u00a74",
             "first_version": "v0.8.0",
             "notes": "Shipped by P2.1 (PR 2); validated scalar atmosphere/horizon inputs, default reproduces current behavior.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "ObservationReport",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); caller-supplied sighting evidence, never an authority announcement.",
             "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
@@ -5687,6 +6288,23 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "ResolvesUtcJulianDay",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); stateless private UTC/Julian-day and decimal-year helper trait for the rich Moon services.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "SchemaId",
             "kind": "class",
             "status": "shipped",
@@ -5729,6 +6347,74 @@
             "first_version": "v0.6.0",
             "notes": "Shipped by P1.6 (PR 5); driven payload-serialization capability.",
             "shipped_in": "v0.6.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "SeriesCalculator",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); bounded regular geocentric illumination series service.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "SkyPosition",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); topocentric lunar position payload with explicit fingerprint.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "TopocentricPositionCalculator",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); topocentric lunar position service over the injected \u0394T provider and conditions.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "ValidatesMoonPayloads",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); stateless private UTC instant and non-blank text helper trait for the rich Moon payloads.",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -5910,19 +6596,19 @@
         {
             "id": "alfalaq.moon.conjunction",
             "kind": "schema_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a710",
             "first_version": "1.0",
             "notes": "Payload schema id from the frozen register.",
-            "shipped_in": null,
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
             "removal_target": null,
             "adr": null,
             "minor": false,
-            "unknown_key_tolerance": true
+            "unknown_key_tolerance": false
         },
         {
             "id": "alfalaq.moon.evaluation",
@@ -5961,70 +6647,70 @@
         {
             "id": "alfalaq.moon.moonset_diagnostics",
             "kind": "schema_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a710",
             "first_version": "1.0",
             "notes": "Payload schema id from the frozen register.",
-            "shipped_in": null,
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
             "removal_target": null,
             "adr": null,
             "minor": false,
-            "unknown_key_tolerance": true
+            "unknown_key_tolerance": false
         },
         {
             "id": "alfalaq.moon.series",
             "kind": "schema_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a710",
             "first_version": "1.0",
             "notes": "Payload schema id from the frozen register.",
-            "shipped_in": null,
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
             "removal_target": null,
             "adr": null,
             "minor": false,
-            "unknown_key_tolerance": true
+            "unknown_key_tolerance": false
         },
         {
             "id": "alfalaq.moon.sky_position",
             "kind": "schema_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a710",
             "first_version": "1.0",
             "notes": "Payload schema id from the frozen register.",
-            "shipped_in": null,
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
             "removal_target": null,
             "adr": null,
             "minor": false,
-            "unknown_key_tolerance": true
+            "unknown_key_tolerance": false
         },
         {
             "id": "alfalaq.observation_report",
             "kind": "schema_id",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a710",
             "first_version": "1.0",
             "notes": "Payload schema id from the frozen register.",
-            "shipped_in": null,
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
             "removal_target": null,
             "adr": null,
             "minor": false,
-            "unknown_key_tolerance": true
+            "unknown_key_tolerance": false
         },
         {
             "id": "alfalaq.prayer.outcome",

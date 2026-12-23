@@ -101,4 +101,18 @@ final class CrescentEphemerisTest extends TestCase
 
         (new CrescentEphemeris())->solarGeocentric(NAN);
     }
+
+    public function testIlluminatedFractionMatchesElongationFormula(): void
+    {
+        self::assertEqualsWithDelta(0.0, CrescentEphemeris::illuminatedFraction(0.0), 1e-12);
+        self::assertEqualsWithDelta(0.5, CrescentEphemeris::illuminatedFraction(90.0), 1e-12);
+        self::assertEqualsWithDelta(1.0, CrescentEphemeris::illuminatedFraction(180.0), 1e-12);
+    }
+
+    public function testIlluminatedFractionRejectsNonFinite(): void
+    {
+        $this->expectException(AstronomicalException::class);
+
+        CrescentEphemeris::illuminatedFraction(INF);
+    }
 }
