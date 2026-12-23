@@ -327,6 +327,38 @@ Moon dependency rules:
 `result.geometry` + `result.verdicts` (fixed key order, each
 `CrescentVerdict::toArray()`) and `metadata`.
 
+### Rich Moon payloads (P2.2)
+
+The P2.2 payloads (`SkyPosition`, `ConjunctionEvent`, `MoonsetDiagnostics`,
+`IlluminationSample`, `MoonSeries`, `ObservationReport`) add five additive
+scalar fingerprint keys to their own `toArray()` output: `reference_frame`,
+`time_scale`, `sampling_interval` (where a cadence exists, alongside
+`sampling_interval_minutes`), `horizon_assumption`, and `null_behavior`. They
+reuse `refraction_model`, `pressure_hpa`, and `temperature_c` from PR 2
+verbatim and never rename them; `delta_t_seconds` appears only on
+`SkyPosition` and `MoonsetDiagnostics`. The full per-payload values are in
+[moon.md](moon.md#rich-moon-payload-fingerprints-p22).
+
+The shared `CalculationMetadata` envelope stays at schema `1.1`: consumers
+must ignore unknown keys, and no new warning code or `CalculationStatus`
+meaning is introduced (eight warning codes, five statuses unchanged).
+
+The four-way distinction is preserved: geometry ≠ visibility category ≠ local
+observation ≠ authority announcement.
+
+- These pure geometry payloads carry no verdict; `CrescentGeometry` /
+  `CrescentVerdict`, `DecisionKind::OBSERVATION`, and
+  `crescent_criterion_is_not_observation` remain the sole visibility-category
+  vocabulary.
+- `ObservationReport` is caller evidence (`source`, `observed_at_utc`,
+  `location`, `criterion_id`) with no `status`, `decision`, `visible`, or
+  `authority_announcement` key; it never upgrades a criterion into an authority
+  announcement. Authority announcements are outside library scope.
+- The four geometry services emit no metadata, warning, or status block, so an
+  injected `DeltaTValue`'s `extrapolated` applicability is not surfaced on
+  their payloads. Callers needing that provenance use the opt-in
+  `*WithMetadata()` crescent methods.
+
 ## Hijri metadata
 
 `GregorianToHijriConverter::convertWithMetadata()` returns a
