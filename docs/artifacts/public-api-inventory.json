@@ -4125,6 +4125,35 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\QiblaDiagnostics",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v0.8.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\QiblaResult",
             "role": "ValueObjects",
             "namespace": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects",
@@ -5558,7 +5587,7 @@
         },
         {
             "id": "alfalaq.qibla.outcome",
-            "version": "1.0",
+            "version": "1.1",
             "status": "shipped",
             "kind": "schema_id",
             "scope": "core",
@@ -6254,6 +6283,23 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "QiblaDiagnostics",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a76 / P2 \u00a710",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.3 (PR 4); additive diagnostics key on alfalaq.qibla.outcome 1.1.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "RefractionModel",
             "kind": "class",
             "status": "shipped",
@@ -6786,9 +6832,9 @@
             "status": "shipped",
             "scope": "core",
             "owner_spec": "P1 \u00a79",
-            "first_version": "1.0",
+            "first_version": "1.1",
             "notes": "Payload schema id from the frozen register.",
-            "shipped_in": "1.0",
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -7803,12 +7849,12 @@
         {
             "id": "schema_key.qibla.diagnostics",
             "kind": "schema_key",
-            "status": "reserved",
+            "status": "shipped",
             "scope": "core",
             "owner_spec": "P2 \u00a76 / P2 \u00a710",
             "first_version": "1.1",
             "notes": "Additive key bumps alfalaq.qibla.outcome to 1.1; common envelope stays 1.1.",
-            "shipped_in": null,
+            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,

@@ -121,11 +121,12 @@ Conventions: public services are `final` with explicit constructor injection and
 
 | Class | Key members |
 | --- | --- |
-| `Qibla\Services\QiblaCalculator` | `default(): self` (spherical); `wgs84(): self` (Karney); `calculate(Coordinates\|array): QiblaResult`; `calculateWithMetadata(Coordinates\|array): QiblaCalculationOutcome` (shares the numeric solve) |
+| `Qibla\Services\QiblaCalculator` | `default(): self` (spherical); `wgs84(): self` (Karney); `calculate(Coordinates\|array): QiblaResult`; `calculateWithMetadata(Coordinates\|array): QiblaCalculationOutcome` (shares the private `solve()` trace, which also derives the additive diagnostics key) |
 | `Qibla\Contracts\GeodesyCalculator` | `MAKKAH_LATITUDE = 21.4225241`, `MAKKAH_LONGITUDE = 39.8261818` (both referencing `SharedKernel\ValueObjects\Kaaba`), `SELF_DISTANCE_KM = 0.001`; `inverse(Coordinates): array{direction, distanceKm}` |
 | `Qibla\ValueObjects\QiblaResult` | `__construct(float $direction [0,360), float $distanceKm)`; `magneticHeading(mixed $declinationEast): float`; `toArray()` (`direction_degrees` then `distance_km`) |
 | `Qibla\ValueObjects\QiblaCalculationMetadata` | `HEADING_REFERENCE = 'true_north'`; `__construct(CalculationMetadata $common, Coordinates $coordinates)`; `toArray()` (common keys, `input`, `heading_reference`, always-null `magnetic_declination_degrees`) |
-| `Qibla\ValueObjects\QiblaCalculationOutcome` | `__construct(QiblaResult $result, QiblaCalculationMetadata $metadata)`; `toArray()` (`result` + `metadata`) |
+| `Qibla\ValueObjects\QiblaDiagnostics` | `__construct(float $convergenceDegrees, bool $nearAntipodal, float $bearingPrecisionDegrees = 1e-9)`; `toArray()` (`convergence_degrees`, `near_antipodal`, `bearing_precision_degrees`); documented solver residual, near-antipodal band (~0.7°), and 1e-9° bearing precision, no status or warning code |
+| `Qibla\ValueObjects\QiblaCalculationOutcome` | `__construct(QiblaResult $result, QiblaCalculationMetadata $metadata, ?QiblaDiagnostics $diagnostics = null)`; `toArray()` (`result` + `metadata` unchanged, plus trailing optional `diagnostics` — additive key bumping `alfalaq.qibla.outcome` to payload 1.1) |
 | `Qibla\Strategies\SphericalCalculator`, `Qibla\Strategies\Wgs84KarneyCalculator` | The two `GeodesyCalculator` implementations (spherical default; WGS84/Karney opt-in); `IdentifiesCalculationSource` with `SOURCE_ID`/`SOURCE_VERSION` (`qibla.spherical`/`todhunter-haversine`, `qibla.wgs84-karney`/`geographiclib-2.1`) |
 | `Qibla\Traits\ClampsMakkahSelf` | Helper that clamps bearing and distance to 0.0 below `GeodesyCalculator::SELF_DISTANCE_KM` |
 
@@ -281,6 +282,7 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | class | `MonthStartTable` | inert month-start data port |
 | class | `MonthStartTableCalendar` | validating table adapter |
 | class | `ProfileRegistry` | keyed profile lookup |
+| class | `QiblaDiagnostics` | P2.3 additive diagnostics key on `alfalaq.qibla.outcome` 1.1 |
 | class | `ResolvesIanaZone` | stateless zone resolver |
 | class | `SchemaId` | versioned canonical schema identity |
 | class | `SchemaSerializer` | opt-in envelope wrapper |
@@ -305,7 +307,7 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | schema_id | `alfalaq.prayer.schedule` | payload 1.0 |
 | schema_id | `alfalaq.prayer.timetable` | payload 1.0 |
 | schema_id | `alfalaq.profile` | payload 1.0 |
-| schema_id | `alfalaq.qibla.outcome` | payload 1.0 |
+| schema_id | `alfalaq.qibla.outcome` | payload 1.1 |
 | schema_id | `alfalaq.release.attestation` | P3 §11 release attestation 1.0 |
 | schema_id | `alfalaq.schema-envelope` | wrapper 1.0 |
 | enum_value | `calculation_status.frozen` | five frozen meanings |
@@ -354,6 +356,7 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | schema_key | `schema_key.display` | wrapper key |
 | schema_key | `schema_key.envelope` | wrapper key |
 | schema_key | `schema_key.envelope_version` | wrapper key |
+| schema_key | `schema_key.qibla.diagnostics` | additive diagnostics key |
 | schema_key | `schema_key.schema` | wrapper key |
 | schema_key | `schema_key.schema_version` | wrapper key |
 | calendar_key | `uqu_saudi` | official KACST dataset key (external package) |

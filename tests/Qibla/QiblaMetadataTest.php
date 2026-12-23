@@ -129,9 +129,14 @@ final class QiblaMetadataTest extends TestCase
         $outcome = QiblaCalculator::default()->calculateWithMetadata(self::kualaLumpur());
         $array = $outcome->toArray();
 
-        self::assertSame(['result', 'metadata'], array_keys($array));
+        self::assertSame(['result', 'metadata', 'diagnostics'], array_keys($array));
         self::assertSame($outcome->result->toArray(), $array['result']);
         self::assertSame($outcome->metadata->toArray(), $array['metadata']);
+        self::assertSame([
+            'convergence_degrees' => 0.0,
+            'near_antipodal' => false,
+            'bearing_precision_degrees' => 1e-9,
+        ], $array['diagnostics']);
     }
 
     public function testLegacyResultEqualsMetadataResult(): void

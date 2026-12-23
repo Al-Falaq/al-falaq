@@ -6,6 +6,7 @@ namespace AlFalaq\AlFalaq\Tests\SharedKernel;
 
 use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
 use AlFalaq\AlFalaq\Prayer\Services\BatchTimetableService;
+use AlFalaq\AlFalaq\Qibla\Services\QiblaCalculator;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use PHPUnit\Framework\TestCase;
 
@@ -63,6 +64,7 @@ final class SchemaDocumentsTest extends TestCase
     {
         $cases = [
             ['alfalaq.schema-envelope', 'timetable.valid', true],
+            ['alfalaq.qibla.outcome', 'valid-legacy', true],
             ['alfalaq.prayer.timetable', 'invalid-row', false],
             ['alfalaq.batch.row', 'valid-failure', true],
             ['alfalaq.batch.row', 'invalid-top-status', false],
@@ -112,10 +114,38 @@ final class SchemaDocumentsTest extends TestCase
     {
         self::assertSame('1.0', JsonSchemaValidator::stringKeyed(self::decode('alfalaq.schema-envelope', 'schema'))['x-schema-version'] ?? null);
         self::assertSame('1.1', JsonSchemaValidator::stringKeyed(self::decode('alfalaq.metadata', 'schema'))['x-schema-version'] ?? null);
+        self::assertSame('1.1', JsonSchemaValidator::stringKeyed(self::decode('alfalaq.qibla.outcome', 'schema'))['x-schema-version'] ?? null);
 
         foreach (self::shippedIds() as $id) {
-            if ($id !== 'alfalaq.metadata') {
+            if (! in_array($id, ['alfalaq.metadata', 'alfalaq.qibla.outcome'], true)) {
                 self::assertSame('1.0', JsonSchemaValidator::stringKeyed(self::decode($id, 'schema'))['x-schema-version'] ?? null, sprintf('%s payload must start at 1.0.', $id));
+            }
+        }
+    }
+
+    /**
+     * Live Qibla outcomes validate against the 1.1 payload schema.
+     *
+     * @return void
+     */
+    public function testLiveQiblaOutcomePayloadValidatesAgainstTheSchema(): void
+    {
+        $schema = JsonSchemaValidator::stringKeyed(self::decode('alfalaq.qibla.outcome', 'schema'));
+        $places = [
+            Coordinates::fromDegrees(3.1390, 101.6869),
+            Coordinates::fromDegrees(-21.4225241, -140.1738182),
+            Coordinates::fromDegrees(21.4225241, 39.8261818),
+        ];
+
+        foreach ([QiblaCalculator::default(), QiblaCalculator::wgs84()] as $calculator) {
+            foreach ($places as $coordinates) {
+                self::assertNull(
+                    JsonSchemaValidator::validate(
+                        self::jsonRoundTrip($calculator->calculateWithMetadata($coordinates)->toArray()),
+                        $schema,
+                        'alfalaq.qibla.outcome',
+                    ),
+                );
             }
         }
     }
