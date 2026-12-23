@@ -32,7 +32,7 @@ final class RichMoonServicesTest extends TestCase
         ];
     }
 
-    /** @dataProvider deltaTBoundaryInstantProvider */
+    #[DataProvider('deltaTBoundaryInstantProvider')]
     public function testInjectedProviderIsUsedAtDeltaTBoundaries(string $instant): void
     {
         $provider = new class implements DeltaTProvider {

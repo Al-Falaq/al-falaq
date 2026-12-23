@@ -17,6 +17,7 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class RichMoonValueObjectsTest extends TestCase
@@ -35,9 +36,9 @@ final class RichMoonValueObjectsTest extends TestCase
     }
 
     /**
-     * @dataProvider payloadProvider
      * @param SerializesToSchema $payload
      */
+    #[DataProvider('payloadProvider')]
     public function testEveryPayloadDeclaresItsFingerprint(object $payload): void
     {
         $row = $payload->toArray();
@@ -187,11 +188,11 @@ final class RichMoonValueObjectsTest extends TestCase
     }
 
     /**
-     * @dataProvider invalidPayloadProvider
      * @param class-string $class
      * @param array<string, mixed> $args
      * @return void
      */
+    #[DataProvider('invalidPayloadProvider')]
     public function testInvalidPayloadsThrowValidationException(string $class, array $args, string $expectedMessage): void
     {
         $this->expectException(ValidationException::class);
@@ -239,10 +240,10 @@ final class RichMoonValueObjectsTest extends TestCase
     }
 
     /**
-     * @dataProvider sampleSchemaProvider
      * @param class-string<SkyPosition|ConjunctionEvent|MoonsetDiagnostics|IlluminationSample|MoonSeries|ObservationReport> $class
      * @return void
      */
+    #[DataProvider('sampleSchemaProvider')]
     public function testSamplePayloadMatchesCheckedInSchemaAndValidFixture(string $class, string $id): void
     {
         $payload = $class::sample()->toArray();
@@ -292,7 +293,7 @@ final class RichMoonValueObjectsTest extends TestCase
         ];
     }
 
-    /** @dataProvider forbiddenObservationKeyProvider */
+    #[DataProvider('forbiddenObservationKeyProvider')]
     public function testObservationReportPlusForbiddenKeyFailsItsSchema(string $key): void
     {
         $payload = ObservationReport::sample()->toArray();
