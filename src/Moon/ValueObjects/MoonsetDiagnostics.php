@@ -28,7 +28,7 @@ final readonly class MoonsetDiagnostics implements SerializesToSchema
     private const SCHEMA_ID = 'alfalaq.moon.moonset_diagnostics';
     private const REFERENCE_FRAME = 'apparent_geocentric';
     private const TIME_SCALE = 'utc';
-    private const DEFAULT_HORIZON_ASSUMPTION = 'refraction_standard_-0.8333_deg';
+    private const DEFAULT_HORIZON_ASSUMPTION = 'fixed_depression_-0.8333_deg';
 
     /**
      * Bind one validated moonset diagnostic.

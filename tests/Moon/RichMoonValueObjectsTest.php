@@ -17,6 +17,7 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
+use AlFalaq\AlFalaq\Tests\SharedKernel\JsonSchemaValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -60,6 +61,28 @@ final class RichMoonValueObjectsTest extends TestCase
         self::assertSame('alfalaq.moon.series', IlluminationSample::sample()->schemaId()->id);
         self::assertSame('alfalaq.moon.series', MoonSeries::sample()->schemaId()->id);
         self::assertSame('alfalaq.observation_report', ObservationReport::sample()->schemaId()->id);
+    }
+
+    /** @return array<string, array{0: class-string<SkyPosition|ConjunctionEvent|MoonsetDiagnostics|IlluminationSample|MoonSeries|ObservationReport>, 1: string}> */
+    public static function defaultHorizonAssumptionProvider(): array
+    {
+        return [
+            'sky_position' => [SkyPosition::class, 'none_topocentric'],
+            'conjunction' => [ConjunctionEvent::class, 'none_geocentric'],
+            'moonset_diagnostics' => [MoonsetDiagnostics::class, 'fixed_depression_-0.8333_deg'],
+            'illumination_sample' => [IlluminationSample::class, 'none_geocentric'],
+            'moon_series' => [MoonSeries::class, 'none_geocentric'],
+            'observation_report' => [ObservationReport::class, 'caller_supplied'],
+        ];
+    }
+
+    /**
+     * @param class-string<SkyPosition|ConjunctionEvent|MoonsetDiagnostics|IlluminationSample|MoonSeries|ObservationReport> $class
+     */
+    #[DataProvider('defaultHorizonAssumptionProvider')]
+    public function testSampleHorizonAssumptionMatchesComputedGeometry(string $class, string $expected): void
+    {
+        self::assertSame($expected, $class::sample()->toArray()['horizon_assumption']);
     }
 
     public function testObservationReportIsEvidenceAndNeverAnnouncesAnAuthority(): void
@@ -247,9 +270,9 @@ final class RichMoonValueObjectsTest extends TestCase
     public function testSamplePayloadMatchesCheckedInSchemaAndValidFixture(string $class, string $id): void
     {
         $payload = $class::sample()->toArray();
-        $schema = self::stringKeyed(self::decodeJson(self::schemaPath($id, 'schema')));
+        $schema = JsonSchemaValidator::stringKeyed(self::decodeJson(self::schemaPath($id, 'schema')));
 
-        self::assertNull(self::validate(self::jsonRoundTrip($payload), $schema, $id));
+        self::assertNull(JsonSchemaValidator::validate(self::jsonRoundTrip($payload), $schema, $id));
 
         // IlluminationSample and MoonSeries share alfalaq.moon.series; its
         // checked-in valid fixture is the MoonSeries sample payload.
@@ -277,8 +300,8 @@ final class RichMoonValueObjectsTest extends TestCase
     public function testCheckedInInvalidFixturesFailTheirSchemas(): void
     {
         foreach (self::shippedSchemaIds() as $id) {
-            $schema = self::stringKeyed(self::decodeJson(self::schemaPath($id, 'schema')));
-            self::assertNotNull(self::validate(self::decodeJson(self::schemaPath($id, 'invalid')), $schema, $id));
+            $schema = JsonSchemaValidator::stringKeyed(self::decodeJson(self::schemaPath($id, 'schema')));
+            self::assertNotNull(JsonSchemaValidator::validate(self::decodeJson(self::schemaPath($id, 'invalid')), $schema, $id));
         }
     }
 
@@ -298,9 +321,9 @@ final class RichMoonValueObjectsTest extends TestCase
     {
         $payload = ObservationReport::sample()->toArray();
         $payload[$key] = true;
-        $schema = self::stringKeyed(self::decodeJson(self::schemaPath('alfalaq.observation_report', 'schema')));
+        $schema = JsonSchemaValidator::stringKeyed(self::decodeJson(self::schemaPath('alfalaq.observation_report', 'schema')));
 
-        self::assertStringContainsString('additional key', (string) self::validate(self::jsonRoundTrip($payload), $schema, 'alfalaq.observation_report'));
+        self::assertStringContainsString('additional key', (string) JsonSchemaValidator::validate(self::jsonRoundTrip($payload), $schema, 'alfalaq.observation_report'));
     }
 
     /**
@@ -325,7 +348,7 @@ final class RichMoonValueObjectsTest extends TestCase
             'azimuthDeg' => 265.432,
             'deltaTSeconds' => 69.184,
             'conditions' => ObservationConditions::standard(),
-            'horizonAssumption' => 'refraction_standard_-0.8333_deg',
+            'horizonAssumption' => 'none_topocentric',
         ];
     }
 
@@ -351,7 +374,7 @@ final class RichMoonValueObjectsTest extends TestCase
             'moonsetUtc' => new \DateTimeImmutable('2025-03-01T20:14:00+00:00'),
             'deltaTSeconds' => 69.184,
             'conditions' => ObservationConditions::standard(),
-            'horizonAssumption' => 'refraction_standard_-0.8333_deg',
+            'horizonAssumption' => 'fixed_depression_-0.8333_deg',
         ];
     }
 
@@ -426,217 +449,4 @@ final class RichMoonValueObjectsTest extends TestCase
         return json_decode(json_encode($payload, JSON_THROW_ON_ERROR), false, 512, JSON_THROW_ON_ERROR);
     }
 
-    /**
-     * @param mixed $value Decoded JSON object or array.
-     * @return array<string, mixed> String-keyed copy.
-     */
-    private static function stringKeyed(mixed $value): array
-    {
-        if ($value instanceof \stdClass) {
-            $value = get_object_vars($value);
-        }
-
-        if (! is_array($value)) {
-            return [];
-        }
-
-        $result = [];
-
-        foreach ($value as $key => $item) {
-            if (is_string($key)) {
-                $result[$key] = $item;
-            }
-        }
-
-        return $result;
-    }
-
-    /**
-     * @param mixed $value Decoded JSON value.
-     * @return list<string> String items.
-     */
-    private static function stringList(mixed $value): array
-    {
-        if (! is_array($value)) {
-            return [];
-        }
-
-        $result = [];
-
-        foreach ($value as $item) {
-            if (is_string($item)) {
-                $result[] = $item;
-            }
-        }
-
-        return $result;
-    }
-
-    /**
-     * Validate one value against the keyword subset used by our schema documents.
-     *
-     * @param mixed $value Candidate value.
-     * @param array<string, mixed> $schema Schema document or sub-schema.
-     * @param string $path Current path for error messages.
-     * @return string|null Failure reason, or null when valid.
-     */
-    private static function validate(mixed $value, array $schema, string $path): ?string
-    {
-        $types = [];
-        $declaredType = $schema['type'] ?? null;
-
-        if (is_string($declaredType)) {
-            $types[] = $declaredType;
-        } elseif (is_array($declaredType)) {
-            foreach ($declaredType as $candidate) {
-                if (is_string($candidate)) {
-                    $types[] = $candidate;
-                }
-            }
-        }
-
-        if ($types !== [] && ! self::matchesType($value, $types)) {
-            return sprintf('%s: expected %s, got %s', $path, implode('|', $types), get_debug_type($value));
-        }
-
-        $oneOf = $schema['oneOf'] ?? null;
-
-        if (is_array($oneOf)) {
-            $matches = 0;
-
-            foreach ($oneOf as $branch) {
-                if (! $branch instanceof \stdClass && ! is_array($branch)) {
-                    continue;
-                }
-
-                if (self::validate($value, self::stringKeyed($branch), $path) === null) {
-                    ++$matches;
-                }
-            }
-
-            if ($matches !== 1) {
-                return sprintf('%s: expected exactly one oneOf branch, matched %d', $path, $matches);
-            }
-        }
-
-        if (array_key_exists('const', $schema) && $value !== $schema['const']) {
-            return sprintf('%s: const mismatch', $path);
-        }
-
-        $enum = $schema['enum'] ?? null;
-
-        if (is_array($enum) && ! in_array($value, $enum, true)) {
-            return sprintf('%s: value outside enum', $path);
-        }
-
-        if (is_string($value)) {
-            $pattern = $schema['pattern'] ?? null;
-
-            if (is_string($pattern) && preg_match('/' . str_replace('/', '\\/', $pattern) . '/', $value) !== 1) {
-                return sprintf('%s: pattern mismatch', $path);
-            }
-
-            $minLength = $schema['minLength'] ?? null;
-
-            if (is_int($minLength) && strlen($value) < $minLength) {
-                return sprintf('%s: too short', $path);
-            }
-
-            $format = $schema['format'] ?? null;
-
-            if (is_string($format)) {
-                $regex = match ($format) {
-                    'date-time' => '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\+00:00|Z)$/',
-                    'date' => '/^\d{4}-\d{2}-\d{2}$/',
-                    default => null,
-                };
-
-                if ($regex !== null && preg_match($regex, $value) !== 1) {
-                    return sprintf('%s: bad %s format', $path, $format);
-                }
-            }
-        }
-
-        if (is_int($value) || is_float($value)) {
-            $minimum = $schema['minimum'] ?? null;
-            $maximum = $schema['maximum'] ?? null;
-
-            if ((is_int($minimum) || is_float($minimum)) && $value < $minimum) {
-                return sprintf('%s: below minimum', $path);
-            }
-
-            if ((is_int($maximum) || is_float($maximum)) && $value > $maximum) {
-                return sprintf('%s: above maximum', $path);
-            }
-        }
-
-        if ($value instanceof \stdClass || is_array($value)) {
-            $members = $value instanceof \stdClass ? get_object_vars($value) : $value;
-            $isObject = $value instanceof \stdClass;
-
-            foreach (self::stringList($schema['required'] ?? null) as $key) {
-                if (! array_key_exists($key, $members)) {
-                    return sprintf('%s.%s: required key missing', $path, $key);
-                }
-            }
-
-            $properties = self::stringKeyed($schema['properties'] ?? null);
-            $noAdditional = $isObject && ($schema['additionalProperties'] ?? true) === false;
-
-            foreach ($members as $key => $item) {
-                $property = $properties[$key] ?? null;
-
-                if ($property instanceof \stdClass || is_array($property)) {
-                    $failure = self::validate($item, self::stringKeyed($property), $path . '.' . $key);
-
-                    if ($failure !== null) {
-                        return $failure;
-                    }
-                } elseif ($noAdditional) {
-                    return sprintf('%s.%s: additional key', $path, $key);
-                }
-            }
-
-            if (is_array($value)) {
-                $items = self::stringKeyed($schema['items'] ?? null);
-
-                foreach ($value as $index => $item) {
-                    $failure = self::validate($item, $items, $path . '[' . $index . ']');
-
-                    if ($failure !== null) {
-                        return $failure;
-                    }
-                }
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * @param mixed $value Candidate value.
-     * @param list<string> $types Declared JSON Schema types.
-     * @return bool True on a type match.
-     */
-    private static function matchesType(mixed $value, array $types): bool
-    {
-        foreach ($types as $type) {
-            $match = match ($type) {
-                'object' => $value instanceof \stdClass,
-                'array' => is_array($value),
-                'string' => is_string($value),
-                'integer' => is_int($value),
-                'number' => is_int($value) || is_float($value),
-                'boolean' => is_bool($value),
-                'null' => $value === null,
-                default => false,
-            };
-
-            if ($match) {
-                return true;
-            }
-        }
-
-        return false;
-    }
 }

@@ -21,11 +21,13 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
  * status. No clock or I/O is read. The default wiring uses
  * `EspenakDeltaTProvider::default()`, so its effective default-wired envelope
  * is 2005-01-01..2050-01-01 CE; callers needing later dates inject a
- * `DeltaTProvider`. `ObservationConditions` are carried verbatim as caller
- * assumption metadata in the payload fingerprint: geometric outputs remain
- * unrefracted and no new refraction model is wired here. These pure geometry
- * payloads emit no metadata, warning or status block, so a
- * `DeltaTValue::applicability` state is not surfaced on them.
+ * `DeltaTProvider`. The moonset search uses the fixed `-50/60°` depression
+ * (`solar.horizon-dip` pin), so no refraction model is wired here.
+ * `ObservationConditions` are carried verbatim as caller assumption metadata
+ * in the payload fingerprint; caller pressure, temperature and refraction
+ * model do not numerically alter moonset. These pure geometry payloads emit no
+ * metadata, warning or status block, so a `DeltaTValue::applicability` state is
+ * not surfaced on them.
  */
 final class MoonsetDiagnosticsCalculator
 {

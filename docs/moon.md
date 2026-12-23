@@ -162,9 +162,9 @@ assumptions produced a value without guessing:
 
 | Payload | reference_frame | time_scale | sampling_interval | horizon/atmosphere assumptions | null behavior |
 |---|---|---|---|---|---|
-| `SkyPosition` (`alfalaq.moon.sky_position`) | `topocentric` | `utc` | — | `refraction_standard_-0.8333_deg`; carries `refraction_model`, `pressure_hpa`, `temperature_c`, `delta_t_seconds` | `none` |
+| `SkyPosition` (`alfalaq.moon.sky_position`) | `topocentric` | `utc` | — | `none_topocentric`; carries `refraction_model`, `pressure_hpa`, `temperature_c`, `delta_t_seconds` (conditions metadata only) | `none` |
 | `ConjunctionEvent` (`alfalaq.moon.conjunction`) | `apparent_geocentric` | `utc` | — | `none_geocentric`; carries `refraction_model`, `pressure_hpa`, `temperature_c` | `none` or `no_conjunction_in_window` (both `conjunction_utc` and `minimum_separation_deg` null) |
-| `MoonsetDiagnostics` (`alfalaq.moon.moonset_diagnostics`) | `apparent_geocentric` | `utc` | — | `refraction_standard_-0.8333_deg`; carries `refraction_model`, `pressure_hpa`, `temperature_c`, `delta_t_seconds` | `none` or `undefined_no_moonset` (`moonset_utc` null) |
+| `MoonsetDiagnostics` (`alfalaq.moon.moonset_diagnostics`) | `apparent_geocentric` | `utc` | — | `fixed_depression_-0.8333_deg`; carries `refraction_model`, `pressure_hpa`, `temperature_c`, `delta_t_seconds` (conditions metadata only) | `none` or `undefined_no_moonset` (`moonset_utc` null) |
 | `IlluminationSample` (`alfalaq.moon.series`) | `apparent_geocentric` | `utc` | — | `none_geocentric`; carries `refraction_model`, `pressure_hpa`, `temperature_c` | `none` |
 | `MoonSeries` (`alfalaq.moon.series`) | `apparent_geocentric` | `utc` | `<N>_minutes` and `sampling_interval_minutes` | `none_geocentric`; carries `refraction_model`, `pressure_hpa`, `temperature_c` | `none` |
 | `ObservationReport` (`alfalaq.observation_report`) | `caller_supplied` | `utc` | — | `caller_supplied` | `none` |
@@ -192,8 +192,13 @@ no new warning code or `CalculationStatus` meaning.
 - The four services — `TopocentricPositionCalculator`,
   `MoonsetDiagnosticsCalculator`, `SeriesCalculator`, and
   `ConjunctionCalculator` — carry `ObservationConditions` verbatim as caller
-  assumption metadata. Their geometric outputs remain unrefracted and emit no
-  metadata, warning, or status block. Their default-wired ΔT envelope is
+  assumption metadata on their payloads, and emit no metadata, warning, or
+  status block. `TopocentricPositionCalculator`, `SeriesCalculator`, and
+  `ConjunctionCalculator` produce unrefracted geometric outputs.
+  `MoonsetDiagnosticsCalculator` uses the fixed `-50/60°` depression
+  (`solar.horizon-dip` pin) in its moonset search, so caller
+  `pressure_hpa`, `temperature_c`, and `refraction_model` are metadata only
+  and do not numerically alter moonset. Their default-wired ΔT envelope is
   `2005-01-01..2050-01-01 CE` (callers needing later years inject a
   `DeltaTProvider`), so an injected `DeltaTValue`'s `extrapolated` state is not
   surfaced on these payloads.

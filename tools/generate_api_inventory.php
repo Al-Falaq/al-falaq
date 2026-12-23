@@ -454,6 +454,7 @@ final class ApiInventoryGenerator
             'SeriesCalculator' => 'P2 §5',
             'ConjunctionCalculator' => 'P2 §5',
             'ResolvesUtcJulianDay' => 'P2 §5',
+            'ValidatesMoonPayloads' => 'P2 §5',
         ];
 
         $shippedClasses = [
@@ -493,6 +494,7 @@ final class ApiInventoryGenerator
             'SeriesCalculator' => 'v0.8.0',
             'ConjunctionCalculator' => 'v0.8.0',
             'ResolvesUtcJulianDay' => 'v0.8.0',
+            'ValidatesMoonPayloads' => 'v0.8.0',
         ];
 
         $shippedNotes = [
@@ -532,6 +534,7 @@ final class ApiInventoryGenerator
             'SeriesCalculator' => 'Shipped by P2.2 (PR 3); bounded regular geocentric illumination series service.',
             'ConjunctionCalculator' => 'Shipped by P2.2 (PR 3); capped-window geocentric conjunction search with documented no_conjunction_in_window null behavior.',
             'ResolvesUtcJulianDay' => 'Shipped by P2.2 (PR 3); stateless private UTC/Julian-day and decimal-year helper trait for the rich Moon services.',
+            'ValidatesMoonPayloads' => 'Shipped by P2.2 (PR 3); stateless private UTC instant and non-blank text helper trait for the rich Moon payloads.',
         ];
 
         foreach (array_keys($classOwners) as $class) {

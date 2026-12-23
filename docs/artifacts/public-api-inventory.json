@@ -1785,7 +1785,7 @@
             "migration_note": null,
             "removal_target": null,
             "adr": null,
-            "first_version": "unreleased",
+            "first_version": "v0.8.0",
             "methods": []
         },
         {
@@ -6397,6 +6397,23 @@
             "owner_spec": "P2 \u00a75",
             "first_version": "v0.8.0",
             "notes": "Shipped by P2.2 (PR 3); topocentric lunar position service over the injected \u0394T provider and conditions.",
+            "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "ValidatesMoonPayloads",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "P2 \u00a75",
+            "first_version": "v0.8.0",
+            "notes": "Shipped by P2.2 (PR 3); stateless private UTC instant and non-blank text helper trait for the rich Moon payloads.",
             "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,

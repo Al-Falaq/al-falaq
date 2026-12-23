@@ -28,7 +28,7 @@ final readonly class SkyPosition implements SerializesToSchema
     private const SCHEMA_ID = 'alfalaq.moon.sky_position';
     private const REFERENCE_FRAME = 'topocentric';
     private const TIME_SCALE = 'utc';
-    private const DEFAULT_HORIZON_ASSUMPTION = 'refraction_standard_-0.8333_deg';
+    private const DEFAULT_HORIZON_ASSUMPTION = 'none_topocentric';
 
     /**
      * Bind one validated topocentric lunar position.
