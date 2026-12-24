@@ -149,8 +149,29 @@ $qiblaMetadata = $qiblaOutcome->metadata->toArray();
 ```
 
 The result stays a `QiblaResult`; `heading_reference` is always `true_north`,
-and `magnetic_declination_degrees` is always `null` until a sourced magnetic
-model ships.
+and `magnetic_declination_degrees` is always `null` in core metadata because
+the core ships no geomagnetic model (an opt-in magnetic heading comes from a
+caller-supplied `MagneticDeclination` or the external adapter below).
+
+### Optional magnetic declination adapter
+
+The separately versioned `al-falaq/magnetic-declination` `0.1.0` package
+(`AlFalaq\Magnetic\<Model>`; its `0.1.0` tag is pending core `v0.8.0` and
+requires core `^0.8.0`) implements the core
+`Qibla\Contracts\ProvidesMagneticDeclination` port over caller-supplied inert
+data. It has its own source manifest, canonical SHA-256 digest and CI; the core
+never requires it, reads no clock and performs no I/O or network access for it.
+Its shipped example is a synthetic research fixture, not a geomagnetic model —
+no concrete model, coefficients, owner or epoch are admitted until the
+package's governance ADR is accepted.
+
+The plain-`new` usage recipe lives in the [published integration guide](user/integration.md#magnetic-declination-optional-adapter).
+Contributor note: that recipe imports `AlFalaq\Magnetic\*`, which is not in core
+dev dependencies, so no external-package snippet appears in a `php` fence here —
+[`CalculatorWiringTest::testDocumentedSnippetsRunAsWritten()`](../tests/Wiring/CalculatorWiringTest.php)
+executes every `php` block in this file. See the
+[package README](https://github.com/Al-Falaq/magnetic-declination) for its
+source manifest, digest verifier and model-admission gate.
 
 ## Moon metadata
 
