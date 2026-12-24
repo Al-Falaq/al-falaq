@@ -67,7 +67,7 @@ file call; the adapter ships its own source manifest, SHA-256 digest and CI
 rather than computing geomagnetic coefficients.
 
 ```php
-use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaResult;
+use AlFalaq\AlFalaq\Qibla\Services\QiblaCalculator;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\Magnetic\Example\ExampleDeclinationProvider;
 
@@ -82,7 +82,7 @@ $provider = new ExampleDeclinationProvider([
     'uncertainty_degrees' => 0.25,
 ]);
 $declination = $provider->at($coordinates, $decimalYear);
-$result = new QiblaResult(290.0, 5214.0);
+$result = QiblaCalculator::default()->calculate($coordinates);
 $heading = $result->magneticHeadingWith($declination);
 
 echo $heading->toArray()['heading_reference']; // magnetic
