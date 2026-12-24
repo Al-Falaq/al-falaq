@@ -108,7 +108,7 @@ Conventions: public services are `final` with explicit constructor injection and
 | `Prayer\Services\NextPrayerResolver` | `default(): self`; `resolve(PrayerSchedule $today, PrayerSchedule $tomorrow, DateTimeImmutable $nowUtc): NextPrayer` (`$nowUtc` must be zero-offset UTC) |
 | `Prayer\Services\SunnahCalculator` | `fromCalculator(PrayerTimesCalculatorInterface, Coordinates, CivilDate, CalculationParameters): self`; `__construct(PrayerSchedule $today, PrayerSchedule $tomorrow)`; `calculate(): SunnahTimes` |
 | `Prayer\Services\NightResolver` | The step that owns the fajr/isha resolution (seasonal / NONE-raw / portions). Exposed for introspection; not a driving port |
-| `Prayer\Services\ProfileRegistry` | `default(): self` (registers exactly the 18 legacy aliases); `with(CalculationProfile): self` (new registry; rejects a duplicate id); `get(string $id): CalculationProfile` (unknown id throws `ValidationException`); `keys(): list<string>` |
+| `Prayer\Services\ProfileRegistry` | `default(): self` (registers the 18 legacy aliases in enum declaration order followed by accepted P2.4 revisions, currently `prayer.profile.authority.craag_algiers.v1`); `with(CalculationProfile): self` (new registry; rejects a duplicate id); `get(string $id): CalculationProfile` (unknown id throws `ValidationException`); `keys(): list<string>` |
 | `Prayer\Strategies\AngleIsha`, `Prayer\Strategies\IntervalIsha` | `IshaRule` implementations (angle vs minutes-after-Maghrib); `IdentifiesCalculationSource` with `SOURCE_ID` |
 | `Prayer\Strategies\AngleMaghrib`, `Prayer\Strategies\MinutesAfterSunsetMaghrib` | `MaghribRule` implementations (angle vs minutes-after-sunset); `IdentifiesCalculationSource` with `SOURCE_ID` |
 | `Prayer\Strategies\MiddleOfNightCorrection`, `Prayer\Strategies\SeventhOfNightCorrection`, `Prayer\Strategies\TwilightAngleCorrection` | `HighLatitudeCorrection` implementations; `IdentifiesCalculationSource` with `SOURCE_ID` |
@@ -341,6 +341,7 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | schema_key | `manifest_key.dataset_id` | additive manifest key |
 | schema_key | `manifest_key.effective_date` | additive manifest key |
 | schema_key | `manifest_key.revision` | derived manifest key |
+| profile_id | `prayer.profile.authority.craag_algiers.v1` | CRAAG / Algerian Ministry 2024 Algiers revision (opt-in) |
 | profile_id | `prayer.profile.legacy.brunei` | enum-default alias |
 | profile_id | `prayer.profile.legacy.dubai` | enum-default alias |
 | profile_id | `prayer.profile.legacy.egyptian` | enum-default alias |
@@ -359,6 +360,8 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | profile_id | `prayer.profile.legacy.turkey` | enum-default alias |
 | profile_id | `prayer.profile.legacy.umm_al_qura` | enum-default alias |
 | profile_id | `prayer.profile.legacy.uoif` | enum-default alias |
+| profile_id | `profile_id.authority` | immutable authority profile namespace |
+| profile_id | `profile_id.community` | immutable community profile namespace |
 | schema_key | `schema_key.data` | wrapper key |
 | schema_key | `schema_key.display` | wrapper key |
 | schema_key | `schema_key.envelope` | wrapper key |

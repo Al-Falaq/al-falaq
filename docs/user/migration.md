@@ -7,6 +7,19 @@ description: Upgrade between al-falaq versions — what changed, what breaks, an
 
 This page collects the changes that require your attention when upgrading.
 
+## Unreleased
+
+### Opt-in authority profile revision — no migration required
+
+`ProfileRegistry::default()` now appends
+`prayer.profile.authority.craag_algiers.v1` (CRAAG / Algerian Ministry of
+Religious Affairs and Wakfs 2024 Algiers convention: 18° Fajr, 17° Isha,
+Maghrib 3 minutes after sunset) after the 18 legacy aliases in enum order. No
+existing preset, default numeric output, signature, golden row, warning code,
+status meaning or metadata schema changed, and caller `with*()` adjustments
+still take precedence. Select the new profile explicitly by id only when you
+want that timetable convention.
+
 ## 0.7.0
 
 ### Facade, batch and cache are additive — no migration required

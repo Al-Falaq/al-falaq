@@ -50,13 +50,41 @@ final class ProfileRegistryTest extends TestCase
     }
 
     /**
-     * Default registers exactly the 18 aliases, in enum declaration order.
+     * Default registers the 18 aliases first in enum order, then the PR 6 revisions.
      *
      * @return void
      */
-    public function testDefaultRegistersExactlyThe18LegacyAliasesInEnumOrder(): void
+    public function testDefaultRegistersThe18LegacyAliasesFirstThenAdrRevisions(): void
     {
-        self::assertSame(array_keys(self::aliases()), ProfileRegistry::default()->keys());
+        $keys = ProfileRegistry::default()->keys();
+
+        self::assertSame(
+            array_merge(array_keys(self::aliases()), ['prayer.profile.authority.craag_algiers.v1']),
+            $keys,
+        );
+
+        $profile = ProfileRegistry::default()->get('prayer.profile.authority.craag_algiers.v1');
+        self::assertSame('prayer.profile.authority.craag_algiers.v1', $profile->id);
+    }
+
+    /**
+     * Re-registering an accepted revision id is rejected, not replaced.
+     *
+     * @return void
+     */
+    public function testWithRejectsAnAcceptedRevisionId(): void
+    {
+        $this->expectException(ValidationException::class);
+
+        ProfileRegistry::default()->with(
+            CalculationProfile::create(
+                id: 'prayer.profile.authority.craag_algiers.v1',
+                parameters: CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters(),
+                authority: 'Replacement Authority',
+                source: 'Replacement source',
+                version: '2.0',
+            ),
+        );
     }
 
     /**
