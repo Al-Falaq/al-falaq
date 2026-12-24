@@ -149,8 +149,53 @@ $qiblaMetadata = $qiblaOutcome->metadata->toArray();
 ```
 
 The result stays a `QiblaResult`; `heading_reference` is always `true_north`,
-and `magnetic_declination_degrees` is always `null` until a sourced magnetic
-model ships.
+and `magnetic_declination_degrees` is always `null` in core metadata because
+the core ships no geomagnetic model (an opt-in magnetic heading comes from a
+caller-supplied `MagneticDeclination` or the external adapter below).
+
+### Optional magnetic declination adapter
+
+The separately versioned `al-falaq/magnetic-declination` `0.1.0` package
+(`AlFalaq\Magnetic\<Model>`; its `0.1.0` tag is pending core `v0.8.0` and
+requires core `^0.8.0`) implements the core
+`Qibla\Contracts\ProvidesMagneticDeclination` port over caller-supplied inert
+data. It has its own source manifest, canonical SHA-256 digest and CI; the core
+never requires it, reads no clock and performs no I/O or network access for it.
+Its shipped example is a synthetic research fixture, not a geomagnetic model —
+no concrete model, coefficients, owner or epoch are admitted until the
+package's governance ADR is accepted.
+
+Illustrative only — the external adapter is not in core dev dependencies, so
+this block is intentionally not a `php` fence and is never executed by
+[`CalculatorWiringTest`](../tests/Wiring/CalculatorWiringTest.php):
+
+```text
+use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaResult;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
+use AlFalaq\Magnetic\Example\ExampleDeclinationProvider;
+
+$coordinates = Coordinates::fromDegrees(3.1390, 101.6869);
+$decimalYear = 2026.5;
+
+// Caller-supplied authoritative inert data (example values are research placeholders).
+$provider = new ExampleDeclinationProvider([
+    'valid_from' => 2020.0,
+    'valid_to' => 2030.0,
+    'degrees_east' => 10.5,
+    'uncertainty_degrees' => 0.25,
+]);
+$declination = $provider->at($coordinates, $decimalYear);
+$result = new QiblaResult(290.0, 5214.0);
+$heading = $result->magneticHeadingWith($declination);
+```
+
+The returned `MagneticHeading` is labeled `heading_reference: 'magnetic'` and
+`derived_from: 'qibla_true_north'`; it never replaces `QiblaResult::direction`
+or the "Qibla bearing", and `unavailable` is never a successful outcome. The
+snippet is documentation only — core tests never execute external-package
+snippets and core dev dependencies never install the adapter. See the
+[package README](https://github.com/Al-Falaq/magnetic-declination) for its
+manifest, verifier and admission gate.
 
 ## Moon metadata
 

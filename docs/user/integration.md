@@ -14,6 +14,7 @@ al-falaq has no service providers, no bundles and no config files. A plain PHP r
 | Laravel | Packaged — [`al-falaq/laravel`](https://github.com/Al-Falaq/laravel) `0.2.0` | al-falaq core team | Existing bridge; container bindings, published config and a Laravel-native clock. Adopts the core facade behind its own frozen `AlFalaqService` signatures and can opt into the core `CalculationCache` port. Supports core `^0.5.0 \|\| ^0.6.0 \|\| ^0.7.0`. |
 | Presentation labels | Packaged — [`al-falaq/locale`](https://github.com/Al-Falaq/locale) | al-falaq core team | Optional `FormatsLabels` implementations and seed label packs used by the examples below. |
 | Official Saudi Hijri data | Packaged — [`al-falaq/hijri-data-saudi`](https://github.com/Al-Falaq/hijri-data-saudi) | al-falaq core team | Optional KACST Umm al-Qura dataset (`uqu_saudi`) with its own manifest, digest and CC BY 4.0 attribution. |
+| Magnetic declination | Upcoming — [`al-falaq/magnetic-declination`](https://github.com/Al-Falaq/magnetic-declination) `0.1.0` (tag pending core `v0.8.0`, requires core `^0.8.0`) | al-falaq core team | Optional caller-supplied adapter behind `ProvidesMagneticDeclination`, with its own manifest, digest and CI; no core runtime dependency. |
 | Symfony | Recipe only — no package or owner yet | None named | Guidance below is plain PHP wiring; adopt it in your own application. |
 | WordPress | Recipe only — no package or owner yet | None named | Guidance below is plain PHP wiring; adopt it in your own application. |
 | PSR-15 middleware | Recipe only — no package or owner yet | None named | Sketch below; no `al-falaq/psr15` package exists yet. |
@@ -52,6 +53,49 @@ $prayers = new PrayerTimesCalculator(
 ```
 
 `MeanSolarCalculator` is the stable default adapter for the internal day-engine port — naming it in explicit wiring is supported, and implementing the port is how test doubles plug in. Never import `Astro/` from userland otherwise; go through the feature services.
+
+## Magnetic declination (optional adapter)
+
+Need a magnetic compass heading instead of true north? The optional
+[`al-falaq/magnetic-declination`](https://github.com/Al-Falaq/magnetic-declination)
+`0.1.0` package (`AlFalaq\Magnetic\<Model>`; its `0.1.0` tag is pending core
+`v0.8.0` and requires core `^0.8.0`) implements the core
+`ProvidesMagneticDeclination` port using caller-supplied, authoritative inert
+declination data. The core has **no built-in magnetic model**, keeps its
+`php`-only runtime requirement, reads no clock and makes no network or runtime
+file call; the adapter ships its own source manifest, SHA-256 digest and CI
+rather than computing geomagnetic coefficients.
+
+```php
+use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaResult;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
+use AlFalaq\Magnetic\Example\ExampleDeclinationProvider;
+
+$coordinates = Coordinates::fromDegrees(3.1390, 101.6869);
+$decimalYear = 2026.5;
+
+// Replace these placeholder values with caller-supplied authoritative data.
+$provider = new ExampleDeclinationProvider([
+    'valid_from' => 2020.0,
+    'valid_to' => 2030.0,
+    'degrees_east' => 10.5,
+    'uncertainty_degrees' => 0.25,
+]);
+$declination = $provider->at($coordinates, $decimalYear);
+$result = new QiblaResult(290.0, 5214.0);
+$heading = $result->magneticHeadingWith($declination);
+
+echo $heading->toArray()['heading_reference']; // magnetic
+```
+
+The shipped `example.authoritative.research-only.v1` values are synthetic
+placeholders for plumbing, not a measured or modeled declination, and no
+concrete geomagnetic model is admitted until the package's governance ADR is
+accepted. The result is a **magnetic heading** derived from `qibla_true_north`,
+never "the Qibla bearing"; `$result->direction` stays true north and
+`unavailable` is not a success outcome. See
+[Qibla Direction](../qibla/#magnetic-headings-with-provenance) for sign
+convention and validity rules.
 
 ## Plain PHP and shared hosting
 
