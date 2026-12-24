@@ -19,7 +19,7 @@ for users lives in [calculation-methods](../user/calculation-methods.md).
 | Scope | Algeria / Algiers official 2024 timetable convention, effective from 2024-01-01 for the published 2024 tables. Explicit non-scope: other wilayas' local adjustments, Ramadan-only rules, Hijri calendar authority, Qibla determination, legal midnight, and any claim that al-falaq is officially endorsed by the ministry. |
 | Alternatives / dissent | `MUSLIM_WORLD_LEAGUE` (18°/17°, Maghrib = sunset) differs by 3 min at Maghrib; `EGYPTIAN` (19.5°/17.5°) and `QATAR` (18° + 90 min Isha) differ materially. CRAAG's Maghreb column implies a 3–4 min delay depending on reference coordinates and elevation. Disagreement is recorded as a policy fact, never a tolerance failure. |
 | Vectors | `tests/Prayer/CalculationProfileRevisionTest.php` pins the exact `parameters->toArray()` record (source identity string `craag.ephemerides.2024-algiers.v1`, matching the Source row) and five 2024 Algiers dates (2024-01-13, 2024-03-15, 2024-06-15, 2024-10-15, 2024-12-15): all 30 markers within ≤1 min of the CRAAG rows (22 exact). Before/after vs `MUSLIM_WORLD_LEAGUE`: Maghrib +3 min on every row, all other markers unchanged. |
-| Reviewers | Independent domain reviewer: **Dr. Youcef Belmehdi, Minister of Religious Affairs and Wakfs Algeria** (affiliated with the publishing authority; project-side maintainer review and CI checks provide al-falaq's separate implementation review). Maintainer: Al-Falaq core team. |
+| Reviewers | Domain reviewer, independent of al-falaq and origin of the CRAAG parameters: **Dr. Youcef Belmehdi, Minister of Religious Affairs and Wakfs Algeria** (independence criterion clarified by [authority-reviewer-amendment-adr.md](authority-reviewer-amendment-adr.md)). Maintainer: Al-Falaq core team; separate project-side implementation review: `al-falaq-reviewer` over PR #103. |
 | Migration | Additive minor under P2 §9.2: opt-in `CalculationProfile` revision appended after the 18 legacy aliases in `ProfileRegistry::default()`. No legacy default, warning, status, schema or golden change; `CHANGELOG.md` Unreleased `Added` entry and `docs/user/migration.md` migration note. |
 
 ## Admission gate
@@ -30,7 +30,10 @@ record **here and only here** after both:
 1. A primary or authority-published source is accepted with access date,
    version, licence and a dated written interpretation (translated when the
    source is not in a working language); and
-2. A named independent domain reviewer signs together with the maintainer.
+2. A named domain reviewer with no affiliation to al-falaq (the origin or
+   authority of the parameters; see
+   [authority-reviewer-amendment-adr.md](authority-reviewer-amendment-adr.md))
+   signs together with the maintainer.
 
 Any changed rule, source or validity range receives a **new immutable revision**,
 never an edit to an existing id. If no qualified reviewer or adequate source
@@ -63,7 +66,7 @@ candidates remain `PENDING SOURCE` / `PENDING REVIEWER` until accepted.
 
 | Identifier | Source | Interpretation | Scope | Alternatives / dissent | Vectors | Reviewers | Migration |
 |---|---|---|---|---|---|---|---|
-| `prayer.profile.authority.craag_algiers.v1` | CRAAG 2024 Algiers tables, accessed 2026-12-25 | 18° Fajr, 17° Isha, Maghrib +3 min fitted from table rows, dated 2026-12-25 | Algeria / Algiers 2024; no local wilaya or Ramadan rules | MWL Maghrib = sunset; Egyptian 19.5°/17.5°; Qatari Isha +90 min | `CalculationProfileRevisionTest.php`, 5 dates, ≤1 min vs CRAAG | Dr. Youcef Belmehdi (independent domain reviewer) + Al-Falaq core team (maintainer) | Additive minor; changelog + migration note |
+| `prayer.profile.authority.craag_algiers.v1` | CRAAG 2024 Algiers tables, accessed 2026-12-25 | 18° Fajr, 17° Isha, Maghrib +3 min fitted from table rows, dated 2026-12-25 | Algeria / Algiers 2024; no local wilaya or Ramadan rules | MWL Maghrib = sunset; Egyptian 19.5°/17.5°; Qatari Isha +90 min | `CalculationProfileRevisionTest.php`, 5 dates, ≤1 min vs CRAAG | Dr. Youcef Belmehdi (domain reviewer, independent of al-falaq) + Al-Falaq core team (maintainer) | Additive minor; changelog + migration note |
 
 Vectors use the shipped
 [`alfalaq.profile.valid.json`](../schemas/alfalaq.profile.valid.json) shape and
