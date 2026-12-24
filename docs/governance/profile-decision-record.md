@@ -2,9 +2,11 @@
 
 > **Status: research — evidence gate open.** No concrete profile id is frozen by
 > this record and no `CalculationProfile` revision is accepted for
-> implementation. Every value below stays `PENDING SOURCE` / `PENDING REVIEWER`
-> until the eight fields are filled and signed. PR 7 may implement only ids
-> frozen here; it never invents an id, a rule or a vector.
+> implementation. Concrete source, interpretation, scope, dissent, vector,
+> reviewer and changelog values stay `PENDING SOURCE` / `PENDING REVIEWER` until
+> the eight fields are filled and signed; the id grammar and additive-minor
+> migration classification are already fixed by P3 §10 and P2 §9.2. PR 7 may
+> implement only ids frozen here; it never invents an id, a rule or a vector.
 
 This record reuses the eight-field template in [adr-template.md](adr-template.md)
 and the process in [governance/README.md](README.md) without duplicating either.

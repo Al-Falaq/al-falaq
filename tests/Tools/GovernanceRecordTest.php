@@ -51,6 +51,17 @@ final class GovernanceRecordTest extends TestCase
         self::assertStringNotContainsString('CalculationMethod::', $record);
     }
 
+    public function testShippedProfileDecisionRecordPassesTheValidator(): void
+    {
+        $encoded = base64_encode((string) file_get_contents(__DIR__ . '/../../docs/governance/profile-decision-record.md'));
+        $output = [];
+        $status = 0;
+        exec('php tools/validate_governance_records.php --stdin ' . escapeshellarg($encoded) . ' 2>&1', $output, $status);
+
+        self::assertSame(0, $status);
+        self::assertStringContainsString('governance record OK', implode("\n", $output));
+    }
+
     public function testValidatorRejectsARecordMissingAReviewer(): void
     {
         $record = "# Sample\nIdentifier: prayer.profile.example.ns.v1\nSource: primary\nInterpretation: dated\nScope: MY, 2026\nAlternatives / dissent: none\nVectors: fixture id\nMigration: minor\n";
