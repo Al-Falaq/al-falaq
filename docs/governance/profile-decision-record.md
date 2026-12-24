@@ -18,7 +18,7 @@ for users lives in [calculation-methods](../user/calculation-methods.md).
 | Interpretation | Dated 2026-12-25: 18° Fajr, 17° Isha, Maghrib 3 min after sunset, Asr shadow factor 1 (Maliki/Shafi), Dhuhr +1 min, high-latitude `MIDDLE_OF_NIGHT`, polar `NEAREST_LATITUDE`. The 3-minute Maghrib margin is a **fitted interpretation of CRAAG's published Maghreb column** (consistent with the documented 1–3 min Sunni precaution), not a quoted ministerial formula; residual is ≤1 min against published rows at Algiers `(36.75, 3.00)`, `Africa/Algiers`. |
 | Scope | Algeria / Algiers official 2024 timetable convention, effective from 2024-01-01 for the published 2024 tables. Explicit non-scope: other wilayas' local adjustments, Ramadan-only rules, Hijri calendar authority, Qibla determination, legal midnight, and any claim that al-falaq is officially endorsed by the ministry. |
 | Alternatives / dissent | `MUSLIM_WORLD_LEAGUE` (18°/17°, Maghrib = sunset) differs by 3 min at Maghrib; `EGYPTIAN` (19.5°/17.5°) and `QATAR` (18° + 90 min Isha) differ materially. CRAAG's Maghreb column implies a 3–4 min delay depending on reference coordinates and elevation. Disagreement is recorded as a policy fact, never a tolerance failure. |
-| Vectors | `tests/Prayer/CalculationProfileRevisionTest.php` pins the exact `parameters->toArray()` record (source identity string `craag.ephemerides.2024-algiers.v1`, matching the Source row) and five 2024 Algiers dates (2024-01-13, 2024-03-15, 2024-06-15, 2024-10-15, 2024-12-15): all 30 markers within ≤1 min of the CRAAG rows (23 exact). Before/after vs `MUSLIM_WORLD_LEAGUE`: Maghrib +3 min on every row, all other markers unchanged. |
+| Vectors | `tests/Prayer/CalculationProfileRevisionTest.php` pins the exact `parameters->toArray()` record (source identity string `craag.ephemerides.2024-algiers.v1`, matching the Source row) and five 2024 Algiers dates (2024-01-13, 2024-03-15, 2024-06-15, 2024-10-15, 2024-12-15): all 30 markers within ≤1 min of the CRAAG rows (22 exact). Before/after vs `MUSLIM_WORLD_LEAGUE`: Maghrib +3 min on every row, all other markers unchanged. |
 | Reviewers | Independent domain reviewer: **Dr. Youcef Belmehdi, Minister of Religious Affairs and Wakfs Algeria** (affiliated with the publishing authority; project-side maintainer review and CI checks provide al-falaq's separate implementation review). Maintainer: Al-Falaq core team. |
 | Migration | Additive minor under P2 §9.2: opt-in `CalculationProfile` revision appended after the 18 legacy aliases in `ProfileRegistry::default()`. No legacy default, warning, status, schema or golden change; `CHANGELOG.md` Unreleased `Added` entry and `docs/user/migration.md` migration note. |
 
@@ -50,8 +50,9 @@ Every candidate must be classified under exactly one P2 §7 difference kind:
 6. Ramadan rule
 7. High-latitude policy
 
-The accepted CRAAG Algiers revision is classified as **fixed-minute convention /
-safety margin** (Maghrib +3 min) relative to the Muslim World League baseline.
+The accepted CRAAG Algiers revision is classified under exactly one kind:
+**safety margin** (the +3 min Maghrib margin relative to the Muslim World League
+baseline, implemented as a fixed-minute Maghrib rule).
 A candidate indistinguishable from one of the 18 shipped legacy presets stays a
 documented extension recipe and is not registered as a new revision.
 

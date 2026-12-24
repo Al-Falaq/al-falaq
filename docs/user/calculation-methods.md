@@ -124,7 +124,7 @@ Its parameters are the Muslim World League baseline plus the 3-minute Maghrib
 safety margin fitted to CRAAG's published 2024 Algiers tables (≤1 minute
 residual); caller `with*()` adjustments still layer on top. The full source,
 interpretation, alternatives, vectors and independent reviewer decision are
-recorded in the contributor `docs/governance/profile-decision-record.md`.
+recorded in the contributor profile-decision record.
 
 ## How new profiles are accepted
 

@@ -624,7 +624,7 @@ final class ApiInventoryGenerator
         );
 
         foreach (['profile_id.community', 'profile_id.authority'] as $id) {
-            $add($id, 'profile_id', 'shipped', 'core', 'P1 §7 / P2 §7', 'v1', 'Immutable profile identity namespace.', false, false, 'v0.8.0');
+            $add($id, 'profile_id', 'shipped', 'core', 'P1 §7 / P2 §7 / PR 6 / PR 7', 'v1', 'Immutable profile identity namespace; flipped by PR 7 after the PR 6 governance ADR.', false, false, 'v0.8.0');
         }
         $add(
             'prayer.profile.authority.craag_algiers.v1',

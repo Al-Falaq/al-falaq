@@ -161,18 +161,33 @@ final class CalculationProfileRevisionTest extends TestCase
         }
     }
 
-    public function testMaghribSafetyMarginIsTheBeforeAfterDifferenceFromMwl(): void
-    {
+    /**
+     * @param array<string, string> $expected Unused vector expectation (shared provider).
+     * @param array<string, string> $published Unused published row (shared provider).
+     * @dataProvider craagVectorProvider
+     */
+    #[DataProvider('craagVectorProvider')]
+    public function testMaghribSafetyMarginIsTheBeforeAfterDifferenceFromMwl(
+        string $date,
+        array $expected,
+        array $published,
+    ): void {
         $profile = ProfileRegistry::default()->get(self::REVISION_ID);
         $base = CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters();
         $coords = Coordinates::fromDegrees(36.75, 3.00);
-        $date = CivilDate::fromYmd(2024, 6, 15);
-        $before = PrayerTimesCalculator::defaultFor($base)->calculate($coords, $date, $base);
-        $after = PrayerTimesCalculator::defaultFor($profile->parameters)->calculate($coords, $date, $profile->parameters);
+        $civil = CivilDate::fromYmd((int) substr($date, 0, 4), (int) substr($date, 5, 2), (int) substr($date, 8, 2));
+        $before = PrayerTimesCalculator::defaultFor($base)->calculate($coords, $civil, $base);
+        $after = PrayerTimesCalculator::defaultFor($profile->parameters)->calculate($coords, $civil, $profile->parameters);
 
-        self::assertSame(3 * 60, $after->maghrib->getTimestamp() - $before->maghrib->getTimestamp());
-        self::assertSame($before->fajr->getTimestamp(), $after->fajr->getTimestamp());
-        self::assertSame($before->isha->getTimestamp(), $after->isha->getTimestamp());
+        self::assertSame(3 * 60, $after->maghrib->getTimestamp() - $before->maghrib->getTimestamp(), $date . ' maghrib');
+
+        foreach (['imsak', 'fajr', 'sunrise', 'dhuhr', 'asr', 'isha'] as $marker) {
+            self::assertSame(
+                0,
+                $after->{$marker}->getTimestamp() - $before->{$marker}->getTimestamp(),
+                sprintf('%s %s unchanged', $date, $marker),
+            );
+        }
     }
 
     public function testCallerAdjustmentIsNotSilentlyOverridden(): void

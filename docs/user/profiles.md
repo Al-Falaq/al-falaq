@@ -1,6 +1,6 @@
 ---
 title: Calculation Profiles
-description: Named, immutable prayer-policy identities — the 18 legacy aliases and caller-defined profiles.
+description: Named, immutable prayer-policy identities — the 18 legacy aliases, shipped ADR revisions and caller-defined profiles.
 ---
 
 # Calculation Profiles
@@ -11,12 +11,16 @@ profile holds identity and metadata only — every angle, rule and offset
 lives in `CalculationParameters`, which continues to own validation.
 Registering or resolving a profile does not by itself change a calculation
 result, add a warning, or enter the calculation-metadata envelope — the
-parameters the caller passes still determine the result.
+parameters the caller passes still determine the result. The default
+registry also appends accepted P2.4 revisions, currently
+`prayer.profile.authority.craag_algiers.v1`; see
+[Accepted authority profiles](../calculation-methods/#accepted-authority-profiles).
 
 ## Legacy aliases
 
-`ProfileRegistry::default()` registers exactly 18 profiles, one per
-`CalculationMethod` preset with shipped defaults. Each alias id is
+`ProfileRegistry::default()` registers the 18 legacy aliases in enum
+declaration order, followed by accepted P2.4 revisions (currently
+`prayer.profile.authority.craag_algiers.v1`). Each alias id is
 `prayer.profile.legacy.<enum value>` — for example
 `prayer.profile.legacy.jakim` — and its parameters are byte-for-byte the
 enum defaults. `NONE` has no defaults and therefore no alias; it stays an
