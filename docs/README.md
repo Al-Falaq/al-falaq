@@ -34,6 +34,7 @@ that owns it, and link to the other tree instead of repeating it.
 | [benchmarks.md](benchmarks.md) | reproducible benchmark methodology, scenario definitions and the two budget classes | [user/benchmarks.md](user/benchmarks.md) |
 | [comparison.md](comparison.md) | dated, sourced "why al-falaq" dimension comparison and known limitations | [user/why-al-falaq.md](user/why-al-falaq.md) |
 | [governance/](governance/) | versioned policy decision-record template and reviewer process | — |
+| [governance/profile-decision-record.md](governance/profile-decision-record.md) | P2.4 jurisprudence profile research record: eight-field governance gate and frozen id grammar | [user/calculation-methods.md](user/calculation-methods.md) |
 | [schemas/](schemas/) | versioned JSON Schema documents and valid/invalid fixtures for every shipped §9 id | [user/integration.md](user/integration.md) |
 | — | Al Falaq-specific astronomy glossary and on-ramps (published only) | [user/fundamentals.md](user/fundamentals.md) |
 | — | P2.6 compatibility and deprecation policy (published only) | [user/compatibility.md](user/compatibility.md) |

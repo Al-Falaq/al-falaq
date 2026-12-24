@@ -27,6 +27,12 @@ The [template](adr-template.md) restates the field requirements in a copyable ta
 If a field cannot be filled, the proposal is an extension recipe or marked
 research — never an official core profile.
 
+Additional prayer jurisprudence profiles (P2.4) use
+[profile-decision-record.md](profile-decision-record.md), which applies this same
+eight-field gate and freezes the `prayer.profile.<namespace>.<name>.v<int>` id
+grammar. Concrete ids are admitted only with an accepted primary source and a
+named independent domain reviewer; until then the record stays research.
+
 ## Review rule
 
 A record that changes policy meaning needs an **independent domain reviewer plus

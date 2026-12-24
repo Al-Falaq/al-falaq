@@ -101,6 +101,19 @@ $params = CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters()
 
 `isRamadan` deserves a special mention: setting it on anything but Umm al-Qura throws at parameter-build time, never at calculation time. A Ramadan flag on the wrong method is always a wiring bug, and al-falaq would rather fail in your setup code than at dawn.
 
+## How new profiles are accepted
+
+The 18 presets above are frozen. Adding another jurisprudence profile is a
+governed decision, not a new enum case: a contributor submits a source with an
+access date, version and licence; a dated interpretation; geographic and
+effective-date scope plus explicit non-scope; legitimate alternatives or dissent;
+before/after test vectors; an independent domain reviewer plus maintainer; and a
+migration note. A rule without that evidence stays a research note or extension
+recipe, and caller-supplied angles and adjustments always take precedence. The
+canonical contributor record is
+[profile-decision-record.md](../governance/profile-decision-record.md), built on
+the [policy decision template](../governance/adr-template.md).
+
 ## See also
 
 - [Prayer Times](../prayer-times/) — how each marker is derived and adjusted
