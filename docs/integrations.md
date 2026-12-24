@@ -165,37 +165,13 @@ Its shipped example is a synthetic research fixture, not a geomagnetic model —
 no concrete model, coefficients, owner or epoch are admitted until the
 package's governance ADR is accepted.
 
-Illustrative only — the external adapter is not in core dev dependencies, so
-this block is intentionally not a `php` fence and is never executed by
-[`CalculatorWiringTest`](../tests/Wiring/CalculatorWiringTest.php):
-
-```text
-use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaResult;
-use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
-use AlFalaq\Magnetic\Example\ExampleDeclinationProvider;
-
-$coordinates = Coordinates::fromDegrees(3.1390, 101.6869);
-$decimalYear = 2026.5;
-
-// Caller-supplied authoritative inert data (example values are research placeholders).
-$provider = new ExampleDeclinationProvider([
-    'valid_from' => 2020.0,
-    'valid_to' => 2030.0,
-    'degrees_east' => 10.5,
-    'uncertainty_degrees' => 0.25,
-]);
-$declination = $provider->at($coordinates, $decimalYear);
-$result = new QiblaResult(290.0, 5214.0);
-$heading = $result->magneticHeadingWith($declination);
-```
-
-The returned `MagneticHeading` is labeled `heading_reference: 'magnetic'` and
-`derived_from: 'qibla_true_north'`; it never replaces `QiblaResult::direction`
-or the "Qibla bearing", and `unavailable` is never a successful outcome. The
-snippet is documentation only — core tests never execute external-package
-snippets and core dev dependencies never install the adapter. See the
+The plain-`new` usage recipe lives in the [published integration guide](user/integration.md#magnetic-declination-optional-adapter).
+Contributor note: that recipe imports `AlFalaq\Magnetic\*`, which is not in core
+dev dependencies, so no external-package snippet appears in a `php` fence here —
+[`CalculatorWiringTest::testDocumentedSnippetsRunAsWritten()`](../tests/Wiring/CalculatorWiringTest.php)
+executes every `php` block in this file. See the
 [package README](https://github.com/Al-Falaq/magnetic-declination) for its
-manifest, verifier and admission gate.
+source manifest, digest verifier and model-admission gate.
 
 ## Moon metadata
 

@@ -91,7 +91,13 @@ echo $heading->toArray()['heading_reference']; // magnetic
 The shipped `example.authoritative.research-only.v1` values are synthetic
 placeholders for plumbing, not a measured or modeled declination, and no
 concrete geomagnetic model is admitted until the package's governance ADR is
-accepted. The result is a **magnetic heading** derived from `qibla_true_north`,
+accepted. Replacing those placeholder numbers in `$provider` changes only the
+declination value: `ExampleDeclinationProvider` always reports the fixed model
+id `example.authoritative.research-only.v1`, which `MagneticHeading::toArray()`
+records under `model_id` as provenance. Callers who need their actual source
+recorded should construct `MagneticDeclination` directly with their real model
+id (see [Qibla Direction](../qibla/#magnetic-headings-with-provenance)) or use
+a provider that supplies it. The result is a **magnetic heading** derived from `qibla_true_north`,
 never "the Qibla bearing"; `$result->direction` stays true north and
 `unavailable` is not a success outcome. See
 [Qibla Direction](../qibla/#magnetic-headings-with-provenance) for sign
