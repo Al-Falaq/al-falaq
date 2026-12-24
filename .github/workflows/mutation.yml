@@ -64,7 +64,9 @@ jobs:
       - run: composer install --no-progress
       # Each shard enforces the unchanged MSI >= 85 gate on its own context;
       # splitting keeps every job well under the runner's wall-clock limit.
-      - run: composer mutation -- --filter=src/${{ matrix.context }}
+      # Moon runs the heaviest ephemeris-backed mutants (and infinite-loop
+      # timeouts), so cap its concurrency to leave runner-agent headroom.
+      - run: composer mutation -- --filter=src/${{ matrix.context }} ${{ matrix.context == 'Moon' && '--threads=2' || '' }}
 
   # Stable required-check name. Skipped for intentional skips (label absent,
   # draft, irrelevant changes); fails on change-detection or shard failure.
