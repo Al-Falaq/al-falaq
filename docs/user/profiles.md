@@ -62,9 +62,9 @@ $registry = ProfileRegistry::default()->with($profile);
 A changed rule is a new revision id, never an edit: registering the same
 id twice is rejected. Profiles are code-defined only in this release —
 there is no remote loading and no data-file profile format. A new
-religious or regional core profile additionally needs primary evidence,
-a dated interpretation and a maintainer ADR before it can ship; until
-then it remains a documented extension recipe like the example above.
+religious or regional core profile must pass the eight-field governance gate
+in [How new profiles are accepted](../calculation-methods/#how-new-profiles-are-accepted);
+until then it remains a documented extension recipe like the example above.
 
 ## Adjustments still layer
 
