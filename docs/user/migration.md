@@ -9,7 +9,7 @@ This page collects the changes that require your attention when upgrading.
 
 ## Unreleased
 
-### Opt-in authority profile revision — no migration required
+### Opt-in authority profile revision — no preset migration required
 
 `ProfileRegistry::default()` now appends
 `prayer.profile.authority.craag_algiers.v1` (CRAAG / Algerian Ministry of
@@ -19,6 +19,15 @@ existing preset, default numeric output, signature, golden row, warning code,
 status meaning or metadata schema changed, and caller `with*()` adjustments
 still take precedence. Select the new profile explicitly by id only when you
 want that timetable convention.
+
+One narrow collision case requires a code change: if your application
+previously registered a caller-defined profile with the id
+`prayer.profile.authority.craag_algiers.v1` through
+`ProfileRegistry::default()->with()`, that call now throws
+`ValidationException` because the id is already registered. Rename your custom
+profile to a distinct id (your own namespace or a new revision id), update
+references to that id, and register it under the new identity; profile ids are
+immutable and `with()` rejects duplicates rather than replacing a rule.
 
 ## 0.7.0
 
