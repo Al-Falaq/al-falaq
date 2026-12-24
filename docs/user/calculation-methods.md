@@ -109,10 +109,7 @@ access date, version and licence; a dated interpretation; geographic and
 effective-date scope plus explicit non-scope; legitimate alternatives or dissent;
 before/after test vectors; an independent domain reviewer plus maintainer; and a
 migration note. A rule without that evidence stays a research note or extension
-recipe, and caller-supplied angles and adjustments always take precedence. The
-canonical contributor record is
-[profile-decision-record.md](../governance/profile-decision-record.md), built on
-the [policy decision template](../governance/adr-template.md).
+recipe, and caller-supplied angles and adjustments always take precedence.
 
 ## See also
 
