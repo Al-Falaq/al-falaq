@@ -89,6 +89,8 @@ final class ReleaseDProducerFactsTest extends TestCase
             'heading_reference' => $sibling['heading_reference'],
             'derived_from' => $sibling['derived_from'],
         ], $facts['magnetic_sibling_facts'] ?? null);
+        self::assertArrayNotHasKey('applicability_status', $sibling);
+        self::assertArrayNotHasKey('status', $sibling);
     }
 
     public function testProfileRevisionEmitsRecordedParametersAndStatus(): void
