@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-25
+
+> **Release D — Patch for the `v0.8.0` Windows release gate.** No calculation,
+> signature, golden row, warning code, status meaning, schema, public API or
+> governance rule changed; the runtime `require` stays `php`-only. The `v0.8.0`
+> tag and its docs snapshot remain untouched per `RELEASING.md` §9.
+
 ### Fixed
 
-- Windows-only governance-record validation failure: `tools/validate_governance_records.php` now accepts the base64 record on standard input when `--stdin` has no argument, and `tests/Tools/GovernanceRecordTest.php` pipes the shipped record instead of passing a 9.5 KB base64 string through `escapeshellarg()` (which caps arguments at 8192 bytes on Windows). No calculation, public API or governance rule changed.
+- Windows-only governance-record validation failure ([PR #106](https://github.com/Al-Falaq/al-falaq/pull/106)): `tools/validate_governance_records.php` now accepts the base64 record on standard input when `--stdin` has no argument, and `tests/Tools/GovernanceRecordTest.php` pipes the shipped record instead of passing a 9.5 KB base64 string through `escapeshellarg()` (which caps arguments at 8192 bytes on Windows). The documented commands use a portable PHP base64 producer. No calculation, public API or governance rule changed.
 
 ## [0.8.0] - 2026-12-25
 
