@@ -56,7 +56,7 @@ Conventions: public services are `final` with explicit constructor injection and
 | `SharedKernel\ValueObjects\ModelApplicability` | `__construct(string $id, ApplicabilityState $state, string $range, ?float $checkedValue = null, ?string $unit = null, ?string $detail = null)`; stable id grammar, documented units, six-key `toArray()` |
 | `SharedKernel\ValueObjects\Applicability` | `__construct(ApplicabilityState $state, array $models, array $assumptions, DecisionKind $decision)`; de-duplicates models by `(id, state, range)`, validates finite scalar assumptions, four-key `toArray()` |
 | `SharedKernel\Enums\DecisionKind` | `none`, `observation`, `authority` — policy fact about the answer; never derives or overrides `CalculationStatus` |
-| `SharedKernel\ValueObjects\LibraryVersion` | `CURRENT = '0.7.0'`; `current(): self`; `fromString(string): self` (semver with optional prerelease); `__toString()` |
+| `SharedKernel\ValueObjects\LibraryVersion` | `CURRENT = '0.8.0'`; `current(): self`; `fromString(string): self` (semver with optional prerelease); `__toString()` |
 | `SharedKernel\ValueObjects\CalculationWarning` | `__construct(WarningCode, string $message, array $details = [])`; scalar-only details with sorted keys; `toArray()` |
 | `SharedKernel\ValueObjects\CalculationSource` | `algorithm(id, ?version, ?range)`, `generatedData(id, digest, range, ?version)`, `officialData(...)`, `callerInput(id)`; five-key `toArray()` |
 | `SharedKernel\ValueObjects\CalculationMetadata` | `SCHEMA_VERSION = '1.1'`; `create(CalculationContext, warnings = [], sources = [], ?LibraryVersion, ?Applicability): self` (sorts, de-duplicates, derives status); seven-key `toArray()` with `applicability` after `sources` |
@@ -226,6 +226,7 @@ inventory row.
 | `al-falaq/ics-export` | `AlFalaq\Export\Ics\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic ICS prayer-event export with stable UIDs and a caller-supplied VTIMEZONE. |
 | `al-falaq/timetable-export` | `AlFalaq\Export\Tabular\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic CSV/JSON timetable export over the P1.6 schemas with machine-neutral columns. |
 | `al-falaq/cli` | `AlFalaq\Cli\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic CLI with explicit profile/dataset selection, documented exit codes, machine-readable errors and a reproducibility bundle. |
+| `al-falaq/magnetic-declination` | `AlFalaq\Magnetic\<Model>` | 0.1.0 · Al-Falaq core team (MIT; tag after core `v0.8.0`) | Optional caller-supplied declination adapter implementing `ProvidesMagneticDeclination` behind a plain-`new` recipe in that package's docs; owns its source manifest, SHA-256 digest, admission ADR and CI. The core never discovers, versions or requires it; `AlFalaq\Magnetic\*` stays `reserved`/`external` in the core inventory by design. |
 
 The remaining P3 §12 namespace families — `AlFalaq\Symfony\*`,
 `AlFalaq\WordPress\*` and `AlFalaq\Psr15\*` — are reserved for named-owner

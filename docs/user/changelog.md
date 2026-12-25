@@ -11,10 +11,20 @@ Versioned snapshots of the whole documentation site are kept per release — use
 
 ## [Unreleased]
 
-> **Qibla outcome wire upgrade — accept the additive `diagnostics` key.** `QiblaCalculationOutcome::toArray()`
-> now emits a trailing `diagnostics` key, including `null` for legacy two-argument
-> constructors, bumping `alfalaq.qibla.outcome` to 1.1. Consumers must accept the
-> new key (ignoring unknown keys, including `null`); `result` and `metadata` are unchanged.
+## [0.8.0] - 2026-12-25
+
+> **Release D — Advanced astronomy (minor).** Callers can now opt into
+> configurable observation/refraction and ΔT models, rich Moon geometry and
+> observation-report payloads, Qibla diagnostics and an identified magnetic
+> heading, and source-backed jurisprudence profile revisions, with the model
+> version, input assumptions, uncertainty/applicability status and independent
+> validation evidence exposed on each advanced output. Every addition is
+> opt-in: no signature, default output, golden row, warning code, status
+> meaning, method-enum case, metadata schema or runtime dependency changed.
+> Existing `toArray()` fields are unchanged everywhere; the sole additive
+> exception is a `diagnostics` key on `alfalaq.qibla.outcome` (payload minor
+> `1.0` → `1.1`, common envelope still `1.1`), which consumers may ignore.
+> The magnetic adapter ships in its own package.
 
 ### Added
 
@@ -32,7 +42,7 @@ Versioned snapshots of the whole documentation site are kept per release — use
 
 - P2.2 rich Moon payloads and services ([Release D, PR 3](https://github.com/Al-Falaq/al-falaq/pull/95)): `SkyPosition`, `ConjunctionEvent`, `MoonsetDiagnostics`, `IlluminationSample`/`MoonSeries` and `ObservationReport` join `TopocentricPositionCalculator`, `MoonsetDiagnosticsCalculator`, `SeriesCalculator` and `ConjunctionCalculator` over the P2.1 `DeltaTProvider`/`ObservationConditions` seams, with five shipped 1.0 schemas (`alfalaq.moon.sky_position`, `alfalaq.moon.conjunction`, `alfalaq.moon.moonset_diagnostics`, `alfalaq.moon.series`, `alfalaq.observation_report`). The explicit four-way fingerprint distinguishes `reference_frame`, `time_scale`, `horizon_assumption` and `null_behavior`, documents `no_conjunction_in_window` and `undefined_no_moonset` null behavior, and keeps `alfalaq.observation_report` as caller-supplied sighting evidence with no visibility verdict or authority announcement. No new warning code, status meaning, golden row, `toArray()` key order change to existing payloads, enum case or metadata schema `1.1` change.
 
-- P2.1 configurable model seams (Release D, PR 2): opt-in
+- P2.1 configurable model seams ([Release D, PR 2](https://github.com/Al-Falaq/al-falaq/pull/94)): opt-in
   `ObservationConditions`, `RefractionModel` with internal `Astro` refraction
   adapters, `PrayerTimesCalculator::withObservationConditions()`,
   `Moon\Contracts\DeltaTProvider`, `DeltaTValue`,
@@ -40,6 +50,10 @@ Versioned snapshots of the whole documentation site are kept per release — use
   `solar.horizon-dip`, `solar.refraction.standard`, `solar.radius.standard`,
   `moon.delta-t.espenak-2005-2050.v1` and `dataset_id.delta_t`. All seams are
   additive: no new warning code, status meaning, golden row, `toArray()` key order, enum case or metadata schema `1.1` change; `default()` and all numeric outputs are byte-identical.
+
+### Changed
+
+- Shipped additive `diagnostics` key on `alfalaq.qibla.outcome` (`1.0` → `1.1`, minor): `QiblaCalculationOutcome::toArray()` emits a trailing `diagnostics` key, including `null` for legacy two-argument constructors. Consumers must accept the new key (ignoring unknown keys, including `null`); `result` and `metadata` are unchanged, and the common provenance envelope stays `1.1`. The external `AlFalaq\Magnetic\*` namespace stays `reserved`/`external` in the core inventory by design.
 
 ## [0.7.0] - 2026-12-21
 

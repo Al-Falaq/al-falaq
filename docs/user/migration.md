@@ -9,17 +9,27 @@ This page collects the changes that require your attention when upgrading.
 
 ## Unreleased
 
-### Opt-in authority profile revision — no preset migration required
+## 0.8.0
 
-`ProfileRegistry::default()` now appends
-`prayer.profile.authority.craag_algiers.v1` (CRAAG / Algerian Ministry of
-Religious Affairs and Wakfs 2024 Algiers convention: 18° Fajr, 17° Isha,
-Maghrib 3 minutes after sunset) after the 18 legacy aliases in enum order. No
-existing preset, default numeric output, signature, golden row, warning code,
-status meaning or metadata schema changed, and caller `with*()` adjustments
-still take precedence. Select the new profile explicitly by id only when you
-want that timetable convention.
+### Advanced astronomy additions are additive — no migration required
 
+The Release D additions — `ObservationConditions`, `RefractionModel`,
+`DeltaTProvider`/`DeltaTValue`, the rich Moon geometry and observation-report
+payloads, `QiblaDiagnostics`, `MagneticDeclination`/`MagneticHeading`, and
+`prayer.profile.authority.craag_algiers.v1` — are opt-in. No signature,
+default numeric output, golden row, warning code, status meaning, metadata
+schema, method-enum case or existing `toArray()` field changed, and caller
+`with*()` adjustments still take precedence. The only shape change is a trailing
+`diagnostics` key on `alfalaq.qibla.outcome` (`1.0` → `1.1`), which consumers
+may ignore; `result` fields and the common `1.1` envelope stay byte-identical.
+Magnetic declination is a caller-supplied/external-package fact, never a
+built-in model, and a Moon criterion or observation report is evidence, never
+an automatic sighting or authority announcement.
+
+`ProfileRegistry::default()` now appends `prayer.profile.authority.craag_algiers.v1`
+(CRAAG / Algerian Ministry of Religious Affairs and Wakfs 2024 Algiers
+convention: 18° Fajr, 17° Isha, Maghrib 3 minutes after sunset) after the 18
+legacy aliases; select it explicitly by id only when you want that convention.
 One narrow collision case requires a code change: if your application
 previously registered a caller-defined profile with the id
 `prayer.profile.authority.craag_algiers.v1` through
