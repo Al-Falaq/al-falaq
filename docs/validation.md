@@ -10,7 +10,8 @@ the public API. The published user page is owned by C3 — this page is the
 maintainer/contributor contract.
 
 Governing decisions: [independent reference validation design spec](design/2026-12-01-independent-reference-validation.md).
-Evidence decisions: [C2 reference evidence ADR](artifacts/2026-12-01-reference-evidence-adr.md).
+Evidence decisions: [C2 reference evidence ADR](artifacts/2026-12-01-reference-evidence-adr.md),
+[Release D validation evidence ADR](artifacts/2026-12-21-release-d-validation-evidence-adr.md).
 Historical C1 gaps: [validation gaps ADR](artifacts/2026-12-01-validation-gaps-adr.md).
 Implementation plans: [C1](plans/2026-12-01-reference-validation-c1-ledger.md),
 [C2](plans/2026-12-01-reference-validation-c2-families.md).
@@ -119,10 +120,35 @@ counted as a pass. No synthetic vector was created and no pin-parity vector was
 relabelled. Future replacements need reviewed evidence and a new ledger
 revision — see the [C2 evidence ADR](artifacts/2026-12-01-reference-evidence-adr.md).
 
+## Release D advanced outputs (PR 8)
+
+The four advanced contexts `p2.1.models`, `p2.2.moon`, `p2.3.qibla.magnetic`
+and `p2.4.profiles` each have either an accepted independent vector or an
+ADR-backed `documented_gaps` row; every Moon payload (`sky_position`,
+`conjunction`, `moonset_diagnostics`, `series`, `observation_report`) has its
+own vector or gap row with a `payload` field. No new independent source was
+accepted in PR 8, so GeographicLib remains the only independent family and all
+four advanced contexts take the honest no-source path. The CRAAG 2024 Algiers
+tables admitted by the PR 6 profile ADR are an official publication with no
+stated open-data licence and are therefore not vendored as a P0.3 source
+fixture; their dated comparisons stay in
+`tests/Prayer/CalculationProfileRevisionTest.php`.
+
+Each new vector carries `bindings` with `model_version`, `input_assumptions`
+and `applicability_status`, asserted against the frozen output facts in
+`tests/Goldens/validation/release-d-outputs.json` (never clock-derived).
+`input_assumptions` are verbatim producer-emitted values re-verified on every
+run by `ReleaseDProducerFactsTest`; `model_version` and `applicability_status`
+are curated from shipped metadata source ids and documented no-status payloads.
+Pure geometry Moon payloads and the magnetic heading sibling emit no status
+block by design; their applicability fact is `none` with the reason recorded in
+the [Release D evidence ADR](artifacts/2026-12-21-release-d-validation-evidence-adr.md).
+
 ## Ledger JSON shape
 
 Keys are snake_case; enums serialize to their wire values. The shipped ledger
-has one source, two vectors and three no-source gaps (schema stays `1.0`):
+has one source, two vectors and twelve no-source gaps (schema stays `1.0`),
+including four Release D context gaps and five per-payload Moon gaps:
 
 ```json
 {
@@ -169,7 +195,10 @@ has one source, two vectors and three no-source gaps (schema stays `1.0`):
 
 A vector row carries `id`, `context`, `output_field`, `category`, `source_id`,
 `location`, `observation_date`, `input_frame`, `expected_unit`, `tolerance`,
-`interpretation`, `fixture_path` and an optional `policy_difference_adr`. Each
+`interpretation`, `fixture_path`, an optional `policy_difference_adr` and an
+optional `bindings` object (`model_version`, `input_assumptions`,
+`applicability_status`, optional `payload`). A `documented_gaps` row carries
+`context`, `reason`, `adr` and an optional `payload` for Moon payload gaps. Each
 context needs at least one independent family or one documented gap; a
 zero-vector run fails.
 
@@ -178,8 +207,11 @@ zero-vector run fails.
 - `composer validate:references` — PHP shape, path, provenance and non-vacuity
   gate; read-only and offline.
 - `python3 tools/reference_validation.py check` — verifies the schema version,
-  that every fixture/ADR path exists, and that every present `fetch` descriptor
-  is well formed. Standard library only, no PHP call, no network; safe in CI.
+  that every fixture/ADR path exists, that every present `fetch` descriptor is
+  well formed and its checked-in source bytes match SHA-256, and that each
+  designated CSV vector matches its own source's column projection verbatim
+  (rejecting a designated vector whose source lacks verifiable bytes or a known
+  projection). Standard library only, no PHP call, no network; safe in CI.
 - `python3 tools/reference_validation.py help` — prints the command and fetch
   descriptor contract.
 - `python3 tools/reference_validation.py fetch` — **maintainer command; never

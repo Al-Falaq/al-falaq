@@ -14,14 +14,20 @@ use ValueError;
 final readonly class ValidationLedger
 {
     /** @var list<string> */
-    private const CONTEXTS = ['prayer', 'qibla', 'moon', 'hijri'];
+    private const CONTEXTS = [
+        'prayer', 'qibla', 'moon', 'hijri',
+        'p2.1.models', 'p2.2.moon', 'p2.3.qibla.magnetic', 'p2.4.profiles',
+    ];
+
+    /** @var list<string> */
+    private const MOON_PAYLOADS = ['sky_position', 'conjunction', 'moonset_diagnostics', 'series', 'observation_report'];
 
     /**
      * Bind a decoded ledger.
      *
      * @param array<string, SourceIdentity> $sources Sources keyed by stable id.
      * @param list<ValidationVector> $vectors Declared validation vectors.
-     * @param list<array{context: string, reason: string, adr: string}> $documentedGaps ADR-backed evidence gaps.
+     * @param list<array{context: string, reason: string, adr: string, payload?: string}> $documentedGaps ADR-backed evidence gaps.
      */
     public function __construct(
         public string $schemaVersion,
@@ -102,10 +108,11 @@ final readonly class ValidationLedger
                 self::requireString($vectorRow, 'interpretation', $label),
                 self::requireString($vectorRow, 'fixture_path', $label),
                 self::optionalString($vectorRow, 'policy_difference_adr', $label),
+                self::optionalArray($vectorRow, 'bindings', $label),
             );
         }
 
-        /** @var list<array{context: string, reason: string, adr: string}> $gaps */
+        /** @var list<array{context: string, reason: string, adr: string, payload?: string}> $gaps */
         $gaps = [];
         $gapRows = self::requireRows($data, 'documented_gaps');
 
@@ -118,11 +125,20 @@ final readonly class ValidationLedger
                 throw new ValidationException(sprintf('Unknown validation gap context "%s".', $context));
             }
 
-            $gaps[] = [
+            $payload = self::optionalString($gapRow, 'payload', $label);
+            if ($payload !== null && ! in_array($payload, self::MOON_PAYLOADS, true)) {
+                throw new ValidationException(sprintf('Unknown Moon payload "%s" in %s.', $payload, $label));
+            }
+
+            $gap = [
                 'context' => $context,
                 'reason' => self::requireString($gapRow, 'reason', $label),
                 'adr' => self::requireString($gapRow, 'adr', $label),
             ];
+            if ($payload !== null) {
+                $gap['payload'] = $payload;
+            }
+            $gaps[] = $gap;
         }
 
         return new self($schemaVersion, $sources, $vectors, $gaps);
@@ -145,6 +161,14 @@ final readonly class ValidationLedger
             }
 
             $ids[$vector->id] = true;
+
+            if ($vector->bindings !== []) {
+                foreach (['model_version', 'input_assumptions', 'applicability_status'] as $fact) {
+                    if (! array_key_exists($fact, $vector->bindings)) {
+                        throw new ValidationException(sprintf('Validation vector %s lacks binding %s.', $vector->id, $fact));
+                    }
+                }
+            }
 
             if (! is_file(dirname(__DIR__, 3) . '/' . $vector->fixturePath)) {
                 throw new ValidationException(sprintf('Validation fixture %s does not exist.', $vector->fixturePath));
@@ -290,6 +314,30 @@ final readonly class ValidationLedger
             throw new ValidationException(sprintf('%s.%s must be a string when present.', $label, $key));
         }
 
+        return $value;
+    }
+
+    /**
+     * Read an optional associative object field from a row.
+     *
+     * @param array<array-key, mixed> $row Decoded row.
+     * @param string $key Field name.
+     * @param string $label Row label for the error message.
+     * @return array<string, mixed> Validated associative array.
+     */
+    private static function optionalArray(array $row, string $key, string $label): array
+    {
+        $value = $row[$key] ?? null;
+
+        if ($value === null) {
+            return [];
+        }
+
+        if (! is_array($value) || array_is_list($value)) {
+            throw new ValidationException(sprintf('%s.%s must be an object when present.', $label, $key));
+        }
+
+        /** @var array<string, mixed> $value */
         return $value;
     }
 

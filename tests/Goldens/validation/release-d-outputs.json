@@ -1,0 +1,99 @@
+{
+    "p2.1.models": {
+        "model_version": "prayer.high-latitude.middle_of_night, prayer.isha.angle, prayer.maghrib.interval, prayer.method.muslim_world_league@method-defaults-v2, solar.mean-meeus@meeus-2ed",
+        "input_assumptions": {
+            "refraction_model": "standard",
+            "pressure_hpa": 1010.0,
+            "temperature_c": 10.0,
+            "elevation_m": 0.0,
+            "rounding": "half_up_to_minute_utc"
+        },
+        "applicability_status": "supported",
+        "decision": "none"
+    },
+    "p2.2.moon:sky_position": {
+        "model_version": "moon.delta-t.espenak-2005-2050.v1",
+        "input_assumptions": {
+            "reference_frame": "topocentric",
+            "time_scale": "utc",
+            "horizon_assumption": "none_topocentric",
+            "null_behavior": "none",
+            "refraction_model": "solar.refraction.standard",
+            "pressure_hpa": 1010.0,
+            "temperature_c": 10.0
+        },
+        "applicability_status": "none (geometry-only payload; no status block)"
+    },
+    "p2.2.moon:conjunction": {
+        "model_version": "moon.delta-t.espenak-2005-2050.v1",
+        "input_assumptions": {
+            "reference_frame": "apparent_geocentric",
+            "time_scale": "utc",
+            "horizon_assumption": "none_geocentric",
+            "null_behavior": "none",
+            "refraction_model": "solar.refraction.standard",
+            "pressure_hpa": 1010.0,
+            "temperature_c": 10.0
+        },
+        "applicability_status": "none (geometry-only payload; no status block)"
+    },
+    "p2.2.moon:moonset_diagnostics": {
+        "model_version": "moon.delta-t.espenak-2005-2050.v1",
+        "input_assumptions": {
+            "reference_frame": "apparent_geocentric",
+            "time_scale": "utc",
+            "horizon_assumption": "fixed_depression_-0.8333_deg",
+            "null_behavior": "none",
+            "refraction_model": "solar.refraction.standard",
+            "pressure_hpa": 1010.0,
+            "temperature_c": 10.0
+        },
+        "applicability_status": "none (geometry-only payload; no status block)"
+    },
+    "p2.2.moon:series": {
+        "model_version": "moon.delta-t.espenak-2005-2050.v1",
+        "input_assumptions": {
+            "reference_frame": "apparent_geocentric",
+            "time_scale": "utc",
+            "horizon_assumption": "none_geocentric",
+            "null_behavior": "none",
+            "sampling_interval": "60_minutes",
+            "refraction_model": "solar.refraction.standard",
+            "pressure_hpa": 1010.0,
+            "temperature_c": 10.0
+        },
+        "applicability_status": "none (geometry-only payload; no status block)"
+    },
+    "p2.2.moon:observation_report": {
+        "model_version": "caller.observation.local",
+        "input_assumptions": {
+            "criterion_id": "moon.criterion.odeh",
+            "reference_frame": "caller_supplied",
+            "time_scale": "utc",
+            "horizon_assumption": "caller_supplied",
+            "null_behavior": "none"
+        },
+        "applicability_status": "none (caller-supplied evidence; no verdict or status)"
+    },
+    "p2.3.qibla.magnetic": {
+        "model_version": "qibla.spherical@todhunter-haversine",
+        "input_assumptions": {
+            "heading_reference": "true_north",
+            "magnetic_declination_degrees": null
+        },
+        "applicability_status": "none (magnetic sibling payload; no status block)",
+        "magnetic_sibling_facts": {
+            "heading_reference": "magnetic",
+            "derived_from": "qibla_true_north"
+        }
+    },
+    "p2.4.profiles": {
+        "model_version": "prayer.profile.authority.craag_algiers.v1",
+        "input_assumptions": {
+            "method": "muslim_world_league",
+            "maghrib_rule": "interval",
+            "maghrib_minutes": 3
+        },
+        "applicability_status": "supported"
+    }
+}

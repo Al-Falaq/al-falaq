@@ -12,7 +12,10 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 final readonly class ValidationVector
 {
     /** @var list<string> */
-    private const CONTEXTS = ['prayer', 'qibla', 'moon', 'hijri'];
+    private const CONTEXTS = [
+        'prayer', 'qibla', 'moon', 'hijri',
+        'p2.1.models', 'p2.2.moon', 'p2.3.qibla.magnetic', 'p2.4.profiles',
+    ];
 
     /**
      * Bind a validated vector.
@@ -31,6 +34,8 @@ final readonly class ValidationVector
         public string $interpretation,
         public string $fixturePath,
         public ?string $policyDifferenceAdr = null,
+        /** @var array<string, mixed> Exit-gate output fact bindings from shipped metadata. */
+        public array $bindings = [],
     ) {
         if (preg_match('/\A[a-z0-9][a-z0-9._-]*\z/', $id) !== 1) {
             throw new ValidationException(sprintf('Invalid validation vector id "%s".', $id));
@@ -48,6 +53,10 @@ final readonly class ValidationVector
 
         if ($policyDifferenceAdr !== null && trim($policyDifferenceAdr) === '') {
             throw new ValidationException('Validation vector policy ADR must not be blank when present.');
+        }
+
+        if ($bindings !== [] && (array_is_list($bindings) || array_diff_key($bindings, array_flip(['model_version', 'input_assumptions', 'applicability_status', 'payload'])) !== [])) {
+            throw new ValidationException(sprintf('Validation vector %s has malformed bindings.', $id));
         }
     }
 
