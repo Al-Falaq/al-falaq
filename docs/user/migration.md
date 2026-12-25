@@ -9,6 +9,12 @@ This page collects the changes that require your attention when upgrading.
 
 ## Unreleased
 
+## 0.8.1
+
+### Patch release — no migration required
+
+`0.8.1` fixes a Windows-only governance-record validation harness failure that blocked the `v0.8.0` Windows release gate. No calculation, signature, result, golden row, warning code, status meaning, metadata schema, `toArray()` shape or runtime dependency changed; existing `0.8.0` callers need no code change.
+
 ## 0.8.0
 
 ### Advanced astronomy additions are additive — no migration required
