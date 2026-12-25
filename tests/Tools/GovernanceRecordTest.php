@@ -54,12 +54,47 @@ final class GovernanceRecordTest extends TestCase
     public function testShippedProfileDecisionRecordPassesTheValidator(): void
     {
         $encoded = base64_encode((string) file_get_contents(__DIR__ . '/../../docs/governance/profile-decision-record.md'));
-        $output = [];
-        $status = 0;
-        exec('php tools/validate_governance_records.php --stdin ' . escapeshellarg($encoded) . ' 2>&1', $output, $status);
+        [$status, $stdout, $stderr] = self::runValidatorWithPipedBase64($encoded);
 
-        self::assertSame(0, $status);
-        self::assertStringContainsString('governance record OK', implode("\n", $output));
+        self::assertSame(0, $status, $stderr);
+        self::assertStringContainsString('governance record OK', $stdout);
+    }
+
+    /**
+     * Malformed base64 on standard input is rejected, so the piped path is not vacuous.
+     */
+    public function testValidatorRejectsMalformedBase64OnStdin(): void
+    {
+        [$status, , $stderr] = self::runValidatorWithPipedBase64('not-valid-base64!!!');
+
+        self::assertSame(1, $status);
+        self::assertStringContainsString('Invalid base64 input', $stderr);
+    }
+
+    /**
+     * Pipe a base64 governance record to the validator without a shell argument.
+     *
+     * @param string $encoded Base64-encoded record.
+     * @return array{0: int, 1: string, 2: string} Exit status, stdout and stderr.
+     */
+    private static function runValidatorWithPipedBase64(string $encoded): array
+    {
+        $pipes = [];
+        $process = proc_open(
+            ['php', 'tools/validate_governance_records.php', '--stdin'],
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+        );
+        self::assertIsResource($process);
+
+        fwrite($pipes[0], $encoded);
+        fclose($pipes[0]);
+        $stdout = (string) stream_get_contents($pipes[1]);
+        $stderr = (string) stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+
+        return [proc_close($process), $stdout, $stderr];
     }
 
     public function testValidatorRejectsARecordMissingAReviewer(): void

@@ -88,5 +88,5 @@ wire shape or inventory row: PR 7 registers the accepted revision and flips
 Validate the record with the existing tool (no new validator):
 
 ```bash
-php tools/validate_governance_records.php --stdin "$(base64 -w0 docs/governance/profile-decision-record.md)"
+php -r 'echo base64_encode(file_get_contents($argv[1]));' docs/governance/profile-decision-record.md | php tools/validate_governance_records.php --stdin
 ```

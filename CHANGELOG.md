@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Windows-only governance-record validation failure: `tools/validate_governance_records.php` now accepts the base64 record on standard input when `--stdin` has no argument, and `tests/Tools/GovernanceRecordTest.php` pipes the shipped record instead of passing a 9.5 KB base64 string through `escapeshellarg()` (which caps arguments at 8192 bytes on Windows). No calculation, public API or governance rule changed.
+
 ## [0.8.0] - 2026-12-25
 
 > **Release D — Advanced astronomy (minor).** Callers can now opt into

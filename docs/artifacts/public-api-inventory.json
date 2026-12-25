@@ -1493,7 +1493,7 @@
             "migration_note": null,
             "removal_target": null,
             "adr": null,
-            "first_version": "unreleased",
+            "first_version": "v0.8.0",
             "methods": [
                 {
                     "name": "default",
