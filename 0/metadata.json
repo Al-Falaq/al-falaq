@@ -1,0 +1,52 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MANMG53C1PHYFRPRCJDEPPVF",
+  "session_id": "ses_d592b6293ffeCn1RUdVAKiEVOB",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-25T03:39:31.861891536Z",
+  "branch": "impl/release-d-pr9-integration",
+  "checkpoints_count": 12,
+  "save_step_count": 1,
+  "files_touched": [
+    "AGENTS.md",
+    "ARCHITECTURE.md",
+    "CONTEXT.md",
+    "docs/user/migration.md",
+    "docs_site/versions.json"
+  ],
+  "agent": "OpenCode",
+  "model": "hy4-flash-free",
+  "turn_id": "e7bc56ec926b",
+  "compact_transcript_start": 0,
+  "session_token_usage": {
+    "input_tokens": 6008262,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 147481088,
+    "output_tokens": 202354,
+    "api_call_count": 546,
+    "subagent_tokens": {
+      "input_tokens": 608079,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 8560640,
+      "output_tokens": 14374,
+      "api_call_count": 82
+    }
+  },
+  "redaction": {
+    "replacements": 34,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 34,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 12
+  }
+}

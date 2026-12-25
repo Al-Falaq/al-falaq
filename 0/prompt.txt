@@ -1,0 +1,33 @@
+Actually,the way i look at it  independent domain reviewer is independent of al falaq. But they csn be the origin or the authority issuing the parameters. We are not responsible to vet their decision on the parameter, we are to ensure that the parameters in al falaq is correct and it must be vet through by party that has no affiliation to al falaq
+
+---
+
+Check on the pr if there is any unresolved pr review comments,  address them and pysh back to remote
+
+---
+
+the pr7 is approved and merged into main. I have one question before we continue forwrd. When a calculation method is profiled, where does the profile lives?
+
+---
+
+when this statement is run ProfileRegistry::default()->get('prayer.profile.authority.craag_algiers.v1'), where do it get prayer.profile.authority.craag_algiers.v1? is a file, or a configuration
+
+---
+
+so for example if i want to add a new profile, Lava Institute (Qom), what files i need to add/modify
+
+---
+
+oohh. i see. okay, that clears up the matter. whats next in our planned implementation
+
+---
+
+proceed to implement PR8, following our previous flow, only this time, im allowig you to merge the PR if there are 0 unresolved comments and ci gate is green
+
+---
+
+proceed
+
+---
+
+rate limit reset. You may resume
