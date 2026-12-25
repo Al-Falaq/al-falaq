@@ -26,7 +26,7 @@ final class LedgerTest extends TestCase
         self::assertSame('1.0', $ledger->schemaVersion);
         self::assertCount(1, $ledger->sources);
         self::assertCount(2, $ledger->vectors);
-        self::assertCount(3, $ledger->documentedGaps);
+        self::assertCount(12, $ledger->documentedGaps);
     }
 
     /**
@@ -36,9 +36,102 @@ final class LedgerTest extends TestCase
     {
         $ledger = ValidationLedger::load(self::LEDGER);
 
-        foreach (['prayer', 'qibla', 'moon', 'hijri'] as $context) {
+        foreach (['prayer', 'qibla', 'moon', 'hijri', 'p2.1.models', 'p2.2.moon', 'p2.3.qibla.magnetic', 'p2.4.profiles'] as $context) {
             self::assertTrue($ledger->hasCoverage($context), sprintf('No validation coverage for %s.', $context));
         }
+    }
+
+    /**
+     * Release D bindings and Moon payload gap fields survive load and validation.
+     */
+    public function testLoadPreservesVectorBindingsAndGapPayload(): void
+    {
+        $data = self::shippedData();
+
+        /** @var list<array<string, mixed>> $sources */
+        $sources = $data['sources'];
+        $sources[] = self::sourceRow();
+        $data['sources'] = $sources;
+
+        /** @var list<array<string, mixed>> $vectors */
+        $vectors = $data['vectors'];
+        $vectors[] = self::vectorRow([
+            'id' => 'p2.1.models.example',
+            'context' => 'p2.1.models',
+            'bindings' => [
+                'model_version' => 'solar.mean-meeus@meeus-2ed',
+                'input_assumptions' => ['pressure_hpa' => 1010],
+                'applicability_status' => 'supported',
+            ],
+        ]);
+        $data['vectors'] = $vectors;
+
+        /** @var list<array<string, mixed>> $gaps */
+        $gaps = $data['documented_gaps'] ?? [];
+        $gaps[] = [
+            'context' => 'p2.2.moon',
+            'reason' => 'No independent Moon sky-position source.',
+            'adr' => 'docs/artifacts/2026-12-01-reference-evidence-adr.md',
+            'payload' => 'sky_position',
+        ];
+        $data['documented_gaps'] = $gaps;
+        $path = self::temporaryLedger($data);
+
+        try {
+            $ledger = ValidationLedger::load($path);
+            $ledger->assertValid();
+
+            self::assertSame('solar.mean-meeus@meeus-2ed', $ledger->vectors[2]->bindings['model_version']);
+            $lastGap = $ledger->documentedGaps[array_key_last($ledger->documentedGaps)] ?? null;
+            self::assertIsArray($lastGap);
+            self::assertSame('sky_position', $lastGap['payload'] ?? null);
+        } finally {
+            unlink($path);
+        }
+    }
+
+    /**
+     * A vector with bindings must carry all three exit-gate output facts.
+     */
+    public function testRejectsVectorBindingsMissingAFact(): void
+    {
+        $data = self::shippedData();
+
+        /** @var list<array<string, mixed>> $sources */
+        $sources = $data['sources'];
+        $sources[] = self::sourceRow();
+        $data['sources'] = $sources;
+
+        /** @var list<array<string, mixed>> $vectors */
+        $vectors = $data['vectors'];
+        $vectors[] = self::vectorRow(['bindings' => ['model_version' => 'x']]);
+        $data['vectors'] = $vectors;
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('lacks binding input_assumptions');
+        $this->loadTemporaryLedger($data);
+    }
+
+    /**
+     * An unknown Moon payload on a documented gap is rejected.
+     */
+    public function testRejectsUnknownMoonPayload(): void
+    {
+        $data = self::shippedData();
+
+        /** @var list<array<string, mixed>> $gaps */
+        $gaps = $data['documented_gaps'] ?? [];
+        $gaps[] = [
+            'context' => 'p2.2.moon',
+            'reason' => 'No source.',
+            'adr' => 'docs/artifacts/2026-12-01-reference-evidence-adr.md',
+            'payload' => 'not_a_payload',
+        ];
+        $data['documented_gaps'] = $gaps;
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('Unknown Moon payload');
+        $this->loadTemporaryLedger($data);
     }
 
     /**

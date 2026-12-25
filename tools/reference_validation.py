@@ -31,14 +31,18 @@ SCHEMA_VERSION = "1.0"
 FETCH_FIELDS = ("url", "sha256", "output", "licence_checked_on")
 # Header of a curated inverse fixture -> column index in a GeodTest source line.
 SOURCE_COLUMNS = {"lat1": 0, "lon1": 1, "azi1": 2, "lat2": 3, "lon2": 4, "s12_m": 6}
+# Source-specific column projections: only a vector's designated source is
+# projected onto its fixture, never every gzip source against every CSV.
+SOURCE_PROJECTIONS = {"geographiclib-geodtest-2010": SOURCE_COLUMNS}
 
 HELP = """reference-validation: ledger checker and maintainer fetch utility
 
 Commands:
   check   Offline. Loads tests/Goldens/validation-ledger.json, verifies the
-          schema version, that every fixture and ADR path exists, and that any
-          present fetch descriptor is well formed. Never calls PHP or the
-          network; safe to run in CI.
+          schema version, that every fixture and ADR path exists, that any
+          present fetch descriptor is well formed, and that each designated
+          CSV vector matches its own source's column projection verbatim.
+          Never calls PHP or the network; safe to run in CI.
   fetch   Maintainer command. Must NOT be used in CI. Reads only source rows
           that declare a `fetch` descriptor and downloads nothing when the
           ledger has no configured sources (as in C1).
@@ -122,23 +126,36 @@ def check() -> int:
                 f"source {source_id}: SHA-256 mismatch (expected {expected}, got {actual})."
             )
 
+        projection = SOURCE_PROJECTIONS.get(source_id)
+        designated = []
+        for vector in ledger.get("vectors", []):
+            if vector.get("source_id") != source_id:
+                continue
+            fixture = repo_path(vector["fixture_path"], "fixture_path")
+            if fixture.suffix == ".csv" and fixture.is_relative_to(FIXTURES):
+                designated.append((vector, fixture))
+
+        if projection is None:
+            if designated:
+                raise ValidationError(
+                    f"source {source_id}: no column projection for {len(designated)} designated CSV vector(s)."
+                )
+            continue
+
         if output.suffix != ".gz":
             continue
         with gzip.open(output, "rt", encoding="utf-8") as handle:
             source_lines = [line.split() for line in handle if line.strip()]
 
-        for vector in ledger.get("vectors", []):
-            fixture = repo_path(vector["fixture_path"], "fixture_path")
-            if fixture.suffix != ".csv" or not fixture.is_relative_to(FIXTURES):
-                continue
+        for vector, fixture in designated:
             with fixture.open(encoding="utf-8", newline="") as handle:
                 reader = csv.reader(handle)
                 header = next(reader, None)
-                if header is None or any(name not in SOURCE_COLUMNS for name in header):
+                if header is None or any(name not in projection for name in header):
                     raise ValidationError(
                         f"vector {vector.get('id', '<unnamed>')}: fixture header is not a known source projection."
                     )
-                indices = [SOURCE_COLUMNS[name] for name in header]
+                indices = [projection[name] for name in header]
 
                 for position, row in enumerate(reader):
                     if position >= len(source_lines):
