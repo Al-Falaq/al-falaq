@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Windows-only Moon schema fixture comparison: `tests/Moon/RichMoonValueObjectsTest.php` now normalises CRLF to LF when comparing a checked-in `valid.json` fixture against generated JSON, so Windows git checkouts pass `composer test` on all five Moon payloads. No calculation, public API or golden row changed.
+
 ## [0.8.1] - 2026-12-25
 
 > **Release D — Patch for the `v0.8.0` Windows release gate.** No calculation,

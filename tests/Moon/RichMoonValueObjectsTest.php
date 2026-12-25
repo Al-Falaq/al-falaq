@@ -297,8 +297,11 @@ final class RichMoonValueObjectsTest extends TestCase
         // IlluminationSample and MoonSeries share alfalaq.moon.series; its
         // checked-in valid fixture is the MoonSeries sample payload.
         if ($class !== IlluminationSample::class) {
+            // Windows git checkouts may materialise checked-in fixtures with
+            // CRLF; compare logical LF content with the generated JSON string.
+            $fixture = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(self::schemaPath($id, 'valid')));
             self::assertSame(
-                (string) file_get_contents(self::schemaPath($id, 'valid')),
+                $fixture,
                 json_encode($payload, JSON_THROW_ON_ERROR) . "\n",
             );
             self::assertSame($id, $class::sample()->schemaId()->id);
