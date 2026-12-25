@@ -13,7 +13,7 @@
 Offline, zero-dependency PHP 8.2+ library for Islamic astronomy: prayer times,
 Qibla, Sunnah markers, crescent visibility, and Hijri conversion. Everything is
 computed locally from the inputs you pass — no network calls, no framework, no
-hidden clock reads.
+hidden clock reads. Current release: **`0.8.2`** (Release D complete).
 
 **Documentation:** [al-falaq.github.io/al-falaq](https://al-falaq.github.io/al-falaq/)
 · **Package:** [al-falaq/al-falaq on Packagist](https://packagist.org/packages/al-falaq/al-falaq)
@@ -31,10 +31,14 @@ hidden clock reads.
   Hijri calendars — Umm al-Qura, per-country MABIMS, and tabular.
 - **Community conventions, made explicit.** 18 calculation presets with frozen
   defaults (Muslim World League, ISNA, Umm al-Qura, JAKIM, Kemenag, Diyanet,
-  UOIF, Tehran, Morocco, and more), each checkable against published timetables.
-- **Explainable results.** Opt-in calculation metadata returns stable source
-  IDs, the effective parameter snapshot, and warning codes, so a stored time can
-  be audited later.
+  UOIF, Tehran, Morocco, and more), plus named, source-backed authority profiles
+  such as the CRAAG / Algerian Ministry 2024 Algiers convention.
+- **Optional fine-tuning.** You can adjust atmospheric conditions and time
+  corrections when you need them, without changing any default result.
+- **Explainable results.** Opt-in calculation metadata records where each number
+  came from, the settings used, and any warnings, so a stored time can be
+  checked later. Independent validation evidence and honest no-source findings
+  are published alongside the code.
 - **UTC for math, zones for display.** Compute in UTC, convert once at the edge;
   no daylight-saving surprises.
 
@@ -87,19 +91,24 @@ Full walkthrough: [Getting Started](https://al-falaq.github.io/al-falaq/getting-
 All examples continue the variables above. Each capability has a full guide in
 the [documentation](https://al-falaq.github.io/al-falaq/).
 
-### Qibla
+### Qibla and compass headings
 
 ```php
 use AlFalaq\AlFalaq\Qibla\Services\QiblaCalculator;
 
-$qibla = QiblaCalculator::default()->calculate($coords);   // spherical fast path
+$qibla = QiblaCalculator::default()->calculate($coords);   // fast path
 echo round($qibla->direction, 2);                          // ~292.54°, from true north
 
-$precise = QiblaCalculator::wgs84()->calculate($coords);   // Karney/WGS84 geodesic
+$precise = QiblaCalculator::wgs84()->calculate($coords);   // more precise Earth model
 ```
 
-[Qibla Direction](https://al-falaq.github.io/al-falaq/qibla/) — including why a
-compass heading needs a declination you supply.
+`direction` is always true north and never changes. If you also want a **magnetic
+compass** heading, supply a declination for your location and date — the core
+has no built-in magnetic model, and an optional companion package can provide a
+caller-supplied adapter. Qibla results also include diagnostic facts such as
+near-antipodal warnings.
+
+[Qibla Direction](https://al-falaq.github.io/al-falaq/qibla/)
 
 ### Hijri dates
 
@@ -132,7 +141,7 @@ $month = (new TimetableService())->monthly(
 monthly rows plus a pure resolver that answers "Isha in 42 minutes" from
 today's schedule, tomorrow's schedule, and a caller-supplied UTC instant.
 
-### Sunnah markers and crescent visibility
+### Sunnah markers, Moon details, and crescent visibility
 
 ```php
 use AlFalaq\AlFalaq\Moon\Services\CrescentCalculator;
@@ -149,20 +158,52 @@ $verdicts = CrescentCalculator::default()->evaluate(
 $verdicts['yallop']->visible; // also 'odeh', 'mabims1992', 'neomabims2021'
 ```
 
+Beyond the verdicts, the library can report the Moon's position, conjunctions,
+moonset details, and a day-by-day series, and can store a caller's own sighting
+report as evidence. A calculation is never an automatic sighting or an authority
+announcement.
+
 [Sunnah Times](https://al-falaq.github.io/al-falaq/sunnah-times/) ·
 [Moon Sighting](https://al-falaq.github.io/al-falaq/moon-sighting/)
 
-### Provenance metadata
+### Named profiles and provenance metadata
 
 ```php
+use AlFalaq\AlFalaq\Prayer\Services\ProfileRegistry;
+
+$profile = ProfileRegistry::default()->get('prayer.profile.authority.craag_algiers.v1');
 $outcome = PrayerTimesCalculator::default()
-    ->calculateWithMetadata($coords, $date, $params);
+    ->calculateWithMetadata($coords, $date, $profile->parameters);
 
 $json = json_encode($outcome->toArray(), JSON_THROW_ON_ERROR);
 ```
 
-`calculate()` and `calculateWithMetadata()` share one numeric pipeline; the
-metadata is additive. [Calculation Metadata](https://al-falaq.github.io/al-falaq/calculation-metadata/).
+Named profiles bundle a published set of rules with its source; they are opt-in
+and never replace the 18 presets or your own adjustments. `calculate()` and
+`calculateWithMetadata()` share one numeric pipeline — metadata is additive.
+
+[Calculation Profiles](https://al-falaq.github.io/al-falaq/profiles/) ·
+[Calculation Metadata](https://al-falaq.github.io/al-falaq/calculation-metadata/)
+
+## Sibling packages
+
+The core library is intentionally small and has **no** runtime dependencies.
+Optional companion packages add extra conveniences — install only the ones you
+need. Each has its own version and documentation.
+
+| Package | What it gives you | When to use it |
+| --- | --- | --- |
+| [`al-falaq/locale`](https://github.com/Al-Falaq/locale) | Translated names and labels, plus numbering systems for different scripts | When your app shows month, prayer, or status labels to users in another language. It changes presentation only, never the times. |
+| [`al-falaq/hijri-data-saudi`](https://github.com/Al-Falaq/hijri-data-saudi) | Official Saudi Umm al-Qura Hijri month starts (1446–1450 AH), with source details and attribution | When you need the official Saudi month-start table rather than the built-in generated Umm al-Qura calendar. |
+| [`al-falaq/laravel`](https://github.com/Al-Falaq/laravel) | Laravel bindings, configuration, and helpers that wire al-falaq into a Laravel app | When your project uses Laravel and you want the library set up the Laravel way. All astronomy still happens in the core. |
+| [`al-falaq/ics-export`](https://github.com/Al-Falaq/ics-export) | `.ics` calendar files from prayer timetables | When you want to import prayer times into Google Calendar, Apple Calendar, Outlook, or another calendar app. |
+| [`al-falaq/timetable-export`](https://github.com/Al-Falaq/timetable-export) | CSV and JSON timetable files | When you want a spreadsheet, a data feed, or a file for another program — not a calendar import. |
+| [`al-falaq/cli`](https://github.com/Al-Falaq/cli) | A command-line tool with reproducible input bundles | When you want to generate or replay timetables from a terminal or a script, for example to share an exact bug report. |
+| [`al-falaq/magnetic-declination`](https://github.com/Al-Falaq/magnetic-declination) | An optional adapter for supplying magnetic compass declination data | When you need a magnetic heading and have an authoritative declination source. It currently ships a research placeholder, not a built-in magnetic model. |
+
+These packages are never required by the core, and the core works completely on
+its own. See [Framework Integration](https://al-falaq.github.io/al-falaq/integration/)
+for setup recipes.
 
 ## Accuracy and provenance
 
@@ -173,18 +214,22 @@ criteria behind the presets), and numeric results are pinned by golden vectors
 checked against the reference implementation and authority timetables.
 
 See the full [Citations](https://al-falaq.github.io/al-falaq/citations/) page,
-and the [algorithm appendices](docs/README.md) for contributors.
+the [Independent Validation](https://al-falaq.github.io/al-falaq/validation/)
+summary, and the [algorithm appendices](docs/README.md) for contributors.
 
 ## Limits and non-goals
 
-- No CLI, HTTP endpoint, daemon, or telemetry; the library is offline only.
-- No magnetic-declination model: pass your own value to
-  `QiblaResult::magneticHeading()`.
+- No CLI, HTTP endpoint, daemon, or telemetry in the core; the library is
+  offline only. Use the sibling packages above for command-line or export needs.
+- No built-in magnetic-declination model in the core: pass your own value to
+  `QiblaResult::magneticHeading()`, or use the optional
+  `al-falaq/magnetic-declination` package with a declination source you trust.
 - Hijri coverage is exactly the shipped tables — Umm al-Qura 1423–1500, MABIMS
   1445–1500, and tabular conversion within the `CivilDate` window — with caller
   `OffsetStore` corrections. Tabular dates are arithmetic and can differ from
   observed months by a day or two; never present one as an observation.
-- Month labels are `en`/`ar` only via `HijriMonth::label()`; no ICU dependency.
+- Built-in Hijri month names are `en`/`ar` only; use `al-falaq/locale` for wider
+  language and numbering support.
 
 ## Framework integration
 
