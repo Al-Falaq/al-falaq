@@ -718,13 +718,16 @@ namespaces:
 | `al-falaq/locale` | `AlFalaq\Locale\*` | localized labels and numbering |
 | `al-falaq/hijri-data-saudi` | `AlFalaq\Data\Hijri\Saudi\*` | official Saudi Umm al-Qura dataset and release manifests (signed attestation pending the package tag) |
 | `al-falaq/laravel` | `AlFalaq\Laravel\*` | Laravel bridge/facade and optional cache adapter |
+| `al-falaq/magnetic-declination` | `AlFalaq\Magnetic\<Model>` | optional caller-supplied declination adapter behind `ProvidesMagneticDeclination`, with its own source manifest, digest, admission ADR and CI (Release D) |
 
-The core keeps only the contracts these packages implement plus plain-`new`
+Release D is complete as `0.8.0`; no further P2 work is deferred. The core
+keeps only the contracts these packages implement plus plain-`new`
 wiring recipes in [`docs/integrations.md`](docs/integrations.md); no
 framework, I/O or package dependency crosses into `src/`. Every external
 namespace row (`AlFalaq\Cli\*`, `AlFalaq\Export\Ics\*`,
 `AlFalaq\Export\Tabular\*`, `AlFalaq\Locale\*`,
-`AlFalaq\Data\Hijri\Saudi\*`, `AlFalaq\Laravel\*`, plus the named-owner
+`AlFalaq\Data\Hijri\Saudi\*`, `AlFalaq\Laravel\*`,
+`AlFalaq\Magnetic\*`, plus the named-owner
 `AlFalaq\Symfony\*`, `AlFalaq\WordPress\*` and `AlFalaq\Psr15\*` families)
 stays `reserved`/`external` in the generated core inventory by design.
 Package identities, versions and owners are documented in
