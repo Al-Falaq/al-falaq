@@ -15,7 +15,7 @@ One offline library any PHP app can drop in — no extensions beyond `date`,
 no network, no framework — with behavioral parity to the pinned Python
 implementation, proven by golden vectors.
 
-## Current status (M5 landed; provenance A1 + A2 + A3; applicability B1 + B2 + B3; Release C `0.7.0`)
+## Current status (M5 landed; provenance A1 + A2 + A3; applicability B1 + B2 + B3; Release C `0.7.0`; Release D `0.8.0`)
 
 Landed: composer scaffold, `SharedKernel` value objects (`Coordinates`,
 `CivilDate`, `Angle`, `Minutes`, `JulianDay`), exception hierarchy, prayer pipeline
