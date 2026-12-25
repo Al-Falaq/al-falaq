@@ -204,8 +204,11 @@ zero-vector run fails.
 - `composer validate:references` — PHP shape, path, provenance and non-vacuity
   gate; read-only and offline.
 - `python3 tools/reference_validation.py check` — verifies the schema version,
-  that every fixture/ADR path exists, and that every present `fetch` descriptor
-  is well formed. Standard library only, no PHP call, no network; safe in CI.
+  that every fixture/ADR path exists, that every present `fetch` descriptor is
+  well formed and its checked-in source bytes match SHA-256, and that each
+  designated CSV vector matches its own source's column projection verbatim
+  (rejecting a designated vector whose source lacks verifiable bytes or a known
+  projection). Standard library only, no PHP call, no network; safe in CI.
 - `python3 tools/reference_validation.py help` — prints the command and fetch
   descriptor contract.
 - `python3 tools/reference_validation.py fetch` — **maintainer command; never

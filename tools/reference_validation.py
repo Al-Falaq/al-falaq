@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline ledger check and maintainer-only source fetch for C1 validation.
+"""Offline ledger check and maintainer-only source fetch for P0.3 validation.
 
 Usage from the repository root:
     python3 tools/reference_validation.py check   # offline, CI-safe shape check
@@ -7,8 +7,10 @@ Usage from the repository root:
     python3 tools/reference_validation.py help    # command and descriptor contract
 
 Only the Python 3 standard library is used. `check` never calls PHP or the
-network; `fetch` opens a connection only when the checked-in ledger contains a
-source row with a complete `fetch` descriptor. C1 ships no such source.
+network; it verifies each source's checked-in digest and projects designated CSV
+vectors onto that source's columns verbatim, rejecting any designated vector
+whose source lacks verifiable bytes or a known projection. `fetch` opens a
+connection only when the checked-in ledger declares a verified source.
 """
 
 from __future__ import annotations
@@ -40,12 +42,13 @@ HELP = """reference-validation: ledger checker and maintainer fetch utility
 Commands:
   check   Offline. Loads tests/Goldens/validation-ledger.json, verifies the
           schema version, that every fixture and ADR path exists, that any
-          present fetch descriptor is well formed, and that each designated
-          CSV vector matches its own source's column projection verbatim.
+          present fetch descriptor is well formed, that any checked-in source
+          bytes match their SHA-256 digest, and that each designated CSV vector
+          matches its own source's column projection verbatim (a designated
+          vector without verifiable source bytes or a known projection fails).
           Never calls PHP or the network; safe to run in CI.
   fetch   Maintainer command. Must NOT be used in CI. Reads only source rows
-          that declare a `fetch` descriptor and downloads nothing when the
-          ledger has no configured sources (as in C1).
+          that declare a `fetch` descriptor, verifies SHA-256 before writing.
   help    Prints this text.
 
 Fetch descriptor contract (a source row is eligible only when all four keys
@@ -111,12 +114,26 @@ def check() -> int:
         if not target.is_file():
             raise ValidationError(f"{label} does not exist: {value}")
 
-    # Review minor: validate descriptors offline, without opening a connection,
-    # and re-verify the digest of an already fetched source fixture.
+    # Validate descriptors offline, re-verify the digest of an already fetched
+    # source fixture, and reject a designated CSV vector without verifiable
+    # source bytes + a known column projection.
     for source in ledger.get("sources", []):
-        if not isinstance(source, dict) or "fetch" not in source:
-            continue
         source_id = str(source.get("id", "<unnamed>"))
+        designated = []
+        for vector in ledger.get("vectors", []):
+            if vector.get("source_id") != source_id:
+                continue
+            fixture = repo_path(vector["fixture_path"], "fixture_path")
+            if fixture.suffix == ".csv" and fixture.is_relative_to(FIXTURES):
+                designated.append((vector, fixture))
+
+        if not isinstance(source, dict) or "fetch" not in source:
+            if designated:
+                raise ValidationError(
+                    f"source {source_id}: {len(designated)} designated CSV vector(s) lack a fetch descriptor."
+                )
+            continue
+
         _, expected, output = fetch_descriptor(source_id, source["fetch"])
         if not output.is_file():
             raise ValidationError(f"source {source_id}: fetch.output does not exist: {source['fetch']['output']}")
@@ -127,23 +144,16 @@ def check() -> int:
             )
 
         projection = SOURCE_PROJECTIONS.get(source_id)
-        designated = []
-        for vector in ledger.get("vectors", []):
-            if vector.get("source_id") != source_id:
-                continue
-            fixture = repo_path(vector["fixture_path"], "fixture_path")
-            if fixture.suffix == ".csv" and fixture.is_relative_to(FIXTURES):
-                designated.append((vector, fixture))
-
-        if projection is None:
-            if designated:
-                raise ValidationError(
-                    f"source {source_id}: no column projection for {len(designated)} designated CSV vector(s)."
-                )
+        if designated and projection is None:
+            raise ValidationError(
+                f"source {source_id}: no column projection for {len(designated)} designated CSV vector(s)."
+            )
+        if not designated:
             continue
-
         if output.suffix != ".gz":
-            continue
+            raise ValidationError(
+                f"source {source_id}: designated CSV vector(s) need a projection-able gzip source."
+            )
         with gzip.open(output, "rt", encoding="utf-8") as handle:
             source_lines = [line.split() for line in handle if line.strip()]
 

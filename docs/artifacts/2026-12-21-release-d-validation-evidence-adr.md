@@ -14,15 +14,23 @@ finding — for the advanced outputs shipped by Release D (P2.1–P2.4). No
 ## Exit-gate fact table
 
 The three output facts are read verbatim from shipped `toArray()` / metadata
-records captured into `tests/Goldens/validation/release-d-outputs.json`
-(Algiers `36.75, 3.00`, `2024-06-15` / `2024-06-15T18:00:00+00:00`, default
-wiring); they are never recomputed by the evidence test and never clock-derived.
+records captured into `tests/Goldens/validation/release-d-outputs.json`; they
+are never recomputed by the evidence test and never clock-derived.
 `ReleaseDEvidenceTest` asserts each fact against those checked-in shipped
 records for every covered context and every Moon payload.
 
+Per-row capture inputs (so each fixture row can be replayed):
+
+| Fixture key | Captured from |
+|---|---|
+| `p2.1.models`, `p2.2.moon:sky_position`, `p2.2.moon:moonset_diagnostics`, `p2.3.qibla.magnetic`, `p2.4.profiles` | Algiers `(36.75, 3.00)`, `2024-06-15` / `2024-06-15T18:00:00+00:00`, default wiring (p2.1 models use `ObservationConditions::standard()`, p2.4 uses `prayer.profile.authority.craag_algiers.v1`) |
+| `p2.2.moon:series` | Algiers `(36.75, 3.00)`, `2024-06-15T18:00:00+00:00`..`20:00:00+00:00` at 60-minute cadence, `SeriesCalculator::default()` |
+| `p2.2.moon:conjunction` | `ConjunctionCalculator::default()->search(2024-06-15, 2024-07-15)` (conjunction-containing window; a single-day window would yield `no_conjunction_in_window`, not `none`) |
+| `p2.2.moon:observation_report` | `ObservationReport::sample()` — caller-supplied sample (Kuala Lumpur, 2025-03-01, `moon.criterion.odeh`), not an Algiers computation |
+
 | Context / payload | Model version (shipped) | Input assumptions (shipped) | Applicability / uncertainty status | Independent evidence or gap |
 |---|---|---|---|---|
-| `p2.1.models` | `prayer.high-latitude.middle_of_night`, `prayer.isha.angle`, `prayer.maghrib.interval`, `prayer.method.muslim_world_league@method-defaults-v2`, `solar.mean-meeus@meeus-2ed` | `refraction_model=standard`, `pressure_hpa=1010`, `temperature_c=10`, `elevation_m=0`, `rounding=half_up_to_minute_utc` | `supported`, decision `none` (`1900-01-01..2100-12-31 CE`); ΔT `2005..2050`, `extrapolated` outside per `docs/applicability.md` | `documented_gaps` (no licence-clear digest-verified external series) |
+| `p2.1.models` | `prayer.high-latitude.middle_of_night`, `prayer.isha.angle`, `prayer.maghrib.interval`, `prayer.method.muslim_world_league@method-defaults-v2`, `solar.mean-meeus@meeus-2ed` | `refraction_model=standard`, `pressure_hpa=1010`, `temperature_c=10`, `elevation_m=0`, `rounding=half_up_to_minute_utc` | `supported`, decision `none` (`1900-01-01..2100-12-31 CE` per `docs/applicability.md`) | `documented_gaps` (no licence-clear digest-verified external series) |
 | `p2.2.moon:sky_position` | `moon.delta-t.espenak-2005-2050.v1` | `reference_frame=topocentric`, `time_scale=utc`, `horizon_assumption=none_topocentric`, `null_behavior=none`, `refraction_model=solar.refraction.standard`, `pressure_hpa=1010`, `temperature_c=10` | `none` — geometry-only payload, no status block; ΔT calibrated `2005..2050` | per-payload `documented_gaps` |
 | `p2.2.moon:conjunction` | `moon.delta-t.espenak-2005-2050.v1` | `reference_frame=apparent_geocentric`, `time_scale=utc`, `horizon_assumption=none_geocentric`, `null_behavior=none`, `refraction_model=solar.refraction.standard`, `pressure_hpa=1010`, `temperature_c=10` | `none` — geometry-only payload, no status block | per-payload `documented_gaps` |
 | `p2.2.moon:moonset_diagnostics` | `moon.delta-t.espenak-2005-2050.v1` | `reference_frame=apparent_geocentric`, `time_scale=utc`, `horizon_assumption=fixed_depression_-0.8333_deg`, `null_behavior=none`, `refraction_model=solar.refraction.standard`, `pressure_hpa=1010`, `temperature_c=10` | `none` — geometry-only payload, no status block | per-payload `documented_gaps` |

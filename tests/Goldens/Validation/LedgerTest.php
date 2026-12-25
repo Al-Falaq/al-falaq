@@ -16,7 +16,7 @@ final class LedgerTest extends TestCase
     private const LEDGER = __DIR__ . '/../validation-ledger.json';
 
     /**
-     * The shipped ledger is valid, with reviewed Qibla evidence and three no-source gaps.
+     * The shipped ledger is valid, with reviewed Qibla evidence and twelve no-source gaps.
      */
     public function testShippedLedgerIsValid(): void
     {
@@ -258,7 +258,7 @@ final class LedgerTest extends TestCase
     }
 
     /**
-     * A documented gap cannot name a context outside the public four.
+     * A documented gap cannot name a context outside the allow-listed contexts.
      */
     public function testRejectsGapWithUnknownContext(): void
     {
