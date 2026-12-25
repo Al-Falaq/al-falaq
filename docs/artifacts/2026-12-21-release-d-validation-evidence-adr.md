@@ -13,11 +13,15 @@ finding — for the advanced outputs shipped by Release D (P2.1–P2.4). No
 
 ## Exit-gate fact table
 
-The three output facts are read verbatim from shipped `toArray()` / metadata
-records captured into `tests/Goldens/validation/release-d-outputs.json`; they
-are never recomputed by the evidence test and never clock-derived.
-`ReleaseDEvidenceTest` asserts each fact against those checked-in shipped
-records for every covered context and every Moon payload.
+`tests/Goldens/validation/release-d-outputs.json` records two kinds of facts:
+`input_assumptions` are verbatim producer-emitted values from `toArray()` /
+metadata, re-verified against live producers on every run by
+`ReleaseDProducerFactsTest`; `model_version` and `applicability_status` are
+curated from shipped metadata `SOURCE_ID` entries / documented no-status
+payloads (no `src/` class emits those two as keys, and the plan excludes adding
+them). `ReleaseDEvidenceTest` asserts each frozen fact against those checked-in
+records for every covered context and every Moon payload; nothing is recomputed
+by the gate and no clock is read.
 
 Per-row capture inputs (so each fixture row can be replayed):
 

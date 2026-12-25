@@ -44,8 +44,8 @@ Commands:
           schema version, that every fixture and ADR path exists, that any
           present fetch descriptor is well formed, that any checked-in source
           bytes match their SHA-256 digest, and that each designated CSV vector
-          matches its own source's column projection verbatim (a designated
-          vector without verifiable source bytes or a known projection fails).
+          matches its own source's column projection verbatim (a CSV vector
+          without a known source, verifiable source bytes, or a projection fails).
           Never calls PHP or the network; safe to run in CI.
   fetch   Maintainer command. Must NOT be used in CI. Reads only source rows
           that declare a `fetch` descriptor, verifies SHA-256 before writing.
@@ -113,6 +113,25 @@ def check() -> int:
         target = repo_path(value, label)
         if not target.is_file():
             raise ValidationError(f"{label} does not exist: {value}")
+
+    # Every CSV vector must name a known source with a configured comparison
+    # projection before the per-source loop, so no vector can silently escape
+    # verbatim verification.
+    source_ids = {str(s.get("id")) for s in ledger.get("sources", []) if isinstance(s, dict)}
+    for vector in ledger.get("vectors", []):
+        fixture = repo_path(vector["fixture_path"], "fixture_path")
+        if fixture.suffix != ".csv" or not fixture.is_relative_to(FIXTURES):
+            continue
+        vector_id = vector.get("id", "<unnamed>")
+        source_id = vector.get("source_id")
+        if not isinstance(source_id, str) or source_id not in source_ids:
+            raise ValidationError(
+                f"vector {vector_id}: CSV vector references unknown source {source_id!r}."
+            )
+        if source_id not in SOURCE_PROJECTIONS:
+            raise ValidationError(
+                f"vector {vector_id}: no comparison projection for source {source_id!r}."
+            )
 
     # Validate descriptors offline, re-verify the digest of an already fetched
     # source fixture, and reject a designated CSV vector without verifiable

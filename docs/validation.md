@@ -135,11 +135,14 @@ fixture; their dated comparisons stay in
 `tests/Prayer/CalculationProfileRevisionTest.php`.
 
 Each new vector carries `bindings` with `model_version`, `input_assumptions`
-and `applicability_status`, asserted against the verbatim shipped output facts
-in `tests/Goldens/validation/release-d-outputs.json` (never recomputed or
-clock-derived). Pure geometry Moon payloads and the magnetic heading sibling
-emit no status block by design; their applicability fact is `none` with the
-reason recorded in the [Release D evidence ADR](artifacts/2026-12-21-release-d-validation-evidence-adr.md).
+and `applicability_status`, asserted against the frozen output facts in
+`tests/Goldens/validation/release-d-outputs.json` (never clock-derived).
+`input_assumptions` are verbatim producer-emitted values re-verified on every
+run by `ReleaseDProducerFactsTest`; `model_version` and `applicability_status`
+are curated from shipped metadata source ids and documented no-status payloads.
+Pure geometry Moon payloads and the magnetic heading sibling emit no status
+block by design; their applicability fact is `none` with the reason recorded in
+the [Release D evidence ADR](artifacts/2026-12-21-release-d-validation-evidence-adr.md).
 
 ## Ledger JSON shape
 

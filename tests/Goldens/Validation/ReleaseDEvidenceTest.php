@@ -8,9 +8,10 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Release D exit-gate evidence: every advanced context and Moon payload has an
- * accepted independent vector or an ADR-backed no-source finding, and every
- * covered shipped output exposes its frozen model version, input assumptions
- * and applicability status verbatim from checked-in shipped metadata.
+ * accepted independent vector or an ADR-backed no-source finding. The fixture
+ * records producer-emitted assumption values plus curated model-version and
+ * applicability facts derived from shipped metadata; ReleaseDProducerFactsTest
+ * re-verifies the emitted values against live producers on every run.
  */
 final class ReleaseDEvidenceTest extends TestCase
 {
@@ -24,31 +25,31 @@ final class ReleaseDEvidenceTest extends TestCase
     /** @var list<string> */
     private const MOON_PAYLOADS = ['sky_position', 'conjunction', 'moonset_diagnostics', 'series', 'observation_report'];
 
-    /** @var array<string, array{model_version: string, input_assumptions: array<string, mixed>, applicability_status: string}> */
+    /** @var array<string, array{model_version: string, input_assumptions: array<string, mixed>, applicability_status: string, magnetic_sibling_facts?: array<string, string>}> */
     private const EXPECTED_FACTS = [
         'p2.1.models' => [
             'model_version' => 'prayer.high-latitude.middle_of_night, prayer.isha.angle, prayer.maghrib.interval, prayer.method.muslim_world_league@method-defaults-v2, solar.mean-meeus@meeus-2ed',
-            'input_assumptions' => ['refraction_model' => 'standard', 'pressure_hpa' => 1010, 'temperature_c' => 10, 'elevation_m' => 0, 'rounding' => 'half_up_to_minute_utc'],
+            'input_assumptions' => ['refraction_model' => 'standard', 'pressure_hpa' => 1010.0, 'temperature_c' => 10.0, 'elevation_m' => 0.0, 'rounding' => 'half_up_to_minute_utc'],
             'applicability_status' => 'supported',
         ],
         'p2.2.moon:sky_position' => [
             'model_version' => 'moon.delta-t.espenak-2005-2050.v1',
-            'input_assumptions' => ['reference_frame' => 'topocentric', 'time_scale' => 'utc', 'horizon_assumption' => 'none_topocentric', 'null_behavior' => 'none', 'refraction_model' => 'solar.refraction.standard', 'pressure_hpa' => 1010, 'temperature_c' => 10],
+            'input_assumptions' => ['reference_frame' => 'topocentric', 'time_scale' => 'utc', 'horizon_assumption' => 'none_topocentric', 'null_behavior' => 'none', 'refraction_model' => 'solar.refraction.standard', 'pressure_hpa' => 1010.0, 'temperature_c' => 10.0],
             'applicability_status' => 'none (geometry-only payload; no status block)',
         ],
         'p2.2.moon:conjunction' => [
             'model_version' => 'moon.delta-t.espenak-2005-2050.v1',
-            'input_assumptions' => ['reference_frame' => 'apparent_geocentric', 'time_scale' => 'utc', 'horizon_assumption' => 'none_geocentric', 'null_behavior' => 'none', 'refraction_model' => 'solar.refraction.standard', 'pressure_hpa' => 1010, 'temperature_c' => 10],
+            'input_assumptions' => ['reference_frame' => 'apparent_geocentric', 'time_scale' => 'utc', 'horizon_assumption' => 'none_geocentric', 'null_behavior' => 'none', 'refraction_model' => 'solar.refraction.standard', 'pressure_hpa' => 1010.0, 'temperature_c' => 10.0],
             'applicability_status' => 'none (geometry-only payload; no status block)',
         ],
         'p2.2.moon:moonset_diagnostics' => [
             'model_version' => 'moon.delta-t.espenak-2005-2050.v1',
-            'input_assumptions' => ['reference_frame' => 'apparent_geocentric', 'time_scale' => 'utc', 'horizon_assumption' => 'fixed_depression_-0.8333_deg', 'null_behavior' => 'none', 'refraction_model' => 'solar.refraction.standard', 'pressure_hpa' => 1010, 'temperature_c' => 10],
+            'input_assumptions' => ['reference_frame' => 'apparent_geocentric', 'time_scale' => 'utc', 'horizon_assumption' => 'fixed_depression_-0.8333_deg', 'null_behavior' => 'none', 'refraction_model' => 'solar.refraction.standard', 'pressure_hpa' => 1010.0, 'temperature_c' => 10.0],
             'applicability_status' => 'none (geometry-only payload; no status block)',
         ],
         'p2.2.moon:series' => [
             'model_version' => 'moon.delta-t.espenak-2005-2050.v1',
-            'input_assumptions' => ['reference_frame' => 'apparent_geocentric', 'time_scale' => 'utc', 'horizon_assumption' => 'none_geocentric', 'null_behavior' => 'none', 'sampling_interval' => '60_minutes', 'refraction_model' => 'solar.refraction.standard', 'pressure_hpa' => 1010, 'temperature_c' => 10],
+            'input_assumptions' => ['reference_frame' => 'apparent_geocentric', 'time_scale' => 'utc', 'horizon_assumption' => 'none_geocentric', 'null_behavior' => 'none', 'sampling_interval' => '60_minutes', 'refraction_model' => 'solar.refraction.standard', 'pressure_hpa' => 1010.0, 'temperature_c' => 10.0],
             'applicability_status' => 'none (geometry-only payload; no status block)',
         ],
         'p2.2.moon:observation_report' => [
@@ -60,6 +61,7 @@ final class ReleaseDEvidenceTest extends TestCase
             'model_version' => 'qibla.spherical@todhunter-haversine',
             'input_assumptions' => ['heading_reference' => 'true_north', 'magnetic_declination_degrees' => null],
             'applicability_status' => 'none (magnetic sibling payload; no status block)',
+            'magnetic_sibling_facts' => ['heading_reference' => 'magnetic', 'derived_from' => 'qibla_true_north'],
         ],
         'p2.4.profiles' => [
             'model_version' => 'prayer.profile.authority.craag_algiers.v1',
@@ -119,6 +121,14 @@ final class ReleaseDEvidenceTest extends TestCase
                     && ($vector->bindings['payload'] ?? null) === $payload
                     && $vector->isIndependentEvidence()) {
                     $covered = true;
+                    foreach (['model_version', 'input_assumptions', 'applicability_status'] as $fact) {
+                        self::assertArrayHasKey($fact, $vector->bindings, sprintf('%s lacks %s binding.', $vector->id, $fact));
+                        self::assertSame(
+                            self::EXPECTED_FACTS[$key][$fact],
+                            $vector->bindings[$fact],
+                            sprintf('%s has a stale %s binding for %s.', $vector->id, $fact, $payload),
+                        );
+                    }
                     self::assertOutputFacts($key, self::shippedOutput($key));
                 }
             }
@@ -147,6 +157,14 @@ final class ReleaseDEvidenceTest extends TestCase
                 self::EXPECTED_FACTS[$key][$fact],
                 $output[$fact],
                 sprintf('Shipped output %s has an unexpected %s.', $key, $fact),
+            );
+        }
+
+        if (isset(self::EXPECTED_FACTS[$key]['magnetic_sibling_facts'])) {
+            self::assertSame(
+                self::EXPECTED_FACTS[$key]['magnetic_sibling_facts'],
+                $output['magnetic_sibling_facts'] ?? null,
+                sprintf('Shipped output %s has unexpected magnetic sibling constants.', $key),
             );
         }
     }

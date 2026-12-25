@@ -3,9 +3,9 @@
         "model_version": "prayer.high-latitude.middle_of_night, prayer.isha.angle, prayer.maghrib.interval, prayer.method.muslim_world_league@method-defaults-v2, solar.mean-meeus@meeus-2ed",
         "input_assumptions": {
             "refraction_model": "standard",
-            "pressure_hpa": 1010,
-            "temperature_c": 10,
-            "elevation_m": 0,
+            "pressure_hpa": 1010.0,
+            "temperature_c": 10.0,
+            "elevation_m": 0.0,
             "rounding": "half_up_to_minute_utc"
         },
         "applicability_status": "supported",
@@ -19,8 +19,8 @@
             "horizon_assumption": "none_topocentric",
             "null_behavior": "none",
             "refraction_model": "solar.refraction.standard",
-            "pressure_hpa": 1010,
-            "temperature_c": 10
+            "pressure_hpa": 1010.0,
+            "temperature_c": 10.0
         },
         "applicability_status": "none (geometry-only payload; no status block)"
     },
@@ -32,8 +32,8 @@
             "horizon_assumption": "none_geocentric",
             "null_behavior": "none",
             "refraction_model": "solar.refraction.standard",
-            "pressure_hpa": 1010,
-            "temperature_c": 10
+            "pressure_hpa": 1010.0,
+            "temperature_c": 10.0
         },
         "applicability_status": "none (geometry-only payload; no status block)"
     },
@@ -45,8 +45,8 @@
             "horizon_assumption": "fixed_depression_-0.8333_deg",
             "null_behavior": "none",
             "refraction_model": "solar.refraction.standard",
-            "pressure_hpa": 1010,
-            "temperature_c": 10
+            "pressure_hpa": 1010.0,
+            "temperature_c": 10.0
         },
         "applicability_status": "none (geometry-only payload; no status block)"
     },
@@ -59,8 +59,8 @@
             "null_behavior": "none",
             "sampling_interval": "60_minutes",
             "refraction_model": "solar.refraction.standard",
-            "pressure_hpa": 1010,
-            "temperature_c": 10
+            "pressure_hpa": 1010.0,
+            "temperature_c": 10.0
         },
         "applicability_status": "none (geometry-only payload; no status block)"
     },
@@ -81,7 +81,11 @@
             "heading_reference": "true_north",
             "magnetic_declination_degrees": null
         },
-        "applicability_status": "none (magnetic sibling payload; no status block)"
+        "applicability_status": "none (magnetic sibling payload; no status block)",
+        "magnetic_sibling_facts": {
+            "heading_reference": "magnetic",
+            "derived_from": "qibla_true_north"
+        }
     },
     "p2.4.profiles": {
         "model_version": "prayer.profile.authority.craag_algiers.v1",
