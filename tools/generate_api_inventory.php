@@ -624,8 +624,20 @@ final class ApiInventoryGenerator
         );
 
         foreach (['profile_id.community', 'profile_id.authority'] as $id) {
-            $add($id, 'profile_id', 'reserved', 'core', 'P1 §7 / P2 §7', 'v1', 'Immutable profile identity.');
+            $add($id, 'profile_id', 'shipped', 'core', 'P1 §7 / P2 §7 / PR 6 / PR 7', 'v1', 'Immutable profile identity namespace; flipped by PR 7 after the PR 6 governance ADR.', false, false, 'v0.8.0');
         }
+        $add(
+            'prayer.profile.authority.craag_algiers.v1',
+            'profile_id',
+            'shipped',
+            'core',
+            'P2 §7 / PR 7',
+            'v1',
+            'CRAAG / Algerian Ministry 2024 Algiers timetable revision (18° Fajr, 17° Isha, Maghrib +3 min), accepted by the PR 6 ADR.',
+            false,
+            false,
+            'v0.8.0',
+        );
 
         // Enum values are frozen; ids are recorded individually so the
         // transition check can require shipped status for every alias.

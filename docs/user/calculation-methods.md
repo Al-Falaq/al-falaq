@@ -101,6 +101,31 @@ $params = CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters()
 
 `isRamadan` deserves a special mention: setting it on anything but Umm al-Qura throws at parameter-build time, never at calculation time. A Ramadan flag on the wrong method is always a wiring bug, and al-falaq would rather fail in your setup code than at dawn.
 
+## Accepted authority profiles
+
+`ProfileRegistry::default()->get('prayer.profile.authority.craag_algiers.v1')`
+ships the first accepted P2.4 revision: the CRAAG / Algerian Ministry of
+Religious Affairs and Wakfs 2024 Algiers convention (18° Fajr, 17° Isha,
+Maghrib 3 minutes after sunset, Asr shadow factor 1). It is opt-in and never
+replaces an existing preset or default output:
+
+```php
+use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
+use AlFalaq\AlFalaq\Prayer\Services\ProfileRegistry;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
+
+$profile = ProfileRegistry::default()->get('prayer.profile.authority.craag_algiers.v1');
+$schedule = PrayerTimesCalculator::defaultFor($profile->parameters)
+    ->calculate(Coordinates::fromDegrees(36.75, 3.00), CivilDate::fromYmd(2024, 6, 15), $profile->parameters);
+```
+
+Its parameters are the Muslim World League baseline plus the 3-minute Maghrib
+safety margin fitted to CRAAG's published 2024 Algiers tables (≤1 minute
+residual); caller `with*()` adjustments still layer on top. The full source,
+interpretation, alternatives, vectors and independent reviewer decision are
+recorded in the contributor profile-decision record.
+
 ## How new profiles are accepted
 
 The 18 presets above are frozen. Adding another jurisprudence profile is a

@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace AlFalaq\AlFalaq\Prayer\Services;
 
 use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
+use AlFalaq\AlFalaq\Prayer\Strategies\MinutesAfterSunsetMaghrib;
 use AlFalaq\AlFalaq\Prayer\ValueObjects\CalculationProfile;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
+use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 
 /**
  * Keyed lookup of calculation profiles by immutable profile id.
  *
- * The default registry registers exactly the 18 legacy aliases — one per
- * `CalculationMethod` preset with shipped defaults. `NONE` has no defaults
- * and therefore no alias; it stays an explicit
+ * The default registry registers the 18 legacy aliases in enum declaration
+ * order — one per `CalculationMethod` preset with shipped defaults — followed
+ * by the P2.4 revisions accepted by the PR 6 governance ADR. `NONE` has no
+ * defaults and therefore no alias; it stays an explicit
  * `CalculationParameters::create()` recipe. A profile id is an immutable
  * identity: `with()` rejects a duplicate instead of replacing, because a
  * changed rule must be registered under a new revision id.
@@ -28,7 +31,7 @@ final class ProfileRegistry
     ) {}
 
     /**
-     * Built-in registry: the 18 legacy aliases in enum declaration order.
+     * Built-in registry: the 18 legacy aliases, then the P2.4 ADR revisions.
      *
      * @return self Default registry.
      */
@@ -45,7 +48,32 @@ final class ProfileRegistry
             $profiles[$profile->id] = $profile;
         }
 
+        $revision = self::craagAlgiersRevision();
+        $profiles[$revision->id] = $revision;
+
         return new self($profiles);
+    }
+
+    /**
+     * CRAAG / Algerian Ministry authority revision accepted by the PR 6 ADR.
+     *
+     * Uses the Muslim World League 18°/17° baseline with a 3-minute Maghrib
+     * safety margin fitted to CRAAG's published 2024 Algiers monthly tables.
+     *
+     * @return CalculationProfile Immutable authority revision.
+     */
+    private static function craagAlgiersRevision(): CalculationProfile
+    {
+        return CalculationProfile::create(
+            id: 'prayer.profile.authority.craag_algiers.v1',
+            parameters: CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters()
+                ->withMaghribRule(new MinutesAfterSunsetMaghrib(3)),
+            authority: 'CRAAG / Ministère des Affaires Religieuses et des Wakfs',
+            source: 'craag.ephemerides.2024-algiers.v1',
+            version: '2024-algiers-tables.v1',
+            country: 'DZ',
+            effectiveDate: CivilDate::fromYmd(2024, 1, 1),
+        );
     }
 
     /**

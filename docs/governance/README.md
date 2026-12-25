@@ -31,7 +31,10 @@ Additional prayer jurisprudence profiles (P2.4) use
 [profile-decision-record.md](profile-decision-record.md), which applies this same
 eight-field gate and freezes the `prayer.profile.<namespace>.<name>.v<int>` id
 grammar. Concrete ids are admitted only with an accepted primary source and a
-named independent domain reviewer; until then the record stays research.
+named domain reviewer; until then the record stays research. [authority-reviewer-amendment-adr.md](authority-reviewer-amendment-adr.md)
+clarifies that "independent" means independent of al-falaq (the origin or
+authority issuing the parameters may serve as domain reviewer), while
+project-side implementation review stays separate.
 
 ## Review rule
 

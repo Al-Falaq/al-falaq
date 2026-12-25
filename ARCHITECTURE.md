@@ -129,7 +129,8 @@ flowchart TB
 - `src/Prayer/` — the largest context. `PrayerTimesCalculator` (single-day
   pipeline), `TimetableService` (monthly loop), `NextPrayerResolver`
   (today/tomorrow badge), `SunnahCalculator` (night fractions).
-  `ProfileRegistry` resolves the 18 legacy aliases plus caller-registered
+  `ProfileRegistry` resolves the 18 legacy aliases, accepted P2.4 revisions
+  (currently `prayer.profile.authority.craag_algiers.v1`) and caller-registered
   profiles; a profile names `CalculationParameters` and never duplicates
   its policy values.
   Strategies cover Asr (closed `Madhab` shadow factor: 1.0 Shafi, 2.0 Hanafi),
