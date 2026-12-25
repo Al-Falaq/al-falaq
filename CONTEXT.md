@@ -15,7 +15,7 @@ One offline library any PHP app can drop in — no extensions beyond `date`,
 no network, no framework — with behavioral parity to the pinned Python
 implementation, proven by golden vectors.
 
-## Current status (M5 landed; provenance A1 + A2 + A3; applicability B1 + B2 + B3; Release C `0.7.0`; Release D `0.8.1`)
+## Current status (M5 landed; provenance A1 + A2 + A3; applicability B1 + B2 + B3; Release C `0.7.0`; Release D `0.8.2`)
 
 Landed: composer scaffold, `SharedKernel` value objects (`Coordinates`,
 `CivilDate`, `Angle`, `Minutes`, `JulianDay`), exception hierarchy, prayer pipeline
@@ -66,7 +66,7 @@ as `0.7.0`**: the P1.5 root facade, P2.5 batch timetable and caller-owned
 cache, P1.7 export/CLI packages and framework adapters, and the P3 benchmark
 dashboard, dated comparison, governance records and release-attestation schema and verifier, with package-owned manifests
 and signed releases pending their tags. **Release D is complete and versioned
-as `0.8.0` (current patch `0.8.1`)**: P2.1 configurable models, P2.2 rich Moon/observation outputs,
+as `0.8.0` (current patch `0.8.2`)**: P2.1 configurable models, P2.2 rich Moon/observation outputs,
 P2.3 Qibla diagnostics and magnetic heading with the optional external
 `al-falaq/magnetic-declination` adapter, and P2.4 ADR-backed jurisprudence
 profile revisions all landed; no further P2 work is deferred. See

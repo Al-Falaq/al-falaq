@@ -720,7 +720,7 @@ namespaces:
 | `al-falaq/laravel` | `AlFalaq\Laravel\*` | Laravel bridge/facade and optional cache adapter |
 | `al-falaq/magnetic-declination` | `AlFalaq\Magnetic\<Model>` | optional caller-supplied declination adapter behind `ProvidesMagneticDeclination`, with its own source manifest, digest, admission ADR and CI (Release D) |
 
-Release D is complete as `0.8.0` (current patch `0.8.1`); no further P2 work is deferred. The core
+Release D is complete as `0.8.0` (current patch `0.8.2`); no further P2 work is deferred. The core
 keeps only the contracts these packages implement plus plain-`new`
 wiring recipes in [`docs/integrations.md`](docs/integrations.md); no
 framework, I/O or package dependency crosses into `src/`. Every external

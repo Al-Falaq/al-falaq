@@ -9,6 +9,16 @@ This page collects the changes that require your attention when upgrading.
 
 ## Unreleased
 
+## 0.8.2
+
+### Patch release — no migration required
+
+`0.8.2` fixes Windows CRLF line endings in checked-in Moon schema fixtures used
+by `composer test`, following the `v0.8.1` Windows release-gate failure. No
+calculation, signature, result, golden row, warning code, status meaning,
+metadata schema, `toArray()` shape or runtime dependency changed; existing
+`0.8.0` and `0.8.1` callers need no code change.
+
 ## 0.8.1
 
 ### Patch release — no migration required
