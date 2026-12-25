@@ -106,10 +106,12 @@ post-transition and pre-transition offsets; for a fold they select the first and
 second occurrence. `SUNSET` and `FAJR` rollover are caller decisions recorded in
 `DayRollover`, never derived from a zone. `LocalDateContext` records the policy
 but performs no astronomy. The `AlFalaq` facade shipped in `0.7.0` supports `MIDNIGHT` and `SUNSET`
-only; `FAJR` rollover is not a facade operation and requires an explicit
-`GregorianToHijriConverter` call with today/tomorrow schedules. A dedicated
-`convertAtFajr()` entry point is not shipped. Only `MIDNIGHT` preserves
-today's behavior.
+only; `FAJR` rollover is not a facade operation and no `convertAtFajr()` entry
+point is shipped. For FAJR rollover, compare the caller's instant with the
+relevant Fajr time and choose the civil date yourself **before** calling
+`GregorianToHijriConverter::convert()`: the converter does not accept today's
+or tomorrow's schedules, and its optional rollover input is `SUNSET` only.
+Only `MIDNIGHT` preserves today's behavior.
 
 ## See also
 

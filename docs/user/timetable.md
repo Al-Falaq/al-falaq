@@ -30,7 +30,7 @@ foreach ($month as $day => $schedule) {
 }
 ```
 
-With no calculator passed in, the service builds one via `defaultFor($parameters)`, so your high-latitude and polar rules flow through automatically — a Tromsø March timetable resolves each polar-transition day with the same rule as a single-day call. When you inject a `PrayerTimesCalculator`, `monthly()` uses that calculator as given and its own polar handling applies, not the rule in `$parameters`. Each element is a full `PrayerSchedule` (ten UTC markers), in calendar order. Encode rows with `toArray()`; never invent a yearly cache that could go stale across a method change.
+With no calculator passed in, the service builds one via `defaultFor($parameters)`, so your high-latitude and polar rules flow through automatically — a Tromsø March timetable resolves each polar-transition day with the same rule as a single-day call. When you inject a `PrayerTimesCalculator`, `monthly()` uses that calculator as given and its own polar handling applies, not the rule in `$parameters`. One exception: if `$parameters` selects `PolarCircleRule::NONE`, the calculator short-circuits with `UndefinedScheduleException` on an undefined solar day *before* calling any injected polar handler, so the whole month fails rather than falling back to the injected strategy. Each element is a full `PrayerSchedule` (ten UTC markers), in calendar order. Encode rows with `toArray()`; never invent a yearly cache that could go stale across a method change.
 
 ## Next prayer: "Isha in 42 minutes"
 

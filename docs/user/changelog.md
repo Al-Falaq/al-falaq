@@ -11,6 +11,10 @@ Versioned snapshots of the whole documentation site are kept per release — use
 
 ## [Unreleased]
 
+### Fixed
+
+- Published user-guide accuracy (PR #109 follow-up, no `src/` change): `docs/user/integration.md` now requires a strategy discriminator or separate cache namespace for non-`defaultFor()` calculator wirings instead of offering a TTL; `docs/user/prayer-times.md` distinguishes base-offset validation from adjusted marker ordering and corrects Umm al-Qura's default Maghrib to sunset +0 with Isha 90/120 minutes after Maghrib; `docs/user/sunnah-times.md` describes the rounded-endpoint clamp; `docs/user/timetable.md` documents the `PolarCircleRule::NONE` short-circuit before injected polar handlers; `docs/user/timezone.md` explains caller-side FAJR date selection before Hijri conversion. Per `RELEASING.md` §9, the published `v0.8.2` snapshot is untouched; these live-guide fixes will be captured in the next version's snapshot.
+
 ## [0.8.2] - 2026-12-25
 
 > **Release D — Patch for the `v0.8.1` Windows release gate.** No calculation,
