@@ -97,7 +97,7 @@ final class SharedVocabularyTest extends TestCase
 
     public function testLibraryVersionCurrentIsTheReleaseVersion(): void
     {
-        self::assertSame('0.8.1', LibraryVersion::CURRENT);
+        self::assertSame('0.8.2', LibraryVersion::CURRENT);
     }
 
     public function testLibraryVersionCurrentIsTheCheckedInRuntimeVersion(): void
