@@ -1,0 +1,13 @@
+yes proceed
+
+---
+
+limit reset you may resume if there are still pending tasks
+
+---
+
+while waitig for the watcher to complete, can you list out all intentionally deferred deliverables that's requires version 0.8.0
+
+---
+
+sure. address them, but do not create a new PR.
