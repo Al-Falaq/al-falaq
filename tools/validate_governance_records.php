@@ -14,8 +14,15 @@ $required = [
     'Migration',
 ];
 
-$stdin = $argv[2] ?? '';
-$record = base64_decode($stdin, true);
+// Base64 may arrive as the --stdin argument or piped on standard input.
+// Piping avoids Windows' 8192-byte escapeshellarg() limit for long records.
+$stdin = $argv[2] ?? stream_get_contents(STDIN);
+
+if ($stdin === false || trim($stdin) === '') {
+    fwrite(STDERR, "Provide a base64 governance record after --stdin or on standard input.\n");
+    exit(1);
+}
+$record = base64_decode(trim($stdin), true);
 
 if ($record === false) {
     fwrite(STDERR, "Invalid base64 input.\n");

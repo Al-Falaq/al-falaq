@@ -51,10 +51,11 @@ only in prose does not count:
 
 ```bash
 php tools/validate_governance_records.php --stdin <base64-record>
+# or, for long records (portable; avoids Windows' 8192-byte command-line limit):
+php -r 'echo base64_encode(file_get_contents($argv[1]));' docs/governance/profile-decision-record.md | php tools/validate_governance_records.php --stdin
 ```
 
-The token after `--stdin` is the record encoded as base64. The flag names the
-position where the record is expected — the script decodes that argument, it
-does not read the process's standard-input stream. On success it prints
-`governance record OK`; on failure it names the missing fields on stderr and
-exits non-zero.
+The token after `--stdin` is the record encoded as base64; when that argument
+is omitted, the script reads the base64 from standard input. On success it
+prints `governance record OK`; on failure it names the missing fields on stderr
+and exits non-zero.
