@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MATWQS6X1693R0CVKAMY3BY9",
+  "session_id": "ses_d4eaacf03ffeUXDO0Ei3AN7NKw",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-27T04:39:40.172240716Z",
+  "branch": "main",
+  "checkpoints_count": 8,
+  "save_step_count": 8,
+  "files_touched": [
+    "docs/README.md",
+    "docs/artifacts/2026-12-26-project-adoption-governance-report.md"
+  ],
+  "agent": "OpenCode",
+  "model": "hy4-flash-free",
+  "turn_id": "dd53bdb06f33",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 1488536,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 14825216,
+    "output_tokens": 47680,
+    "api_call_count": 89
+  },
+  "session_token_usage": {
+    "input_tokens": 1488536,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 14825216,
+    "output_tokens": 47680,
+    "api_call_count": 89
+  },
+  "redaction": {
+    "replacements": 54,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 72,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 8
+  }
+}
