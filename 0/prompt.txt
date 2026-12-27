@@ -1,0 +1,1 @@
+triage all open github issues and see what can be done to close them all. some of the issues are very old may not fit into al-falaq current state and thus, must be close with no fix. some may have been resolved thus must be close. Post a comment on the issue before you closing those issues
