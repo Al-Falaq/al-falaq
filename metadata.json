@@ -3,7 +3,7 @@
   "checkpoint_id": "01MATWQS6X1693R0CVKAMY3BY9",
   "strategy": "manual-commit",
   "branch": "main",
-  "checkpoints_count": 10,
+  "checkpoints_count": 12,
   "files_touched": [
     "docs/README.md",
     "docs/artifacts/2026-12-26-project-adoption-governance-report.md"
@@ -29,14 +29,21 @@
       "compact_transcript": "/2/transcript.jsonl",
       "content_hash": "/2/content_hash.txt",
       "prompt": "/2/prompt.txt"
+    },
+    {
+      "metadata": "/3/metadata.json",
+      "transcript": "/3/full.jsonl",
+      "compact_transcript": "/3/transcript.jsonl",
+      "content_hash": "/3/content_hash.txt",
+      "prompt": "/3/prompt.txt"
     }
   ],
   "token_usage": {
-    "input_tokens": 1703538,
+    "input_tokens": 1775987,
     "cache_creation_tokens": 0,
-    "cache_read_tokens": 19397888,
-    "output_tokens": 68461,
-    "api_call_count": 165
+    "cache_read_tokens": 19441408,
+    "output_tokens": 70140,
+    "api_call_count": 170
   },
   "redaction": {
     "replacements": 74,

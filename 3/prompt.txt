@@ -1,0 +1,5 @@
+Is there a new file in docs/artifacts directory created today
+
+---
+
+Read the file and summarize it for me here
