@@ -1,0 +1,1 @@
+why is al-falaq core on packagist has a marking saying "legacy auto-update, needs attention"
