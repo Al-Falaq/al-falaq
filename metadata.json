@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAYPSKJB0GGNVTPMFGP58NEG",
+  "strategy": "manual-commit",
+  "branch": "docs/geomagnetism-design-spec",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/plans/2026-12-28-magnetism-pr3-shared-kernel.md",
+    "docs/plans/2026-12-28-magnetism-pr4-wmm2025-provider.md",
+    "docs/plans/2026-12-28-magnetism-pr5-compatibility-and-preview-retirement.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 270071,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 2048000,
+    "output_tokens": 2087,
+    "api_call_count": 9,
+    "subagent_tokens": {
+      "input_tokens": 24750,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 1118464,
+      "output_tokens": 1567,
+      "api_call_count": 7
+    }
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
