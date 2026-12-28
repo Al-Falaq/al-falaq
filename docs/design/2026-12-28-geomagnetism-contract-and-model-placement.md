@@ -187,7 +187,7 @@ package version alone is not provenance.
 
 `QiblaResult::magneticHeadingFrom(GeomagneticEvaluation $evaluation):
 MagneticHeading` delegates east-positive subtraction and angle unwinding to the
-existing `magneticHeading(float)` / `Angle::normalized()` path and stores the
+existing `magneticHeading(mixed $declinationEast)` / `Angle::normalized()` path and stores the
 `GeomagneticEvaluation` on the returned `MagneticHeading`. The compact
 scalar-declination operation and the true-north `direction` stay separate and
 clearly named.
@@ -271,8 +271,9 @@ suite for the core request/result contract. Third-party providers may implement
 `GeomagneticModel` with their own evaluator, but can run the same suite.
 Kernel and core have independent semantic versioning and must reach stable
 `1.0.0` tags with a passing compatibility matrix before any model package is
-published; model packages then declare core `^1.0.0` and a stable kernel
-constraint, never the superseded `^0.9.0` additive contract.
+published; first-party model packages then declare core `^1.0.0` and a stable
+kernel constraint, never the superseded `^0.9.0` additive contract. Third-party
+providers may use their own evaluator without a kernel dependency.
 
 ## 7. Evidence and model admission
 
