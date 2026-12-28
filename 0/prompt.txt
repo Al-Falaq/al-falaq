@@ -1,0 +1,5 @@
+The ADR is approved. Change the domain reviewer to "Civil Aviation Authority of Malaysia (CAAM) & Airlines". Al-falaq reviewer, "Azahari Zaman (azaharizaman@gmail.com), Core Maintainer"
+
+---
+
+Commit this changes and push to remote
