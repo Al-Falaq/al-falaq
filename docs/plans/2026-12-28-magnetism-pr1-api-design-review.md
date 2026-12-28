@@ -6,7 +6,7 @@
 
 **Architecture:** Documentation-only PR in `al-falaq/al-falaq`. It converts the accepted design spec (`docs/design/2026-12-28-geomagnetism-contract-and-model-placement.md`, §3–§4) into the concrete signatures and JSON property shapes that PR 2 implements. It changes no `src/`, schema, inventory row, warning code or status meaning. The accepted ADR (`governance.adr.magnetic-model-placement-and-extension.v2`) and the design spec remain authoritative on policy; this record freezes the API detail the ADR explicitly delegated to the API design review.
 
-**Tech Stack:** Markdown records, checked-in JSON schema examples, `composer arch`, `al-falaq-reviewer`.
+**Tech Stack:** Markdown records, `composer arch`, `al-falaq-reviewer`.
 
 ---
 
@@ -32,11 +32,11 @@
    - `ValueObjects\CompassZoneAssessment` — scheme id and scheme-defined zone id (open vocabulary, not a status).
    - `Qibla\ValueObjects\QiblaResult::magneticHeadingFrom(GeomagneticEvaluation): MagneticHeading`; `Qibla\ValueObjects\MagneticHeading` carries `GeomagneticEvaluation` and publishes `alfalaq.magnetic_heading` `2.0`.
    - Preserved unchanged: `QiblaResult::magneticHeading(mixed $declinationEast): float`, `direction`, `toArray()`, true-north geodesy; removed: `ProvidesMagneticDeclination`, `MagneticDeclination`, `magneticHeadingWith()`.
-3. Constructor invariants: all `final readonly`; non-finite values, negative or out-of-domain height, `NaN`/degenerate `H = 0`, blank/invalid UTF-8 ids and malformed `CalculationSource` values raise the existing `ValidationException`; no new warning code, status, `unavailable` outcome or `applicability_status` key.
+3. Constructor invariants: all `final readonly`; non-finite values, `NaN`/degenerate `H = 0`, blank/invalid UTF-8 ids and malformed `CalculationSource` values raise the existing `ValidationException`; no new warning code, status, `unavailable` outcome or `applicability_status` key. Core enforces **finiteness only** on height — it never rejects negative or out-of-domain HAE, because each model declares and enforces its own supported HAE interval.
 4. `CalculationSource` identity rules: lowercase `[a-z0-9][a-z0-9._-]*` ids and lowercase 64-hex SHA-256 digests; `algorithm()` for evaluator source (version/range), `generatedData()` or `officialData()` for coefficient dataset (digest, range, optional version); stable lowercase model-family id and immutable model revision on the evaluation. Package Composer version alone is never provenance.
-5. Exact wire shapes frozen for PR 2:
-   - `alfalaq.geomagnetic_evaluation` `1.0`: `request` (`coordinates`, `decimal_year`, `height_above_ellipsoid_km`), `model_family`, `model_revision`, `evaluator_source`, `coefficient_source`, `field_ned_nt` (`north`, `east`, `down`), `declination_degrees`, `inclination_degrees`, `horizontal_intensity_nt`, `total_intensity_nt`, `declination_accuracy` (object|null), `compass_zone_assessment` (object|null); no status keys.
-   - `alfalaq.magnetic_heading` `2.0`: `heading_degrees`, `heading_reference: "magnetic"`, `derived_from: "qibla_true_north"`, `evaluation` (the full `alfalaq.geomagnetic_evaluation` payload); no flat v1 model keys, no rounding, no status keys.
+5. Exact wire shapes frozen for PR 2 (nested keys and types included; `<Source>` means the fixed `CalculationSource::toArray()` shape `{id: string, kind: string, version: string|null, digest: string|null, range: string|null}`):
+   - `alfalaq.geomagnetic_evaluation` `1.0`: `request` (`{coordinates: {latitude: number, longitude: number}, decimal_year: number, height_above_ellipsoid_km: number}`), `model_family: string`, `model_revision: string`, `evaluator_source: <Source>` (`kind: "algorithm"`), `coefficient_source: <Source>` (`kind: "generated_data"|"official_data"`, lowercase 64-hex `digest`, non-empty `range`), `field_ned_nt` (`{north: number, east: number, down: number}`), `declination_degrees: number`, `inclination_degrees: number`, `horizontal_intensity_nt: number`, `total_intensity_nt: number`, `declination_accuracy` (`null` or `{quantity: string, unit: string, metric_or_basis_id: string, value: number, source: <Source>}`), `compass_zone_assessment` (`null` or `{scheme_id: string, zone_id: string}`); no status keys.
+   - `alfalaq.magnetic_heading` `2.0`: `heading_degrees: number`, `heading_reference: "magnetic"`, `derived_from: "qibla_true_north"`, `evaluation` (the full `alfalaq.geomagnetic_evaluation` `1.0` object above); no flat v1 model keys, no rounding, no status keys.
 
 ---
 
@@ -45,7 +45,7 @@
 **Files:** `docs/artifacts/2026-12-28-geomagnetism-api-design-review.md` (new), `docs/README.md`
 
 - [ ] **Step 1: Write the record** — include (a) status (`accepted as the PR 2 implementation gate`, dated 2026-12-28) and links to ADR v2 and the design spec; (b) the six ADR §6 review items with explicit sign-off by CAAM & Airlines and Azahari Zaman, noting that model-specific accuracy/zone statements are signed off per admission record (PR 4); (c) the frozen type table and constructor invariants from Decisions 2–3; (d) the `CalculationSource` identity rules from Decision 4; (e) the two exact JSON payload shapes from Decision 5; (f) the removed/replaced API list and the preserved `magneticHeading(mixed $declinationEast)` signature; (g) explicit statement that no model-specific formulas or thresholds are frozen here.
-- [ ] **Step 2: Add the docs map row** — add `docs/artifacts/2026-12-28-geomagnetism-api-design-review.md` to the Artifacts table in `docs/README.md` in the same commit (required by `ArchDocsTest::testDocsMapLinksResolve` for map links and the docs-map convention).
+- [ ] **Step 2: Add the docs map row** — add `docs/artifacts/2026-12-28-geomagnetism-api-design-review.md` to the Artifacts table in `docs/README.md` in the same commit (required by the docs-map editing rule in `docs/README.md`: "New contributor note: add it under `docs/` and add a row to this map").
 - [ ] **Step 3: Verify links and gates**
 
 ```bash
@@ -55,10 +55,13 @@ composer changelog:check
 
 ## Task 2: Gates, commit and reviewer pass
 
-- [ ] **Step 1: Check the six review items and named sign-offs are present** (this artifact is an API design review record, not an eight-field ADR, so `tools/validate_governance_records.php` does not apply):
+- [ ] **Step 1: Check every review item and named sign-off individually** (this artifact is an API design review record, not an eight-field ADR, so `tools/validate_governance_records.php` does not apply; an OR-pattern `rg` would pass with only one item present):
 
 ```bash
-rg -n 'units|NED signs|geodetic conversion|height datum|epoch semantics|accuracy|CAAM|Azahari Zaman' docs/artifacts/2026-12-28-geomagnetism-api-design-review.md
+for term in 'units' 'NED signs' 'geodetic conversion' 'height datum' 'epoch semantics' 'accuracy statements' \
+            'Civil Aviation Authority of Malaysia (CAAM) & Airlines' 'Azahari Zaman'; do
+  rg -qF "$term" docs/artifacts/2026-12-28-geomagnetism-api-design-review.md || { echo "MISSING: $term"; exit 1; }
+done
 ```
 
 - [ ] **Step 2: Reviewer pass** — run the read-only `al-falaq-reviewer` over `origin/main...HEAD`; fix actionable findings, then re-run `composer arch`.

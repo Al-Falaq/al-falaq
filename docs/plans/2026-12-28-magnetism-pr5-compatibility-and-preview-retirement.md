@@ -13,15 +13,15 @@
 ## Sources and scope
 
 - Governing design: [Geomagnetism Contract and Model Placement — Design Spec](../design/2026-12-28-geomagnetism-contract-and-model-placement.md) (§5, §6, §7, §8), [accepted ADR v2](../governance/magnetic-model-placement-and-extension-adr.md) (§3, §6, risk table), [PR 2](2026-12-28-magnetism-pr2-core-contract-and-schemas.md), [PR 3](2026-12-28-magnetism-pr3-shared-kernel.md), [PR 4](2026-12-28-magnetism-pr4-wmm2025-provider.md).
-- Dependencies: PR 2, PR 3 and PR 4 have passing CI and stable candidate tags; the compatibility matrix verifies the tested combinations before tags are published.
+- Dependencies: PR 2, PR 3 and PR 4 have passing CI against commit-pinned CI path-repository combinations. No tag is created by PRs 2–5; this matrix is the gate that authorizes publishing stable `1.0.0` tags for core and kernel and the first `magnetic-wmm2025` tag afterwards under `RELEASING.md` (a separate release action outside these PRs).
 - **Repositories:** `al-falaq/al-falaq` (matrix + integration docs), `al-falaq/magnetic-declination` (preview retirement), and read-only checks of `Al-Falaq/magnetic-wmm2025`, `Al-Falaq/magnetic-wmmhr2025`, `Al-Falaq/magnetic-igrf14`.
 - **Branches:** `impl/magnetism-pr5-compatibility-and-retirement` in `al-falaq/al-falaq` and `al-falaq/magnetic-declination`.
-- **In scope:** `docs/artifacts/2026-12-28-geomagnetism-compatibility-matrix.md` (new), `docs/README.md` (artifacts map row), `docs/user/compatibility.md`, `docs/user/integration.md`, `docs/supply-chain.md`, `CHANGELOG.md` + regenerated `docs/user/changelog.md`; in `al-falaq/magnetic-declination`: `composer.json` (`abandoned`), `README.md`, `DESIGN.md`, `src/Magnetic/Example/` synthetic labelling.
+- **In scope:** `docs/artifacts/2026-12-28-geomagnetism-compatibility-matrix.md` (new), `docs/README.md` (artifacts map row), `docs/user/compatibility.md`, `docs/user/integration.md`, `docs/user/api-reference.md` (first-party package inventory), `docs/supply-chain.md`, `CHANGELOG.md` + regenerated `docs/user/changelog.md`; in `al-falaq/magnetic-declination`: `composer.json` (`abandoned`), `README.md`, `DESIGN.md`, `src/Magnetic/Example/` synthetic labelling.
 - **Out of scope:** implementing or admitting `magnetic-wmmhr2025` or `magnetic-igrf14`; deleting any placeholder repository or immutable tag; core `src/` change; new warning codes, status meanings or schema versions; publishing tags or GitHub Releases inside this PR.
 
 ## Decisions this plan locks
 
-1. The dated compatibility matrix is the single checked-in record of tested core `^1.0.0`, kernel `^1.0.0`, `magnetic-wmm2025` and the six production siblings (`laravel`, `cli`, `locale`, `hijri-data-saudi`, `ics-export`, `timetable-export`), plus the retired preview row. It records exact tested version combinations, the `php >=8.2` floor and the CI legs that produced each row.
+1. The dated compatibility matrix is the single checked-in record of tested core `^1.0.0` and kernel `^1.0.0` release-candidate commits (pinned commit SHAs resolved via CI-only path repositories), `magnetic-wmm2025`, and the six production siblings (`laravel`, `cli`, `locale`, `hijri-data-saudi`, `ics-export`, `timetable-export`), plus the retired preview row. It records exact tested commit/version combinations, the declared `^1.0.0` / `^0.9.0` constraint status, the `php >=8.2` floor and the CI legs that produced each row; every row cites an actually executed CI run.
 2. `magnetic-wmmhr2025` and `magnetic-igrf14` are listed in the matrix as **reserved / intentionally deferred**: created empty placeholder repositories with no package, coefficients, admission record, vectors or release. Any future admission requires its own eight-field record and sign-off.
 3. `al-falaq/magnetic-declination` `v0.1.0` and its commit remain immutable for audit; the package is marked abandoned/delisted from normal discovery, its `ExampleDeclinationProvider` is clearly labelled synthetic, and current docs point readers to `magnetic-wmm2025` instead.
 
@@ -29,7 +29,7 @@
 
 ## Task 1: Publish the compatibility matrix and verify deferred reservations
 
-**Files:** `docs/artifacts/2026-12-28-geomagnetism-compatibility-matrix.md` (new), `docs/README.md`, `docs/user/compatibility.md`, `docs/user/integration.md`, `docs/supply-chain.md`
+**Files:** `docs/artifacts/2026-12-28-geomagnetism-compatibility-matrix.md` (new), `docs/README.md`, `docs/user/compatibility.md`, `docs/user/integration.md`, `docs/user/api-reference.md`, `docs/supply-chain.md`
 
 - [ ] **Step 1: Verify repository states read-only** — confirm the three model placeholder repositories exist under `Al-Falaq` and record exact observed size/emptiness and date, without mutating them:
 
@@ -41,8 +41,8 @@ done
 
 Expect all three to resolve; `magnetic-wmmhr2025` and `magnetic-igrf14` must still have size `0` (empty placeholders). If either has content, stop: that is an out-of-scope admission that must be reverted or separately governed.
 
-- [ ] **Step 2: Write the matrix record** — table of tested combinations (core, kernel, WMM2025, six siblings, PHP legs), the `^1.0.0` / `^0.9.0` constraint status, reserved/deferred rows for `magnetic-wmmhr2025` and `magnetic-igrf14`, and the retired preview row. Cite the CI runs that verified each row; do not claim an untested combination. Add the new page to the Artifacts table in `docs/README.md` in the same commit.
-- [ ] **Step 3: Update current user and supply-chain docs** — replace the retired preview row in `docs/user/integration.md` with `magnetic-wmm2025` plus the deferred placeholders, ensure `docs/user/compatibility.md` lists `Geomagnetism` among public API contexts and links the matrix, and point `docs/supply-chain.md` at the matrix and package ownership. Update `CHANGELOG.md` and regenerate `docs/user/changelog.md`.
+- [ ] **Step 2: Write the matrix record** — table of tested commit-pinned combinations (core, kernel, WMM2025, six siblings, PHP legs), the `^1.0.0` / `^0.9.0` constraint status, reserved/deferred rows for `magnetic-wmmhr2025` and `magnetic-igrf14`, and the retired preview row. Cite the CI runs and exact commit SHAs that verified each row; do not claim an untested combination. State explicitly that tagging follows this matrix under `RELEASING.md`. Add the new page to the Artifacts table in `docs/README.md` in the same commit.
+- [ ] **Step 3: Update current user and supply-chain docs** — replace the retired preview row in `docs/user/integration.md` **and the published first-party package inventory row in `docs/user/api-reference.md`** with `magnetic-wmm2025` plus the deferred reservation rows, ensure `docs/user/compatibility.md` lists `Geomagnetism` among public API contexts and links the matrix, and point `docs/supply-chain.md` at the matrix and package ownership. Update `CHANGELOG.md` and regenerate `docs/user/changelog.md`.
 
 ```bash
 composer changelog
@@ -54,7 +54,7 @@ composer arch
 
 **Files (in `al-falaq/magnetic-declination`):** `composer.json`, `README.md`, `DESIGN.md`, `src/Magnetic/Example/ExampleDeclinationProvider.php` (docblock only)
 
-- [ ] **Step 1: Mark abandoned and delisted** — set `"abandoned": true` in `composer.json` with a message pointing at `al-falaq/magnetic-wmm2025`; update `README.md` and package description with prominent abandoned/research-only status; label `ExampleDeclinationProvider` synthetic in its docblock and README; link current docs to `magnetic-wmm2025`. Do **not** delete `v0.1.0`, its commit, or any other immutable tag.
+- [ ] **Step 1: Mark abandoned and delisted** — set `"abandoned": "al-falaq/magnetic-wmm2025"` in `composer.json` (Composer's `abandoned` field accepts either a boolean or a package name/URL, never both; the string form carries the replacement pointer); update `README.md` and package description with prominent abandoned/research-only status; label `ExampleDeclinationProvider` synthetic in its docblock and README; link current docs to `magnetic-wmm2025`. Do **not** delete `v0.1.0`, its commit, or any other immutable tag.
 - [ ] **Step 2: Verify package metadata and gates**
 
 ```bash
@@ -82,7 +82,7 @@ Confirm `AlFalaq\Magnetic\*` is still `reserved`/`external` and core `require` i
 - [ ] **Step 3: Commit in each repository**
 
 ```bash
-git add docs/artifacts/2026-12-28-geomagnetism-compatibility-matrix.md docs/README.md docs/user/compatibility.md docs/user/integration.md docs/supply-chain.md CHANGELOG.md docs/user/changelog.md
+git add docs/artifacts/2026-12-28-geomagnetism-compatibility-matrix.md docs/README.md docs/user/compatibility.md docs/user/integration.md docs/user/api-reference.md docs/supply-chain.md CHANGELOG.md docs/user/changelog.md
 git commit -m "docs(magnetism): publish compatibility matrix and deferred reservations"
 ```
 
@@ -92,4 +92,5 @@ git commit -m "docs(magnetism): publish compatibility matrix and deferred reserv
 - [ ] All three placeholder repositories still resolve; the two deferred ones remain empty with no admission record, package, vectors or release.
 - [ ] `al-falaq/magnetic-declination` is marked abandoned/research-only, synthetic example labelled, `v0.1.0` tag preserved, docs point to `magnetic-wmm2025`.
 - [ ] Core `require` stays `php`-only, `AlFalaq\Magnetic\*` stays `reserved`/`external`, no new warning code or status meaning, no model tag or GitHub Release created in this PR.
-- [ ] `composer ci`, `composer arch`, `composer api-inventory:check`, `composer changelog:check` and `composer validate --strict` pass in core and the preview package.
+- [ ] Core gates pass: `composer validate --strict`, `composer ci`, `composer arch`, `composer api-inventory:check`, `composer changelog:check`.
+- [ ] Preview-package gates pass in `al-falaq/magnetic-declination`: `composer validate --strict`, `composer ci`, `composer manifest:verify`, and `git tag -l` still lists `v0.1.0` (its scripts do not define `arch`, `api-inventory:check` or `changelog:check`).

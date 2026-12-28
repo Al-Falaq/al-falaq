@@ -33,7 +33,7 @@
 
 **Files:** `tests/Geomagnetism/GeomagneticRequestTest.php` (new), `src/Geomagnetism/ValueObjects/GeomagneticEpoch.php`, `GeomagneticHeight.php`, `GeomagneticRequest.php`, `src/Geomagnetism/Contracts/GeomagneticModel.php` (new)
 
-- [ ] **Step 1: Write failing tests** — (a) `GeomagneticEpoch::fromCivilDate(CivilDate::fromYmd(2025, 1, 1))->decimalYear() === 2025.0`, day 2 gives `2025 + 1/365.25`, non-finite decimal year throws `ValidationException`; (b) `GeomagneticHeight::surface()->kilometres() === 0.0`, `fromKilometres(NAN)` throws, negative height is rejected by domain validation (`ValidationException`); (c) `GeomagneticRequest` requires all three arguments with no implicit height default; (d) `GeomagneticModel` has exactly one method `evaluate(GeomagneticRequest): GeomagneticEvaluation`.
+- [ ] **Step 1: Write failing tests** — (a) `GeomagneticEpoch::fromCivilDate(CivilDate::fromYmd(2025, 1, 1))->decimalYear() === 2025.0`, day 2 gives `2025 + 1/365.25`, non-finite decimal year throws `ValidationException`; (b) `GeomagneticHeight::surface()->kilometres() === 0.0`, `fromKilometres(NAN)` throws, and finite negative HAE is accepted by core (each model rejects heights outside its declared interval); (c) `GeomagneticRequest` requires all three arguments with no implicit height default; (d) `GeomagneticModel` has exactly one method `evaluate(GeomagneticRequest): GeomagneticEvaluation`.
 - [ ] **Step 2: Run to verify failure**
 
 ```bash
@@ -84,7 +84,7 @@ vendor/bin/phpunit tests/Qibla --no-coverage
 
 **Files:** `docs/schemas/alfalaq.geomagnetic_evaluation.{schema,valid,invalid}.json` (new), `docs/schemas/alfalaq.magnetic_heading.{schema,valid,invalid,invalid-reference}.json`, `tools/generate_api_inventory.php`, `docs/artifacts/public-api-inventory.json`, `tests/SharedKernel/SchemaDocumentsTest.php`, `tests/Goldens/Validation/ReleaseDProducerFactsTest.php`
 
-- [ ] **Step 1: Add/update schema documents and fixtures** — freeze the PR 1 JSON shapes; include fixtures for (a) evaluation with accuracy and compass assessment, (b) evaluation with both `null`, (c) heading 2.0 with nested evaluation evidence, (d) invalid cases for non-finite/degenerate NED, status-like keys and missing identity. Remove flat v1 `model_id`/`epoch`/`valid_range`/`uncertainty_degrees` keys from `alfalaq.magnetic_heading` 2.0.
+- [ ] **Step 1: Add/update schema documents and fixtures** — freeze the PR 1 JSON shapes (including nested key names/types); include fixtures for (a) evaluation with accuracy and compass assessment, (b) evaluation with both `null`, (c) heading 2.0 with nested evaluation evidence, (d) invalid cases for non-finite/degenerate NED, implicit or non-finite height, status-like keys and missing identity. Remove flat v1 `model_id`/`epoch`/`valid_range`/`uncertainty_degrees` keys from `alfalaq.magnetic_heading` 2.0.
 - [ ] **Step 2: Update generator and inventory** — implement Decision 4; regenerate inventory:
 
 ```bash
@@ -92,7 +92,7 @@ php tools/generate_api_inventory.php --out docs/artifacts/public-api-inventory.j
 composer api-inventory:check
 ```
 
-- [ ] **Step 3: Update schema-version expectations and live-payload tests** — in `tests/SharedKernel/SchemaDocumentsTest.php` whitelist `alfalaq.magnetic_heading` `2.0` and `alfalaq.geomagnetic_evaluation` `1.0` in `testSchemaVersionsStayIndependent`, and migrate the live magnetic heading test; migrate `tests/Goldens/Validation/ReleaseDProducerFactsTest.php` off `MagneticDeclination`.
+- [ ] **Step 3: Update schema-version expectations and live-payload tests** — in `tests/SharedKernel/SchemaDocumentsTest.php` whitelist `alfalaq.magnetic_heading` `2.0` and `alfalaq.geomagnetic_evaluation` `1.0` in `testSchemaVersionsStayIndependent`, register every extra valid/invalid fixture (including implicit/non-finite height) in `testAdditionalFixturesFollowTheirExpectedOutcome`, and migrate the live magnetic heading test; migrate `tests/Goldens/Validation/ReleaseDProducerFactsTest.php` off `MagneticDeclination`.
 
 ```bash
 vendor/bin/phpunit tests/SharedKernel/SchemaDocumentsTest.php --no-coverage
@@ -103,7 +103,7 @@ vendor/bin/phpunit tests/Goldens/Validation/ReleaseDProducerFactsTest.php --no-c
 
 **Files:** `AGENTS.md`, `docs/README.md`, `docs/qibla.md`, `docs/integrations.md`, `docs/user/qibla.md`, `docs/user/api-reference.md`, `docs/user/integration.md`, `docs/user/migration.md`, `docs/user/calculation-metadata.md`, `docs/user/compatibility.md`, `README.md`, `ARCHITECTURE.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/user/changelog.md` (generated)
 
-- [ ] **Step 1: Sync all current docs** — update API reference and guides for the new `Geomagnetism` context and removed v1 symbols, add `Geomagnetism` to the public-API context list in `docs/user/compatibility.md`, keep `AlFalaq\Magnetic\*` reserved/external, document the intentional breaking migration and record the breaking entry in `CHANGELOG.md`; regenerate the published changelog:
+- [ ] **Step 1: Sync all current docs** — update API reference and guides for the new `Geomagnetism` context and removed v1 symbols, add `Geomagnetism` to the public-API context list in `docs/user/compatibility.md`, **remove `AlFalaq\Magnetic\*` from that page's "Forward declarations for planned work" list and state explicitly that it stays external and never flips from `reserved` to `shipped` in core**, document the intentional breaking migration and record the breaking entry in `CHANGELOG.md`; regenerate the published changelog:
 
 ```bash
 composer changelog
