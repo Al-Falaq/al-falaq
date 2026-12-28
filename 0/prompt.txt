@@ -1,0 +1,23 @@
+analyze how compatible is The current Magnetic Declination port with WMM2025 model
+
+---
+
+estimate the blast radius if we are going to include the missing altitude parameter and blackout caution zone state. also determine if these inclusion will interfear with the second magnetic model in the pipeline to be supported is WMMHR2025 or IGRF
+
+---
+
+i want you to :
+1. Ammend the governance report to keep the magnetic declination model in its own seperate repository, to respect the core 'no external dependencies' policy
+2. Draft the ADR for the altitude (additive) + zone extension (optional for models that does not support zone state) + queue pipeline to support models WMM2025 -> WMMHR2025 + IGRF (named each models repository to reserved those repo name under al-falaq organization in Github)
+
+---
+
+approved
+
+---
+
+what was changed in docs/README.md?
+
+---
+
+yes, update it too so that everything stays in sync
