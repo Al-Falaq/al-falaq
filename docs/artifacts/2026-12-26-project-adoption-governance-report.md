@@ -1,22 +1,38 @@
 # Project Adoption and Governance Report
 
-**Research and verification date:** 2026-12-26  
+**Research and verification date:** 2026-12-26
+
+**Decision update:** 2026-12-28 (amended 2026-12-28 — external model repositories)
+
 **Purpose:** Define the next major milestones after the 2026-11-11
 [project improvement report](2026-11-11-project-improvement-report.md), verified
 against the shipped core, the first-party sibling repositories, and primary
 external sources. This is a dated point-in-time report; it records what was
 checked on 2026-12-26, not a promise that versions or findings remain current.
 
+This report was first amended on 2026-12-28 to put WMM2025 before project
+adoption and governance and to recommend an opt-in WMM2025 provider in the core.
+It was **amended again on 2026-12-28** to place each geomagnetic model in its
+own repository under the `al-falaq` GitHub organization, preserving core's
+`php`-only, zero-runtime-dependency, model-free domain policy. This later
+amendment supersedes the in-core provider recommendation and the E0–E2 gates
+below; the 2026-12-26 baseline and the model/date facts remain dated snapshots.
+The binding decision record is
+[magnetic-model-placement-and-extension-adr.md](../governance/magnetic-model-placement-and-extension-adr.md).
+
 ## Executive recommendation
 
-Make the next milestone **Release E — Project Adoption and Governance**, followed
-by the independent **Release F — Magnetic Declination Adoption**.
+Make the next milestone **Release E — WMM2025 Magnetic Declination**, followed
+by **Release F — Project Adoption and Governance**.
 
-Release E and Release F have no dependency in either direction: no Release E
-objective needs an admitted magnetic model, and Release F needs only core's
-already-shipped `ProvidesMagneticDeclination` port. Splitting them keeps E
-focused on operations and governance while giving magnetic declination its own
-withdrawal, namespace, ownership, and admission decisions.
+Release E should ship WMM2025 as a first-party provider in its own repository
+(`al-falaq/magnetic-wmm2025`), implementing core's existing
+`ProvidesMagneticDeclination` port, while core adds only an additive altitude
+and optional compass-zone extension to its magnetic value objects. Release F
+then uses that shipped capability in adoption examples and the tested
+compatibility matrix. Model repositories depend on core; core never depends on
+a model package or bundles geomagnetic coefficients, honouring the frozen
+`require: php >=8.2` and no-I/O domain policy.
 
 The improvement report's large architecture and capability sequence landed
 through Release D (`0.8.2`): provenance and applicability, independent
@@ -26,10 +42,11 @@ configurable astronomical models, rich Moon/Qibla outputs, and an ADR-backed
 jurisprudence profile revision. Adding another layer of core abstractions would
 repeat settled work.
 
-The remaining problem is operational and ecosystem-wide: make it repeatable for
-communities to keep data current, inspect what they adopt, contribute regional
-policy and translations, and ship the results through the sibling packages.
-Release E should have four coordinated tracks:
+Release F addresses the remaining operational and ecosystem-wide problem: make
+it repeatable for communities to keep data current, inspect what they adopt,
+contribute regional policy and translations, and ship the results through the
+sibling packages.
+Release F should have four coordinated tracks:
 
 1. **Currentness and update operations** — dated upstream review, reproducible
    official-data refreshes, and visible stale/out-of-range states.
@@ -44,8 +61,9 @@ Release E should have four coordinated tracks:
 
 Frozen constraints continue to apply: `require: php >=8.2` only, offline domain
 with no clock or I/O in `src/`, metadata schema `1.1` (additive; consumers ignore
-unknown keys), and **no new warning codes or status meanings**. No new core
-abstraction is required to deliver Release E.
+unknown keys), and **no new warning codes or status meanings**. WMM is an
+implementation of an existing port; it does not alter the default true-north
+Qibla calculation or metadata schema.
 
 ## Baseline: verified state on 2026-12-26
 
@@ -66,18 +84,17 @@ All seven sibling repositories now have `v0.1.0` tags and Packagist badges on
 `origin/main`. Local checkouts of several repositories lag `origin/main`; the
 status below uses the tagged/remote state, not just the local working tree.
 
-| Repository | Verified state | Release E role |
+| Repository | Verified state | Release E/F role |
 |---|---|---|
 | [`locale`](../../../locale/README.md) | Optional `FormatsLabels` + deterministic `en`/`ar`/`fa` seed labels; `ext-intl` optional. Community packs require source, MIT-compatible licence, effective date, named reviewer/maintainer. Urdu, Malay, Indonesian, Turkish, Bengali are community-pack-only. | First community-pack intake and review cycle with native reviewers and explicit script/regional variants. |
 | [`hijri-data-saudi`](../../../hijri-data-saudi/README.md) | KACST Umm al-Qura 1446–1450 AH, CC BY 4.0, digest, Zenodo snapshot, `uqu_saudi` key, annual/pre-Ramadan review cadence. `composer regenerate` already rebuilds `SaudiStarts.php` offline from the pinned JSON snapshot. | Prove an end-to-end *official-source read* refresh rehearsal: diff, licence/provenance, new revision/digest/attestation, consumer compatibility, rollback identity. |
-| [`magnetic-declination`](../../../magnetic-declination/README.md) | `v0.1.0` tagged as a **research preview**; `ExampleDeclinationProvider` uses synthetic `10.5°` constant values and must never be used for real headings. `docs/governance/model-admission-adr.md` has all eight admission fields unfilled. **Release F withdraws `v0.1.0` from Packagist and strips the GitHub tag**: this repo becomes the non-installable template and contract harness only. | F: ADR-backed withdrawal + template-only positioning; provide the harness (manifest verifier, no-I/O gate, ADR template, CI) for model repositories to copy. |
-| `magnetic-wmm2025` *(new, Release F)* | Not yet created. Planned `AlFalaq\Magnetic\Wmm2025\...` implementing `ProvidesMagneticDeclination` over inert WMM2025 coefficients, with an admitted manifest and NOAA/NGA/BGS attribution. | F: first real, admitted magnetic provider; copy the harness, not the synthetic example. |
+| [`magnetic-declination`](../../../magnetic-declination/README.md) | `v0.1.0` tagged as a **research preview**; `ExampleDeclinationProvider` uses synthetic `10.5°` constant values and must never be used for real headings. `docs/governance/model-admission-adr.md` has all eight admission fields unfilled. | E: retire the preview from package discovery, preserve its Git tag/commit for audit, and point current docs to `al-falaq/magnetic-wmm2025`. Reserve one repository per model under `al-falaq`: `magnetic-wmm2025`, `magnetic-wmmhr2025`, `magnetic-igrf14`. |
 | [`cli`](../../../cli/README.md) | `calculate`, `timetable`, `explain` over complete reproducibility bundles; documented exit codes; optional `locale` and `hijri-data-saudi`. | Reproducible bug-report and data-update inspection tool; publish example bundles for agreed regional cases. |
 | [`laravel`](../../../laravel/README.md) | `v0.1.0` released 2026-12-12, `v0.1.1` hotfix 2026-12-26 (CI/lock only); wraps all 16 aggregate methods behind five facades; `origin/main` prepares additive `0.2.0` SBOM/cache-key/coverage work. | Maintain tested core compatibility range and integration recipes for regional packs; no "first tag" work remains. |
 | [`ics-export`](../../../ics-export/README.md) | Pure deterministic ICS writer; caller-owned `VTIMEZONE` bodies; UIDs = SHA-256 over coordinates bits, local date, Prayer, policy id. No `VALARM` support. | Verify DST/tzdb transition fixtures; document Ramadan/Jumu'ah examples without baking in religious date logic. |
 | [`timetable-export`](../../../timetable-export/README.md) | Deterministic CSV/JSON over frozen core P1.6 schemas; machine columns locale-neutral; optional `summary` label column. | Public comparison artifacts and downstream import; maintain schema compatibility across core updates. |
 
-## Undelivered items from the 2026-11-11 report folded into Release E
+## Undelivered items from the 2026-11-11 report folded into Release F
 
 The earlier report's P0–P3 items are not simply "all done". The following
 specific deliverables remain open and belong naturally to adoption governance;
@@ -85,13 +102,13 @@ they are folded in rather than left orphaned:
 
 | Improvement report item | Undelivered remainder | Where it lands |
 |---|---|---|
-| **3. Independent reference validation** | Acceptance criterion "at least one independent reference family exists for each public context" is unmet (only Qibla); `composer validate:references` verifies digests but has no `accessed_on` staleness check | E4 |
-| **5. Locale and formatting** | Seed packs cover only `en`/`ar`/`fa`; Urdu, Malay, Indonesian, Turkish, Bengali remain community-pack-only | E2 |
-| **7. Calendar data and policy** | Additional authority datasets (SE Asia, South Asia, Turkey, North Africa), signed/versioned table package lifecycle, and explicit "official announced date" vs computed result types beyond the shipped `MonthStartTableCalendar` seam | E2 (data packs); *out of scope* for new core result types |
-| **12. PHP ecosystem adapters** | Laravel and CLI shipped; Symfony, WordPress, Slim/Mezzio/PSR-15, and serverless remain recipes only | E3 (demand-gated, one at a time) |
-| **21. Discoverability / comparison** | `docs/comparison.md` is dated 2026-12-20 and pinned to core `0.6.0`; `docs/user/integration.md` still lists Laravel `0.2.0` and magnetic "tag pending core `v0.8.0`" | E3/E4 (dated refresh and docs sync) |
-| **23. Religious/regional governance** | Eight-field ADR process and one named domain reviewer (CRAAG Algiers) exist, but no standing multi-region, multi-school reviewer roster/advisory pool | E0/E2 |
-| **24. Supply-chain hardening** | Attestation schema, verifier, package-local digest checks, and dependency audits exist; signed release attestations and a complete package SBOM story are still pending across siblings | E1/E3 |
+| **3. Independent reference validation** | Acceptance criterion "at least one independent reference family exists for each public context" is unmet (only Qibla); `composer validate:references` verifies digests but has no `accessed_on` staleness check | F4 |
+| **5. Locale and formatting** | Seed packs cover only `en`/`ar`/`fa`; Urdu, Malay, Indonesian, Turkish, Bengali remain community-pack-only | F2 |
+| **7. Calendar data and policy** | Additional authority datasets (SE Asia, South Asia, Turkey, North Africa), signed/versioned table package lifecycle, and explicit "official announced date" vs computed result types beyond the shipped `MonthStartTableCalendar` seam | F2 (data packs); *out of scope* for new core result types |
+| **12. PHP ecosystem adapters** | Laravel and CLI shipped; Symfony, WordPress, Slim/Mezzio/PSR-15, and serverless remain recipes only | F3 (demand-gated, one at a time) |
+| **21. Discoverability / comparison** | `docs/comparison.md` is dated 2026-12-20 and pinned to core `0.6.0`; `docs/user/integration.md` still lists Laravel `0.2.0` and magnetic "tag pending core `v0.8.0`" | F3/F4 (dated refresh and docs sync) |
+| **23. Religious/regional governance** | Eight-field ADR process and one named domain reviewer (CRAAG Algiers) exist, but no standing multi-region, multi-school reviewer roster/advisory pool | F0/F2 |
+| **24. Supply-chain hardening** | Attestation schema, verifier, package-local digest checks, and dependency audits exist; signed release attestations and a complete package SBOM story are still pending across siblings | F1/F3 |
 
 **Explicitly not folded in (closed or deferred with reason):** P0.4 executable
 conventions, P1.5 facade, P1.6 schemas, P2.6 generated inventory and
@@ -125,7 +142,8 @@ sibling repositories, or primary external sources on 2026-12-26.
 | USNO API rise/set/transit/twilight/phase/circumpolar status; horizon/refraction definitions | **Accurate with precision note** — API v4.0.1 reports rise/set/transit, civil twilight, phase, and "continuously above or below the horizon" notes; `RST_defs` documents the 50′ refraction+semidiameter convention and high-latitude error | Kept with exact wording |
 | Adhan JS documents methods and time zones; useful for differential testing but not an authority | **Accurate** — project README and `METHODS.md` | Kept |
 | "Begin a language-port strategy only after core fixture/schema contracts..." | **Low value / speculative** — no port demand, and the pinned Python parity port already exists | Removed |
-| **2026-12-26 maintenance decision:** delist `al-falaq/magnetic-declination` from Packagist, strip `v0.1.0`, and create a separate `al-falaq/magnetic-wmm2025` model repo | **Endorsed with controls** — no in-repo Composer package requires the `v0.1.0` package (only docs/plans and frozen `docs/user/v0.*` snapshots reference it); core's `AlFalaq\Magnetic\*` is `reserved`/`external`, documentation-only in `public-api-inventory.json`, so a separate model namespace needs no core change | Folded into **Release F** (independent of E); withdrawal must be ADR-backed with changelog, migration note, and preserved commit SHA because tag deletion is a breaking event under `docs/user/compatibility.md` |
+| **2026-12-26 maintenance decision:** delist `al-falaq/magnetic-declination`, strip `v0.1.0`, and create a separate model repo | **Confirmed on 2026-12-28 (second amendment)** — keep core's `AlFalaq\Magnetic\*` namespace reserved/external and ship first-party models in **one repository per model** under `al-falaq`: `magnetic-wmm2025`, `magnetic-wmmhr2025`, `magnetic-igrf14`. Mark the preview package abandoned and remove it from package discovery while preserving its immutable tag and commit for audit. This supersedes the 2026-12-28 in-core placement decision and honours core's `php`-only, no-external-dependency policy. | **Release E** ships WMM2025 in `al-falaq/magnetic-wmm2025` after the placement/extension ADR is accepted. |
+| WMM2025 error model and core application boundary | **Correction** — declination uncertainty is `sqrt(0.26^2 + (5417/H)^2)` degrees, with `H` in nT. The frozen core `at(Coordinates, float)` port accepts only latitude/longitude and decimal year; it cannot accept caller altitude or serialize Blackout/Caution Zone state. | Release E adds an **additive** opt-in height-above-ellipsoid parameter and an **optional**, model-declared compass-zone field (`null` for models without zone state). No `status`, `unavailable`, or new warning code; no change to the frozen `at()` signature. |
 
 ## External signals worth acting on
 
@@ -188,27 +206,36 @@ criterion would be optional and separate, never conflated with visual criteria.
 
 ### 4. Magnetic heading: concrete admission gap
 
-NOAA NCEI released WMM2025 on 2024-12-17; it expires 2029-12-31, includes
-coefficients, software, test values and a technical report, and the WMM source
-code is U.S. public domain (model values are cited as DOI
-`10.25921/aqfd-sd83`). NCEI also publishes WMMHR2025 and an annual State of the
-Geomagnetic Field report (December 2026). GFZ reports IGRF-14 released on
-2024-11-19. None of these promises phone-compass accuracy under local magnetic
-interference.
+NOAA NCEI announced WMM2025 on 2024-12-17; its WMM.COF header gives the
+2025.0 coefficient epoch and 2024-11-13 release date, while NCEI's calculator
+accepts dates through 2029-12-31. The product includes coefficients, software,
+test values and a technical report. NCEI identifies the WMM source code as
+public domain and requests a notice under 17 U.S.C. §403 when applicable; cite
+the model values by DOI `10.25921/aqfd-sd83` and the technical report by DOI
+`10.25923/prbc-s316`. NCEI also publishes WMMHR2025 and an annual State of the
+Geomagnetic Field report (December 2026); its technical report says WMMHR is
+expected to outperform WMM in most practical applications and recommends it
+where systems can support the additional coefficients. GFZ reports IGRF-14
+released on 2024-11-19. WMM represents the long-wavelength main field and does not account
+for local magnetic interference or rapidly varying disturbance fields.
 
-**Action (Release F, not E):** withdraw the synthetic `v0.1.0` research preview
-and reposition `al-falaq/magnetic-declination` as the non-installable template
-and contract harness. Copy its *harness* (manifest verifier, no-I/O gate, ADR
-template, CI) — not `ExampleDeclinationProvider` or the `research-placeholder`
-fixture — into a new `al-falaq/magnetic-wmm2025` repo under
-`AlFalaq\Magnetic\Wmm2025\...`, with `status: admitted` from its first release.
-Fill its eight-field model-admission ADR (primary source, named maintainer,
-independent domain reviewer, dated vectors against `WMM2025_TestValues.txt`,
-error and validity model, NOAA attribution/public-domain notice). Keep true-north
-`QiblaResult::direction` distinct from `MagneticHeading`, carry model identity,
-epoch, WGS84/ground altitude assumption, uncertainty, and validity status, and
-schedule the 2030 replacement. Evaluate WMMHR only if its resolution and licence
-are justified.
+**Action (Release E, amended 2026-12-28):** implement WMM2025 in its own
+first-party repository `al-falaq/magnetic-wmm2025` as an opt-in
+`ProvidesMagneticDeclination` provider, under the
+[magnetic model placement and extension ADR](../governance/magnetic-model-placement-and-extension-adr.md).
+Core adds only an additive height-above-ellipsoid parameter, an optional
+model-declared compass-zone state, and the `alfalaq.magnetic_heading` 1.1
+payload schema, without changing the frozen `at(Coordinates, float)` signature
+or adding a runtime dependency. Use the existing core contract and
+`MagneticDeclination` value object; keep `QiblaResult::direction` true-north
+and preserve the existing magnetic-heading derivation. Core remains
+`php`-only, offline, and free of clock or I/O calls in `src/`. The 2025.0
+coefficient epoch is not the same fact as the official calendar-date window;
+the ADR freezes the decimal-year conversion and rejects unsupported input
+consistently with the core value object's inclusive range. For date-only
+callers, reuse the core convention `year + (dayOfYear - 1) / 365.25`: the
+inclusive bounds are `2024 + 317 / 365.25` through `2029 + 364 / 365.25`. Do
+not call `2030.0` an inclusive calendar date endpoint.
 
 ### 5. Reference outputs: useful cross-checks, not authorities
 
@@ -225,14 +252,131 @@ not ground truth.
 `ReferenceCategory` values only; keep `pin_parity` as regression protection and
 disagreements as policy facts rather than widening tolerances.
 
-## Proposed Release E shape
+## Proposed Release E shape — WMM2025 in a dedicated model repository
 
-### E0 — Readiness, ownership, and reviewer pool
+*(Amended 2026-12-28: this section supersedes the earlier in-core provider
+proposal.)*
 
-- Publish a Release E scope ADR naming owners for core and the six production
+Keep the `ProvidesMagneticDeclination` contract frozen and the existing
+`MagneticDeclination` and `MagneticHeading` value objects, extended only
+additively for height above the WGS84 ellipsoid and optional model-declared
+compass-zone state. Ship WMM2025 in its own first-party repository
+`al-falaq/magnetic-wmm2025` (`AlFalaq\Magnetic\Wmm2025\`), with
+`al-falaq/magnetic-wmmhr2025` and `al-falaq/magnetic-igrf14` reserved for the
+next models in the queue. The shared core remains dependency-free and offline,
+and magnetic heading remains caller-selected. `AlFalaq\Magnetic\*` stays
+`reserved`/`external` in the core API inventory forever.
+
+| Placement | Benefit | Cost | Decision |
+|---|---|---|---|
+| Opt-in providers in core | One install; no sibling version matrix; core-owned API and conformance tests | Bundles model coefficients/algorithms into core; model updates ride core releases; erodes the model-free `php`-only domain boundary | **Superseded** on 2026-12-28 |
+| One optional `magnetic-declination` package for all models | Keeps model code outside core while avoiding one repository per model | Couples unrelated models and coefficient sets to one version/release cadence; conflicts with retiring the abandoned research preview | Rejected |
+| One repository/package per model | Preserves core's zero-runtime-dependency, model-free policy; narrow ownership, release cadence and admission ADR per model; isolated coefficient/digest review | Multiplies manifests, CI, compatibility ranges, and user install steps for a small model catalogue | **Decided** for Release E; revisit only if ownership, licensing or release cadence changes materially |
+
+The accepted cost is a sibling version matrix and one Composer install per
+selected model; the benefit is that core's `require` stays `php`-only, no model
+source or coefficients enter core, and a model can be superseded without a core
+major release. Model identities stay immutable and providers reject requests
+outside their declared range so later model releases do not silently change old
+results. The binding record is
+[the magnetic model placement and extension ADR](../governance/magnetic-model-placement-and-extension-adr.md).
+
+This decision **preserves** the Release D/P2.3 statements that core ships no
+geomagnetic model and `AlFalaq\Magnetic\*` remains external. It adds only an
+additive core extension (height + optional zone, `alfalaq.magnetic_heading` 1.1)
+while keeping `at(Coordinates, float)` frozen, no new warning codes or status
+meanings, and no runtime dependency. Target the next core minor line (`0.9.0`)
+unless the release policy says otherwise.
+
+### E0 — Architecture and model-admission ADR
+
+- Accept the [placement and extension ADR](../governance/magnetic-model-placement-and-extension-adr.md):
+  external one-repository-per-model placement, reserved names
+  `al-falaq/magnetic-wmm2025`, `al-falaq/magnetic-wmmhr2025` and
+  `al-falaq/magnetic-igrf14`, additive height/optional zone extension in core,
+  eight admission fields, independent domain reviewer, maintainer, alternatives,
+  compatibility, rollback identity, and review cadence. Explicitly scope the
+  first model to standard WMM2025, not WMMHR2025, and explain why the smaller
+  standard coefficient set is chosen first: NCEI says WMMHR is expected to
+  outperform WMM and recommends it where the additional coefficients are
+  supported. Do not label standard WMM2025 the highest-resolution or most
+  accurate available option.
+- Cite NCEI's WMM2025 coefficient bundle and test values, the technical report
+  DOI `10.25923/prbc-s316`, and model-values DOI `10.25921/aqfd-sd83`. Include
+  the exact NOAA notice for public-domain source material; 17 U.S.C. §403 is a
+  notice requirement, not itself the source of public-domain status.
+- Distinguish the coefficient epoch `2025.0` and decimal-year propagation
+  interval from NCEI's calendar-date acceptance window (`2024-11-13` through
+  `2029-12-31`). Freeze the conversion and inclusive bounds before coding; do
+  not claim that a decimal-year `2030.0` is an inclusive calendar date.
+
+### E1 — Deterministic WMM2025 provider in `al-falaq/magnetic-wmm2025`
+
+- Implement `at(Coordinates $coordinates, float $decimalYear): MagneticDeclination`
+  exactly as the frozen core port requires, and opt into the additive
+  height-above-ellipsoid method from core's `0.9.0` extension. Use geodetic
+  latitude/longitude, the WMM 2025.0 Gauss coefficients and secular variation,
+  degree/order 12, the WGS84 geodetic-to-geocentric conversion, and the WMM
+  reference radius of `6371.2 km`. Compute east-positive declination from the
+  north/east field components and use the core value object's declared range
+  and uncertainty fields.
+- Honour the additive height input in **km above the WGS84 ellipsoid (HAE)**,
+  defaulting to `0 km`; never treat terrain elevation or mean-sea-level height
+  as ellipsoid height. Core does not ship an EGM96 geoid conversion.
+- Check in the pinned official `WMM.COF` source and its digest under `tools/`.
+  Generate a PHP coefficient constant at development time and verify the
+  generated table against the pinned source. Runtime code must not `require`,
+  read, or fetch that file: coefficients are compiled into PHP source so the
+  no-I/O domain rule holds. Implement the Schmidt quasi-normalized Legendre
+  recurrence, WGS84 field rotation, and explicit polar handling from the
+  technical report rather than treating "degree/order 12" as a complete
+  algorithm specification.
+- Use the WMM declination uncertainty formula
+  `sqrt(0.26^2 + (5417/H)^2)` degrees (`H` in nT). Guard non-finite and
+  degenerate horizontal-field cases before constructing `MagneticDeclination`.
+  NCEI's Blackout and Caution Zones are `H < 2000 nT` and
+  `2000 <= H < 6000 nT`; declare the optional compass-zone field for this model
+  only, without adding warning codes or `status`/`unavailable` meanings to core.
+- Cover the official `WMM2025_TestValues.txt` surface-height rows at `2025.0`
+  and `2027.5` (three locations each; map its `240°` longitude to core's
+  equivalent `-120°`), plus the 100 km rows once the additive height path is
+  wired. Compare declination at the published precision and independently
+  cross-check the algorithm against the official software; these are
+  model-conformance checks, not a new independent P0.3 reference family.
+- Keep true-north `QiblaResult::direction` distinct from the opt-in
+  `MagneticHeading`; preserve no-rounding behavior and test the east-positive
+  subtraction/unwind through existing core behavior.
+
+### E2 — Core additive extension, model queue, and retire the research preview
+
+- In core `0.9.0`, ship only the additive height/optional zone extension to
+  `MagneticDeclination`/`MagneticHeading` (`alfalaq.magnetic_heading` 1.1), the
+  schema fixtures, API inventory, Qibla/integration docs, source/rights notes
+  and `CHANGELOG.md`; keep `ProvidesMagneticDeclination::at(Coordinates, float)`
+  frozen. Regenerate the published changelog and ensure
+  `composer api-inventory:check` and the canonical core gate pass.
+- Update the `magnetic-declination` repository to prominent abandoned/research
+  status and remove it from package discovery if supported. Preserve its
+  `v0.1.0` Git tag and commit for audit/reproducibility; do not delete an
+  immutable tag. Keep the historical `ExampleDeclinationProvider` clearly
+  labelled synthetic and never link to it as a real model.
+- Reserve and admit models in queue order, each in its own repository with its
+  own admission ADR, pinned source/digest, compiled coefficients, official test
+  vectors, named domain reviewer and maintainer:
+  `al-falaq/magnetic-wmm2025` (E), then `al-falaq/magnetic-wmmhr2025`, then
+  `al-falaq/magnetic-igrf14`. IGRF-14 legitimately leaves the optional zone
+  field `null` because NGA Blackout/Caution Zones are not part of IGRF.
+- Schedule annual review against NCEI's State of the Geomagnetic Field report
+  and a WMM2030 replacement review before the current model expires.
+
+## Proposed Release F shape — Project Adoption and Governance
+
+### F0 — Readiness, ownership, and reviewer pool
+
+- Publish a Release F scope ADR naming owners for core and the six production
   siblings, plus the dated upstream watchlist (tzdb, CLDR/ICU, authority calendar
-  sources, WMM2025, IAC crescent research). WMM2025 admission itself is Release
-  F; E only records its source and review date.
+  sources, WMM2025, IAC crescent research). WMM2025 ships in Release E and is
+  tracked here for currentness and compatibility.
 - Establish a standing, multi-region, multi-school reviewer roster and intake
   path using the existing eight-field `docs/governance/adr-template.md` and
   `tools/validate_governance_records.php` (closes improvement report item 23).
@@ -240,7 +384,7 @@ disagreements as policy facts rather than widening tolerances.
   **astronomically reproducible and policy-transparent**, not "universally
   correct prayer or Hijri dates".
 
-### E1 — Currentness and update operations
+### F1 — Currentness and update operations
 
 - Add a dated review-record format (upstream version/date, source/licence,
   affected package, output/fixture drift decision, evidence link, next due
@@ -252,7 +396,7 @@ disagreements as policy facts rather than widening tolerances.
   release, consumer compatibility, and rollback by identity. Reuse
   `composer regenerate` rather than duplicating it.
 
-### E2 — Regional profile, calendar, and locale coverage
+### F2 — Regional profile, calendar, and locale coverage
 
 - Extend the existing governance gate (one template, one validator) with an
   explicit intake checklist for calendar and locale packs; record selection
@@ -267,16 +411,16 @@ disagreements as policy facts rather than widening tolerances.
   rights class, known gaps) rather than a live dashboard implying universal
   endorsement.
 
-### E3 — Package adoption and compatibility
+### F3 — Package adoption and compatibility
 
 - Publish one tested core-to-sibling version/release matrix covering core
-  `0.8.x` and the six production siblings (`laravel`, `cli`, `locale`,
-  `hijri-data-saudi`, `ics-export`, `timetable-export`), plus a row marking
-  `magnetic-declination` as a template-only harness (withdrawn in F) and
-  `magnetic-wmm2025` as planned in F. Fix the drifted rows in
-  `docs/user/integration.md` now (Laravel `0.2.0` / stale magnetic "tag
-  pending") without waiting for F; F updates the magnetic row to the admitted
-  provider.
+  `0.9.x`, the six production siblings (`laravel`, `cli`, `locale`,
+  `hijri-data-saudi`, `ics-export`, `timetable-export`), and
+  `al-falaq/magnetic-wmm2025`, plus a row marking `magnetic-declination` as an
+  abandoned research preview. Fix drifted rows in `docs/user/integration.md`
+  (Laravel `0.2.0` / stale magnetic "tag pending") and identify the minimum
+  core version carrying the additive altitude/zone extension (`0.9.0`) that
+  `magnetic-wmm2025` requires.
 - Complete signed release attestations and SBOM publication using the existing
   `alfalaq.release.attestation` schema and verifier; keep `src/` integrity-only.
 - Add a copyable starter example composing core + `locale` + `cli` + one export
@@ -289,7 +433,7 @@ disagreements as policy facts rather than widening tolerances.
   issue/download/maintainer demand, a named owner, and parity fixtures — never
   several wrappers before a support owner exists.
 
-### E4 — Public validation and release health
+### F4 — Public validation and release health
 
 - Extend the validation ledger with reviewed independent references and
   region-specific comparisons (including USNO solar-geometry cases where
@@ -300,90 +444,18 @@ disagreements as policy facts rather than widening tolerances.
 - Gate data/model refreshes that change checked-in output or fixtures with an
   explicit diff explanation, ledger/ADR revision, and changelog entry.
 
-## Proposed Release F shape — Magnetic Declination Adoption
-
-Release F is independent of E: it needs only core's shipped
-`ProvidesMagneticDeclination` port, `MagneticDeclination`, and `MagneticHeading`
-value objects. Core `src/`, warning codes, status meanings, and metadata schema
-`1.1` remain unchanged; `AlFalaq\Magnetic\*` stays `reserved`/`external` in the
-generated API inventory.
-
-### F0 — Withdraw the synthetic release and fix the template's status
-
-- Publish an ADR-backed withdrawal decision for `al-falaq/magnetic-declination`:
-  delete the `v0.1.0` GitHub tag and GitHub Release, remove the package from
-  Packagist, record the withdrawn commit SHA, and add a changelog entry and
-  migration note. This is a deliberate breaking event under
-  `docs/user/compatibility.md`, justified because `v0.1.0` shipped synthetic
-  `10.5°` values that must never be used for real headings; no in-repo Composer
-  package requires it.
-- Reposition the repo's README, Packagist description (if any cached metadata
-  remains), and `composer.json` (`"abandoned": true`) as **template and contract
-  harness, no production model**. Keep the CI gates (`NoIoTest`, manifest
-  verifier, style, PHPStan, audit) working so contributors can copy the harness.
-- Do **not** rewrite frozen `docs/user/v0.8.0/`, `v0.8.1/`, or `v0.8.2/`
-  snapshots; document the withdrawal in current docs and the CHANGELOG only.
-
-### F1 — New `al-falaq/magnetic-wmm2025` model repository
-
-- Create `al-falaq/magnetic-wmm2025` in namespace
-  `AlFalaq\Magnetic\Wmm2025\...`, copying the template's **harness**
-  (`tools/verify_manifest.php`, `tests/NoIoTest.php`, manifest schema, ADR
-  template, CI) but **not** `ExampleDeclinationProvider` or the
-  `research-placeholder` fixture.
-- Define the namespace rule: `AlFalaq\Magnetic\Example` belongs to the template;
-  each first-party model repo owns one `<Model>` sub-namespace; community
-  models implement core's `ProvidesMagneticDeclination` in their own vendor
-  namespace. No core inventory change is required.
-- Ship `status: admitted` from the first release, with a new immutable
-  `dataset_id` (for example `magnetic.model.nga-ukdgc.wmm2025.v1`), all nine
-  admission/attestation fields filled, a canonical SHA-256 over inert
-  coefficient data, `previous_revision: null`, and a signed release attestation
-  under the `alfalaq.release.attestation` schema.
-
-### F2 — WMM2025 admission gate
-
-- Fill all eight fields of the model-admission ADR: primary NOAA/NCEI source and
-  access date, WMM2025 coefficient zip and technical report DOI
-  `10.25923/prbc-s316`, model-values DOI `10.25921/aqfd-sd83`, U.S. government
-  public-domain notice (17 U.S.C. 403), dated interpretation (east-positive
-  declination, WGS84 ellipsoid/ground altitude, secular variation, error
-  model `√(0.262 + (5417/H)²)°`), scope (2025.0–2030.0, Blackout Zone
-  `H < 2000 nT`, Caution Zone `2000 ≤ H < 6000 nT`, local anomaly limits),
-  alternatives/dissent (IGRF-14, WMMHR2025), dated vectors verified against
-  `WMM2025_TestValues.txt`, an independent domain reviewer plus named
-  maintainer, and migration/rollback identity.
-- Implement degree/order-12 spherical harmonics and secular variation in pure
-  PHP with **no I/O, clock, or network in `src/`**; encode `WMM.COF` as an inert
-  PHP array literal that passes `assertInertDataFile()`. Keep true-north
-  `QiblaResult::direction` distinct from `MagneticHeading`.
-- Schedule the 2030 WMM replacement review and the annual State of the
-  Geomagnetic Field check; evaluate WMMHR only if resolution and licence are
-  justified.
-
-### F3 — Adoption documentation
-
-- Update `docs/user/integration.md`, `docs/user/api-reference.md`,
-  `docs/user/qibla.md`, `docs/integrations.md`, and the compatibility matrix
-  with the withdrawn template status and the admitted `al-falaq/magnetic-wmm2025`
-  package; remove the stale "tag pending core `v0.8.0`" wording.
-- Revisit the Release D validation evidence ADR's magnetic
-  `documented_gaps` row (no accepted geomagnetic release), preserving the
-  distinction between an external model provider and an independent P0.3
-  reference family.
-
 ## Milestone order and exit gates
 
 | Stage | Deliverable | Exit gate |
 |---|---|---|
-| **E0: readiness and ownership** | Release E scope ADR; package/repository owners; multi-region reviewer roster; dated upstream watchlist; first-region selection criteria | Every proposed data/model source has an owner, licence/status, policy role, and review date; no ambiguous "global accuracy" claim remains |
-| **E1: maintainable updates** | Saudi official-source refresh rehearsal; review-record format + staleness check | A maintainer can reproduce a data update offline from a pinned snapshot, inspect diffs, verify digest/licence, and roll back by identity |
-| **E2: first community coverage** | One new locale pack and one regional policy/data candidate with named local reviewers | End-to-end selection, provenance, local review, release, docs, and consumer integration demonstrated through the existing governance gate |
-| **E3: adoption release** | Dated compatibility matrix, signed attestations, starter example + CLI bundles, refreshed `docs/comparison.md` and `docs/user/integration.md` | A PHP application installs core plus optional packages, selects policy explicitly, calculates, explains, localizes, and exports from one documented path |
-| **E4: public validation cycle** | Expanded ledger + dated currentness/comparison artifact | Every public comparison identifies source category, date/version, parameters, tolerance, policy caveat, and every discrepancy |
-| **F0: template withdrawal** | ADR-backed `v0.1.0` Packagist/tag withdrawal; template-only README + `abandoned` flag | No installable package ships synthetic declination; commit SHA, changelog and migration note preserve historical reproducibility |
-| **F1–F2: WMM2025 admission** | New `al-falaq/magnetic-wmm2025` repo; filled eight-field ADR; pure-PHP admitted provider + inert coefficients; signed attestation | All `WMM2025_TestValues.txt` vectors pass; no I/O in `src/`; model identity, epoch, altitude, uncertainty and Blackout/Caution Zone limits documented; 2030 review scheduled |
-| **F3: adoption sync** | Current core docs + compatibility matrix updated | One production magnetic package (`magnetic-wmm2025`) is discoverable; template is documented as a contribution harness only |
+| **E0: architecture and admission** | ADR superseding Release D's external-only model decision; pinned source, owner, reviewer, validity/error interpretation and alternatives | The existing port is unchanged; core placement, date/decimal-year bounds, fixed altitude and limits have named owners and evidence |
+| **E1: provider and conformance** | Pure PHP WMM2025 provider in `al-falaq/magnetic-wmm2025`, pinned coefficient source/digest, generated table, surface-height + 100 km test vectors | All applicable official vectors pass at published precision; no I/O/clock/network in `src/`; output is east-positive and uncertainty is finite; core `require` stays `php`-only |
+| **E2: core additive extension and preview retirement** | Additive height/optional zone extension (`alfalaq.magnetic_heading` 1.1), API inventory, Qibla/integration docs, changelog, preview retirement, core `0.9.0`; three model repo names reserved | Opt-in provider works through frozen `ProvidesMagneticDeclination` and the additive extension; true-north result and metadata schema remain unchanged; no model code or dependency in core |
+| **F0: readiness and ownership** | Release F scope ADR; package/repository owners; multi-region reviewer roster; dated upstream watchlist; first-region selection criteria | Every proposed data/model source has an owner, licence/status, policy role, and review date; no ambiguous "global accuracy" claim remains |
+| **F1: maintainable updates** | Saudi official-source refresh rehearsal; review-record format + staleness check | A maintainer can reproduce a data update offline from a pinned snapshot, inspect diffs, verify digest/licence, and roll back by identity |
+| **F2: first community coverage** | One new locale pack and one regional policy/data candidate with named local reviewers | End-to-end selection, provenance, local review, release, docs, and consumer integration demonstrated through the existing governance gate |
+| **F3: adoption release** | Dated compatibility matrix, signed attestations, starter example + CLI bundles, refreshed `docs/comparison.md` and `docs/user/integration.md` | A PHP application installs core plus optional packages, selects policy explicitly, calculates, explains, localizes, and exports from one documented path |
+| **F4: public validation cycle** | Expanded ledger + dated currentness/comparison artifact | Every public comparison identifies source category, date/version, parameters, tolerance, policy caveat, and every discrepancy |
 
 ## Governance decisions to ratify
 
@@ -403,11 +475,12 @@ generated API inventory.
 6. **Support windows:** which sibling releases are production-stable and how
    long compatibility windows are maintained across core, Laravel, CLI, locale,
    data, and exports.
-7. **Template vs model repositories (F):** confirm that
-   `al-falaq/magnetic-declination` is a non-installable contract/template
-   harness, each first-party model repo owns one `AlFalaq\Magnetic\<Model>`
-   sub-namespace, and third-party models use their own vendor namespace
-   implementing `ProvidesMagneticDeclination`.
+7. **Model placement (Release E ADR):** reserve one repository per model under
+   `al-falaq` (`magnetic-wmm2025`, `magnetic-wmmhr2025`, `magnetic-igrf14`)
+   and admit models in that queue; keep `AlFalaq\Magnetic\*` reserved/external
+   in core and core's `require` `php`-only. Core ships only the additive
+   altitude/optional-zone extension. Revisit in-core placement only if core's
+   dependency/model-free policy is deliberately amended by a new ADR.
 
 ## Risks and controls
 
@@ -420,18 +493,20 @@ generated API inventory.
 | "More accurate" marketing overstates third-party comparisons | Publish dated, parameter-matched per-output evidence; no scalar ranking |
 | First-party repos fragment across core versions | Maintain the tested compatibility matrix and coordinated release checklist |
 | Framework expansion exceeds maintainer capacity | Gate new adapters on demand, owner, support policy, and parity fixtures |
-| Withdrawing a tagged release breaks existing consumers or leaves stale Packagist caches | ADR-backed pre-1.0 withdrawal with changelog, migration note, preserved commit SHA, `abandoned` flag, and current-docs pointer to `magnetic-wmm2025` |
-| Template and model harnesses drift across repos | Keep the copied verifier/no-I/O harness small, pin the source commit, and update both repos together on gate changes |
+| The research preview's synthetic value is mistaken for WMM output | Mark the package abandoned, remove it from normal package discovery, preserve its tag/commit for audit, and point current docs to `al-falaq/magnetic-wmm2025` |
+| WMM model updates and compatible core versions drift | Pin source data and digest in each model repository, publish a tested core-to-model version matrix, review annually, and schedule the next model admission before the five-year validity window ends |
 
 ## Suggested first slice
 
-Deliver the Release E scope ADR, the dated upstream watchlist, and one
-end-to-end **current data** rehearsal: official Saudi source read → diff →
-`composer regenerate` from the pinned snapshot → digest/licence/attestation
-check → CLI reproducibility bundle → timetable export → compatibility-matrix
-row, plus the IAC imaging watch item. Release F then executes the
-ADR-backed `magnetic-declination` withdrawal and the `al-falaq/magnetic-wmm2025`
-admission (WMM2025 active through 2029-12-31) as the next independent milestone.
+Start Release E by accepting the placement/extension ADR, reserving the three
+model repository names under `al-falaq`, and shipping the additive core
+extension. Then implement the pure PHP WMM2025 provider in
+`al-falaq/magnetic-wmm2025` and verify one end-to-end surface vector at
+`(lat=0, lon=120, h=0 km, year=2025.0)` before comparing the remaining official
+vectors. Retire the research preview in the same core release, then queue
+`magnetic-wmmhr2025` and `magnetic-igrf14`. Release F follows with the dated
+upstream watchlist and Saudi refresh rehearsal, then the broader adoption and
+governance tracks. WMM2025's current official date window ends on 2029-12-31.
 
 Success is not "number of countries" or "number of methods": it is that a
 community can identify its policy, inspect evidence and limitations, keep its
@@ -440,7 +515,8 @@ reproduce a report when results differ.
 
 ## Verified source list and access notes
 
-Checked on 2026-12-26. Version/date fields must be refreshed before an
+Baseline checked on 2026-12-26; WMM source and implementation facts were
+rechecked on 2026-12-28. Version/date fields must be refreshed before an
 implementation plan or release.
 
 - IANA, [Time Zone Database Releases](https://www.iana.org/time-zones/releases):
@@ -456,11 +532,17 @@ implementation plan or release.
   [OpenAlex record](https://api.openalex.org/works/https://doi.org/10.1016/j.icarus.2026.117438)
   (2026-12-20 online). ScienceDirect returned HTTP 403, so the displayed day
   `2027-04-14` from the journal listing was not independently confirmed.
-- NOAA NCEI, [World Magnetic Model](https://www.ncei.noaa.gov/products/world-magnetic-model)
-  and [WMM coefficients](https://www.ncei.noaa.gov/products/world-magnetic-model/wmm-coefficients):
-  WMM2025 released 2024-12-17, expires 2029-12-31; technical report DOI
+- NOAA NCEI, [World Magnetic Model](https://www.ncei.noaa.gov/products/world-magnetic-model),
+  [WMM coefficients](https://www.ncei.noaa.gov/products/world-magnetic-model/wmm-coefficients),
+  [accuracy and limitations](https://www.ncei.noaa.gov/products/world-magnetic-model/accuracy-limitations-error-model),
+  and [WMM2025 test values](https://www.ncei.noaa.gov/sites/default/files/2025-02/WMM2025testvalues.pdf):
+  announced 2024-12-17; WMM.COF epoch `2025.0`, header date 2024-11-13;
+  NCEI calculator dates through 2029-12-31; technical report DOI
   `10.25923/prbc-s316`; model values DOI `10.25921/aqfd-sd83`; December 2026
-  State of the Geomagnetic Field report.
+  State of the Geomagnetic Field report; declination uncertainty
+  `sqrt(0.26^2 + (5417/H)^2)` degrees. The WMM2025 technical report says
+  WMMHR2025 is expected to outperform standard WMM in most practical
+  applications and recommends it where coefficient support permits.
 - GFZ, [IGRF-14 released](https://www.gfz.de/en/section/geomagnetism/overview/detailpage-section-news/igrf-14-released),
   2024-11-19.
 - U.S. Naval Observatory, [API v4.0.1 documentation](https://aa.usno.navy.mil/data/api)

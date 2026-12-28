@@ -36,6 +36,13 @@ clarifies that "independent" means independent of al-falaq (the origin or
 authority issuing the parameters may serve as domain reviewer), while
 project-side implementation review stays separate.
 
+[magnetic-model-placement-and-extension-adr.md](magnetic-model-placement-and-extension-adr.md)
+records the proposed external one-repository-per-model placement
+(`magnetic-wmm2025` → `magnetic-wmmhr2025` → `magnetic-igrf14`), the additive
+height-above-ellipsoid and optional compass-zone extension, and the model queue.
+It is **proposed**: named independent domain reviewer and maintainer are
+required before acceptance, and it changes no `src/` or schema on its own.
+
 ## Review rule
 
 A record that changes policy meaning needs an **independent domain reviewer plus
