@@ -1,0 +1,9 @@
+loosen the adr acceptance from named domain reviewer from a named person to a named organization. al-falaq reviewer still requires a person name
+
+---
+
+limit reset yu may resume
+
+---
+
+commit your changes and push to main
