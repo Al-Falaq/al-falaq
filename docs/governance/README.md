@@ -39,13 +39,13 @@ authority issuing the parameters may serve as domain reviewer), while
 project-side implementation review stays separate.
 
 [magnetic-model-placement-and-extension-adr.md](magnetic-model-placement-and-extension-adr.md)
-records the proposed request-based Geomagnetism API, shared pure-PHP numerical
+records the accepted request-based Geomagnetism API, shared pure-PHP numerical
 kernel, and external one-repository-per-model placement
 (`magnetic-wmm2025`, `magnetic-wmmhr2025`, and `magnetic-igrf14`). The v2 design replaces
 the earlier additive height/zone extension with a full field evaluation and
-typed optional model assessments. It is **proposed**: a named independent domain
-reviewer (person or organization) and a named al-falaq reviewer (person) are
-required before acceptance, and it changes no `src/` or schema on its own.
+typed optional model assessments. It is **accepted** (2026-12-28) with the named
+domain reviewer and al-falaq reviewer recorded in the ADR, and it changes no
+`src/` or schema on its own.
 
 ## Review rule
 

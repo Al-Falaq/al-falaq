@@ -1,6 +1,6 @@
 # ADR — Geomagnetic model API and package architecture
 
-**Status: proposed, draft v2 (2026-12-28).** This revision replaces the earlier proposed additive-extension design. It changes no source code, schema, package, warning code, or status meaning until accepted through the governance review. The Release D decision remains in force: core ships no geomagnetic model, has a PHP-only runtime requirement, and keeps the AlFalaq\Magnetic\* model namespace external.
+**Status: accepted on 2026-12-28 (v2).** This revision replaces the earlier proposed additive-extension design. As a governance decision it changes no source code, schema, package, warning code, or status meaning on its own; implementation follows its acceptance gates. The Release D decision remains in force: core ships no geomagnetic model, has a PHP-only runtime requirement, and keeps the AlFalaq\Magnetic\* model namespace external.
 
 | Field | Value |
 |---|---|
@@ -10,7 +10,7 @@
 | Scope | Core adds a public Geomagnetism context with one request-based model port and immutable request/evaluation types. Model packages stay outside core, one repository per model. First-party model packages share a pure-PHP geomagnetic numerical kernel and a reusable provider conformance suite. The core evaluation carries field quantities, model/data identity, and optional model-declared accuracy and compass guidance. Qibla derives a magnetic heading from a complete evaluation. Explicit non-scope: coefficients or geomagnetic model policy in core; core runtime dependencies; core clock, I/O or network access; provider auto-discovery; model-specific classes under Qibla\Strategies; WMM-specific fields forced onto IGRF; status/unavailable meanings for model diagnostics; or caller-invented accuracy estimates. |
 | Alternatives / dissent | A sibling SupportsEllipsoidHeight interface is rejected because it preserves two provider call paths and allows a type that supports height without proving it is a complete model provider. Duplicating the spherical-harmonic evaluator in each model repository is rejected because it creates several numerical bug surfaces. A single model umbrella repository is rejected because datasets, ownership and release cadence are independent. A model implementation in core is rejected because it violates the model-free PHP-only runtime boundary. A required numeric uncertainty is rejected because some models may have no published declination-accuracy estimate. Keeping the v1 port/schema unchanged for compatibility is rejected because this contract has not yet been used by an admitted production model and would make later extension more expensive. |
 | Vectors | Core contract tests cover request units and invariants, NED sign conventions, field-derived declination/intensity consistency, exact model/data identity, and magnetic-heading derivation. The shared kernel suite covers coordinate conversion and spherical-harmonic evaluation across supported degree/order and secular-variation inputs. Each model admission record supplies pinned coefficient digests, official model vectors, independent cross-checks, coverage-boundary cases, and any sourced accuracy/zone policy. Schema examples cover an evaluation with accuracy and compass assessment, an evaluation with both absent, and a Qibla magnetic heading containing the evaluation evidence. |
-| Reviewers | Independent geomagnetism domain reviewer: unnamed (a named person or a named organization such as NOAA NCEI or GFZ is acceptable). Al-Falaq core maintainer/owner (al-falaq reviewer): unnamed (must be a named person). Independent implementation reviewer: al-falaq-reviewer at the implementation PR. Per docs/governance/README.md, this record remains Proposed until the domain reviewer (person or organization) and the named al-falaq person accept it. |
+| Reviewers | Independent geomagnetism domain reviewer (named organization): **Civil Aviation Authority of Malaysia (CAAM) & Airlines**. Al-falaq reviewer / core maintainer/owner (named person): **Azahari Zaman (azaharizaman@gmail.com), Core Maintainer**. Independent implementation reviewer: `al-falaq-reviewer` at the implementation PR. |
 | Migration | This is an intentional breaking API redesign. Replace ProvidesMagneticDeclination and the provenance-bearing MagneticDeclination result with GeomagneticModel::evaluate(GeomagneticRequest): GeomagneticEvaluation. Replace QiblaResult::magneticHeadingWith(MagneticDeclination) with an evaluation-based operation; keep the compact true-north bearing and scalar declination arithmetic clearly named. Publish the redesigned core contract in the next stable major core release, targeted as 1.0.0 after its readiness gates; model packages target core ^1.0.0 and a stable geomagnetic-kernel release. Version alfalaq.geomagnetic_evaluation as 1.0 and alfalaq.magnetic_heading as 2.0. Update API inventory, schemas and fixtures, compatibility/migration documentation, Qibla and integration guides, changelog, AGENTS.md and docs/README.md. Do not ship model packages against the superseded ^0.9.0 additive contract. |
 
 ## 1. Decision
@@ -106,9 +106,9 @@ Accuracy and compass guidance are model facts, not universal properties of decli
 
 ## 6. Acceptance and implementation gates
 
-This record remains Proposed until a named domain reviewer (person or
-organization) and a named al-falaq core reviewer (person) accept it. Before
-implementation begins, the API design review must settle the public type names,
+This record was accepted on 2026-12-28 by the named domain reviewer and
+al-falaq core reviewer recorded above. Before implementation begins, the API
+design review must settle the public type names,
 constructor invariants, exact evaluation and heading schema shapes, and the
 source identity rules described here. The geomagnetism reviewer must review
 units, NED signs, geodetic conversion, height datum, epoch semantics and every
@@ -120,6 +120,6 @@ Core 1.0.0 and kernel 1.0.0 are compatibility baselines, not a release date or a
 
 ## 7. Related records
 
-- Project adoption and governance report: ../artifacts/2026-12-26-project-adoption-governance-report.md. Its previous additive Release E proposal is superseded by this proposed v2 design until acceptance.
+- Project adoption and governance report: ../artifacts/2026-12-26-project-adoption-governance-report.md. Its previous additive Release E proposal is superseded by this accepted v2 design.
 - Policy decision record template and governance README: adr-template.md and README.md.
 - Release D design and P2.3 plans: docs/design/2026-12-21-release-d-advanced-astronomy.md, docs/plans/2026-12-21-release-d-pr4-qibla-magnetic-heading.md, and docs/plans/2026-12-21-release-d-pr5-magnetic-adapter.md. This proposal preserves the external-only model boundary while replacing the earlier frozen-port extension plan.

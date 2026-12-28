@@ -4,8 +4,8 @@
 
 **Decision update:** 2026-12-28 (first amendment: in-core recommendation,
 superseded; second amendment: external model repositories; third amendment:
-request-based API and shared numerical kernel — **recommendation pending
-acceptance of the placement/extension ADR v2**)
+request-based API and shared numerical kernel — **accepted as ADR v2 on
+2026-12-28**)
 
 **Purpose:** Define the next major milestones after the 2026-11-11
 [project improvement report](2026-11-11-project-improvement-report.md), verified
@@ -17,22 +17,22 @@ This report was first amended on 2026-12-28 to put WMM2025 before project
 adoption and governance and to recommend an opt-in WMM2025 provider in the core.
 The second amendment moved each model to its own repository while preserving
 core's `php`-only, zero-runtime-dependency, model-free domain policy. The third
-amendment proposes a request-based Geomagnetism contract, a shared numerical
+amendment establishes a request-based Geomagnetism contract, a shared numerical
 kernel below the model packages, full field evaluation, and explicitly optional
 model accuracy/compass assessments. It supersedes the second amendment's
 additive port, schema 1.1, and Release E implementation instructions. The dated
 model research below remains useful as a source checklist; any conflicting API
-or release sequence is historical, not an implementation instruction. This is
-a **recommendation, not an accepted policy decision**: the binding record
+or release sequence is historical, not an implementation instruction. The
+binding record
 [magnetic-model-placement-and-extension-adr.md](../governance/magnetic-model-placement-and-extension-adr.md)
-remains **proposed** until its named independent domain reviewer (person or
-organization) and named al-falaq maintainer (person) accept it under the
-[governance review rule](../governance/README.md), and it changes no `src/`,
-schema, or repositories on its own.
+is **accepted** (2026-12-28) with the named independent domain reviewer (a
+named organization) and named al-falaq reviewer (a named person) recorded in the
+ADR under the [governance review rule](../governance/README.md); it changes no
+`src/`, schema, or repositories on its own.
 
 ## Executive recommendation
 
-Subject to acceptance of ADR v2, make Release E an architecture and contract
+Under accepted ADR v2, make Release E an architecture and contract
 workstream before publishing a model package. Establish the core request/result
 API, the shared numerical kernel and the provider conformance suite; then admit
 WMM2025 as the reference provider in its own repository. Keep WMMHR2025 and
@@ -150,8 +150,8 @@ sibling repositories, or primary external sources on 2026-12-26.
 | USNO API rise/set/transit/twilight/phase/circumpolar status; horizon/refraction definitions | **Accurate with precision note** — API v4.0.1 reports rise/set/transit, civil twilight, phase, and "continuously above or below the horizon" notes; `RST_defs` documents the 50′ refraction+semidiameter convention and high-latitude error | Kept with exact wording |
 | Adhan JS documents methods and time zones; useful for differential testing but not an authority | **Accurate** — project README and `METHODS.md` | Kept |
 | "Begin a language-port strategy only after core fixture/schema contracts..." | **Low value / speculative** — no port demand, and the pinned Python parity port already exists | Removed |
-| **2026-12-26 maintenance decision:** delist the research preview and admit external model packages | Historical second-amendment recommendation: keep model repositories separate under al-falaq and keep AlFalaq\Magnetic\* external. The repository boundary remains proposed; the additive core extension is superseded by ADR v2. | Reserve names only after the v2 architecture is accepted; each model still needs its own admission record. |
-| Magnetic model API and evaluator boundary | Proposed third amendment: a request-based Geomagnetism port, full field evaluation, typed optional accuracy/compass assessments, reproducible model/data identity, and a shared pure-PHP numerical kernel outside core. | Implement after a named domain reviewer (person or organization) and a named al-falaq reviewer (person) accept ADR v2; model-specific formulas and thresholds belong to admission records. |
+| **2026-12-26 maintenance decision:** delist the research preview and admit external model packages | Historical second-amendment recommendation: keep model repositories separate under al-falaq and keep AlFalaq\Magnetic\* external. The repository boundary is accepted in ADR v2; the additive core extension is superseded. | Reserve names as proposed placeholders before admission; each model still needs its own admission record. |
+| Magnetic model API and evaluator boundary | Accepted third amendment (ADR v2): a request-based Geomagnetism port, full field evaluation, typed optional accuracy/compass assessments, reproducible model/data identity, and a shared pure-PHP numerical kernel outside core. | Implement under accepted ADR v2; model-specific formulas and thresholds belong to admission records. |
 
 ## External signals worth acting on
 
@@ -227,7 +227,7 @@ where systems can support the additional coefficients. GFZ reports IGRF-14
 released on 2024-11-19. WMM represents the long-wavelength main field and does not account
 for local magnetic interference or rapidly varying disturbance fields.
 
-**Historical action (second amendment, superseded by proposed ADR v2):**
+**Historical action (second amendment, superseded by accepted ADR v2):**
 implement WMM2025 in its own first-party repository `al-falaq/magnetic-wmm2025`
 as an opt-in `ProvidesMagneticDeclination` provider, under the
 [magnetic model placement and extension ADR](../governance/magnetic-model-placement-and-extension-adr.md).
@@ -264,11 +264,11 @@ not ground truth.
 `ReferenceCategory` values only; keep `pin_parity` as regression protection and
 disagreements as policy facts rather than widening tolerances.
 
-## Historical Release E shape — superseded by proposed ADR v2
+## Historical Release E shape — superseded by accepted ADR v2
 
 *(This section records the second-amendment research baseline. Its additive
 provider and schema plan is superseded by the request-based contract, shared
-kernel, and breaking schema plan in the proposed v2 ADR.)*
+kernel, and breaking schema plan in the accepted v2 ADR.)*
 
 Keep the `ProvidesMagneticDeclination` contract frozen and the existing
 `MagneticDeclination` and `MagneticHeading` value objects, extended only
@@ -286,9 +286,9 @@ and magnetic heading remains caller-selected. `AlFalaq\Magnetic\*` stays
 |---|---|---|---|
 | Opt-in providers in core | One install; no sibling version matrix; core-owned API and conformance tests | Bundles model coefficients/algorithms into core; model updates ride core releases; erodes the model-free `php`-only domain boundary | **Superseded** on 2026-12-28 |
 | One optional `magnetic-declination` package for all models | Keeps model code outside core while avoiding one repository per model | Couples unrelated models and coefficient sets to one version/release cadence; conflicts with retiring the abandoned research preview | Rejected |
-| One repository/package per model | Preserves core's zero-runtime-dependency, model-free policy; narrow ownership, release cadence and admission ADR per model; isolated coefficient/digest review | Multiplies manifests, CI, compatibility ranges, and user install steps for a small model catalogue | **Recommended** for Release E, pending acceptance of the proposed ADR; revisit only if ownership, licensing or release cadence changes materially |
+| One repository/package per model | Preserves core's zero-runtime-dependency, model-free policy; narrow ownership, release cadence and admission ADR per model; isolated coefficient/digest review | Multiplies manifests, CI, compatibility ranges, and user install steps for a small model catalogue | **Accepted** for Release E in ADR v2; revisit only if ownership, licensing or release cadence changes materially |
 
-The current proposed design retains one repository per model and adds a
+The accepted v2 design retains one repository per model and adds a
 shared pure-PHP numerical kernel and reusable development-only conformance
 suite. Core owns the request/result contract and Qibla integration while
 remaining model-free and dependency-free at runtime. Model packages own their
@@ -467,7 +467,7 @@ matrix.
 
 | Stage | Deliverable | Exit gate |
 |---|---|---|
-| **E0: architecture acceptance** | Accepted v2 ADR, named geomagnetism domain reviewer (person or organization) and named core maintainer (person), reserved model package names, settled public request/result and source-identity contracts | Dependency direction, field conventions, optional accuracy/zone semantics, kernel scope and breaking migration are explicit and independently reviewed |
+| **E0: architecture acceptance** | Accepted v2 ADR with its named geomagnetism domain reviewer (organization) and named al-falaq core maintainer (person), reserved model package names, settled public request/result and source-identity contracts | Dependency direction, field conventions, optional accuracy/zone semantics, kernel scope and breaking migration are explicit and independently reviewed |
 | **E1: core contract** | Public Geomagnetism context, request-based model port, evaluation result, Qibla integration, evaluation schema and magnetic-heading schema 2.0 | composer ci, composer arch and API inventory pass; fixtures cover declared and absent model assessments; migration documentation is complete |
 | **E2: shared kernel** | Pure-PHP numerical kernel and reusable development-only conformance suite | Official and independent field vectors pass across representative order, epoch, height and polar cases; kernel contains no model coefficients or model policies |
 | **E3: reference model** | WMM2025 provider in al-falaq/magnetic-wmm2025 against stable core and kernel tags | Pinned coefficient digest, official vectors, independent cross-check, coverage boundaries and shared conformance suite pass |
@@ -499,13 +499,13 @@ matrix.
    data, and exports.
 7. **Model placement (Release E ADR):** reserve placeholder repositories first
    (`magnetic-wmm2025`, `magnetic-wmmhr2025`, `magnetic-igrf14` — none reserved
-   yet), then ratify the proposed v2 ADR with a named domain reviewer (person or
-   organization) and a named al-falaq maintainer (person).
-   Keep `AlFalaq\Magnetic\*` model packages external, core's `require`
-   `php`-only, and model coefficients outside core. The proposed contract
-   uses one GeomagneticModel request/result port and a shared numerical kernel
-   for first-party providers; it intentionally replaces the additive HAE/zone
-   extension. Revisit in-core model placement only through a new ADR.
+   yet); ADR v2 is accepted with its named domain reviewer (organization) and
+   named al-falaq reviewer (person). Keep `AlFalaq\Magnetic\*` model packages
+   external, core's `require` `php`-only, and model coefficients outside core.
+   The accepted contract uses one GeomagneticModel request/result port and a
+   shared numerical kernel for first-party providers; it intentionally replaces
+   the additive HAE/zone extension. Revisit in-core model placement only through
+   a new ADR.
 
 ## Risks and controls
 
@@ -523,9 +523,10 @@ matrix.
 
 ## Suggested first slice
 
-Start Release E by completing the geomagnetism API and kernel design, reserving
-the proposed package names, and obtaining the required independent and
-maintainer reviews. Implement and validate the core contract and kernel before
+Start Release E under the accepted v2 ADR by completing the geomagnetism API and
+kernel design and reserving the proposed package names; the required independent
+domain and maintainer reviews are recorded in the ADR. Implement and validate
+the core contract and kernel before
 publishing a model package. Use WMM2025 as the first reference provider, then
 admit WMMHR2025 and IGRF-14 on their own evidence. Do not treat this sequence as
 a production date commitment. Retire the research preview only after its
