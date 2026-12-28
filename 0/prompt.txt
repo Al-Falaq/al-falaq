@@ -1,0 +1,1 @@
+Now convert this adr into design spec, with magnetic-wmmhr2025 and magnetic-igrf14 intentionally deferred (but their repository are created and reserved). Ensure the desicn spec comply air-tight to the approved ADR. Save the design in docs/design directory on a new branch split from main. RUn al-falaq-reviewer agent to rview the completed design spec and address any findings.
