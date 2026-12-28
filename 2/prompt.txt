@@ -1,0 +1,9 @@
+review the @docs/governance/magnetic-model-placement-and-extension-adr.md and the ammended @docs/artifacts/2026-12-26-project-adoption-governance-report.md
+
+---
+
+apply all the fixes, then spawn al-falaq-reviewer agent to independently review both document once
+
+---
+
+Can you make sure, the new proposal adr, whenever a paragraph is written, do not force a line break, so that the text flows and wrap naturally based on the user current viewport width. Right now, some paragraph are line break at the middle of screen and some paragraph wrap naturally.

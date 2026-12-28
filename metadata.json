@@ -3,7 +3,7 @@
   "checkpoint_id": "01MAYK6HEDTP5KBF2E35VMBHJ6",
   "strategy": "manual-commit",
   "branch": "main",
-  "checkpoints_count": 4,
+  "checkpoints_count": 8,
   "files_touched": [
     "docs/README.md",
     "docs/artifacts/2026-12-26-project-adoption-governance-report.md",
@@ -26,31 +26,38 @@
       "compact_transcript": "/1/transcript.jsonl",
       "content_hash": "/1/content_hash.txt",
       "prompt": "/1/prompt.txt"
+    },
+    {
+      "metadata": "/2/metadata.json",
+      "transcript": "/2/full.jsonl",
+      "compact_transcript": "/2/transcript.jsonl",
+      "content_hash": "/2/content_hash.txt",
+      "prompt": "/2/prompt.txt"
     }
   ],
   "token_usage": {
-    "input_tokens": 615647,
+    "input_tokens": 1850448,
     "cache_creation_tokens": 0,
-    "cache_read_tokens": 4382720,
-    "output_tokens": 26325,
-    "api_call_count": 59,
+    "cache_read_tokens": 15927808,
+    "output_tokens": 76354,
+    "api_call_count": 149,
     "subagent_tokens": {
-      "input_tokens": 189984,
+      "input_tokens": 388682,
       "cache_creation_tokens": 0,
-      "cache_read_tokens": 2213376,
-      "output_tokens": 9477,
-      "api_call_count": 36
+      "cache_read_tokens": 6554880,
+      "output_tokens": 15243,
+      "api_call_count": 70
     }
   },
   "redaction": {
-    "replacements": 0,
+    "replacements": 16,
     "layers": {
       "betterleaks": 0,
       "connection_string": 0,
       "credential_key": 0,
       "credential_value": 0,
       "credentialed_uri": 0,
-      "entropy": 0,
+      "entropy": 26,
       "key_context": 0,
       "provider_token": 0,
       "shell_stdin": 0
