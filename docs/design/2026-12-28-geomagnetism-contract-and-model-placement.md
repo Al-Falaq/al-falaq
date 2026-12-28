@@ -92,9 +92,9 @@ performs one breaking API and schema release:
 | — | new `alfalaq.geomagnetic_evaluation` `1.0` payload |
 
 `QiblaResult::direction` (true-north bearing), `toArray()` (`direction_degrees`,
-`distance_km`), the scalar `QiblaResult::magneticHeading(float $declinationEast)`
-arithmetic and all existing prayer, Moon, Hijri and Qibla geodesy goldens stay
-unchanged. The magnetic heading remains explicitly derived from
+`distance_km`), the scalar `QiblaResult::magneticHeading(mixed $declinationEast)`
+signature and arithmetic (including its `ValidationException` checks) and all
+existing prayer, Moon, Hijri and Qibla geodesy goldens stay unchanged. The magnetic heading remains explicitly derived from
 `qibla_true_north`, with no rounding of the true-north bearing or its magnetic
 sibling.
 
@@ -246,7 +246,10 @@ Reservation is name protection only. The deferred repositories do not depend on
 dependency chain), do not appear as shipped core classes, and do not receive an
 admission record in this work. Each is admitted only when its own eight-field
 record, pinned source/digest, official vectors, independent cross-check and
-conformance run pass. Revisit in-core model placement only through a new ADR.
+conformance run pass. Admitted model packages target core `^1.0.0` and a stable
+`al-falaq/geomagnetic-kernel` release; no model package ships against the
+superseded `^0.9.0` additive contract. Revisit in-core model placement only
+through a new ADR.
 
 `al-falaq/magnetic-declination` (`v0.1.0`,
 `AlFalaq\Magnetic\Example\ExampleDeclinationProvider`) stays a retired research
@@ -268,7 +271,8 @@ suite for the core request/result contract. Third-party providers may implement
 `GeomagneticModel` with their own evaluator, but can run the same suite.
 Kernel and core have independent semantic versioning and must reach stable
 `1.0.0` tags with a passing compatibility matrix before any model package is
-published.
+published; model packages then declare core `^1.0.0` and a stable kernel
+constraint, never the superseded `^0.9.0` additive contract.
 
 ## 7. Evidence and model admission
 
@@ -286,14 +290,19 @@ Evidence gates, in order:
 1. **API design review (before core/kernel implementation):** settle public type
    names, constructor invariants, exact evaluation and heading schema shapes,
    and `CalculationSource` identity rules described in §3–§4.
-2. **Core contract gate:** request units and invariants, NED sign conventions,
+2. **Named domain reviewer sign-off (`Civil Aviation Authority of Malaysia
+   (CAAM) & Airlines`, per ADR §6):** review units, NED signs, geodetic
+   conversion, height datum, epoch semantics and every model-specific accuracy
+   statement. Model-specific accuracy statements are not accepted without this
+   sign-off and a dated citable source.
+3. **Core contract gate:** request units and invariants, NED sign conventions,
    field-derived declination/intensity consistency, exact model/data identity,
    and Qibla magnetic-heading derivation; `composer ci`, `composer arch`,
    `composer api-inventory:check`, and schema validation for both schemas.
-3. **Kernel gate:** official and independent field vectors across representative
+4. **Kernel gate:** official and independent field vectors across representative
    degree/order, epoch, height and polar cases; kernel contains no coefficients
    or model policies.
-4. **Model admission gate (per package):** eight-field admission record, pinned
+5. **Model admission gate (per package):** eight-field admission record, pinned
    source digest verification, official vectors, independent cross-check,
    coverage-boundary cases, and shared conformance suite run.
 
@@ -307,31 +316,38 @@ The core breaking release must update every generated or checked-in register in
 the same commit as the code, including:
 
 - `tools/generate_api_inventory.php`: register `alfalaq.geomagnetic_evaluation`
-  `1.0`, move `alfalaq.magnetic_heading` from `1.0` shipped to `2.0`, remove
-  the superseded `ProvidesMagneticDeclination` / `MagneticDeclination` class
-  rows, add the `Geomagnetism` context class rows, and keep
-  `AlFalaq\Magnetic\*` `reserved`/`external`. Regenerate
-  `docs/artifacts/public-api-inventory.json` and verify
-  `composer api-inventory:check`.
+  `1.0`, move `alfalaq.magnetic_heading` from `1.0` shipped to `2.0` **and**
+  update `SHIPPED_SCHEMA_VERSIONS` (currently
+  `'alfalaq.magnetic_heading' => 'v0.8.0'`) to the breaking major tag so the
+  generated `shipped_in` is not pinned to `v0.8.0`; remove the superseded
+  `ProvidesMagneticDeclination` / `MagneticDeclination` class rows, add the
+  `Geomagnetism` context class rows, and keep `AlFalaq\Magnetic\*`
+  `reserved`/`external`. Regenerate `docs/artifacts/public-api-inventory.json`
+  and verify `composer api-inventory:check`.
 - `tests/SharedKernel/SchemaDocumentsTest.php`: update the version expectations
   in `testSchemaVersionsStayIndependent` for `alfalaq.magnetic_heading` `2.0`
   and `alfalaq.geomagnetic_evaluation` `1.0`, add fixtures and live-payload
   validation for both, and migrate the magnetic-heading live test.
 - Tests and fixtures that import `MagneticDeclination` or
-  `magneticHeadingWith()`, including `tests/Qibla/`, `tests/Wiring/`,
-  `tests/SharedKernel/` and `tests/Goldens/Validation/ReleaseDProducerFactsTest.php`.
-- Contributor and current published guides (`docs/qibla.md`,
-  `docs/integrations.md`, `docs/user/qibla.md`, `docs/user/api-reference.md`,
-  `docs/user/integration.md`, `docs/user/migration.md`), `CHANGELOG.md` and the
-  regenerated `docs/user/changelog.md`. Versioned `docs/user/vX.Y.Z/**`
-  snapshots and historical design/plan documents remain immutable records of
-  their own releases.
+  `magneticHeadingWith()`, including `tests/Qibla/MagneticDeclinationTest.php`,
+  `tests/Qibla/MagneticHeadingTest.php`, `tests/Qibla/QiblaResultTest.php`,
+  `tests/SharedKernel/SchemaDocumentsTest.php` and
+  `tests/Goldens/Validation/ReleaseDProducerFactsTest.php`.
+- Contributor and current published guides (`AGENTS.md`, `docs/README.md`,
+  `docs/qibla.md`, `docs/integrations.md`, `docs/user/qibla.md`,
+  `docs/user/api-reference.md`, `docs/user/integration.md`,
+  `docs/user/migration.md`, `docs/user/calculation-metadata.md`,
+  `docs/user/compatibility.md` — widening its public-API context list to
+  include `Geomagnetism`), plus `README.md`, `ARCHITECTURE.md`, `CONTEXT.md`,
+  `CHANGELOG.md` and the regenerated `docs/user/changelog.md`. Versioned
+  `docs/user/vX.Y.Z/**` snapshots and historical design/plan documents remain
+  immutable records of their own releases.
 
 ## 9. ADR compliance traceability
 
 | Accepted ADR v2 clause | Design spec |
 |---|---|
-| Identifier / status / named reviewers (accepted 2026-12-28) | Header; §9 |
+| Identifier / status / named reviewers (accepted 2026-12-28) | Header |
 | Interpretation (WGS84 geodetic, HAE km, `year + (dayOfYear - 1) / 365.25`, NED nT, east-positive declination, optional typed assessments) | §3.2, §3.3 |
 | Scope and explicit non-scope | §2.1, §3, §5, §6 |
 | Alternatives / dissent (reject sibling `atHeight`, duplicated evaluators, umbrella repo, in-core model, required uncertainty, v1 compatibility) | §1, §2.2, §3.1, §5, §6 |
