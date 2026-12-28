@@ -1,0 +1,1 @@
+now create the implementation plan or plans to fully deliver this design spec. You may split it into multiple implementation plans, but each plan must correspond to a single PR. Save the plan or plans in docs/plans using this naming format; today-date-magnetism-pr#-title.md
