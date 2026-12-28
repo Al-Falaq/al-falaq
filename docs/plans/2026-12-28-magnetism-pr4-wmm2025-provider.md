@@ -1,0 +1,92 @@
+# Magnetism PR 4 — WMM2025 Reference Provider and Admission Record Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Admit standard WMM2025 as the first reference provider in its reserved repository `al-falaq/magnetic-wmm2025`, implementing the core `GeomagneticModel` port via the shared numerical kernel, backed by a pinned coefficient source, digest, official vectors, independent cross-check and a signed eight-field admission record.
+
+**Architecture:** `AlFalaq\Magnetic\Wmm2025\` lives outside core in its own repository. `Wmm2025Model implements AlFalaq\AlFalaq\Geomagnetism\Contracts\GeomagneticModel::evaluate(GeomagneticRequest): GeomagneticEvaluation`. It selects and interpolates the pinned WMM2025 coefficient set, calls the shared kernel primitives, validates its declared epoch and HAE interval, and constructs core `CalculationSource`, `DeclinationAccuracy` and `CompassZoneAssessment` facts. All model-specific formulas, thresholds and validity bounds are frozen solely in this package's admission record after review by the named domain reviewer; this plan invents none. `AlFalaq\Magnetic\*` stays `reserved`/`external` in core's inventory forever.
+
+**Tech Stack:** PHP 8.2+, Composer (`require: php >=8.2`, `al-falaq/al-falaq: ^1.0.0`, `al-falaq/geomagnetic-kernel: ^1.0.0`), PER/PSR-12, PHPStan max + strict-rules, PHPUnit 11, pinned coefficient source + SHA-256 digest, package CI.
+
+---
+
+## Sources and scope
+
+- Governing design: [Geomagnetism Contract and Model Placement — Design Spec](../design/2026-12-28-geomagnetism-contract-and-model-placement.md) (§5, §6, §7 gates 2 and 5), [accepted ADR v2](../governance/magnetic-model-placement-and-extension-adr.md) (§3, §6, Migration, risk table), [PR 1 API design review](2026-12-28-magnetism-pr1-api-design-review.md), [PR 2 core contract](2026-12-28-magnetism-pr2-core-contract-and-schemas.md), [PR 3 kernel](2026-12-28-magnetism-pr3-shared-kernel.md).
+- Dependencies: core stable `^1.0.0` and stable `al-falaq/geomagnetic-kernel` release; PR 5 compatibility matrix must pass before publishing this model package.
+- **Repository (primary, reserved empty):** [`Al-Falaq/magnetic-wmm2025`](https://github.com/Al-Falaq/magnetic-wmm2025), namespace `AlFalaq\Magnetic\Wmm2025\`.
+- **Repository (docs-only spill, if needed):** `al-falaq/al-falaq` — package note only; no core `src/` or inventory flip.
+- **Branch:** `impl/magnetism-pr4-wmm2025-provider`.
+- **In scope:** `composer.json`, `phpunit.xml`, `phpstan.neon`, `.php-cs-fixer.php`, `src/`, `tests/`, `tools/` (coefficient compiler and verifier), `docs/` (eight-field admission record, licence/notice), `data/` (pinned `WMM.COF` source + SHA-256), `.github/workflows/test.yml`, `README.md`.
+- **Out of scope:** `magnetic-wmmhr2025` and `magnetic-igrf14` (intentionally deferred, reserved empty placeholders); any core `src/` change; bundled coefficients or kernel code in core; runtime file read, network or clock read; a published model tag or GitHub Release before PR 5; inventing an accuracy formula or compass-zone threshold not accepted in the admission record.
+
+## Decisions this plan locks
+
+1. Model packages target core `^1.0.0` and a stable kernel release; no model ships against the superseded `^0.9.0` additive contract. Until core and kernel tags are published, CI adds a CI-only path repository pinned to the sibling checkouts so dependency resolution is actually tested; the committed `composer.json` keeps the normal `^1.0.0` constraints.
+2. The admission record uses the eight P3 §10 fields: immutable identifier, source (exact `WMM.COF` file, access date, version, licence and required NOAA notice), dated written interpretation, geographic/effective/HAE scope + explicit non-scope, alternatives/dissent, vectors (official + independent), named domain reviewer **Civil Aviation Authority of Malaysia (CAAM) & Airlines** + named al-falaq reviewer **Azahari Zaman (azaharizaman@gmail.com), Core Maintainer**, migration classification + changelog/migration note. Every model-specific accuracy and compass-zone statement in that record requires the domain reviewer's ADR §6 sign-off.
+3. Coefficients are compiled into PHP constants at development time by `tools/compile_coefficients.php` from the pinned `WMM.COF`, and `tools/verify_coefficients.php` verifies both the source SHA-256 and the generated table. Runtime code never `require`s, reads or fetches a coefficient file.
+4. `Wmm2025Model` rejects requests outside its declared epoch and HAE interval with `ValidationException` and emits explicit `CalculationSource` values for evaluator and coefficient data (digest, range, version). Nullable `DeclinationAccuracy` and `CompassZoneAssessment` are populated only when their dated sources are accepted in the admission record; absent facts are `null`, never a `0.0` sentinel or invented claim.
+
+---
+
+## Task 1: Pin source, compile coefficients and write the admission record
+
+**Files:** `data/WMM.COF`, `data/source-manifest.json`, `tools/compile_coefficients.php`, `tools/verify_coefficients.php`, `docs/governance/wmm2025-admission-record.md`, `README.md`
+
+- [ ] **Step 1: Pin and verify the official source** — check in the exact official `WMM.COF` file and record its SHA-256, source URL, access date, epoch, header, licence and required NOAA notice in `data/source-manifest.json`. Cite DOI and report identifiers only if verified against the primary source.
+- [ ] **Step 2: Implement the compiler and verifier (TDD)** — write failing tests that (a) reject a mismatched source digest, (b) reject a generated table whose hash differs from compilation of the pinned source, (c) verify the compiled table covers exactly the declared degree/order; then implement atomic write-to-temp → close → rename for generated files and fail on truncated/dirty pin.
+- [ ] **Step 3: Fill the eight-field admission record** — freeze the supported epoch and HAE interval, the algorithm and interpretation, alternatives/dissent, official + independent vector ids, named reviewer sign-offs (including the six ADR §6 items as they apply to WMM2025 accuracy statements), and migration/rollback identity. Do not invent or copy model-specific formulas or zone thresholds from superseded drafts without primary-source verification and sign-off.
+
+```bash
+php tools/verify_coefficients.php --manifest data/source-manifest.json
+vendor/bin/phpunit tests/SourceTest.php --no-coverage
+```
+
+## Task 2: Implement `Wmm2025Model` against the core port (TDD)
+
+**Files:** `src/Wmm2025/Wmm2025Model.php`, `src/Wmm2025/Coefficients.php`, `tests/Wmm2025ModelTest.php`
+
+- [ ] **Step 1: Write failing tests** — assert (a) `Wmm2025Model` implements `GeomagneticModel::evaluate(GeomagneticRequest): GeomagneticEvaluation`; (b) official WMM2025 surface vectors at the published epochs and altitude vectors at declared heights match within the precision stated in the admission record (assert `assertEqualsWithDelta`, naming the measured quantity and tolerance); (c) derived declination, inclination, `H` and `F` agree with NED components; (d) exact `model_family`, immutable `model_revision`, coefficient digest and evaluator `CalculationSource` identity appear in `toArray()`; (e) epoch and HAE outside the declared interval throw `ValidationException`; (f) declared accuracy/compass assessments serialize with their sources, or `null` when absent; (g) no `status`, `applicability_status` or `unavailable` key appears.
+- [ ] **Step 2: Run to verify failure**
+
+```bash
+vendor/bin/phpunit tests/Wmm2025ModelTest.php --no-coverage
+```
+
+- [ ] **Step 3: Implement** — `final` provider, explicit constructor injection (no hidden defaults/source), select and interpolate pinned coefficients, call shared kernel primitives, validate request against declared coverage, construct `GeomagneticEvaluation` with core `CalculationSource` values and optional typed assessments. No runtime I/O, clock or network.
+
+```bash
+vendor/bin/phpunit tests/Wmm2025ModelTest.php --no-coverage
+```
+
+## Task 3: Independent cross-check, conformance and package CI
+
+**Files:** `tests/IndependentCrossCheckTest.php`, `tests/NoIoTest.php`, `.github/workflows/test.yml`, `DESIGN.md`
+
+- [ ] **Step 1: Independent cross-check** — compare provider output against an independent published calculation or implementation source (category, access date, parameters and tolerance recorded in the admission record); record any disagreement honestly as a policy/evidence fact, never by widening a tolerance without an ADR.
+- [ ] **Step 2: Conformance and boundary checks** — run the kernel's development-only conformance suite against `Wmm2025Model`; run a token-scan test forbidding I/O, network and clock reads under `src/`; test both inclusive coverage boundaries.
+- [ ] **Step 3: Package CI** — ubuntu, PHP 8.2/8.3/8.4 matrix, `composer validate --strict`, lint, cs, stan, PHPUnit, source-digest and coefficient verifier, conformance run; CI-only path repository pinning core `^1.0.0` and kernel `^1.0.0` until both are published. Actions pinned to full commit SHAs with `# vX.Y.Z` comments.
+
+```bash
+composer validate --strict
+vendor/bin/phpunit --no-coverage
+php tools/verify_coefficients.php --manifest data/source-manifest.json
+```
+
+## Task 4: Gates, commit and reviewer pass
+
+- [ ] **Step 1: Reviewer pass** — run the read-only `al-falaq-reviewer` over `origin/main...HEAD` in `al-falaq/magnetic-wmm2025` (and any core docs-spill PR); fix actionable findings and re-run all gates. Specifically check that no core `src/` or inventory row changed, `AlFalaq\Magnetic\*` remains `reserved`/`external`, and no accuracy/zone statement lacks a dated source and domain-reviewer sign-off.
+- [ ] **Step 2: Commit in `al-falaq/magnetic-wmm2025`**
+
+```bash
+git add -A
+git commit -m "feat(magnetic-wmm2025): admit WMM2025 reference provider"
+```
+
+## Exit checks (fresh-eyes self-review)
+
+- [ ] `Wmm2025Model` implements `GeomagneticModel::evaluate()` exactly, targets core `^1.0.0` and a stable kernel release, and passes official, independent, boundary and conformance checks.
+- [ ] Eight-field admission record is complete with named domain reviewer (CAAM & Airlines) and al-falaq reviewer (Azahari Zaman); all model-specific accuracy and compass-zone statements are sourced and signed off.
+- [ ] Pinned `WMM.COF` digest and compiled PHP table verify; no runtime I/O, network or clock read; no Coefficients or model policy in core.
+- [ ] `magnetic-wmmhr2025` and `magnetic-igrf14` remain reserved empty placeholders with no admission records or releases in this PR.
+- [ ] No tag or GitHub Release created here; publication is gated by the PR 5 compatibility matrix.

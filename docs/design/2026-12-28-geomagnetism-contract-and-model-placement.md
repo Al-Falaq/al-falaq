@@ -371,3 +371,13 @@ the same commit as the code, including:
 - [Release D design](2026-12-21-release-d-advanced-astronomy.md) — P2.3
   external-only magnetic boundary that ADR v2 intentionally replaces at the
   contract level while preserving its core model-free policy.
+
+## 11. Implementation plans
+
+One plan per PR, in dependency order:
+
+1. [PR 1 — API design review and contract freeze](../plans/2026-12-28-magnetism-pr1-api-design-review.md) (core, docs only).
+2. [PR 2 — Core `Geomagnetism` contract, Qibla integration and schemas](../plans/2026-12-28-magnetism-pr2-core-contract-and-schemas.md) (core).
+3. [PR 3 — Shared numerical kernel](../plans/2026-12-28-magnetism-pr3-shared-kernel.md) (`al-falaq/geomagnetic-kernel`).
+4. [PR 4 — WMM2025 reference provider and admission record](../plans/2026-12-28-magnetism-pr4-wmm2025-provider.md) (`al-falaq/magnetic-wmm2025`).
+5. [PR 5 — Compatibility matrix, preview retirement and deferred reservation verification](../plans/2026-12-28-magnetism-pr5-compatibility-and-preview-retirement.md) (core + `al-falaq/magnetic-declination`).
