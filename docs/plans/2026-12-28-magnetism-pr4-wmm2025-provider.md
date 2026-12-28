@@ -64,7 +64,7 @@ vendor/bin/phpunit tests/Wmm2025ModelTest.php --no-coverage
 **Files:** `tests/IndependentCrossCheckTest.php`, `tests/NoIoTest.php`, `.github/workflows/test.yml`, `DESIGN.md`
 
 - [ ] **Step 1: Independent cross-check** — compare provider output against an independent published calculation or implementation source (category, access date, parameters and tolerance recorded in the admission record); record any disagreement honestly as a policy/evidence fact, never by widening a tolerance without an ADR.
-- [ ] **Step 2: Conformance and boundary checks** — run the kernel's development-only conformance suite against `Wmm2025Model`; run a token-scan test forbidding I/O, network and clock reads under `src/`; test both inclusive coverage boundaries.
+- [ ] **Step 2: Conformance and boundary checks** — run the kernel's development-only conformance suite against `Wmm2025Model`; run a token-scan test (or PHPStan boundary rules) forbidding I/O, network and clock entry points under `src/` using the same covered token list as PR 3 Task 4 Step 1(b) (`curl_`, `file_get_contents`, `fopen`, `exec`, `shell_exec`, `date(`, `gmdate(`, `time(`, `microtime(`, `hrtime(`, `new \DateTime`, `new \DateTimeImmutable`, `DateTimeImmutable::now`, plus runtime coefficient-file reads); test both inclusive coverage boundaries.
 - [ ] **Step 3: Package CI** — ubuntu, PHP 8.2/8.3/8.4 matrix, `composer validate --strict`, lint, cs, stan, PHPUnit, source-digest and coefficient verifier, conformance run; CI-only path repository pinning core `^1.0.0` and kernel `^1.0.0` until both are published. Actions pinned to full commit SHAs with `# vX.Y.Z` comments.
 
 ```bash

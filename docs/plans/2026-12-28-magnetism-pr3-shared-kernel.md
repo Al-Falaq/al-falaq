@@ -78,7 +78,7 @@ vendor/bin/phpunit tests/HarmonicsTest.php --no-coverage
 
 **Files:** `tests/Conformance/` (new), `tools/conformance.php` (new), `tests/BoundaryTest.php` (new)
 
-- [ ] **Step 1: Write failing tests** — (a) a provider conformance harness that validates core `GeomagneticRequest`/`GeomagneticEvaluation` invariants, NED signs, derived declination/intensity consistency and exact model/data identity, and fails on a deliberately broken synthetic provider; (b) a token-scan test (or PHPStan boundary rules) forbidding I/O, network and every clock entry point under `src/` — `curl_`, `file_get_contents`, `fopen`, `exec`, `shell_exec`, `date(`, `time(`, `microtime(`, `hrtime(`, `new \DateTime`, `DateTimeImmutable::now` — plus coefficient arrays; (c) a test asserting no `status`, `applicability_status` or `unavailable` key is emitted by the harness.
+- [ ] **Step 1: Write failing tests** — (a) a provider conformance harness that validates core `GeomagneticRequest`/`GeomagneticEvaluation` invariants, NED signs, derived declination/intensity consistency and exact model/data identity, and fails on a deliberately broken synthetic provider; (b) a token-scan test (or PHPStan boundary rules) forbidding I/O, network and clock entry points under `src/` — `curl_`, `file_get_contents`, `fopen`, `exec`, `shell_exec`, `date(`, `gmdate(`, `time(`, `microtime(`, `hrtime(`, `new \DateTime`, `new \DateTimeImmutable`, `DateTimeImmutable::now` — plus coefficient arrays, with any additional entry point added when the scan is implemented so the no-clock/no-I/O exit check is actually enforced; (c) a test asserting no `status`, `applicability_status` or `unavailable` key is emitted by the harness.
 - [ ] **Step 2: Run to verify failure**
 
 ```bash
