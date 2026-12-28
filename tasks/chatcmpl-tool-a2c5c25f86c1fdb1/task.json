@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "chatcmpl-tool-a2c5c25f86c1fdb1",
+  "agent_id": "ses_d4411c511ffe4f2QlDOAM9WJNE",
+  "subagent_type": "explore",
+  "task_description": "Survey governance docs and artifacts",
+  "token_usage": {
+    "input_tokens": 100020,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1478912,
+    "output_tokens": 5774,
+    "api_call_count": 23
+  },
+  "started_at": "2026-12-28T17:14:41.771+08:00",
+  "completed_at": "2026-12-28T17:17:16.742642748+08:00"
+}

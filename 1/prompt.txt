@@ -1,0 +1,26 @@
+Use the php-architect design-first workflow for: review the architechtural seams proposed by the @docs/governance/magnetic-model-placement-and-extension-adr.md . Al-falaq team prioritize clean, highly maintainable, structuraly scalable architechture over minimizing blast radius, avoiding breaking changes or racing for production release.
+
+Inspect the repository and relevant code paths. Prepare a design note with the goal, constraints, current architecture, 2–3 viable options, trade-offs, affected modules, compatibility or migration concerns, risks, and a focused verification plan. Separate repository evidence from hypotheses and make assumptions explicit.
+
+This command always stops after presenting the recommendation and asks the user to approve or revise the design. Do not edit files, run mutating commands, install dependencies, or create an ADR before approval. Offer an ADR template only for a lasting architecture decision, and create the file only if the user requests it.
+
+---
+
+i asked another agent to review the same document with the same prompt. below is the other agent discovery. which area of the other agent revew findings mathced yours and what differs.
+
+---------------
+## Verdict
+
+Return this ADR for an API boundary redesign before acceptance. Keeping model algorithms in external packages and keeping runtime I/O out of core are strong decisions. The proposed extension seams preserve the current API by adding parallel methods and putting model-specific facts into a core value object. That works against the stated priority of a clean, scalable architecture.
+
+The indexed core shows only a small in-repo dependency surface for ProvidesMagneticDeclination; there is room to establish a better contract before real model packages are admitted.
+
+## Findings
+
+1. High — Height support creates a split provider contract. ADR §2, line 30 keeps at() and adds atHeight(). Each height-aware provider must implement both, and callers must branch on instanceof. That makes each future input capability another interface and another call path. Define one evaluation port around a request value object that carries coordinates, a typed ellipsoid height, and the requested epoch. State the zero-height behavior once in that contract.
+2. High — compass_zone is attached to the wrong result. ADR §3, line 49 adds a model classification to MagneticDeclination. The ADR says WMM’s zone depends on horizontal intensity H, while the public result currently carries declination and no field-strength data. This forces core to version a model-specific assessment without exposing the measurement behind it. Use a geomagnetic evaluation result that can carry field quantities and separate compass guidance, or keep the core result strictly declination-only and leave model diagnostics outside it.
+3. High — The uncertainty contract cannot express “not declared.” ADR §1, line 9 says IGRF-14 has no WMM error formula, but retains a mandatory numeric uncertainty. The current MagneticDeclination constructor requires a float. Requiring every model to emit a number invites incompatible interpretations or false precision. Model accuracy should be a typed, optional description that includes the metric and its meaning, with absence represented directly.
+4. High — Immutable model revisions are not clearly observable in results. ADR §4, line 63 promises immutable revisions and pinned source digests, but the serialized heading is specified with model ID, epoch, range, and uncertainty. The ADR does not define whether modelId identifies a model family or an exact revision, or how a consumer can recover the coefficient digest. Define a stable family ID plus an explicit revision or data identity in the result so serialized calculations remain reproducible after package updates.
+5. Medium — Separate model repos need a shared conformance seam. ADR §5, line 77 gives each package its own vectors and CI, but does not define shared contract tests for units, epoch conversion, height behavior, result semantics, or provenance. Independent release cadence is reasonable; a reusable conformance kit and package integration matrix would keep those implementations consistent without making them runtime dependencies.
+
+The compatibility-first choice is explicit in the frozen-port scope and migration plan. Given the stated priority, redesign those public contracts now and publish the resulting breaking API/schema revision before admitting model packages. Review only; no files changed.

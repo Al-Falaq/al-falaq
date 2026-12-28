@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "chatcmpl-tool-8b924c400a6bbece",
+  "agent_id": "ses_d440fe360ffeNiLIez1vRs0u22",
+  "subagent_type": "php-architect",
+  "task_description": "Design-first seam review",
+  "token_usage": {
+    "input_tokens": 89964,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 734464,
+    "output_tokens": 3703,
+    "api_call_count": 13
+  },
+  "started_at": "2026-12-28T17:16:45.084+08:00",
+  "completed_at": "2026-12-28T17:18:43.712513662+08:00"
+}
