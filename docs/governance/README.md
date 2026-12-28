@@ -20,7 +20,8 @@ Copy [adr-template.md](adr-template.md) and fill in all eight fields:
 4. **Scope** — geographic + effective-date scope and explicit non-scope.
 5. **Alternatives / dissent** — legitimate alternatives; disagreement is a policy fact, never a tolerance failure.
 6. **Vectors** — fixture/golden ids and a before/after output comparison.
-7. **Reviewers** — an independent domain reviewer plus a maintainer, named with roles.
+7. **Reviewers** — an independent domain reviewer (a named person or a named
+   organization) plus an al-falaq reviewer (a named person), named with roles.
 8. **Migration** — compatibility class, changelog entry and migration note.
 
 The [template](adr-template.md) restates the field requirements in a copyable table.
@@ -31,24 +32,34 @@ Additional prayer jurisprudence profiles (P2.4) use
 [profile-decision-record.md](profile-decision-record.md), which applies this same
 eight-field gate and freezes the `prayer.profile.<namespace>.<name>.v<int>` id
 grammar. Concrete ids are admitted only with an accepted primary source and a
-named domain reviewer; until then the record stays research. [authority-reviewer-amendment-adr.md](authority-reviewer-amendment-adr.md)
+named domain reviewer (person or organization); until then the record stays
+research. [authority-reviewer-amendment-adr.md](authority-reviewer-amendment-adr.md)
 clarifies that "independent" means independent of al-falaq (the origin or
 authority issuing the parameters may serve as domain reviewer), while
 project-side implementation review stays separate.
 
 [magnetic-model-placement-and-extension-adr.md](magnetic-model-placement-and-extension-adr.md)
-records the proposed external one-repository-per-model placement
-(`magnetic-wmm2025` → `magnetic-wmmhr2025` → `magnetic-igrf14`), the additive
-height-above-ellipsoid and optional compass-zone extension, and the model queue.
-It is **proposed**: named independent domain reviewer and maintainer are
+records the proposed request-based Geomagnetism API, shared pure-PHP numerical
+kernel, and external one-repository-per-model placement
+(`magnetic-wmm2025`, `magnetic-wmmhr2025`, and `magnetic-igrf14`). The v2 design replaces
+the earlier additive height/zone extension with a full field evaluation and
+typed optional model assessments. It is **proposed**: a named independent domain
+reviewer (person or organization) and a named al-falaq reviewer (person) are
 required before acceptance, and it changes no `src/` or schema on its own.
 
 ## Review rule
 
 A record that changes policy meaning needs an **independent domain reviewer plus
-a maintainer**, both named with their roles; routine code review is not a
-substitute. Governance evidence travels with the code in the same commit, and a
-record alone never changes `src/`, a warning code or a status meaning.
+an al-falaq reviewer (core maintainer/owner)**, each named with their role;
+routine code review is not a substitute. The domain reviewer may be a **named
+person or a named organization** (for example the authority or standards body
+publishing the parameters, per
+[authority-reviewer-amendment-adr.md](authority-reviewer-amendment-adr.md)).
+The al-falaq reviewer must be a **named person** and carries project-side
+maintainer accountability; the separate `al-falaq-reviewer` implementation pass
+is run at the implementation PR and does not replace either named role.
+Governance evidence travels with the code in the same commit, and a record
+alone never changes `src/`, a warning code or a status meaning.
 
 ## Validating a record
 

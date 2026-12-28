@@ -30,10 +30,10 @@ record **here and only here** after both:
 1. A primary or authority-published source is accepted with access date,
    version, licence and a dated written interpretation (translated when the
    source is not in a working language); and
-2. A named domain reviewer with no affiliation to al-falaq (the origin or
-   authority of the parameters; see
-   [authority-reviewer-amendment-adr.md](authority-reviewer-amendment-adr.md))
-   signs together with the maintainer.
+2. A named domain reviewer with no affiliation to al-falaq — a person or a
+   named organization, including the origin or authority of the parameters (see
+   [authority-reviewer-amendment-adr.md](authority-reviewer-amendment-adr.md)) —
+   signs together with the named al-falaq maintainer (person).
 
 Any changed rule, source or validity range receives a **new immutable revision**,
 never an edit to an existing id. If no qualified reviewer or adequate source
