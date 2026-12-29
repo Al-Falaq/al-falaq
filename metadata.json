@@ -1,0 +1,47 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MAZSNEGR90XZ1DHM08880JB3",
+  "strategy": "manual-commit",
+  "branch": "docs/geomagnetism-design-spec",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/design/2026-12-28-geomagnetism-contract-and-model-placement.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 14922,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1610752,
+    "output_tokens": 1189,
+    "api_call_count": 6,
+    "subagent_tokens": {
+      "input_tokens": 197829,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 1104640,
+      "output_tokens": 1601,
+      "api_call_count": 7
+    }
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
