@@ -236,7 +236,7 @@ All three model placeholder repositories are created and reserved under the
 
 | Repository | Role in this spec | State |
 |---|---|---|
-| [`Al-Falaq/magnetic-wmm2025`](https://github.com/Al-Falaq/magnetic-wmm2025) | First reference provider for the shared evaluator; in scope for admission after core and kernel stable tags | Created and reserved; empty placeholder |
+| [`Al-Falaq/magnetic-wmm2025`](https://github.com/Al-Falaq/magnetic-wmm2025) | First reference provider for the shared evaluator; admission record prepared and CI-validated against commit-pinned core/kernel checkouts, with final admission/publication gated by the compatibility matrix and stable tags (§7) | Created and reserved; empty placeholder |
 | [`Al-Falaq/magnetic-wmmhr2025`](https://github.com/Al-Falaq/magnetic-wmmhr2025) | **Intentionally deferred**; queued higher-degree model with its own future admission record | Created and reserved; empty placeholder, no package, coefficients, vectors or release |
 | [`Al-Falaq/magnetic-igrf14`](https://github.com/Al-Falaq/magnetic-igrf14) | **Intentionally deferred**; queued epoch-interpolation model whose accuracy and compass assessment may be absent | Created and reserved; empty placeholder, no package, coefficients, vectors or release |
 | `Al-Falaq/geomagnetic-kernel` | Shared pure-PHP numerical kernel + development-only conformance suite | Proposed repository; no code until the API design review gate settles the kernel boundary |
@@ -271,9 +271,11 @@ suite for the core request/result contract. Third-party providers may implement
 `GeomagneticModel` with their own evaluator, but can run the same suite.
 Kernel and core have independent semantic versioning and must reach stable
 `1.0.0` tags with a passing compatibility matrix before any model package is
-published; first-party model packages then declare core `^1.0.0` and a stable
-kernel constraint, never the superseded `^0.9.0` additive contract. Third-party
-providers may use their own evaluator without a kernel dependency.
+published. First-party model packages declare core `^1.0.0` and a stable kernel
+constraint (never the superseded `^0.9.0` additive contract) and validate
+against commit-pinned core/kernel checkouts before those tags exist; final
+admission/publication waits for the matrix and tags (§7). Third-party providers
+may use their own evaluator without a kernel dependency.
 
 ## 7. Evidence and model admission
 
