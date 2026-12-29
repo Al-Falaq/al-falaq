@@ -1,0 +1,1 @@
+find ways for coding agent to access entire review findings. maye you can search through their documentation? or can you use the entire cli that is already authenticated using my credentials
