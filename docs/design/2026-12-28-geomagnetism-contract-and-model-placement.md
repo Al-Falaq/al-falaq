@@ -132,9 +132,12 @@ construction and its `CivilDate` conversion using
 reimplement it. HAE is never terrain elevation, `elevationM` (metres used by
 `Prayer`) or mean-sea-level height; geoid conversion is out of scope.
 
-Core enforces **finiteness only** on request values; each model declares and
-enforces its own supported HAE and epoch intervals. Invalid inputs raise the
-existing `ValidationException`, never a success status.
+Core enforces **finiteness only on epoch and height**; each model declares and
+enforces its own supported HAE and epoch intervals. Coordinates remain validated
+`Coordinates` values: latitude and longitude must also satisfy the bounds
+enforced by `Coordinates::fromDegrees()` (`[-90, 90]` and `[-180, 180]`).
+Invalid inputs raise the existing `ValidationException` (including
+`InvalidCoordinatesException` for coordinate bounds), never a success status.
 
 ### 3.3 Evaluation semantics
 
