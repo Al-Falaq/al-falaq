@@ -1,0 +1,5 @@
+commit all changes and push to remote with a PR
+
+---
+
+Fetch all the PR review comments and address them accordingly
