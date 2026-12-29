@@ -34,11 +34,22 @@
 **Files:** `composer.json`, `phpunit.xml`, `phpstan.neon`, `.php-cs-fixer.php`, `README.md`, `DESIGN.md`, `.github/workflows/test.yml`
 
 - [ ] **Step 1: Scaffold** — `require: php >=8.2`; `require-dev` for PHPUnit 11, PHPStan max + strict-rules, php-cs-fixer `@PER`, and core `^1.0.0` for dev conformance only. Document the §6 boundary in `DESIGN.md` (no coefficients, no epochs, no validity, no zones, no accuracy, no model identity, no wire schemas).
-- [ ] **Step 2: Add CI** — ubuntu, PHP 8.2/8.3/8.4 matrix, `composer validate --strict`, lint, cs, stan, PHPUnit, coefficient-free and no-I/O checks; actions pinned to full commit SHAs with `# vX.Y.Z` comments. Configure the core path repository **in CI only** when resolving dev conformance tools, never in the committed root `composer.json`:
+- [ ] **Step 2: Add CI** — ubuntu, PHP 8.2/8.3/8.4 matrix, `composer validate --strict`, lint, cs, stan, PHPUnit, coefficient-free and no-I/O checks; actions pinned to full commit SHAs with `# vX.Y.Z` comments. Configure the core path repository **in CI only** when resolving dev conformance tools, pinned to the exact PR 2 merge commit SHA, never in the committed root `composer.json`:
 
 ```bash
 composer config --json repositories.core '{"type":"path","url":"../al-falaq","options":{"versions":{"al-falaq/al-falaq":"1.0.0"}}}'
 ```
+
+- [ ] **Step 3: Local dependency bootstrap (run before Tasks 2–4)** — core `^1.0.0` is declared in `require-dev` but not yet tagged. Clone/checkout `../al-falaq` at the PR 2 merge commit SHA, then install through a temporary Composer manifest so local PHPUnit/PHPStan can resolve the conformance dependency without modifying the committed `composer.json` or `composer.lock`:
+
+```bash
+cp composer.json composer.local.json
+COMPOSER=composer.local.json composer config repositories.core \
+  '{"type":"path","url":"../al-falaq","options":{"versions":{"al-falaq/al-falaq":"1.0.0"}}}'
+COMPOSER=composer.local.json composer install --no-interaction --no-progress
+```
+
+Add `composer.local.json`, `composer.local.lock` and `vendor/` to `.gitignore`; keep the normal `^1.0.0` constraint in `composer.json` for publication and delete the local override before tagging.
 
 ## Task 2: Geodetic/geocentric conversion primitives (TDD)
 
@@ -103,14 +114,16 @@ vendor/bin/phpunit --no-coverage
 php tools/conformance.php --help
 ```
 
-- [ ] **Step 2: Reviewer pass** — run the read-only `al-falaq-reviewer` over `origin/main...HEAD` in `al-falaq/geomagnetic-kernel` (and any core docs-spill PR); fix actionable findings and re-run the gates.
+- [ ] **Step 2: Commit before the reviewer pass** — `al-falaq-reviewer` checks `origin/main...HEAD`, so commit before invoking it.
 
 ```bash
 git add -A
 git commit -m "feat(geomagnetic-kernel): add pure numerical primitives and conformance suite"
 ```
 
-- [ ] **Step 3: Core spill check** — if a docs note was added in `al-falaq/al-falaq`, run `composer arch` and `composer changelog:check` there; no core `src/`, inventory or `composer.json` change.
+- [ ] **Step 3: Reviewer pass** — run the read-only `al-falaq-reviewer` over `origin/main...HEAD` in `al-falaq/geomagnetic-kernel` (and any core docs-spill PR); commit fixes for actionable findings, then re-run the reviewer against the updated range and re-run the gates above.
+
+- [ ] **Step 4: Core spill check** — if a docs note was added in `al-falaq/al-falaq`, run `composer arch` and `composer changelog:check` there; no core `src/`, inventory or `composer.json` change.
 
 ## Exit checks (fresh-eyes self-review)
 

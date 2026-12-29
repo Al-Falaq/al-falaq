@@ -181,7 +181,9 @@ Model identity distinguishes the stable family id from the immutable revision.
 Serialized evaluations carry the coefficient-data digest and evaluator
 source/version through `CalculationSource` values, so a stored magnetic heading
 identifies the exact model data and evaluator that produced it; a Composer
-package version alone is not provenance.
+package version alone is not provenance. `CalculationSource::algorithm()` permits
+a `null` version; in that case the immutable model revision identifies the
+evaluator revision, and no extra non-null version constraint is imposed.
 
 ## 4. Qibla integration and payload schemas
 
@@ -207,8 +209,11 @@ and wrappers reuse it verbatim.
 Checked-in schema documents under `docs/schemas/` and their `valid` / `invalid`
 fixtures must cover: an evaluation with accuracy and compass assessment, an
 evaluation with both absent (`null`), a magnetic heading containing the nested
-evaluation evidence, and invalid cases for non-finite/degenerate NED, implicit
-or non-finite height, status-like keys, and missing model/data identity.
+evaluation evidence, and invalid cases for **JSON-representable** violations —
+degenerate `H = 0` NED, implicit height (omitted key), status-like keys, and
+missing model/data identity. Non-finite numeric inputs (`NaN`, `INF`) have no
+JSON representation and are rejected by direct constructor tests in PR 2, not
+by JSON fixtures.
 
 ## 5. Repository boundaries and reservation status
 

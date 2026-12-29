@@ -84,7 +84,7 @@ vendor/bin/phpunit tests/Qibla --no-coverage
 
 **Files:** `docs/schemas/alfalaq.geomagnetic_evaluation.{schema,valid,invalid}.json` (new), `docs/schemas/alfalaq.magnetic_heading.{schema,valid,invalid,invalid-reference}.json`, `tools/generate_api_inventory.php`, `docs/artifacts/public-api-inventory.json`, `tests/SharedKernel/SchemaDocumentsTest.php`, `tests/Goldens/Validation/ReleaseDProducerFactsTest.php`
 
-- [ ] **Step 1: Add/update schema documents and fixtures** — freeze the PR 1 JSON shapes (including nested key names/types); include fixtures for (a) evaluation with accuracy and compass assessment, (b) evaluation with both `null`, (c) heading 2.0 with nested evaluation evidence, (d) invalid cases for non-finite/degenerate NED, implicit or non-finite height, status-like keys and missing identity. Remove flat v1 `model_id`/`epoch`/`valid_range`/`uncertainty_degrees` keys from `alfalaq.magnetic_heading` 2.0.
+- [ ] **Step 1: Add/update schema documents and fixtures** — freeze the PR 1 JSON shapes (including nested key names/types); include fixtures for (a) evaluation with accuracy and compass assessment, (b) evaluation with both `null`, (c) heading 2.0 with nested evaluation evidence, (d) invalid cases for **JSON-representable** violations only: degenerate `H = 0` NED, implicit height (omitted key), status-like keys and missing identity. JSON has no `NaN`/`Infinity` literals and `1e999` decodes to `INF`, which the shipped `JsonSchemaValidator` accepts as a `number`; non-finite inputs stay covered by the direct constructor tests in Tasks 1–2. Remove flat v1 `model_id`/`epoch`/`valid_range`/`uncertainty_degrees` keys from `alfalaq.magnetic_heading` 2.0.
 - [ ] **Step 2: Update generator and inventory** — implement Decision 4; regenerate inventory:
 
 ```bash
@@ -92,7 +92,7 @@ php tools/generate_api_inventory.php --out docs/artifacts/public-api-inventory.j
 composer api-inventory:check
 ```
 
-- [ ] **Step 3: Update schema-version expectations and live-payload tests** — in `tests/SharedKernel/SchemaDocumentsTest.php` whitelist `alfalaq.magnetic_heading` `2.0` and `alfalaq.geomagnetic_evaluation` `1.0` in `testSchemaVersionsStayIndependent`, register every extra valid/invalid fixture (including implicit/non-finite height) in `testAdditionalFixturesFollowTheirExpectedOutcome`, and migrate the live magnetic heading test; migrate `tests/Goldens/Validation/ReleaseDProducerFactsTest.php` off `MagneticDeclination`.
+- [ ] **Step 3: Update schema-version expectations and live-payload tests** — in `tests/SharedKernel/SchemaDocumentsTest.php` whitelist `alfalaq.magnetic_heading` `2.0` and `alfalaq.geomagnetic_evaluation` `1.0` in `testSchemaVersionsStayIndependent`, register every extra JSON-representable valid/invalid fixture (including implicit height) in `testAdditionalFixturesFollowTheirExpectedOutcome`, and migrate the live magnetic heading test; migrate `tests/Goldens/Validation/ReleaseDProducerFactsTest.php` off `MagneticDeclination`.
 
 ```bash
 vendor/bin/phpunit tests/SharedKernel/SchemaDocumentsTest.php --no-coverage
@@ -130,14 +130,16 @@ composer api-inventory:check
 vendor/bin/phpunit tests/SharedKernel/SchemaDocumentsTest.php --no-coverage
 ```
 
-- [ ] **Step 2: Reviewer pass** — run the read-only `al-falaq-reviewer` over `origin/main...HEAD`; fix actionable findings and re-run all gates.
+- [ ] **Step 2: Commit before the reviewer pass** — `al-falaq-reviewer` checks `origin/main...HEAD`, so commit the implementation before invoking it.
 
 ```bash
 git add -A
 git commit -m "feat(geomagnetism): ship request-based contract, Qibla integration and schemas"
 ```
 
-- [ ] **Step 3: Mutation gate** — this PR touches `src/`, `tests/` and `tools/`, so open it with the `release-readiness` label to trigger the sharded `.github/workflows/mutation.yml` gate; do **not** force-run `composer mutation` locally or add it to `test.yml`.
+- [ ] **Step 3: Reviewer pass** — run the read-only `al-falaq-reviewer` over `origin/main...HEAD`; commit fixes for actionable findings, then re-run the reviewer against the updated range and re-run all gates above.
+
+- [ ] **Step 4: Mutation gate** — this PR touches `src/`, `tests/` and `tools/`, so open it with the `release-readiness` label to trigger the sharded `.github/workflows/mutation.yml` gate; do **not** force-run `composer mutation` locally or add it to `test.yml`.
 
 ## Exit checks (fresh-eyes self-review)
 

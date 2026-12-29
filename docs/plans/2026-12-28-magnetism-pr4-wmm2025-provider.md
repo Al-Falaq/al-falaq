@@ -29,6 +29,21 @@
 
 ---
 
+## Task 0: Local dependency bootstrap
+
+- [ ] **Step 0: Local dependency bootstrap (run before Tasks 1–3)** — `composer.json` declares core `^1.0.0` and a stable kernel constraint, but neither tag exists yet. Checkout `../al-falaq` at the PR 2 merge commit SHA and `../geomagnetic-kernel` at the PR 3 merge commit SHA, then install through a temporary Composer manifest so local PHPUnit/PHPStan resolve both pinned checkouts without modifying the committed `composer.json` or `composer.lock`:
+
+```bash
+cp composer.json composer.local.json
+COMPOSER=composer.local.json composer config repositories.core \
+  '{"type":"path","url":"../al-falaq","options":{"versions":{"al-falaq/al-falaq":"1.0.0"}}}'
+COMPOSER=composer.local.json composer config repositories.kernel \
+  '{"type":"path","url":"../geomagnetic-kernel","options":{"versions":{"al-falaq/geomagnetic-kernel":"1.0.0"}}}'
+COMPOSER=composer.local.json composer install --no-interaction --no-progress
+```
+
+Add `composer.local.json`, `composer.local.lock` and `vendor/` to `.gitignore`; keep the normal stable constraints in `composer.json` for publication and delete the local override before tagging.
+
 ## Task 1: Pin source, compile coefficients and write the admission record
 
 **Files:** `data/WMM.COF`, `data/source-manifest.json`, `tools/compile_coefficients.php`, `tools/verify_coefficients.php`, `docs/governance/wmm2025-admission-record.md`, `README.md`
@@ -75,13 +90,14 @@ php tools/verify_coefficients.php --manifest data/source-manifest.json
 
 ## Task 4: Gates, commit and reviewer pass
 
-- [ ] **Step 1: Reviewer pass** — run the read-only `al-falaq-reviewer` over `origin/main...HEAD` in `al-falaq/magnetic-wmm2025` (and any core docs-spill PR); fix actionable findings and re-run all gates. Specifically check that no core `src/` or inventory row changed, `AlFalaq\Magnetic\*` remains `reserved`/`external`, and no accuracy/zone statement lacks a dated source and domain-reviewer sign-off.
-- [ ] **Step 2: Commit in `al-falaq/magnetic-wmm2025`**
+- [ ] **Step 1: Commit before the reviewer pass** — `al-falaq-reviewer` checks `origin/main...HEAD`, so commit the provider and admission record first.
 
 ```bash
 git add -A
 git commit -m "feat(magnetic-wmm2025): admit WMM2025 reference provider"
 ```
+
+- [ ] **Step 2: Reviewer pass** — run the read-only `al-falaq-reviewer` over `origin/main...HEAD` in `al-falaq/magnetic-wmm2025` (and any core docs-spill PR); commit fixes for actionable findings, then re-run the reviewer against the updated range and all gates. Specifically check that no core `src/` or inventory row changed, `AlFalaq\Magnetic\*` remains `reserved`/`external`, and no accuracy/zone statement lacks a dated source and domain-reviewer sign-off.
 
 ## Exit checks (fresh-eyes self-review)
 

@@ -41,8 +41,8 @@ done
 
 Expect all three to resolve; `magnetic-wmmhr2025` and `magnetic-igrf14` must still have size `0` (empty placeholders). If either has content, stop: that is an out-of-scope admission that must be reverted or separately governed.
 
-- [ ] **Step 2: Write the matrix record** — table of tested commit-pinned combinations (core, kernel, WMM2025, six siblings, PHP legs), the `^1.0.0` / `^0.9.0` constraint status, reserved/deferred rows for `magnetic-wmmhr2025` and `magnetic-igrf14`, and the retired preview row. Cite the CI runs and exact commit SHAs that verified each row; do not claim an untested combination. State explicitly that tagging follows this matrix: core `1.0.0` via `RELEASING.md`, and kernel / `magnetic-wmm2025` via their own package release runbooks. Add the new page to the Artifacts table in `docs/README.md` in the same commit.
-- [ ] **Step 3: Update current user and supply-chain docs** — replace the retired preview row in `docs/user/integration.md` **and the published first-party package inventory row in `docs/user/api-reference.md`** with `magnetic-wmm2025` plus the deferred reservation rows, ensure `docs/user/compatibility.md` lists `Geomagnetism` among public API contexts and links the matrix, and point `docs/supply-chain.md` at the matrix and package ownership. Update `CHANGELOG.md` and regenerate `docs/user/changelog.md`.
+- [ ] **Step 2: Write the internal matrix record** — table of tested commit-pinned combinations (core, kernel, WMM2025, six siblings, PHP legs), the `^1.0.0` / `^0.9.0` constraint status, reserved/deferred rows for `magnetic-wmmhr2025` and `magnetic-igrf14`, and the retired preview row. Cite the CI runs and exact commit SHAs that verified each row; do not claim an untested combination. State explicitly that tagging follows this matrix: core `1.0.0` via `RELEASING.md`, and kernel / `magnetic-wmm2025` via their own package release runbooks. Link the internal matrix **to** the published `docs/user/compatibility.md` page (see Step 3); add the new page to the Artifacts table in `docs/README.md` in the same commit.
+- [ ] **Step 3: Update current user and supply-chain docs** — put the user-facing compatibility facts (supported core/kernel/WMM2025 ranges, PHP floor, retired preview pointer, deferred reserved placeholders) directly in `docs/user/compatibility.md` alongside the `Geomagnetism` public API context, so **no published `docs/user/` page links to `docs/artifacts/`**; replace the retired preview row in `docs/user/integration.md` **and the published first-party package inventory row in `docs/user/api-reference.md`** with `magnetic-wmm2025` plus the deferred reservation rows; point `docs/supply-chain.md` at the matrix and package ownership. Update `CHANGELOG.md` and regenerate `docs/user/changelog.md`.
 
 ```bash
 composer changelog
@@ -78,13 +78,14 @@ composer changelog:check
 
 Confirm `AlFalaq\Magnetic\*` is still `reserved`/`external` and core `require` is `php`-only.
 
-- [ ] **Step 2: Reviewer pass** — run the read-only `al-falaq-reviewer` over `origin/main...HEAD` in `al-falaq/al-falaq` and `al-falaq/magnetic-declination`; fix actionable findings and re-run both gates.
-- [ ] **Step 3: Commit in each repository**
+- [ ] **Step 2: Commit in each repository before the reviewer pass** — `al-falaq-reviewer` checks `origin/main...HEAD`, so commit both repositories first.
 
 ```bash
 git add docs/artifacts/2026-12-28-geomagnetism-compatibility-matrix.md docs/README.md docs/user/compatibility.md docs/user/integration.md docs/user/api-reference.md docs/supply-chain.md CHANGELOG.md docs/user/changelog.md
 git commit -m "docs(magnetism): publish compatibility matrix and deferred reservations"
 ```
+
+- [ ] **Step 3: Reviewer pass** — run the read-only `al-falaq-reviewer` over `origin/main...HEAD` in `al-falaq/al-falaq` and `al-falaq/magnetic-declination`; commit fixes for actionable findings, then re-run the reviewer against the updated range and both gates.
 
 ## Exit checks (fresh-eyes self-review)
 
