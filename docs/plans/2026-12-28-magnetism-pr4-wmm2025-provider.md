@@ -29,9 +29,10 @@
 
 ---
 
-## Task 0: Local dependency bootstrap
+## Task 0: Scaffold the package and bootstrap local dependencies
 
-- [ ] **Step 0: Local dependency bootstrap (run before Tasks 1–3)** — `composer.json` declares core `^1.0.0` and a stable kernel constraint, but neither tag exists yet. Checkout `../al-falaq` at the PR 2 merge commit SHA and `../geomagnetic-kernel` at the PR 3 merge commit SHA, then install through a temporary Composer manifest so local PHPUnit/PHPStan resolve both pinned checkouts without modifying the committed `composer.json` or `composer.lock`:
+- [ ] **Step 0a: Scaffold `composer.json` in the empty placeholder repository** — before bootstrapping, create the committed `composer.json` (`name: al-falaq/magnetic-wmm2025`, `type: library`, `require: php >=8.2`, `al-falaq/al-falaq: ^1.0.0`, `al-falaq/geomagnetic-kernel: ^1.0.0`, PSR-4 `AlFalaq\Magnetic\Wmm2025\` → `src/Wmm2025/`, `require-dev` for PHPUnit 11, PHPStan max + strict-rules and php-cs-fixer `@PER`) plus `phpunit.xml`, `phpstan.neon`, `.php-cs-fixer.php` and `.gitignore`. Verify `composer validate --strict`. Do **not** add any path repository to this committed manifest.
+- [ ] **Step 0b: Local dependency bootstrap (run before Tasks 1–3)** — `composer.json` declares core `^1.0.0` and a stable kernel constraint, but neither tag exists yet. Checkout `../al-falaq` at the PR 2 merge commit SHA and `../geomagnetic-kernel` at the PR 3 merge commit SHA, then install through a temporary Composer manifest so local PHPUnit/PHPStan resolve both pinned checkouts without modifying the committed `composer.json` or `composer.lock`:
 
 ```bash
 cp composer.json composer.local.json
@@ -79,7 +80,7 @@ vendor/bin/phpunit tests/Wmm2025ModelTest.php --no-coverage
 **Files:** `tests/IndependentCrossCheckTest.php`, `tests/NoIoTest.php`, `.github/workflows/test.yml`, `DESIGN.md`
 
 - [ ] **Step 1: Independent cross-check** — compare provider output against an independent published calculation or implementation source (category, access date, parameters and tolerance recorded in the admission record); record any disagreement honestly as a policy/evidence fact, never by widening a tolerance without an ADR.
-- [ ] **Step 2: Conformance and boundary checks** — run the kernel's development-only conformance suite against `Wmm2025Model`; run a token-scan test (or PHPStan boundary rules) forbidding I/O, network and clock entry points under `src/` using the same covered token list as PR 3 Task 4 Step 1(b) (`curl_`, `file_get_contents`, `fopen`, `exec`, `shell_exec`, `date(`, `gmdate(`, `time(`, `microtime(`, `hrtime(`, `new \DateTime`, `new \DateTimeImmutable`, `DateTimeImmutable::now`, plus runtime coefficient-file reads); test both inclusive coverage boundaries.
+- [ ] **Step 2: Conformance and boundary checks** — run the kernel's development-only conformance suite against `Wmm2025Model`; run a token-scan test (or PHPStan boundary rules) forbidding I/O, network and clock entry points under `src/` using the same word-boundary PCRE patterns and covered entry points as PR 3 Task 4 Step 1(b) (`\bdate\(`, `\btime\(`, `\bnew\s+\\DateTime\b`, `curl_`, `file_get_contents`, `fopen`, `exec`, `shell_exec`, `gmdate(`, `microtime(`, `hrtime(`, `new \DateTimeImmutable`, `DateTimeImmutable::now`, plus runtime coefficient-file reads) so legitimate identifiers such as `validate(` and `runtime(` are not flagged; test both inclusive coverage boundaries.
 - [ ] **Step 3: Package CI** — ubuntu, PHP 8.2/8.3/8.4 matrix, `composer validate --strict`, lint, cs, stan, PHPUnit, source-digest and coefficient verifier, conformance run; CI-only path repositories pinning core and kernel to the exact PR 2 / PR 3 merge commit SHAs (not published tags). The normal `^1.0.0` install without path repositories is verified only in the post-matrix release action after core and kernel `1.0.0` tags exist. Actions pinned to full commit SHAs with `# vX.Y.Z` comments.
 
 ```bash

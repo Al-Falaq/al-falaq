@@ -21,9 +21,9 @@
 
 ## Decisions this plan locks
 
-1. The exact frozen API names, constructor invariants, `CalculationSource` identity rules and two JSON payload shapes are those recorded in PR 1. No implementer renames a frozen identity.
-2. `GeomagneticEvaluation` derives `declinationDegrees`, `inclinationDegrees`, `horizontalIntensityNT` and `totalIntensityNT` from NED nanotesla components using `atan2(E, N)`, `atan2(D, H)`, `H = sqrt(N² + E²)` and `F = sqrt(N² + E² + D²)`. Non-finite input or degenerate `H = 0` raises `ValidationException`; no `NaN`, status or `unavailable` key appears.
-3. `QiblaResult::magneticHeading(mixed $declinationEast): float`, `QiblaResult::direction`, `QiblaResult::toArray()`, all prayer/Moon/Hijri/Qibla geodesy goldens and common metadata `alfalaq.metadata` 1.1 stay byte-identical. `magneticHeadingWith()` and `MagneticDeclination` are removed; `ProvidesMagneticDeclination` is removed from `Qibla\Contracts`.
+1. **Single normative API source:** PR 1's review record (`docs/artifacts/2026-12-28-geomagnetism-api-design-review.md`) owns the exact public names, signatures, constructor invariants, `CalculationSource` identity rules and JSON payload shapes. The test bullets below exercise that record; they are not a second normative copy and must be updated from it if it changes.
+2. Field derivation and error semantics follow design spec §3.3 (NED-derived east-positive declination, inclination, `H` and `F`; `ValidationException` on non-finite input or degenerate `H = 0`; no `NaN`, status or `unavailable` key).
+3. The preserved and removed v1 APIs follow the normative record; `QiblaResult::direction`, `toArray()`, all prayer/Moon/Hijri/Qibla geodesy goldens and common metadata `alfalaq.metadata` 1.1 stay byte-identical.
 4. `tools/generate_api_inventory.php` updates `SHIPPED_SCHEMA_VERSIONS` for `alfalaq.magnetic_heading` from `'v0.8.0'` to the breaking major tag (`'v1.0.0'`), registers `alfalaq.geomagnetic_evaluation` `1.0`, removes the superseded class rows and adds `Geomagnetism` class rows in the same commit. `AlFalaq\Magnetic\*` stays `reserved`/`external`.
 5. `tests/SharedKernel/SchemaDocumentsTest.php` is **not** in `#[Group('arch')]` — `composer arch` does not run it. Run `vendor/bin/phpunit tests/SharedKernel/SchemaDocumentsTest.php --no-coverage` explicitly in addition to `composer ci` and `composer arch`.
 

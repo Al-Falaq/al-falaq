@@ -103,117 +103,100 @@ sibling.
 Core owns the request/result contract and the derivation arithmetic; it owns no
 geomagnetic model, coefficients, epoch table, accuracy formula or zone scheme.
 
+**Normative API copy:** the exact public type names, method signatures,
+constructor invariants, `CalculationSource` identity rules and JSON payload
+shapes are frozen in PR 1's API design review record
+`docs/artifacts/2026-12-28-geomagnetism-api-design-review.md`, produced by
+[PR 1](../plans/2026-12-28-magnetism-pr1-api-design-review.md). Sections 3–4
+state intent and boundaries only; implementers take exact identifiers and key
+lists from that single normative record once PR 1 lands, which PRs 2–5 must not
+restate.
+
 ### 3.1 Driven port
 
-`AlFalaq\AlFalaq\Geomagnetism\Contracts\GeomagneticModel` (short name, no
-`Interface` suffix, one `Contracts/` interface):
+ADR v2 §1 freezes one short-named driven port in the `Geomagnetism` context:
+`GeomagneticModel::evaluate(GeomagneticRequest): GeomagneticEvaluation`. One
+operation evaluates the complete request; no sibling `atHeight()` capability
+interface exists and no non-zero height can be silently ignored. Core never
+discovers, auto-loads or requires a provider; consumers construct the selected
+model explicitly.
 
-```php
-interface GeomagneticModel
-{
-    public function evaluate(GeomagneticRequest $request): GeomagneticEvaluation;
-}
-```
+### 3.2 Request semantics
 
-There is one operation. A provider evaluates the complete request; no sibling
-`atHeight()` capability interface exists and no non-zero height can be silently
-ignored. Core never discovers, auto-loads or requires a provider; consumers
-construct the selected model explicitly.
+A request carries three explicit, validated values: WGS84 geodetic coordinates,
+a typed decimal-year epoch, and a typed height in **kilometres above the WGS84
+ellipsoid (HAE)** with no implicit default. A caller wanting the ellipsoid
+surface supplies the named surface value. One core value type owns decimal-year
+construction and its `CivilDate` conversion using
+`year + (dayOfYear - 1) / 365.25` (ADR Interpretation row); providers do not
+reimplement it. HAE is never terrain elevation, `elevationM` (metres used by
+`Prayer`) or mean-sea-level height; geoid conversion is out of scope.
 
-### 3.2 Request value objects (all `final readonly`, validated constructors)
+Core enforces **finiteness only** on request values; each model declares and
+enforces its own supported HAE and epoch intervals. Invalid inputs raise the
+existing `ValidationException`, never a success status.
 
-- `GeomagneticRequest` holds `Coordinates $coordinates`, `GeomagneticEpoch
-  $epoch` and `GeomagneticHeight $heightAboveEllipsoidKm`. All three are
-  required constructor arguments with no implicit height default. A caller who
-  wants the ellipsoid surface supplies the named surface value (for example
-  `GeomagneticHeight::surface()`), never an omitted argument.
-- `GeomagneticEpoch` owns decimal-year construction and its civil-date
-  conversion: `fromDecimalYear(float)` and `fromCivilDate(CivilDate)` using
-  `year + (dayOfYear - 1) / 365.25`, as documented in the ADR's Interpretation
-  row. It exposes the finite decimal year; providers do not reimplement that
-  conversion.
-- `GeomagneticHeight` is a typed finite height in **kilometres above the WGS84
-  ellipsoid (HAE)** — never terrain elevation, `elevationM` (metres used by
-  `Prayer`) or mean-sea-level height. Core enforces finiteness only; each model
-  declares and enforces its own supported HAE interval. Geoid conversion is out
-  of scope.
+### 3.3 Evaluation semantics
 
-Core rejects non-finite request values with `ValidationException`. Provider
-coverage violations (height or epoch outside the declared interval) are also
-rejected with `ValidationException`, never converted into a success status.
+An evaluation binds the request to a stable lowercase model-family id and an
+immutable model revision, evaluator and coefficient `CalculationSource` values
+(with coefficient digest and range), local geodetic north/east/down field
+components in nanoteslas, and nullable typed declination-accuracy and
+compass-zone assessment facts. All public types are `final readonly` and
+`SerializesToSchema`; exact property, method and payload names are in the
+normative record.
 
-### 3.3 Evaluation value objects
+Core derives, from NED components and never from duplicated provider fields,
+east-positive declination (`atan2(E, N)`), inclination (`atan2(D, H)`),
+horizontal intensity `H = sqrt(N² + E²)` and total intensity
+`F = sqrt(N² + E² + D²)`. Non-finite inputs or degenerate `H = 0` raise
+`ValidationException`; they never produce `NaN`, `status`,
+`applicability_status` or `unavailable`.
 
-- `GeomagneticEvaluation` (`final readonly`, implements
-  `SerializesToSchema`) contains:
-  - `GeomagneticRequest $request`;
-  - a stable lowercase model-family id and an immutable model revision;
-  - `CalculationSource $evaluatorSource` (algorithm source with evaluator
-    source/version and, when known, range) and `CalculationSource
-    $coefficientSource` (generated/official data source with lowercase SHA-256
-    digest, range and optional version);
-  - local geodetic north/east/down field components in nanoteslas;
-  - `?DeclinationAccuracy $declinationAccuracy`;
-  - `?CompassZoneAssessment $compassZoneAssessment`.
+Accuracy facts state the measured quantity, unit, metric/basis id, value and
+supporting source; `null` means no citable estimate, while `0.0` is an ordinary
+numeric value and never means unknown. A compass-zone assessment carries a
+scheme id and scheme-defined zone id — not a status, and not a closed core enum,
+so new schemes add stable zone ids without changing core status or warning
+vocabularies; `null` means no declared scheme. Including horizontal intensity
+lets a consumer inspect the measurement a scheme classified.
 
-  Core derives, from the NED components and never from duplicated provider
-  fields, east-positive `declinationDegrees` (`atan2(E, N)`),
-  `inclinationDegrees` (`atan2(D, H)`), horizontal intensity
-  `H = sqrt(N² + E²)` and total intensity `F = sqrt(N² + E² + D²)`. Non-finite
-  inputs or a degenerate `H = 0` that cannot yield a declination raise
-  `ValidationException`; they never produce `NaN`, `status`,
-  `applicability_status` or `unavailable`.
-
-- `DeclinationAccuracy` (`final readonly`) states the measured quantity, unit,
-  metric/basis id, numeric value and supporting `CalculationSource`. A model
-  with no citable declination-accuracy estimate returns `null` on the
-  evaluation. `0.0` remains an ordinary numeric value and never means unknown.
-  Callers cannot invent an accuracy estimate inside core.
-
-- `CompassZoneAssessment` (`final readonly`) carries a scheme id and a
-  scheme-defined zone id. It is not a status. The zone vocabulary is not a
-  closed core enum: a new scheme can add stable zone ids without changing core
-  status or warning vocabularies. `null` means the model does not declare a
-  zone scheme. Including horizontal intensity in the evaluation lets a consumer
-  inspect the measurement a scheme classified.
-
-Model identity distinguishes the stable family id from the immutable revision.
-Serialized evaluations carry the coefficient-data digest and evaluator
-source/version through `CalculationSource` values, so a stored magnetic heading
+A stored evaluation serializes the coefficient digest and evaluator
+source/version through `CalculationSource` values, so a magnetic heading
 identifies the exact model data and evaluator that produced it; a Composer
-package version alone is not provenance. `CalculationSource::algorithm()` permits
-a `null` version; in that case the immutable model revision identifies the
-evaluator revision, and no extra non-null version constraint is imposed.
+package version alone is not provenance. Where the evaluator source version is
+`null`, the immutable model revision identifies the evaluator revision; no
+extra non-null version constraint is imposed.
 
 ## 4. Qibla integration and payload schemas
 
-`QiblaResult::magneticHeadingFrom(GeomagneticEvaluation $evaluation):
-MagneticHeading` delegates east-positive subtraction and angle unwinding to the
-existing `magneticHeading(mixed $declinationEast)` / `Angle::normalized()` path and stores the
-`GeomagneticEvaluation` on the returned `MagneticHeading`. The compact
-scalar-declination operation and the true-north `direction` stay separate and
-clearly named.
+The evaluation-based Qibla operation delegates east-positive subtraction and
+angle unwinding to the preserved scalar `magneticHeading(mixed $declinationEast)`
+/ `Angle::normalized()` path, stores the evaluation on the returned
+`MagneticHeading`, and leaves the compact true-north bearing and scalar
+arithmetic separate and clearly named. No rounding is applied. The normative
+record fixes the exact operation and property names.
 
-Two versioned schemas ship together in the core major release:
+Two versioned schemas ship together in the core major release (ids and versions
+from ADR v2 §6):
 
-| Schema id | Version | Shape |
+| Schema id | Version | Intent |
 |---|---|---|
-| `alfalaq.geomagnetic_evaluation` | `1.0` | Request (coordinates, decimal-year epoch, explicit HAE), model family + immutable revision, evaluator and coefficient `CalculationSource` objects, NED nanotesla components, core-derived declination/inclination/H/F, and `declination_accuracy` / `compass_zone_assessment` as explicit `null` or typed objects. No `status`, `applicability_status` or `unavailable` key. |
-| `alfalaq.magnetic_heading` | `2.0` | `heading_degrees`, `heading_reference: "magnetic"`, `derived_from: "qibla_true_north"`, and a nested `evaluation` carrying the full `alfalaq.geomagnetic_evaluation` evidence. No rounded bearing, no flat v1 `model_id` / `epoch` / `valid_range` / `uncertainty_degrees` keys, and no status keys. |
+| `alfalaq.geomagnetic_evaluation` | `1.0` | Request, model family + immutable revision, evaluator and coefficient `CalculationSource` values, NED nanotesla components, core-derived declination/inclination/H/F, and optional accuracy/compass assessments as explicit `null` or typed objects; no status keys. |
+| `alfalaq.magnetic_heading` | `2.0` | Magnetic reference and true-north derivation labels, with the full evaluation evidence nested as a value; no flat v1 model keys, no rounded bearing, no status keys. |
 
-`MagneticHeading::schemaId()` returns `alfalaq.magnetic_heading` at `2.0`;
-`GeomagneticEvaluation::schemaId()` returns `alfalaq.geomagnetic_evaluation` at
-`1.0`. Both implement `SerializesToSchema`; `toArray()` is the only serializer
-and wrappers reuse it verbatim.
+Both implement `SerializesToSchema`; `toArray()` is the only serializer and
+wrappers reuse it verbatim. Exact nested key names and types are in the
+normative record.
 
-Checked-in schema documents under `docs/schemas/` and their `valid` / `invalid`
-fixtures must cover: an evaluation with accuracy and compass assessment, an
-evaluation with both absent (`null`), a magnetic heading containing the nested
-evaluation evidence, and invalid cases for **JSON-representable** violations —
-degenerate `H = 0` NED, implicit height (omitted key), status-like keys, and
-missing model/data identity. Non-finite numeric inputs (`NaN`, `INF`) have no
-JSON representation and are rejected by direct constructor tests in PR 2, not
-by JSON fixtures.
+Checked-in schema documents and their `valid` / `invalid` fixtures under
+`docs/schemas/` must cover: an evaluation with accuracy and compass assessment,
+an evaluation with both absent (`null`), a magnetic heading containing the
+nested evaluation evidence, and invalid cases for **JSON-representable**
+violations — degenerate `H = 0` NED, implicit height (omitted key), status-like
+keys, and missing model/data identity. Non-finite numeric inputs (`NaN`, `INF`)
+have no JSON representation and are rejected by direct constructor tests in PR
+2, not by JSON fixtures.
 
 ## 5. Repository boundaries and reservation status
 
