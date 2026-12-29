@@ -13,7 +13,7 @@
 ## Sources and scope
 
 - Governing design: [Geomagnetism Contract and Model Placement — Design Spec](../design/2026-12-28-geomagnetism-contract-and-model-placement.md) (§5, §6, §7 gate 4), [accepted ADR v2](../governance/magnetic-model-placement-and-extension-adr.md) (§2, §4, §6).
-- Dependency: PR 1 and PR 2 merged; core `Geomagnetism` contract frozen. PR 4 (WMM2025) depends on a stable kernel release.
+- Dependency: PR 1 and PR 2 merged; core `Geomagnetism` contract frozen. PR 4 (WMM2025) CI validates against a commit-pinned kernel checkout; publication depends on stable core/kernel tags after PR 5.
 - **Repository (primary, NEW):** `al-falaq/geomagnetic-kernel` — create under the `Al-Falaq` GitHub organization; namespace `AlFalaq\GeomagneticKernel\`; independent semantic versioning, targeted `1.0.0` compatibility baseline (not a release date).
 - **Repository (docs-only spill, if needed):** `al-falaq/al-falaq` — a single `docs/README.md` or `docs/integrations.md` note pointing at the kernel repository; no core `src/` change.
 - **Branch:** `impl/magnetism-pr3-shared-kernel` in `al-falaq/geomagnetic-kernel`.

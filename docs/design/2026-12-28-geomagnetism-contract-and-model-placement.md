@@ -308,7 +308,9 @@ Evidence gates, in order:
    coverage-boundary cases, and shared conformance suite run.
 
 Core `1.0.0` and kernel `1.0.0` are compatibility baselines, not release dates
-or production-readiness claims. No model package is published until both
+or production-readiness claims. A provider may be implemented and CI-validated
+against commit-pinned core/kernel checkouts before those tags exist, with its
+admission record held conditional; no model package is published until both
 interfaces have stable tags and a passing compatibility matrix.
 
 ## 8. Registration and documentation sync at implementation
