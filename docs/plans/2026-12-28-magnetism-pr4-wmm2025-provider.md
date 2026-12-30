@@ -32,25 +32,14 @@
 ## Task 0: Scaffold the package and bootstrap local dependencies
 
 - [ ] **Step 0a: Scaffold `composer.json` in the empty placeholder repository** — before bootstrapping, create the committed `composer.json` (`name: al-falaq/magnetic-wmm2025`, `type: library`, `require: php >=8.2`, `al-falaq/al-falaq: ^1.0.0`, `al-falaq/geomagnetic-kernel: ^1.0.0`, PSR-4 `AlFalaq\Magnetic\Wmm2025\` → `src/Wmm2025/`, `require-dev` for PHPUnit 11, PHPStan max + strict-rules and php-cs-fixer `@PER`) plus `phpunit.xml`, `phpstan.neon`, `.php-cs-fixer.php` and `.gitignore`. Verify `composer validate --strict`. Do **not** add any path repository to this committed manifest.
-- [ ] **Step 0b: Local dependency bootstrap (run before Tasks 1–3)** — `composer.json` declares core `^1.0.0` and a stable kernel constraint, but neither tag exists yet. Checkout `../al-falaq` at the PR 2 merge commit SHA and `../geomagnetic-kernel` at the PR 3 merge commit SHA, then install through a temporary Composer manifest so local PHPUnit/PHPStan resolve both pinned checkouts without modifying the committed `composer.json` or `composer.lock`:
-
-```bash
-cp composer.json composer.local.json
-COMPOSER=composer.local.json composer config repositories.core \
-  '{"type":"path","url":"../al-falaq","options":{"versions":{"al-falaq/al-falaq":"1.0.0"}}}'
-COMPOSER=composer.local.json composer config repositories.kernel \
-  '{"type":"path","url":"../geomagnetic-kernel","options":{"versions":{"al-falaq/geomagnetic-kernel":"1.0.0"}}}'
-COMPOSER=composer.local.json composer install --no-interaction --no-progress
-```
-
-Add `composer.local.json`, `composer.local.lock` and `vendor/` to `.gitignore`; keep the normal stable constraints in `composer.json` for publication and delete the local override before tagging.
+- [ ] **Step 0b: Local dependency bootstrap (run before Tasks 1–3)** — follow the canonical temporary-manifest bootstrap recipe in [PR 3 Task 1 Step 3](2026-12-28-magnetism-pr3-shared-kernel.md) (`COMPOSER=composer.local.json`, `.gitignore` entries and delete-before-tagging rule), with this PR's delta: checkout `../al-falaq` at the PR 2 merge commit SHA and `../geomagnetic-kernel` at the PR 3 merge commit SHA, and configure **both** path repositories (`al-falaq/al-falaq: 1.0.0` and `al-falaq/geomagnetic-kernel: 1.0.0`) before `COMPOSER=composer.local.json composer install --no-interaction --no-progress`. The committed `composer.json` keeps the normal stable constraints and no path repositories.
 
 ## Task 1: Pin source, compile coefficients and write the admission record
 
-**Files:** `data/WMM.COF`, `data/source-manifest.json`, `tools/compile_coefficients.php`, `tools/verify_coefficients.php`, `docs/governance/wmm2025-admission-record.md`, `README.md`
+**Files:** `data/WMM.COF`, `data/source-manifest.json`, `tools/compile_coefficients.php`, `tools/verify_coefficients.php`, `tests/SourceTest.php`, `docs/governance/wmm2025-admission-record.md`, `README.md`
 
 - [ ] **Step 1: Pin and verify the official source** — check in the exact official `WMM.COF` file and record its SHA-256, source URL, access date, epoch, header, licence and required NOAA notice in `data/source-manifest.json`. Cite DOI and report identifiers only if verified against the primary source.
-- [ ] **Step 2: Implement the compiler and verifier (TDD)** — write failing tests that (a) reject a mismatched source digest, (b) reject a generated table whose hash differs from compilation of the pinned source, (c) verify the compiled table covers exactly the declared degree/order; then implement atomic write-to-temp → close → rename for generated files and fail on truncated/dirty pin.
+- [ ] **Step 2: Implement the compiler and verifier (TDD)** — write failing tests in `tests/SourceTest.php` that (a) reject a mismatched source digest, (b) reject a generated table whose hash differs from compilation of the pinned source, (c) verify the compiled table covers exactly the declared degree/order; then implement atomic write-to-temp → close → rename for generated files and fail on truncated/dirty pin.
 - [ ] **Step 3: Fill the eight-field admission record** — freeze the supported epoch and HAE interval, the algorithm and interpretation, alternatives/dissent, official + independent vector ids, named reviewer sign-offs (including the six ADR §6 items as they apply to WMM2025 accuracy statements), and migration/rollback identity. Do not invent or copy model-specific formulas or zone thresholds from superseded drafts without primary-source verification and sign-off.
 
 ```bash

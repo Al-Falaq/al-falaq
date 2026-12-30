@@ -151,9 +151,12 @@ normative record.
 
 Core derives, from NED components and never from duplicated provider fields,
 east-positive declination (`atan2(E, N)`), inclination (`atan2(D, H)`),
-horizontal intensity `H = sqrt(N² + E²)` and total intensity
-`F = sqrt(N² + E² + D²)`. Non-finite inputs or degenerate `H = 0` raise
-`ValidationException`; they never produce `NaN`, `status`,
+horizontal intensity `H` and total intensity `F`. Norms use a stable calculation
+(`hypot()`, not `sqrt(N² + E²)` / `sqrt(N² + E² + D²)`, which overflows for
+finite extreme components) so representable results are preserved. Non-finite
+inputs, degenerate `H = 0`, or a derived intensity that is non-finite despite
+finite inputs raise `ValidationException` — so `toArray()` is always JSON-safe
+for `SerializesToSchema` — and never produce `NaN`, `status`,
 `applicability_status` or `unavailable`.
 
 Accuracy facts state the measured quantity, unit, metric/basis id, value and
