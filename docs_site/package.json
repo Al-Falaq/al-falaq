@@ -12,8 +12,8 @@
     "audit": "npm audit --omit=dev --audit-level=moderate"
   },
   "dependencies": {
-    "@astrojs/starlight": "0.43.3",
-    "astro": "7.5.2",
+    "@astrojs/starlight": "0.43.4",
+    "astro": "7.5.3",
     "starlight-versions": "0.10.2"
   },
   "overrides": {
