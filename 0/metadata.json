@@ -40,9 +40,9 @@
     }
   },
   "redaction": {
-    "replacements": 18,
+    "replacements": 20,
     "layers": {
-      "betterleaks": 0,
+      "betterleaks": 2,
       "connection_string": 0,
       "credential_key": 0,
       "credential_value": 0,
