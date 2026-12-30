@@ -50,14 +50,14 @@ vendor/bin/phpunit tests/Geomagnetism/GeomagneticRequestTest.php --no-coverage
 
 **Files:** `tests/Geomagnetism/GeomagneticEvaluationTest.php` (new), `tests/Geomagnetism/AssessmentTest.php` (new), `src/Geomagnetism/ValueObjects/DeclinationAccuracy.php`, `CompassZoneAssessment.php`, `GeomagneticEvaluation.php` (new)
 
-- [ ] **Step 1: Write failing tests** — assert (a) NED validation rejects non-finite components; (b) derived declination from `(N=0, E=10, D=0)` is `90.0` east-positive, inclination `0.0`, `H=10`, `F=10`; (c) degenerate `H = 0` (`N=0, E=0`) and finite extreme components whose derived `H`/`F` overflow (e.g. `N = E = 1.7e308`) throw `ValidationException`, never `INF`/`NaN`, so `toArray()` stays JSON-safe; (d) `modelFamily`/`modelRevision` reject blank or malformed UTF-8; (e) `evaluatorSource`/`coefficientSource` are `CalculationSource` values and `toArray()` includes their digest/range/version verbatim; (f) `declinationAccuracy` and `compassZoneAssessment` accept `null` and serialize `null` explicitly; (g) `CompassZoneAssessment` accepts arbitrary scheme/zone ids without a closed core enum; (h) `DeclinationAccuracy` accepts `0.0` as an ordinary numeric value and validates its supporting `CalculationSource`; (i) `schemaId()` is `alfalaq.geomagnetic_evaluation` `1.0` and `toArray()` has no `status`, `applicability_status` or `unavailable` key.
+- [ ] **Step 1: Write failing tests** — assert (a) NED validation rejects non-finite components; (b) derived declination from `(N=0, E=10, D=0)` is `90.0` east-positive, inclination `0.0`, `H=10`, `F=10`; (c) degenerate `H = 0` (`N=0, E=0`) and finite extreme components whose derived `H`/`F` overflow (e.g. `N = E = 1.7e308`) throw `ValidationException`, never `INF`/`NaN`, so `toArray()` stays JSON-safe; (d) `modelFamily`/`modelRevision` reject blank or malformed UTF-8; (e) `evaluatorSource`/`coefficientSource` are `CalculationSource` values and `toArray()` includes their digest/range/version verbatim, while either nested source with a blank or malformed UTF-8 `version` or `range` throws `ValidationException` (enforced in `GeomagneticEvaluation`'s constructor per PR 1's normative record; `CalculationSource` factories already reject blank); (f) `declinationAccuracy` and `compassZoneAssessment` accept `null` and serialize `null` explicitly; (g) `CompassZoneAssessment` accepts arbitrary scheme/zone ids without a closed core enum; (h) `DeclinationAccuracy` accepts `0.0` as an ordinary numeric value and validates its supporting `CalculationSource`; (i) `schemaId()` is `alfalaq.geomagnetic_evaluation` `1.0` and `toArray()` has no `status`, `applicability_status` or `unavailable` key.
 - [ ] **Step 2: Run to verify failure**
 
 ```bash
 vendor/bin/phpunit tests/Geomagnetism --no-coverage
 ```
 
-- [ ] **Step 3: Implement** — `final readonly` VOs implementing `SerializesToSchema` on `GeomagneticEvaluation`; derive field quantities in one private method from NED components using `hypot()` for `H`/`F` and reject any non-finite derived intensity with `ValidationException`; validate finite inputs; no duplicated provider-supplied derived values.
+- [ ] **Step 3: Implement** — `final readonly` VOs implementing `SerializesToSchema` on `GeomagneticEvaluation`; derive field quantities in one private method from NED components using `hypot()` for `H`/`F` and reject any non-finite derived intensity with `ValidationException`; validate finite inputs and nested source `version`/`range` UTF-8/blank strings in the evaluation constructor so `toArray()` stays JSON-safe; no duplicated provider-supplied derived values.
 
 ```bash
 vendor/bin/phpunit tests/Geomagnetism --no-coverage
@@ -101,9 +101,9 @@ vendor/bin/phpunit tests/Goldens/Validation/ReleaseDProducerFactsTest.php --no-c
 
 ## Task 5: Same-commit docs sync
 
-**Files:** `AGENTS.md`, `CONTRIBUTING.md`, `docs/README.md`, `docs/qibla.md`, `docs/integrations.md`, `docs/user/qibla.md`, `docs/user/api-reference.md`, `docs/user/integration.md`, `docs/user/migration.md`, `docs/user/calculation-metadata.md`, `docs/user/compatibility.md`, `README.md`, `ARCHITECTURE.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/user/changelog.md` (generated)
+**Files:** `.github/workflows/mutation.yml`, `AGENTS.md`, `CONTRIBUTING.md`, `docs/README.md`, `docs/qibla.md`, `docs/integrations.md`, `docs/user/qibla.md`, `docs/user/api-reference.md`, `docs/user/integration.md`, `docs/user/migration.md`, `docs/user/calculation-metadata.md`, `docs/user/compatibility.md`, `README.md`, `ARCHITECTURE.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/user/changelog.md` (generated)
 
-- [ ] **Step 1: Sync all current docs** — update API reference and guides for the new `Geomagnetism` context and removed v1 symbols, add `Geomagnetism` to the public-API context list in `docs/user/compatibility.md`, **remove `AlFalaq\Magnetic\*` from that page's "Forward declarations for planned work" list and state explicitly that it stays external and never flips from `reserved` to `shipped` in core**, document the intentional breaking migration and record the breaking entry in `CHANGELOG.md`; regenerate the published changelog:
+- [ ] **Step 1: Sync all current docs** — update API reference and guides for the new `Geomagnetism` context and removed v1 symbols, add `Geomagnetism` to the public-API context list in `docs/user/compatibility.md`, **remove `AlFalaq\Magnetic\*` from that page's "Forward declarations for planned work" list and state explicitly that it stays external and never flips from `reserved` to `shipped` in core**, add `Geomagnetism` to `.github/workflows/mutation.yml`'s matrix and to the documented `src/` context lists in `AGENTS.md` and `CONTRIBUTING.md` in this same pre-commit step, document the intentional breaking migration and record the breaking entry in `CHANGELOG.md`; regenerate the published changelog:
 
 ```bash
 composer changelog
@@ -139,7 +139,7 @@ git commit -m "feat(geomagnetism): ship request-based contract, Qibla integratio
 
 - [ ] **Step 3: Reviewer pass** — run the read-only `al-falaq-reviewer` over `origin/main...HEAD`; commit fixes for actionable findings, then re-run the reviewer against the updated range and re-run all gates above.
 
-- [ ] **Step 4: Mutation gate** — this PR touches `src/`, `tests/` and `tools/`, so open it with the `release-readiness` label to trigger the sharded `.github/workflows/mutation.yml` gate; do **not** force-run `composer mutation` locally or add it to `test.yml`. In this same PR, add `Geomagnetism` to the mutation matrix (`.github/workflows/mutation.yml`) and to the documented `src/` context lists in `AGENTS.md` and `CONTRIBUTING.md`, so a release-readiness run mutates the new `src/Geomagnetism/` code instead of skipping it.
+- [ ] **Step 4: Mutation gate** — confirm the Task 5 edits to `.github/workflows/mutation.yml`, `AGENTS.md` and `CONTRIBUTING.md` are in the commit reviewed by Step 3, then open this PR with the `release-readiness` label to trigger the sharded mutation gate on the updated matrix; do **not** force-run `composer mutation` locally or add it to `test.yml`.
 
 ## Exit checks (fresh-eyes self-review)
 
