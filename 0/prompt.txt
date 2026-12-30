@@ -1,0 +1,1 @@
+Fetch the 2 review comments from Entire and apply fix if valid. then commit and push back to remote
