@@ -1,0 +1,63 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB37C3HXJ6P2VMD2E3RXJQKK",
+  "session_id": "ses_d399358dfffeov7QbFyE6Toa9t",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-30T10:19:20.654038056Z",
+  "branch": "impl/magnetism-pr1-api-design-review",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/artifacts/2026-12-28-geomagnetism-api-design-review.md"
+  ],
+  "agent": "OpenCode",
+  "model": "hy4-flash-free",
+  "turn_id": "347537355263",
+  "checkpoint_transcript_start": 39,
+  "transcript_lines_at_start": 39,
+  "compact_transcript_start": 39,
+  "token_usage": {
+    "input_tokens": 114233,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 727296,
+    "output_tokens": 1371,
+    "api_call_count": 8,
+    "subagent_tokens": {
+      "input_tokens": 84213,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 720384,
+      "output_tokens": 1775,
+      "api_call_count": 14
+    }
+  },
+  "session_token_usage": {
+    "input_tokens": 344565,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 3175936,
+    "output_tokens": 21930,
+    "api_call_count": 42,
+    "subagent_tokens": {
+      "input_tokens": 185533,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2148608,
+      "output_tokens": 4436,
+      "api_call_count": 36
+    }
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 2
+  }
+}
