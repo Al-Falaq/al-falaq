@@ -1,7 +1,7 @@
 # Geomagnetism API Design Review — Frozen Public Contract
 
 - **Status:** accepted as the PR 2 implementation gate, dated 2026-12-28.
-- **Authority:** [ADR — Geomagnetic model API and package architecture](../governance/magnetic-model-placement-and-extension-adr.md), `governance.adr.magnetic-model-placement-and-extension.v2`, accepted 2026-12-28; [Geomagnetism Contract and Model Placement — Design Spec](../design/2026-12-28-geomagnetism-contract-and-model-placement.md), §3–§4 (intent and boundaries) and §6–§7 (gates). Where any wording detail diverges, the ADR governs.
+- **Authority:** [ADR — Geomagnetic model API and package architecture](../governance/magnetic-model-placement-and-extension-adr.md), `governance.adr.magnetic-model-placement-and-extension.v2`, accepted 2026-12-28; [Geomagnetism Contract and Model Placement — Design Spec](../design/2026-12-28-geomagnetism-contract-and-model-placement.md), §3–§4 (intent and boundaries) and §7 (evidence gates). Where any wording detail diverges, the ADR governs.
 - **Named reviewers:** independent geomagnetism domain reviewer (named organization): **Civil Aviation Authority of Malaysia (CAAM) & Airlines**. Al-falaq reviewer / core maintainer/owner (named person): **Azahari Zaman (azaharizaman@gmail.com), Core Maintainer**. The independent `al-falaq-reviewer` implementation pass runs separately at PR 1 and PR 2.
 - **Normative status:** this record is the **single normative API copy** of exact public type names, signatures, constructor arguments and invariants, `CalculationSource` identity rules, and exact nested JSON payload shapes for PRs 2–5. The design spec and the implementation plans link to it and do not restate its tables or key lists. Any later correction to the frozen API is made here first, then propagated to PR 2's implementation, schemas and fixtures in the same commit.
 
@@ -20,7 +20,7 @@ ADR v2 §6 requires the geomagnetism reviewer to review units, NED signs, geodet
 
 ## 2. Frozen public types, signatures and invariants
 
-All new core public types live under `AlFalaq\AlFalaq\Geomagnetism\{Contracts,ValueObjects}\` following `src/{Context}/{Role}/`, one class per file, `declare(strict_types=1)` and `final readonly` for value objects. `GeomagneticModel` is a short-named driven port in `Contracts/` (no `Interface` suffix). No provider discovery, model coefficient, kernel code, clock read, I/O or network access enters core; `AlFalaq\Magnetic\*` stays `reserved`/`external` forever.
+All new core public types live under `AlFalaq\AlFalaq\Geomagnetism\{Contracts,ValueObjects}\` following `src/{Context}/{Role}/`, one class per file, `declare(strict_types=1)` and `final readonly` for value objects. `GeomagneticModel` is a short-named driven port in `Contracts/` (no `Interface` suffix). Only `GeomagneticEvaluation` and `MagneticHeading` implement `SerializesToSchema` and publish a `SchemaId` (the two versioned payloads in §4); `GeomagneticModel` is an interface, and the request and assessment value objects expose `toArray()` only for nested embedding, with no independent schema id — this qualifies design spec §3.3's shorthand that "all public types are `final readonly` and `SerializesToSchema`". No provider discovery, model coefficient, kernel code, clock read, I/O or network access enters core; `AlFalaq\Magnetic\*` stays `reserved`/`external` forever.
 
 ### 2.1 `Geomagnetism` context
 
@@ -51,8 +51,8 @@ All new core public types live under `AlFalaq\AlFalaq\Geomagnetism\{Contracts,Va
 
 ## 3. `CalculationSource` identity rules
 
-1. Evaluations reuse the existing `SharedKernel\ValueObjects\CalculationSource` and `SharedKernel\Enums\SourceKind` vocabulary (`algorithm`, `generated_data`, `official_data`, `caller_input`) — no new source kind, warning code or status. Ids match `\A[a-z0-9][a-z0-9._-]*\z`; digests are lowercase 64-character SHA-256; `version` and `range` are nullable, non-blank strings serialized verbatim. Every nested `<Source>` has exactly the five keys specified in §4.
-2. **Model identity** distinguishes the stable lowercase `model_family` from the immutable `model_revision`. A stored evaluation and a stored magnetic heading identify the exact coefficient dataset (id, digest, range) and evaluator (`id`, `kind`, `version`, `digest`, `range`); a Composer package version alone is never provenance.
+1. Evaluations reuse the existing `SharedKernel\ValueObjects\CalculationSource` and `SharedKernel\Enums\SourceKind` vocabulary (`algorithm`, `generated_data`, `official_data`, `caller_input`) — no new source kind, warning code or status. Ids match `\A[a-z0-9][a-z0-9._-]*\z`; digests, when present, are lowercase 64-character SHA-256 (`<Source>.digest` is nullable in general, but `coefficient_source.digest` is required non-null because coefficient data always carries a pinned SHA-256 digest); `version` and `range` are nullable, non-blank strings serialized verbatim (a `coefficient_source` built by `officialData()` or `generatedData()` always has a non-null digest and range). Every nested `<Source>` has exactly the five keys specified in §4.
+2. **Model identity** distinguishes the stable lowercase `model_family` from the immutable `model_revision`. A stored evaluation and a stored magnetic heading identify the exact coefficient dataset (`id`, non-null `digest`, `range`) and evaluator (`id`, `kind`, `version`, `digest`, `range`); a Composer package version alone is never provenance.
 3. **Null evaluator-version identity rule:** `evaluator_source.version` **may be `null`**. In that case the immutable `modelRevision` identifies the evaluator revision. No extra non-null version constraint is imposed on `evaluatorSource`. A wired component without a registered `SOURCE_ID` is never guessed from a class name.
 4. **Nested JSON-safety rule:** `GeomagneticEvaluation`'s constructor — **not** the shared `CalculationSource` factories — rejects a blank (`trim($value) === ''`) or malformed UTF-8 (`preg_match('//u', $value) !== 1`) `version` or `range` on nested `evaluatorSource` and `coefficientSource` with `ValidationException`, so `toArray()` is always JSON-safe. Valid strings, including non-ASCII UTF-8, serialize verbatim. The same guard applies to any `CalculationSource` carried by `DeclinationAccuracy` and `CompassZoneAssessment`. Shared `CalculationSource` factories remain unchanged for existing consumers.
 
@@ -83,7 +83,7 @@ Exact key/type enumeration (every key present; nested objects reuse their own `t
 | `model_family` | `string` | Stable lowercase family id. |
 | `model_revision` | `string` | Immutable model revision; identifies evaluator revision when `evaluator_source.version` is `null`. |
 | `evaluator_source` | `<Source>` | Evaluator `CalculationSource::toArray()`; `version` may be `null`. |
-| `coefficient_source` | `<Source>` | Coefficient dataset `CalculationSource::toArray()` with digest and range. |
+| `coefficient_source` | `<Source>` | Coefficient dataset `CalculationSource::toArray()`; `digest` and `range` required non-null lowercase SHA-256 / covered range. |
 | `north_nt` | `float` | Local geodetic north component, nanoteslas. |
 | `east_nt` | `float` | Local geodetic east component, nanoteslas. |
 | `down_nt` | `float` | Local geodetic down component, nanoteslas. |
@@ -101,7 +101,7 @@ Nested assessment shapes:
 <CompassZoneAssessment> = {scheme_id: string, zone_id: string, source: <Source>}
 ```
 
-Structural illustration with both assessments `null` (illustrative values only — **not** official model vectors, ids, digests or accuracy claims):
+Structural illustration with both assessments `null` (illustrative values only — **not** official model vectors, ids, accuracy claims or a real coefficient digest; the all-zero digest is a lowercase-hex placeholder standing in for the required non-null SHA-256):
 
 ```json
 {
@@ -123,7 +123,7 @@ Structural illustration with both assessments `null` (illustrative values only �
     "id": "geomagnetic.coefficients.example",
     "kind": "official_data",
     "version": null,
-    "digest": null,
+    "digest": "0000000000000000000000000000000000000000000000000000000000000000",
     "range": "2025.0..2030.0"
   },
   "north_nt": 100.0,
