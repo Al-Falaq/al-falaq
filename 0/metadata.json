@@ -1,0 +1,66 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB4Y98Y3H91PBQHCHBBKVYJB",
+  "session_id": "ses_d3680f44effeuDoRFcB0UroxID",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-31T02:19:06.940313782Z",
+  "branch": "impl/magnetism-pr2-core-contract-and-schemas",
+  "checkpoints_count": 4,
+  "files_touched": [
+    "CHANGELOG.md",
+    "docs/schemas/alfalaq.geomagnetic_evaluation.schema.json",
+    "docs/schemas/alfalaq.magnetic_heading.schema.json",
+    "docs/user/api-reference.md",
+    "src/Geomagnetism/Traits/ValidatesGeomagneticPayloads.php",
+    "src/Geomagnetism/ValueObjects/CompassZoneAssessment.php",
+    "src/Geomagnetism/ValueObjects/DeclinationAccuracy.php",
+    "src/Geomagnetism/ValueObjects/GeomagneticEvaluation.php",
+    "tests/Geomagnetism/GeomagneticEvaluationTest.php",
+    "tests/SharedKernel/SchemaDocumentsTest.php",
+    "tools/generate_api_inventory.php"
+  ],
+  "agent": "OpenCode",
+  "model": "hy4-flash-free",
+  "turn_id": "4aebea201209",
+  "checkpoint_transcript_start": 233,
+  "transcript_lines_at_start": 233,
+  "compact_transcript_start": 231,
+  "token_usage": {
+    "input_tokens": 1045440,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 12473856,
+    "output_tokens": 11673,
+    "api_call_count": 39
+  },
+  "session_token_usage": {
+    "input_tokens": 3830425,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 56180224,
+    "output_tokens": 88137,
+    "api_call_count": 259,
+    "subagent_tokens": {
+      "input_tokens": 463243,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 15342336,
+      "output_tokens": 10271,
+      "api_call_count": 145
+    }
+  },
+  "redaction": {
+    "replacements": 24,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 24,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 7
+  }
+}
