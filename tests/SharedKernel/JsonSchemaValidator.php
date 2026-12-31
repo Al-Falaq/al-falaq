@@ -7,13 +7,22 @@ namespace AlFalaq\AlFalaq\Tests\SharedKernel;
 /**
  * Minimal JSON Schema validator for the keyword subset used by checked-in schemas.
  *
- * Supports `type`, `oneOf`, `const`, `enum`, `pattern`, `minLength`,
- * `format` (date-time/date), `minimum`, `maximum`, `exclusiveMaximum`,
- * `minItems`, `maxItems`, `required`, `properties`,
+ * Supports `type`, `oneOf`, `const`, `enum`, `pattern` (Unicode-aware, per
+ * JSON Schema 2020-12), `minLength`,
+ * `format` (date-time/date), `minimum`, `exclusiveMinimum`, `maximum`,
+ * `exclusiveMaximum`, `minItems`, `maxItems`, `required`, `properties`,
  * `additionalProperties`, and `items`.
  */
 final class JsonSchemaValidator
 {
+    /**
+     * ECMAScript (JSON Schema 2020-12) whitespace class.
+     *
+     * PCRE `/u` whitespace differs from ECMAScript (notably U+0085 and U+FEFF),
+     * so `\s` and `\S` are translated to this explicit class before matching.
+     */
+    private const ECMASCRIPT_WHITESPACE = '\x20\x09\x0A\x0B\x0C\x0D\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}';
+
     /**
      * Validate one value against a schema document or sub-schema.
      *
@@ -74,8 +83,25 @@ final class JsonSchemaValidator
         if (is_string($value)) {
             $pattern = $schema['pattern'] ?? null;
 
-            if (is_string($pattern) && preg_match('/' . str_replace('/', '\\/', $pattern) . '/', $value) !== 1) {
-                return sprintf('%s: pattern mismatch', $path);
+            if (is_string($pattern)) {
+                $pattern = str_replace(
+                    ['\\S', '\\s'],
+                    ['[^' . self::ECMASCRIPT_WHITESPACE . ']', '[' . self::ECMASCRIPT_WHITESPACE . ']'],
+                    $pattern,
+                );
+
+                // ECMA-262 `$` matches only at the true end of the string;
+                // PCRE `$` also matches before a trailing newline. Anchor `$`
+                // to `\z` so JSON Schema patterns match PHP's `\A...\z` guards.
+                $anchored = str_starts_with($pattern, '^') ? '\\A' . substr($pattern, 1) : $pattern;
+
+                if (str_ends_with($anchored, '$') && ! str_ends_with($anchored, '\\$')) {
+                    $anchored = substr($anchored, 0, -1) . '\\z';
+                }
+
+                if (preg_match('/' . str_replace('/', '\\/', $anchored) . '/u', $value) !== 1) {
+                    return sprintf('%s: pattern mismatch', $path);
+                }
             }
 
             $minLength = $schema['minLength'] ?? null;
@@ -101,11 +127,16 @@ final class JsonSchemaValidator
 
         if (is_int($value) || is_float($value)) {
             $minimum = $schema['minimum'] ?? null;
+            $exclusiveMinimum = $schema['exclusiveMinimum'] ?? null;
             $maximum = $schema['maximum'] ?? null;
             $exclusiveMaximum = $schema['exclusiveMaximum'] ?? null;
 
             if ((is_int($minimum) || is_float($minimum)) && $value < $minimum) {
                 return sprintf('%s: below minimum', $path);
+            }
+
+            if ((is_int($exclusiveMinimum) || is_float($exclusiveMinimum)) && $value <= $exclusiveMinimum) {
+                return sprintf('%s: at or below exclusive minimum', $path);
             }
 
             if ((is_int($maximum) || is_float($maximum)) && $value > $maximum) {

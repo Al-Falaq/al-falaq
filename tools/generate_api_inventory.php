@@ -44,7 +44,8 @@ final class ApiInventoryGenerator
      */
     private const SHIPPED_SCHEMA_VERSIONS = [
         'alfalaq.batch.row' => 'v0.7.0',
-        'alfalaq.magnetic_heading' => 'v0.8.0',
+        'alfalaq.geomagnetic_evaluation' => 'v1.0.0',
+        'alfalaq.magnetic_heading' => 'v1.0.0',
         'alfalaq.moon.sky_position' => 'v0.8.0',
         'alfalaq.moon.conjunction' => 'v0.8.0',
         'alfalaq.moon.moonset_diagnostics' => 'v0.8.0',
@@ -372,7 +373,8 @@ final class ApiInventoryGenerator
             ['alfalaq.moon.moonset_diagnostics', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.moon.series', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.observation_report', '1.0', 'shipped', 'P2 §10'],
-            ['alfalaq.magnetic_heading', '1.0', 'shipped', 'P2 §10'],
+            ['alfalaq.geomagnetic_evaluation', '1.0', 'shipped', 'PR 2 / ADR v2'],
+            ['alfalaq.magnetic_heading', '2.0', 'shipped', 'PR 2 / ADR v2'],
             ['alfalaq.batch.row', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.benchmark.report', '1.0', 'shipped', 'P3 §9'],
             ['alfalaq.benchmark.run', '1.0', 'shipped', 'P3 §9'],
@@ -458,9 +460,15 @@ final class ApiInventoryGenerator
             'ResolvesUtcJulianDay' => 'P2 §5',
             'ValidatesMoonPayloads' => 'P2 §5',
             'QiblaDiagnostics' => 'P2 §6 / P2 §10',
-            'MagneticDeclination' => 'P2 §6 / P2 §10',
-            'MagneticHeading' => 'P2 §6 / P2 §10',
-            'ProvidesMagneticDeclination' => 'P2 §6 / P2 §10',
+            'MagneticHeading' => 'PR 2 / ADR v2',
+            'GeomagneticModel' => 'PR 2 / ADR v2',
+            'GeomagneticEpoch' => 'PR 2 / ADR v2',
+            'GeomagneticHeight' => 'PR 2 / ADR v2',
+            'GeomagneticRequest' => 'PR 2 / ADR v2',
+            'DeclinationAccuracy' => 'PR 2 / ADR v2',
+            'CompassZoneAssessment' => 'PR 2 / ADR v2',
+            'GeomagneticEvaluation' => 'PR 2 / ADR v2',
+            'ValidatesGeomagneticPayloads' => 'PR 2 / ADR v2',
         ];
 
         $shippedClasses = [
@@ -502,9 +510,15 @@ final class ApiInventoryGenerator
             'ResolvesUtcJulianDay' => 'v0.8.0',
             'ValidatesMoonPayloads' => 'v0.8.0',
             'QiblaDiagnostics' => 'v0.8.0',
-            'MagneticDeclination' => 'v0.8.0',
-            'MagneticHeading' => 'v0.8.0',
-            'ProvidesMagneticDeclination' => 'v0.8.0',
+            'MagneticHeading' => 'v1.0.0',
+            'GeomagneticModel' => 'v1.0.0',
+            'GeomagneticEpoch' => 'v1.0.0',
+            'GeomagneticHeight' => 'v1.0.0',
+            'GeomagneticRequest' => 'v1.0.0',
+            'DeclinationAccuracy' => 'v1.0.0',
+            'CompassZoneAssessment' => 'v1.0.0',
+            'GeomagneticEvaluation' => 'v1.0.0',
+            'ValidatesGeomagneticPayloads' => 'v1.0.0',
         ];
 
         $shippedNotes = [
@@ -546,9 +560,15 @@ final class ApiInventoryGenerator
             'ResolvesUtcJulianDay' => 'Shipped by P2.2 (PR 3); stateless private UTC/Julian-day and decimal-year helper trait for the rich Moon services.',
             'ValidatesMoonPayloads' => 'Shipped by P2.2 (PR 3); stateless private UTC instant and non-blank text helper trait for the rich Moon payloads.',
             'QiblaDiagnostics' => 'Shipped by P2.3 (PR 4); additive diagnostics key on alfalaq.qibla.outcome 1.1.',
-            'MagneticDeclination' => 'Shipped by P2.3 (PR 4); east-positive declination value with model id, epoch, range and uncertainty.',
-            'MagneticHeading' => 'Shipped by P2.3 (PR 4); magnetic sibling of the immutable true-north bearing.',
-            'ProvidesMagneticDeclination' => 'Shipped by P2.3 (PR 4); driven port implemented by optional external packages.',
+            'MagneticHeading' => 'Shipped by magnetism PR 2 (breaking v1.0.0); alfalaq.magnetic_heading 2.0 with nested evaluation evidence.',
+            'GeomagneticModel' => 'Shipped by magnetism PR 2 (v1.0.0); one-method driven port implemented by external model packages.',
+            'GeomagneticEpoch' => 'Shipped by magnetism PR 2 (v1.0.0); finite decimal-year epoch with CivilDate conversion.',
+            'GeomagneticHeight' => 'Shipped by magnetism PR 2 (v1.0.0); finite HAE height in kilometres with named surface.',
+            'GeomagneticRequest' => 'Shipped by magnetism PR 2 (v1.0.0); required coordinates, epoch and HAE height.',
+            'DeclinationAccuracy' => 'Shipped by magnetism PR 2 (v1.0.0); optional typed accuracy statement with supporting source.',
+            'CompassZoneAssessment' => 'Shipped by magnetism PR 2 (v1.0.0); optional scheme-defined compass-zone statement with supporting source.',
+            'GeomagneticEvaluation' => 'Shipped by magnetism PR 2 (v1.0.0); NED field evaluation, derived quantities and alfalaq.geomagnetic_evaluation 1.0 payload.',
+            'ValidatesGeomagneticPayloads' => 'Shipped by magnetism PR 2 (v1.0.0); stateless private UTF-8 text and nested-source guard trait for the Geomagnetism value objects.',
         ];
 
         foreach (array_keys($classOwners) as $class) {

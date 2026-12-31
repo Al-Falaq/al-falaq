@@ -14,10 +14,10 @@ use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
 use AlFalaq\AlFalaq\Prayer\Services\PrayerTimesCalculator;
 use AlFalaq\AlFalaq\Prayer\Services\ProfileRegistry;
 use AlFalaq\AlFalaq\Qibla\Services\QiblaCalculator;
-use AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticDeclination;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
+use AlFalaq\AlFalaq\Tests\Geomagnetism\EvaluationFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -81,9 +81,9 @@ final class ReleaseDProducerFactsTest extends TestCase
         self::assertSame($facts['input_assumptions'], $metadata['applicability']['assumptions']);
         self::assertSame($facts['model_version'], self::sourceVersions($metadata['sources']));
 
-        $declination = new MagneticDeclination(10.5, 'example.authoritative.research-only.v1', 2026.5, 2020.0, 2030.0, 0.25);
+        $evaluation = EvaluationFixture::evaluationWithDeclination(10.5);
         $sibling = QiblaCalculator::default()->calculate(self::coordinates())
-            ->magneticHeadingWith($declination)->toArray();
+            ->magneticHeadingFrom($evaluation)->toArray();
 
         self::assertSame([
             'heading_reference' => $sibling['heading_reference'],

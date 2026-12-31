@@ -4,55 +4,58 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Tests\Qibla;
 
+use AlFalaq\AlFalaq\Geomagnetism\ValueObjects\GeomagneticEvaluation;
 use AlFalaq\AlFalaq\Qibla\Services\QiblaCalculator;
-use AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticDeclination;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticHeading;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaResult;
-use AlFalaq\AlFalaq\SharedKernel\Contracts\SerializesToSchema;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
+use AlFalaq\AlFalaq\Tests\Geomagnetism\EvaluationFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * MagneticHeading payload and QiblaResult::magneticHeadingWith() (P2 §6).
+ * MagneticHeading 2.0 payload and QiblaResult::magneticHeadingFrom() (PR 2 Task 3).
  */
 final class MagneticHeadingTest extends TestCase
 {
-    public function testEastDeclinationIsSubtractedAndProvenanceIsRecorded(): void
+    public function testEastDeclinationIsSubtractedAndEvaluationIsNestedVerbatim(): void
     {
-        $heading = (new QiblaResult(55.825083, 10943.598))->magneticHeadingWith(
-            new MagneticDeclination(10.0, 'custom.authoritative.v1', 2026.5, 2020.0, 2030.0, 0.25),
-        );
-        self::assertInstanceOf(MagneticHeading::class, $heading);
-        self::assertTrue(abs($heading->headingDegrees - 45.825083) <= 1e-9);
-        self::assertSame('magnetic', $heading->toArray()['heading_reference']);
-        self::assertSame('qibla_true_north', $heading->toArray()['derived_from']);
-        self::assertSame('custom.authoritative.v1', $heading->toArray()['model_id']);
-        self::assertSame(2026.5, $heading->toArray()['epoch']);
-        self::assertSame(0.25, $heading->toArray()['uncertainty_degrees']);
-        self::assertArrayNotHasKey('status', $heading->toArray());
+        $evaluation = EvaluationFixture::evaluationWithDeclination(10.0);
+        $heading = (new QiblaResult(55.825083, 10943.598))->magneticHeadingFrom($evaluation);
+        $payload = $heading->toArray();
+
+        self::assertSame($evaluation, $heading->evaluation);
+        self::assertEqualsWithDelta(45.825083, $heading->headingDegrees, 1e-9);
+        self::assertSame('magnetic', $payload['heading_reference']);
+        self::assertSame('qibla_true_north', $payload['derived_from']);
+        self::assertSame($evaluation->toArray(), $payload['evaluation']);
+        self::assertSame(10.0, $payload['evaluation']['declination_degrees_east']);
+        self::assertArrayNotHasKey('status', $payload);
+        self::assertArrayNotHasKey('model_id', $payload);
     }
 
-    public function testUtf8ModelIdSurvivesHeadingSerializationAsValidJson(): void
+    public function testNestedUtf8EvidenceSurvivesHeadingSerializationAsValidJson(): void
     {
-        $modelId = 'modèle.مكة.v1';
-        $heading = (new QiblaResult(55.825083, 10943.598))->magneticHeadingWith(
-            new MagneticDeclination(10.0, $modelId, 2026.5, 2020.0, 2030.0, 0.25),
+        $version = "rév.مكة-1";
+        $evaluation = EvaluationFixture::evaluation(
+            modelRevision: $version,
+            evaluatorSource: EvaluationFixture::evaluatorSource($version),
         );
+        $payload = (new QiblaResult(55.825083, 10943.598))->magneticHeadingFrom($evaluation)->toArray();
 
-        self::assertSame($modelId, $heading->toArray()['model_id']);
+        self::assertSame($version, $evaluation->toArray()['model_revision']);
+        self::assertSame($version, $evaluation->toArray()['evaluator_source']['version']);
         self::assertEquals(
-            $heading->toArray(),
-            json_decode(json_encode($heading->toArray(), JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR),
+            $payload,
+            json_decode((string) json_encode($payload, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR),
         );
     }
 
     public function testMakkahSelfProducesAHeadingNotAnUnavailableOutcome(): void
     {
-        $heading = (new QiblaResult(0.0, 0.0))->magneticHeadingWith(
-            new MagneticDeclination(10.0, 'custom.authoritative.v1', 2026.5, 2020.0, 2030.0, 0.25),
-        );
+        $heading = (new QiblaResult(0.0, 0.0))->magneticHeadingFrom(EvaluationFixture::evaluationWithDeclination(10.0));
+
         self::assertSame(350.0, $heading->headingDegrees);
         self::assertArrayNotHasKey('status', $heading->toArray());
     }
@@ -61,18 +64,15 @@ final class MagneticHeadingTest extends TestCase
     public function testEastPositiveSubtractionAndUnwind(float $direction, float $declinationEast, float $expected): void
     {
         $result = new QiblaResult($direction, 10943.598);
-        $declination = self::declination($declinationEast);
-        $heading = $result->magneticHeadingWith($declination);
+        $evaluation = EvaluationFixture::evaluationWithDeclination($declinationEast);
+        $heading = $result->magneticHeadingFrom($evaluation);
 
-        self::assertTrue(abs($heading->headingDegrees - $expected) <= 1e-9);
-        self::assertTrue(abs($heading->headingDegrees - $result->magneticHeading($declinationEast)) <= 1e-9);
-        self::assertSame($declination, $heading->declination);
+        self::assertEqualsWithDelta($expected, $heading->headingDegrees, 1e-9);
+        self::assertSame($result->magneticHeading($declinationEast), $heading->headingDegrees);
         self::assertArrayNotHasKey('status', $heading->toArray());
     }
 
-    /**
-     * @return array<string, array{0: float, 1: float, 2: float}>
-     */
+    /** @return array<string, array{0: float, 1: float, 2: float}> */
     public static function headingArithmeticCases(): array
     {
         return [
@@ -91,9 +91,9 @@ final class MagneticHeadingTest extends TestCase
     public function testPrecisionIsDocumentedWithoutRoundingTheTrueNorthBearing(): void
     {
         $result = new QiblaResult(55.825083123456, 10943.598);
-        $heading = $result->magneticHeadingWith(self::declination(10.0));
+        $heading = $result->magneticHeadingFrom(EvaluationFixture::evaluationWithDeclination(10.0));
 
-        self::assertTrue(abs($heading->headingDegrees - 45.825083123456) <= 1e-9);
+        self::assertEqualsWithDelta(45.825083123456, $heading->headingDegrees, 1e-9);
         self::assertSame(55.825083123456, $result->direction);
         self::assertSame(55.825083123456, $result->toArray()['direction_degrees']);
     }
@@ -103,12 +103,10 @@ final class MagneticHeadingTest extends TestCase
     {
         $this->expectException(ValidationException::class);
 
-        new MagneticHeading($invalid, self::declination(10.0));
+        new MagneticHeading($invalid, EvaluationFixture::evaluation());
     }
 
-    /**
-     * @return array<string, array{0: float}>
-     */
+    /** @return array<string, array{0: float}> */
     public static function invalidHeadingDegrees(): array
     {
         return [
@@ -129,14 +127,16 @@ final class MagneticHeadingTest extends TestCase
             'near-antipodal' => Coordinates::fromDegrees(-21.4225241, -140.1738182),
             'makkah-self' => Coordinates::fromDegrees(21.4225241, 39.8261818),
         ];
+        $evaluation = EvaluationFixture::evaluationWithDeclination(10.0);
 
         foreach ($places as $place => $coordinates) {
             $result = $calculator->calculate($coordinates);
-            $heading = $result->magneticHeadingWith(self::declination(10.0));
+            $heading = $result->magneticHeadingFrom($evaluation);
             $payload = $heading->toArray();
 
-            self::assertTrue(
-                abs($heading->headingDegrees - $result->magneticHeading(10.0)) <= 1e-9,
+            self::assertSame(
+                $result->magneticHeading(10.0),
+                $heading->headingDegrees,
                 sprintf('%s on %s must agree with magneticHeading().', $name, $place),
             );
             self::assertSame('magnetic', $payload['heading_reference']);
@@ -146,9 +146,7 @@ final class MagneticHeadingTest extends TestCase
         }
     }
 
-    /**
-     * @return array<string, array{0: string, 1: QiblaCalculator}>
-     */
+    /** @return array<string, array{0: string, 1: QiblaCalculator}> */
     public static function calculatorCases(): array
     {
         return [
@@ -157,38 +155,60 @@ final class MagneticHeadingTest extends TestCase
         ];
     }
 
-    public function testPayloadRecordsModelIdentityEpochRangeAndUncertaintyAndExactKeyOrder(): void
+    public function testPayloadSchemaIdentityAndExactKeyOrder(): void
     {
-        $declination = new MagneticDeclination(10.0, 'custom.authoritative.v1', 2026.5, 2020.0, 2030.0, 0.25);
-        $heading = (new QiblaResult(55.825083, 10943.598))->magneticHeadingWith($declination);
+        $evaluation = EvaluationFixture::evaluation(
+            declinationAccuracy: EvaluationFixture::accuracy(),
+            compassZoneAssessment: EvaluationFixture::zone(),
+        );
+        $heading = (new QiblaResult(55.825083, 10943.598))->magneticHeadingFrom($evaluation);
         $payload = $heading->toArray();
 
-        self::assertInstanceOf(SerializesToSchema::class, $heading);
         self::assertSame('alfalaq.magnetic_heading', $heading->schemaId()->id);
-        self::assertSame('1.0', $heading->schemaId()->version);
-        self::assertSame(
-            [
-                'heading_degrees',
-                'heading_reference',
-                'derived_from',
-                'model_id',
-                'epoch',
-                'valid_range',
-                'uncertainty_degrees',
-            ],
-            array_keys($payload),
-        );
+        self::assertSame('2.0', $heading->schemaId()->version);
+        self::assertSame([
+            'heading_degrees',
+            'heading_reference',
+            'derived_from',
+            'evaluation',
+        ], array_keys($payload));
         self::assertSame('magnetic', $payload['heading_reference']);
         self::assertSame('qibla_true_north', $payload['derived_from']);
-        self::assertSame('custom.authoritative.v1', $payload['model_id']);
-        self::assertSame(2026.5, $payload['epoch']);
-        self::assertSame(['from' => 2020.0, 'to' => 2030.0], $payload['valid_range']);
-        self::assertSame(0.25, $payload['uncertainty_degrees']);
+        self::assertSame($evaluation->toArray(), $payload['evaluation']);
         self::assertArrayNotHasKey('status', $payload);
+        self::assertArrayNotHasKey('model_id', $payload);
+        self::assertArrayNotHasKey('epoch', $payload);
+        self::assertArrayNotHasKey('valid_range', $payload);
+        self::assertArrayNotHasKey('uncertainty_degrees', $payload);
     }
 
-    private static function declination(float $degreesEast): MagneticDeclination
+    public function testScalarPathAndRemovedV1SymbolsAreEnforced(): void
     {
-        return new MagneticDeclination($degreesEast, 'custom.authoritative.v1', 2026.5, 2020.0, 2030.0, 0.25);
+        $method = new \ReflectionMethod(QiblaResult::class, 'magneticHeading');
+        self::assertSame('magneticHeading', $method->getName());
+        self::assertSame(1, $method->getNumberOfParameters());
+        self::assertSame('declinationEast', $method->getParameters()[0]->getName());
+        self::assertSame('mixed', (string) $method->getParameters()[0]->getType());
+        $returnType = $method->getReturnType();
+        self::assertInstanceOf(\ReflectionNamedType::class, $returnType);
+        self::assertSame('float', $returnType->getName());
+        self::assertFalse($method->isStatic());
+
+        $fromMethod = new \ReflectionMethod(QiblaResult::class, 'magneticHeadingFrom');
+        self::assertSame('evaluation', $fromMethod->getParameters()[0]->getName());
+        $fromParamType = $fromMethod->getParameters()[0]->getType();
+        self::assertInstanceOf(\ReflectionNamedType::class, $fromParamType);
+        self::assertSame(GeomagneticEvaluation::class, $fromParamType->getName());
+        $fromReturnType = $fromMethod->getReturnType();
+        self::assertInstanceOf(\ReflectionNamedType::class, $fromReturnType);
+        self::assertSame(MagneticHeading::class, $fromReturnType->getName());
+
+        $methodNames = array_map(
+            static fn(\ReflectionMethod $reflectionMethod): string => $reflectionMethod->getName(),
+            (new \ReflectionClass(QiblaResult::class))->getMethods(),
+        );
+        self::assertNotContains('magneticHeadingWith', $methodNames);
+        self::assertFalse(interface_exists('AlFalaq\\AlFalaq\\Qibla\\Contracts\\ProvidesMagneticDeclination'));
+        self::assertFalse(class_exists('AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\MagneticDeclination'));
     }
 }

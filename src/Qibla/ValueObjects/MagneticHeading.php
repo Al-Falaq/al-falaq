@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Qibla\ValueObjects;
 
+use AlFalaq\AlFalaq\Geomagnetism\ValueObjects\GeomagneticEvaluation;
 use AlFalaq\AlFalaq\SharedKernel\Contracts\SerializesToSchema;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\Traits\ValidatesFinite;
@@ -12,12 +13,9 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\SchemaId;
 /**
  * Magnetic compass heading derived from the immutable true-north Qibla bearing.
  *
- * This is a caller-supplied-declination compass heading, never "the Qibla
- * bearing": `QiblaResult::direction` stays the true-north geodetic answer and
- * no rounding is applied to that bearing or to its magnetic sibling. The
- * payload records the caller's declination model identity, epoch, validity
- * range and uncertainty verbatim and carries no `status` or `unavailable`
- * outcome state.
+ * This is a magnetic-reference heading, never "the Qibla bearing"; the full
+ * geomagnetic evaluation evidence is nested verbatim, including model/data
+ * identity and optional assessments. No rounding or status key is emitted.
  */
 final readonly class MagneticHeading implements SerializesToSchema
 {
@@ -33,14 +31,14 @@ final readonly class MagneticHeading implements SerializesToSchema
     private const DERIVED_FROM = 'qibla_true_north';
 
     /**
-     * Bind one validated magnetic heading to its caller-supplied declination.
+     * Bind one validated magnetic heading to its supporting evaluation.
      *
      * @param float $headingDegrees Magnetic compass heading in [0, 360), no rounding applied.
-     * @param MagneticDeclination $declination Caller-supplied east-positive declination with provenance.
+     * @param GeomagneticEvaluation $evaluation Complete NED field and provenance evidence.
      */
     public function __construct(
         public float $headingDegrees,
-        public MagneticDeclination $declination,
+        public GeomagneticEvaluation $evaluation,
     ) {
         self::assertFinite($headingDegrees, 'headingDegrees');
 
@@ -56,21 +54,18 @@ final readonly class MagneticHeading implements SerializesToSchema
      */
     public function schemaId(): SchemaId
     {
-        return new SchemaId(self::SCHEMA_ID, '1.0');
+        return new SchemaId(self::SCHEMA_ID, '2.0');
     }
 
     /**
-     * Canonical JSON-safe magnetic heading payload with explicit reference labels.
+     * Canonical JSON-safe `alfalaq.magnetic_heading` 2.0 payload.
      *
      * @return array{
      *     heading_degrees: float,
      *     heading_reference: 'magnetic',
      *     derived_from: 'qibla_true_north',
-     *     model_id: string,
-     *     epoch: float,
-     *     valid_range: array{from: float, to: float},
-     *     uncertainty_degrees: float,
-     * } Payload with magnetic reference labels and caller model facts, no status key.
+     *     evaluation: array<string, mixed>,
+     * } Payload with magnetic reference labels and the verbatim evaluation evidence.
      */
     public function toArray(): array
     {
@@ -78,13 +73,7 @@ final readonly class MagneticHeading implements SerializesToSchema
             'heading_degrees' => $this->headingDegrees,
             'heading_reference' => self::HEADING_REFERENCE,
             'derived_from' => self::DERIVED_FROM,
-            'model_id' => $this->declination->modelId,
-            'epoch' => $this->declination->epoch,
-            'valid_range' => [
-                'from' => $this->declination->validFrom,
-                'to' => $this->declination->validTo,
-            ],
-            'uncertainty_degrees' => $this->declination->uncertaintyDegrees,
+            'evaluation' => $this->evaluation->toArray(),
         ];
     }
 }

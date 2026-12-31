@@ -46,9 +46,17 @@ as `0.8.0` (current patch `0.8.2`)**: P2.1 configurable observation/refraction a
 Moon/observation outputs, P2.3 Qibla diagnostics and magnetic heading with the
 optional external `al-falaq/magnetic-declination` adapter, and P2.4 ADR-backed
 jurisprudence profile revisions all landed; no further P2 work is deferred.
-Canonical facts:
-`docs/applicability.md`; validation contract: `docs/validation.md`.
-Public surface is `src/{SharedKernel,Prayer,Qibla,Moon,Hijri}/`; `src/Astro/`
+**Magnetism PR 2 (unreleased, intentional breaking core `1.0.0` contract)**:
+the public `Geomagnetism` context (`GeomagneticModel` port, request/evaluation
+value objects, optional typed assessments), `QiblaResult::magneticHeadingFrom()`,
+`alfalaq.geomagnetic_evaluation` 1.0 and `alfalaq.magnetic_heading` 2.0 are
+shipped; the v1 `ProvidesMagneticDeclination` / `MagneticDeclination` preview
+and flat heading 1.0 payload are removed, and `AlFalaq\Magnetic\*` stays
+`reserved`/`external` forever. Canonical facts:
+`docs/applicability.md`; validation contract: `docs/validation.md`;
+normative magnetism API copy:
+`docs/artifacts/2026-12-28-geomagnetism-api-design-review.md`.
+Public surface is `src/{SharedKernel,Prayer,Qibla,Geomagnetism,Moon,Hijri}/`; `src/Astro/`
 is `@internal`.
 
 ## Setup Commands
@@ -91,8 +99,8 @@ is `@internal`.
   a single unsharded job was SIGTERM'd (~10 min) on CI runners. To run the gate
   on a PR, add the `release-readiness` label; adding/removing the label triggers
   the workflow (`labeled` / `unlabeled` event types). The workflow shards
-  Infection per `src/` context (`Astro`, `Hijri`, `Moon`, `Prayer`, `Qibla`,
-  `SharedKernel`) so each job stays under the runner limit, and a stable
+  Infection per `src/` context (`Astro`, `Geomagnetism`, `Hijri`, `Moon`,
+  `Prayer`, `Qibla`, `SharedKernel`) so each job stays under the runner limit, and a stable
   aggregate `mutation` job fails when change detection or a shard fails.
   Runs are grouped by PR head commit, not by ref, so a later push cannot cancel
   an in-flight shard; only repeated runs of the same commit supersede each
@@ -219,6 +227,16 @@ is `@internal`.
   reading the clock. `status` stays warning-derived and no new warning code is
   added; `unavailable` is a rejected-input documentation state, never a
   successful outcome. Facts: `docs/applicability.md`.
+- Magnetism rule: `GeomagneticEvaluation`'s constructor — not the shared
+  `CalculationSource` factories — enforces the nested-source JSON-safety guard
+  (blank or malformed UTF-8 `version`/`range`) and requires a non-null
+  `coefficientSource` `digest` and `range`; the same UTF-8 guard applies to
+  `DeclinationAccuracy` and `CompassZoneAssessment` sources. Derived NED
+  quantities come from one private `hypot()`/`atan2()` method, with degenerate
+  `H = 0` or non-finite derived values raising `ValidationException`. The
+  preserved scalar `QiblaResult::magneticHeading(mixed $declinationEast): float`
+  and `magneticHeadingFrom()` stay on one arithmetic path. Normative rules:
+  `docs/artifacts/2026-12-28-geomagnetism-api-design-review.md` §3.4.
 - Gotcha: `composer update` without `config.platform.php=8.2.0` resolves
   8.4-only deps and breaks the 8.2/8.3 CI legs.
 - `docs/` is contributor-facing (algorithm appendices, internals,

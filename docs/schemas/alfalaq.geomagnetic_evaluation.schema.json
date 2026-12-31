@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alfalaq.geomagnetic_evaluation",
+  "title": "al-falaq geomagnetic evaluation payload",
+  "x-schema-version": "1.0",
+  "type": "object",
+  "required": [
+    "request",
+    "model_family",
+    "model_revision",
+    "evaluator_source",
+    "coefficient_source",
+    "north_nt",
+    "east_nt",
+    "down_nt",
+    "declination_degrees_east",
+    "inclination_degrees",
+    "horizontal_intensity_nt",
+    "total_intensity_nt",
+    "declination_accuracy",
+    "compass_zone_assessment"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "request": {
+      "type": "object",
+      "description": "Explicit WGS84 coordinates, decimal-year epoch and HAE height; implicit height is invalid.",
+      "required": ["coordinates", "epoch_decimal_year", "height_km"],
+      "additionalProperties": false,
+      "properties": {
+        "coordinates": {
+          "type": "object",
+          "required": ["latitude", "longitude"],
+          "additionalProperties": false,
+          "properties": {
+            "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+            "longitude": { "type": "number", "minimum": -180, "maximum": 180 }
+          }
+        },
+        "epoch_decimal_year": { "type": "number" },
+        "height_km": { "type": "number" }
+      }
+    },
+    "model_family": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "model_revision": { "type": "string", "pattern": "[^ \\t\\n\\x0B\\x0C\\r\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]" },
+    "evaluator_source": {
+      "type": "object",
+      "description": "Evaluator CalculationSource; version may be null (model_revision then identifies the evaluator revision).",
+      "required": ["id", "kind", "version", "digest", "range"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+        "kind": { "type": "string", "enum": ["algorithm", "generated_data", "official_data", "caller_input"] },
+        "version": { "type": ["string", "null"], "pattern": "[^ \\t\\n\\r\\x0B\\0]" },
+        "digest": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "range": { "type": ["string", "null"], "pattern": "[^ \\t\\n\\r\\x0B\\0]" }
+      }
+    },
+    "coefficient_source": {
+      "type": "object",
+      "description": "Pinned coefficient dataset CalculationSource; digest and range are required non-null.",
+      "required": ["id", "kind", "version", "digest", "range"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+        "kind": { "type": "string", "enum": ["algorithm", "generated_data", "official_data", "caller_input"] },
+        "version": { "type": ["string", "null"], "pattern": "[^ \\t\\n\\r\\x0B\\0]" },
+        "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "range": { "type": "string", "pattern": "[^ \\t\\n\\r\\x0B\\0]" }
+      }
+    },
+    "north_nt": { "type": "number" },
+    "east_nt": { "type": "number" },
+    "down_nt": { "type": "number" },
+    "declination_degrees_east": { "type": "number", "minimum": -180, "maximum": 180 },
+    "inclination_degrees": { "type": "number", "minimum": -90, "maximum": 90 },
+    "horizontal_intensity_nt": { "type": "number", "exclusiveMinimum": 0 },
+    "total_intensity_nt": { "type": "number", "exclusiveMinimum": 0 },
+    "declination_accuracy": {
+      "type": ["object", "null"],
+      "description": "Optional model-declared accuracy with supporting source; null when no citable estimate exists.",
+      "required": ["quantity", "unit", "metric_id", "value", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "quantity": { "type": "string", "pattern": "[^ \\t\\n\\x0B\\x0C\\r\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]" },
+        "unit": { "type": "string", "pattern": "[^ \\t\\n\\x0B\\x0C\\r\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]" },
+        "metric_id": { "type": "string", "pattern": "[^ \\t\\n\\x0B\\x0C\\r\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]" },
+        "value": { "type": "number" },
+        "source": {
+          "type": "object",
+          "required": ["id", "kind", "version", "digest", "range"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+            "kind": { "type": "string", "enum": ["algorithm", "generated_data", "official_data", "caller_input"] },
+            "version": { "type": ["string", "null"], "pattern": "[^ \\t\\n\\r\\x0B\\0]" },
+            "digest": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+            "range": { "type": ["string", "null"], "pattern": "[^ \\t\\n\\r\\x0B\\0]" }
+          }
+        }
+      }
+    },
+    "compass_zone_assessment": {
+      "type": ["object", "null"],
+      "description": "Optional scheme-defined compass-zone assessment with supporting source; null when no scheme exists.",
+      "required": ["scheme_id", "zone_id", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "scheme_id": { "type": "string", "pattern": "[^ \\t\\n\\x0B\\x0C\\r\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]" },
+        "zone_id": { "type": "string", "pattern": "[^ \\t\\n\\x0B\\x0C\\r\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]" },
+        "source": {
+          "type": "object",
+          "required": ["id", "kind", "version", "digest", "range"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+            "kind": { "type": "string", "enum": ["algorithm", "generated_data", "official_data", "caller_input"] },
+            "version": { "type": ["string", "null"], "pattern": "[^ \\t\\n\\r\\x0B\\0]" },
+            "digest": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+            "range": { "type": ["string", "null"], "pattern": "[^ \\t\\n\\r\\x0B\\0]" }
+          }
+        }
+      }
+    }
+  }
+}

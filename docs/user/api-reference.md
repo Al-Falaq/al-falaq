@@ -5,7 +5,7 @@ description: Every public class, method, and contract in al-falaq, grouped by co
 
 # API Reference
 
-This page maps the entire public surface — what to call, what to implement, and what to leave alone. Public contexts are `SharedKernel`, `Prayer`, `Qibla`, `Moon`, and `Hijri`; every public class-like is named below; the arch gate (`tests/ArchApiReferenceTest.php`) checks this live page, so adding a class in `src/` without an entry here fails the build (frozen version snapshots are not re-checked). `Astro/` is `@internal`: the engine behind the services, never imported from userland (the one stable exception is the `SolarDayEngine` port, its `SolarTime` return value, and the `MeanSolarCalculator` adapter for explicit prayer wiring). If the astronomy terms below are new, start with [Astronomy Fundamentals](../fundamentals/).
+This page maps the entire public surface — what to call, what to implement, and what to leave alone. Public contexts are `SharedKernel`, `Prayer`, `Qibla`, `Geomagnetism`, `Moon`, and `Hijri`; every public class-like is named below; the arch gate (`tests/ArchApiReferenceTest.php`) checks this live page, so adding a class in `src/` without an entry here fails the build (frozen version snapshots are not re-checked). `Astro/` is `@internal`: the engine behind the services, never imported from userland (the one stable exception is the `SolarDayEngine` port, its `SolarTime` return value, and the `MeanSolarCalculator` adapter for explicit prayer wiring). If the astronomy terms below are new, start with [Astronomy Fundamentals](../fundamentals/).
 
 Conventions: public services are `final` with explicit constructor injection and `default()` / `defaultFor()` factories; the factory exceptions are `NightResolver` (wired by `PrayerTimesCalculator::default()`) and `SunnahCalculator` (`fromCalculator()`), while the single-command exceptions are the keyed-query registries `Hijri\Services\CalendarRegistry` and `Prayer\Services\ProfileRegistry` (they do have `default()` and expose `with()`/`get()`/`keys()` over an injected map); internal `Astro/Services/` classes are exempt from the factory convention. Value objects are `final readonly` and validate at construction, while static-holder classes (`Kaaba`, `Minutes`) carry no instance state and stay plain `final`; service contracts carry the `Interface` suffix (a PHP same-short-name rule — do not "simplify" it away). Time-bearing values are `DateTimeImmutable`: calculators return zero-offset UTC instants (`PrayerSchedule::all()` / `toArray()`), while `DisplaySchedule::toArray()` and `SunnahTimes::forZone()` render those same instants in the caller's display zone.
 
@@ -123,15 +123,28 @@ Conventions: public services are `final` with explicit constructor injection and
 | --- | --- |
 | `Qibla\Services\QiblaCalculator` | `default(): self` (spherical); `wgs84(): self` (Karney); `calculate(Coordinates\|array): QiblaResult`; `calculateWithMetadata(Coordinates\|array): QiblaCalculationOutcome` (shares the private `solve()` trace, which also derives the additive diagnostics key) |
 | `Qibla\Contracts\GeodesyCalculator` | `MAKKAH_LATITUDE = 21.4225241`, `MAKKAH_LONGITUDE = 39.8261818` (both referencing `SharedKernel\ValueObjects\Kaaba`), `SELF_DISTANCE_KM = 0.001`; `inverse(Coordinates): array{direction, distanceKm}` |
-| `Qibla\Contracts\ProvidesMagneticDeclination` | Driven port implemented by optional external `AlFalaq\Magnetic\*` packages, never by the core: `at(Coordinates, float $decimalYear): MagneticDeclination` — east-positive declination with model identity, epoch, declared range and uncertainty |
-| `Qibla\ValueObjects\MagneticDeclination` | `__construct(float $degreesEast [-180,180] east-positive, string $modelId non-blank valid UTF-8, float $epoch, float $validFrom, float $validTo, float $uncertaintyDegrees >= 0)`; finite fields, `validFrom <= epoch <= validTo`; `toArray()` JSON-safe helper (not an independent schema id; `modelId` is the caller's model/source identity, not a `CalculationSource` id) |
-| `Qibla\ValueObjects\MagneticHeading` | Implements `SerializesToSchema`; `schemaId() = alfalaq.magnetic_heading` 1.0; `__construct(float $headingDegrees [0,360), MagneticDeclination $declination)`; retains `$declination` (including `degreesEast`); `toArray()` (`heading_degrees`, `heading_reference: magnetic`, `derived_from: qibla_true_north`, `model_id`, `epoch`, `valid_range: {from, to}`, `uncertainty_degrees`; no `degrees_east` — persist declination degrees separately if needed); magnetic compass heading derived from the immutable true-north Qibla bearing, never "the Qibla bearing", no rounding, no `status` or `unavailable` outcome |
-| `Qibla\ValueObjects\QiblaResult` | `__construct(float $direction [0,360), float $distanceKm)`; `magneticHeading(mixed $declinationEast): float`; `magneticHeadingWith(MagneticDeclination): MagneticHeading` (delegates to the numeric path, records declination provenance); `toArray()` (`direction_degrees` then `distance_km`) |
+| `Qibla\ValueObjects\MagneticHeading` | Implements `SerializesToSchema`; `schemaId() = alfalaq.magnetic_heading` 2.0; `__construct(float $headingDegrees [0,360), GeomagneticEvaluation $evaluation)`; retains `$evaluation`; `toArray()` (`heading_degrees`, `heading_reference: magnetic`, `derived_from: qibla_true_north`, `evaluation` — the complete `alfalaq.geomagnetic_evaluation` 1.0 payload verbatim, with no flat v1 `model_id`/`epoch`/`valid_range`/`uncertainty_degrees` keys); magnetic compass heading derived from the immutable true-north Qibla bearing, never "the Qibla bearing", no rounding, no `status` or `unavailable` outcome |
+| `Qibla\ValueObjects\QiblaResult` | `__construct(float $direction [0,360), float $distanceKm)`; `magneticHeading(mixed $declinationEast): float` (preserved scalar path); `magneticHeadingFrom(GeomagneticEvaluation): MagneticHeading` (delegates to the numeric path, nests the full evaluation evidence); `toArray()` (`direction_degrees` then `distance_km`) |
 | `Qibla\ValueObjects\QiblaCalculationMetadata` | `HEADING_REFERENCE = 'true_north'`; `__construct(CalculationMetadata $common, Coordinates $coordinates)`; `toArray()` (common keys, `input`, `heading_reference`, always-null `magnetic_declination_degrees`) |
 | `Qibla\ValueObjects\QiblaDiagnostics` | `__construct(float $convergenceDegrees, bool $nearAntipodal, float $bearingPrecisionDegrees = 1e-9)`; `toArray()` (`convergence_degrees`, `near_antipodal`, `bearing_precision_degrees`); fixed `0.0` port-level convergence value (not a measured iterative residual), near-antipodal band (≈0.7° spherical / ≈0.6° WGS84 at 19937.3 km), and 1e-9° bearing precision, no status or warning code |
 | `Qibla\ValueObjects\QiblaCalculationOutcome` | `__construct(QiblaResult $result, QiblaCalculationMetadata $metadata, ?QiblaDiagnostics $diagnostics = null)`; `toArray()` (`result` + `metadata` unchanged, plus trailing optional `diagnostics` — additive key bumping `alfalaq.qibla.outcome` to payload 1.1) |
 | `Qibla\Strategies\SphericalCalculator`, `Qibla\Strategies\Wgs84KarneyCalculator` | The two `GeodesyCalculator` implementations (spherical default; WGS84/Karney opt-in); `IdentifiesCalculationSource` with `SOURCE_ID`/`SOURCE_VERSION` (`qibla.spherical`/`todhunter-haversine`, `qibla.wgs84-karney`/`geographiclib-2.1`) |
 | `Qibla\Traits\ClampsMakkahSelf` | Helper that clamps bearing and distance to 0.0 below `GeodesyCalculator::SELF_DISTANCE_KM` |
+
+## Geomagnetism — NED field evaluations and provenance
+
+Core provides the request/result contract and derives field quantities from the provider's local geodetic north-east-down (NED) components in nanoteslas; it ships no model, coefficient, geodetic↔geocentric conversion or spherical-harmonic kernel. Height is kilometres above the WGS84 ellipsoid (HAE) with no implicit default, epoch is a finite decimal year, and core validates finiteness only while each external model enforces its own covered interval. `AlFalaq\Magnetic\*` stays `reserved`/`external` forever.
+
+| Class | Key members |
+| --- | --- |
+| `Geomagnetism\Contracts\GeomagneticModel` | Short-named driven port implemented by external model packages: `evaluate(GeomagneticRequest): GeomagneticEvaluation`; exactly one method, no provider discovery in core |
+| `Geomagnetism\ValueObjects\GeomagneticEpoch` | `fromDecimalYear(mixed): self` (finite only), `fromCivilDate(CivilDate): self` (`year + (dayOfYear - 1) / 365.25`), `decimalYear(): float`; no core epoch bound |
+| `Geomagnetism\ValueObjects\GeomagneticHeight` | `surface(): self` (`0.0` km HAE), `fromKilometres(mixed): self` (finite only, negative HAE accepted by core), `kilometres(): float`; no implicit default |
+| `Geomagnetism\ValueObjects\GeomagneticRequest` | `__construct(Coordinates, GeomagneticEpoch, GeomagneticHeight)` (all three required); `toArray()` (`coordinates`, `epoch_decimal_year`, `height_km`) |
+| `Geomagnetism\ValueObjects\DeclinationAccuracy` | `__construct(string $quantity, string $unit, string $metricId, float $value, CalculationSource $source)` (non-blank valid UTF-8 text, finite value where `0.0` is ordinary, nested-source UTF-8 guard); `toArray()` |
+| `Geomagnetism\ValueObjects\CompassZoneAssessment` | `__construct(string $schemeId, string $zoneId, CalculationSource $source)` (arbitrary scheme-defined ids, not a closed enum or status, nested-source UTF-8 guard); `toArray()` |
+| `Geomagnetism\ValueObjects\GeomagneticEvaluation` | Implements `SerializesToSchema`; `schemaId() = alfalaq.geomagnetic_evaluation` 1.0; `__construct(GeomagneticRequest, string $modelFamily, string $modelRevision, CalculationSource $evaluatorSource, CalculationSource $coefficientSource, float $northNanotesla, float $eastNanotesla, float $downNanotesla, ?DeclinationAccuracy $declinationAccuracy = null, ?CompassZoneAssessment $compassZoneAssessment = null)`; `declinationDegreesEast(): float` (`atan2(E, N)`), `inclinationDegrees(): float` (`atan2(D, H)`), `horizontalIntensityNt(): float` (`hypot(N, E) > 0`), `totalIntensityNt(): float` (`hypot(H, D)`); constructor rejects non-finite or degenerate NED, blank/malformed UTF-8 nested source text and a `coefficientSource` with `null` digest or range; `toArray()` emits explicit `null` assessments and no status keys |
+| `Geomagnetism\Traits\ValidatesGeomagneticPayloads` | Stateless private helper trait shared by the Geomagnetism value objects: Unicode non-blank UTF-8 text guard and ASCII-`trim()` plus UTF-8 nested `CalculationSource` version/range guard |
 
 ## Moon — crescent geometry and criteria
 
@@ -226,7 +239,7 @@ inventory row.
 | `al-falaq/ics-export` | `AlFalaq\Export\Ics\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic ICS prayer-event export with stable UIDs and a caller-supplied VTIMEZONE. |
 | `al-falaq/timetable-export` | `AlFalaq\Export\Tabular\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic CSV/JSON timetable export over the P1.6 schemas with machine-neutral columns. |
 | `al-falaq/cli` | `AlFalaq\Cli\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic CLI with explicit profile/dataset selection, documented exit codes, machine-readable errors and a reproducibility bundle. |
-| `al-falaq/magnetic-declination` | `AlFalaq\Magnetic\<Model>` | 0.1.0 · Al-Falaq core team (MIT; tag after core `v0.8.0`) | Optional caller-supplied declination adapter implementing `ProvidesMagneticDeclination` behind a plain-`new` recipe in that package's docs; owns its source manifest, SHA-256 digest, admission ADR and CI. The core never discovers, versions or requires it; `AlFalaq\Magnetic\*` stays `reserved`/`external` in the core inventory by design. |
+| `al-falaq/magnetic-declination` | `AlFalaq\Magnetic\<Model>` | 0.1.0 · Al-Falaq core team (MIT; retired research preview) | Abandoned/delisted synthetic research fixture implementing the superseded v1 `ProvidesMagneticDeclination` seam; its immutable tag and commit stay for audit only. It is never installed as a real provider; `AlFalaq\Magnetic\*` stays `reserved`/`external` in the core inventory forever. |
 
 The remaining P3 §12 namespace families — `AlFalaq\Symfony\*`,
 `AlFalaq\WordPress\*` and `AlFalaq\Psr15\*` — are reserved for named-owner
@@ -283,12 +296,18 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | class | `LocalTimeDisambiguation` | gap/fold policy enum |
 | class | `LocalWallTime` | caller wall clock |
 | class | `LocaleId` | restricted BCP 47 identity |
-| class | `MagneticDeclination` | P2.3 east-positive declination value with model id, epoch, range and uncertainty |
-| class | `MagneticHeading` | P2.3 magnetic sibling of the immutable true-north bearing |
+| class | `CompassZoneAssessment` | magnetism PR 2 optional scheme-defined compass-zone statement |
+| class | `DeclinationAccuracy` | magnetism PR 2 optional typed declination accuracy fact |
+| class | `GeomagneticEvaluation` | magnetism PR 2 NED field evaluation and `alfalaq.geomagnetic_evaluation` 1.0 payload |
+| class | `GeomagneticEpoch` | magnetism PR 2 finite decimal-year epoch |
+| class | `GeomagneticHeight` | magnetism PR 2 finite HAE height in kilometres |
+| class | `GeomagneticModel` | magnetism PR 2 one-method driven port implemented by external model packages |
+| class | `GeomagneticRequest` | magnetism PR 2 coordinates/epoch/height request |
+| class | `ValidatesGeomagneticPayloads` | magnetism PR 2 stateless private guard trait |
+| class | `MagneticHeading` | magnetism PR 2 breaking `alfalaq.magnetic_heading` 2.0 with nested evaluation evidence |
 | class | `MonthStartTable` | inert month-start data port |
 | class | `MonthStartTableCalendar` | validating table adapter |
 | class | `ProfileRegistry` | keyed profile lookup |
-| class | `ProvidesMagneticDeclination` | P2.3 driven port implemented by optional external packages |
 | class | `QiblaDiagnostics` | P2.3 additive diagnostics key on `alfalaq.qibla.outcome` 1.1 |
 | class | `ResolvesIanaZone` | stateless zone resolver |
 | class | `SchemaId` | versioned canonical schema identity |
@@ -302,7 +321,8 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | schema_id | `alfalaq.hijri.date` | payload 1.0 |
 | schema_id | `alfalaq.hijri.outcome` | payload 1.0 |
 | schema_id | `alfalaq.local_context` | payload 1.0 |
-| schema_id | `alfalaq.magnetic_heading` | payload 1.0 |
+| schema_id | `alfalaq.geomagnetic_evaluation` | payload 1.0 |
+| schema_id | `alfalaq.magnetic_heading` | payload 2.0 |
 | schema_id | `alfalaq.metadata` | common metadata envelope 1.1 (frozen) |
 | schema_id | `alfalaq.moon.conjunction` | payload 1.0; apparent geocentric, UTC, `none`/`no_conjunction_in_window` — [Moon Sighting](moon-sighting.md) |
 | schema_id | `alfalaq.moon.evaluation` | payload 1.0 |

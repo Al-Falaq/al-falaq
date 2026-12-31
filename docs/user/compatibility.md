@@ -18,7 +18,7 @@ is the machine-readable register.
 ## What is public API
 
 Public API is the documented surface under `AlFalaq\AlFalaq\SharedKernel`,
-`Prayer`, `Qibla`, `Moon`, and `Hijri`: class names, method signatures, enum
+`Prayer`, `Qibla`, `Geomagnetism`, `Moon`, and `Hijri`: class names, method signatures, enum
 cases, exception guarantees, and documented calculation semantics. The API
 reference page is the human-readable map; the generated inventory records every
 public class and method automatically, and the arch gate rejects a public class
@@ -71,11 +71,16 @@ The reserved ids in the API inventory are design-time facts. When they ship:
 
 - New classes in reserved namespaces (`AlFalaq\Locale\*`,
   `AlFalaq\Data\Hijri\*`, `AlFalaq\Export\*`, `AlFalaq\Cli\*`,
-  `AlFalaq\Bridge\*`, `AlFalaq\Magnetic\*`), new schema ids, profile revisions,
-  dataset revisions and the facade are **additive minor** changes. The P1
+  `AlFalaq\Bridge\*`), new schema ids, profile revisions, dataset revisions
+  and the facade are **additive minor** changes. The P1
   local-context/locale types (`LocalDateContext`, `LocalWallTime`,
   `LocalTimeDisambiguation`, `LocaleId`) and the P1 formatter/data packages
   already shipped in `0.6.0`; they are no longer planned work.
+- `AlFalaq\Magnetic\*` is **permanently external** and is deliberately excluded
+  from the forward declarations above: it stays `reserved`/`external` in the
+  core inventory forever and never flips to `shipped`. Geomagnetic models live
+  in separately versioned packages behind `Geomagnetism\Contracts\GeomagneticModel`;
+  the retired `al-falaq/magnetic-declination` preview is delisted.
 - Consumers must ignore unknown keys and unknown statuses they do not
   understand; the library never invents a new warning code or status meaning
   without an ADR.

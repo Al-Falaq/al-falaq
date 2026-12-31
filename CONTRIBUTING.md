@@ -27,14 +27,14 @@ without that pin. Run `composer validate --strict` before committing.
   `src/Astro/` is `@internal`; userland must not import it (the stable
   `SolarDayEngine` / `MeanSolarCalculator` wiring exception is documented).
   The runtime `require` stays `php`-only.
-- Public API = `src/{SharedKernel,Prayer,Qibla,Moon,Hijri}/{Contracts,Enums,ValueObjects,Services}`
+- Public API = `src/{SharedKernel,Prayer,Qibla,Geomagnetism,Moon,Hijri}/{Contracts,Enums,ValueObjects,Services}`
   + documented `*Exception`s. When adding a public class, schema, profile,
   source id or dataset id, flip its `reserved` row to `shipped` in
   `tools/generate_api_inventory.php` and regenerate
   `docs/artifacts/public-api-inventory.json` in the **same commit**;
   `composer api-inventory:check` must pass. External namespaces
   (`AlFalaq\Locale\*`, `AlFalaq\Magnetic\*`, etc.) stay `reserved`/`external`
-  in the core inventory by design.
+  in the core inventory by design; `AlFalaq\Magnetic\*` never flips to `shipped`.
 - Every numeric golden vector cites Meeus page+ed. or Takwim URL+date +
   `PYTHON_PIN`. Update `docs/prayer.md` + goldens when behavior intentionally
   diverges (code wins, doc follows).
@@ -62,8 +62,8 @@ Mutation testing is **label-gated in CI**, not a local prerequisite for every
 PR. For a PR touching `src/`, `tests/`, `tools/`, `infection.json.dist`,
 `phpunit.xml`, `composer.json`, or `composer.lock`, add the
 `release-readiness` label after your reviewer pass. CI then runs sharded
-Infection per `src/` context (`Astro`, `Hijri`, `Moon`, `Prayer`, `Qibla`,
-`SharedKernel`) with an MSI ≥ 85 aggregate gate. Ordinary PRs get a skipped
+Infection per `src/` context (`Astro`, `Geomagnetism`, `Hijri`, `Moon`,
+`Prayer`, `Qibla`, `SharedKernel`) with an MSI ≥ 85 aggregate gate. Ordinary PRs get a skipped
 mutation check; do not force-run `composer mutation` locally on ordinary PRs,
 and do not add a `push` trigger or a second tag-triggered workflow.
 `composer.json` sets `config.process-timeout: 0` so the script survives

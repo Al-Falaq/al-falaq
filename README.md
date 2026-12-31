@@ -103,10 +103,12 @@ $precise = QiblaCalculator::wgs84()->calculate($coords);   // more precise Earth
 ```
 
 `direction` is always true north and never changes. If you also want a **magnetic
-compass** heading, supply a declination for your location and date — the core
-has no built-in magnetic model, and an optional companion package can provide a
-caller-supplied adapter. Qibla results also include diagnostic facts such as
-near-antipodal warnings.
+compass** heading, pass a `GeomagneticEvaluation` (from an external
+`GeomagneticModel` implementation) to `QiblaResult::magneticHeadingFrom()` —
+the core derives declination from NED field components and ships no magnetic
+model or coefficients, while nesting the full evaluation evidence in
+`alfalaq.magnetic_heading` 2.0. Qibla results also include diagnostic facts
+such as near-antipodal warnings.
 
 [Qibla Direction](https://al-falaq.github.io/al-falaq/qibla/)
 
@@ -199,7 +201,7 @@ need. Each has its own version and documentation.
 | [`al-falaq/ics-export`](https://github.com/Al-Falaq/ics-export) | `.ics` calendar files from prayer timetables | When you want to import prayer times into Google Calendar, Apple Calendar, Outlook, or another calendar app. |
 | [`al-falaq/timetable-export`](https://github.com/Al-Falaq/timetable-export) | CSV and JSON timetable files | When you want a spreadsheet, a data feed, or a file for another program — not a calendar import. |
 | [`al-falaq/cli`](https://github.com/Al-Falaq/cli) | A command-line tool with reproducible input bundles | When you want to generate or replay timetables from a terminal or a script, for example to share an exact bug report. |
-| [`al-falaq/magnetic-declination`](https://github.com/Al-Falaq/magnetic-declination) | An optional adapter for supplying magnetic compass declination data | When you need a magnetic heading and have an authoritative declination source. It currently ships a research placeholder, not a built-in magnetic model. |
+| [`al-falaq/geomagnetic-kernel`](https://github.com/Al-Falaq/geomagnetic-kernel) and admitted model packages | Planned external numerical kernel and geomagnetic model implementations | Not yet released; models target core `^1.0.0` and their own admission records. The retired `al-falaq/magnetic-declination` research preview is delisted and `AlFalaq\Magnetic\*` stays external. |
 
 These packages are never required by the core, and the core works completely on
 its own. See [Framework Integration](https://al-falaq.github.io/al-falaq/integration/)
@@ -221,9 +223,10 @@ summary, and the [algorithm appendices](docs/README.md) for contributors.
 
 - No CLI, HTTP endpoint, daemon, or telemetry in the core; the library is
   offline only. Use the sibling packages above for command-line or export needs.
-- No built-in magnetic-declination model in the core: pass your own value to
-  `QiblaResult::magneticHeading()`, or use the optional
-  `al-falaq/magnetic-declination` package with a declination source you trust.
+- No built-in geomagnetic model, coefficient or kernel in the core: pass your
+  own declination to `QiblaResult::magneticHeading()`, or pass a
+  `GeomagneticEvaluation` from an external `GeomagneticModel` implementation
+  to `QiblaResult::magneticHeadingFrom()`.
 - Hijri coverage is exactly the shipped tables — Umm al-Qura 1423–1500, MABIMS
   1445–1500, and tabular conversion within the `CivilDate` window — with caller
   `OffsetStore` corrections. Tabular dates are arithmetic and can differ from
