@@ -179,20 +179,25 @@ top-level additive key (null for legacy two-argument callers), bumping
 `alfalaq.metadata` envelope stay `1.1`, and consumers ignore unknown keys.
 Diagnostics add no warning code or status meaning.
 
-`QiblaResult::magneticHeadingWith(MagneticDeclination)` is an additive sibling
-of the unchanged `magneticHeading(mixed): float`: it delegates to the same
-east-positive subtraction and `Angle::normalized()` unwind owner and returns a
-`MagneticHeading` (`alfalaq.magnetic_heading` 1.0) labeled `magnetic` and
-`derived_from: 'qibla_true_north'`, leaving `QiblaResult::direction` and
-`toArray()` the immutable true-north geodetic answer. Usage, validation and
-serialization details live only in the published guide:
-[Qibla Direction — Magnetic headings with provenance](user/qibla.md#magnetic-headings-with-provenance).
+`QiblaResult::magneticHeadingFrom(GeomagneticEvaluation)` replaces the
+superseded v1 `magneticHeadingWith(MagneticDeclination)`: it delegates to the
+unchanged `magneticHeading(mixed): float` (the same east-positive subtraction
+and `Angle::normalized()` unwind owner) and returns a `MagneticHeading`
+(`alfalaq.magnetic_heading` 2.0) labeled `magnetic` and
+`derived_from: 'qibla_true_north'` with the complete `alfalaq.geomagnetic_evaluation`
+1.0 payload nested verbatim, leaving `QiblaResult::direction` and `toArray()` the
+immutable true-north geodetic answer. Core owns the `Geomagnetism` request/evaluation
+contract and NED field derivation but ships no model, coefficients or kernel;
+external model packages implement `Geomagnetism\Contracts\GeomagneticModel::evaluate(GeomagneticRequest)`.
+Usage, validation and serialization details live only in the published guide:
+[Qibla Direction — Magnetic headings from an evaluation](user/qibla.md#magnetic-headings-from-an-evaluation).
 
-The short-named driven port
-`Qibla\Contracts\ProvidesMagneticDeclination::at(Coordinates, float)` has no
-core implementation; the optional external `al-falaq/magnetic-declination`
-package (`AlFalaq\Magnetic\<Model>`) owns the concrete adapter, and that
-namespace stays `reserved`/`external` in the core API inventory.
+The former `Qibla\Contracts\ProvidesMagneticDeclination` port,
+`Qibla\ValueObjects\MagneticDeclination` and flat `alfalaq.magnetic_heading` 1.0
+payload are removed by the intentional breaking `1.0.0` contract. The retired
+`al-falaq/magnetic-declination` research preview (`AlFalaq\Magnetic\<Model>`)
+stays external and delisted; that namespace stays `reserved`/`external` in the
+core API inventory forever.
 
 ## See also
 

@@ -8,8 +8,8 @@ namespace AlFalaq\AlFalaq\Tests\SharedKernel;
  * Minimal JSON Schema validator for the keyword subset used by checked-in schemas.
  *
  * Supports `type`, `oneOf`, `const`, `enum`, `pattern`, `minLength`,
- * `format` (date-time/date), `minimum`, `maximum`, `exclusiveMaximum`,
- * `minItems`, `maxItems`, `required`, `properties`,
+ * `format` (date-time/date), `minimum`, `exclusiveMinimum`, `maximum`,
+ * `exclusiveMaximum`, `minItems`, `maxItems`, `required`, `properties`,
  * `additionalProperties`, and `items`.
  */
 final class JsonSchemaValidator
@@ -101,11 +101,16 @@ final class JsonSchemaValidator
 
         if (is_int($value) || is_float($value)) {
             $minimum = $schema['minimum'] ?? null;
+            $exclusiveMinimum = $schema['exclusiveMinimum'] ?? null;
             $maximum = $schema['maximum'] ?? null;
             $exclusiveMaximum = $schema['exclusiveMaximum'] ?? null;
 
             if ((is_int($minimum) || is_float($minimum)) && $value < $minimum) {
                 return sprintf('%s: below minimum', $path);
+            }
+
+            if ((is_int($exclusiveMinimum) || is_float($exclusiveMinimum)) && $value <= $exclusiveMinimum) {
+                return sprintf('%s: at or below exclusive minimum', $path);
             }
 
             if ((is_int($maximum) || is_float($maximum)) && $value > $maximum) {

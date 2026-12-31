@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Tests\Qibla;
 
-use AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticDeclination;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticHeading;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaResult;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
+use AlFalaq\AlFalaq\Tests\Geomagnetism\EvaluationFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -101,21 +101,14 @@ final class QiblaResultTest extends TestCase
     }
 
     #[DataProvider('magneticHeadingAgreementCases')]
-    public function testMagneticHeadingWithAgreesWithTheFrozenNumericPath(
+    public function testMagneticHeadingFromAgreesWithTheFrozenNumericPath(
         float $direction,
         float $distanceKm,
         float $declinationEast,
     ): void {
         $result = new QiblaResult($direction, $distanceKm);
-        $declination = new MagneticDeclination(
-            $declinationEast,
-            'custom.authoritative.v1',
-            2026.5,
-            2020.0,
-            2030.0,
-            0.25,
-        );
-        $heading = $result->magneticHeadingWith($declination);
+        $evaluation = EvaluationFixture::evaluationWithDeclination($declinationEast);
+        $heading = $result->magneticHeadingFrom($evaluation);
 
         self::assertInstanceOf(MagneticHeading::class, $heading);
         self::assertSame($result->magneticHeading($declinationEast), $heading->headingDegrees);

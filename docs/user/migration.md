@@ -9,6 +9,38 @@ This page collects the changes that require your attention when upgrading.
 
 ## Unreleased
 
+### Core `1.0.0` — evaluation-based geomagnetism (breaking)
+
+The `Geomagnetism` context replaces the Release D scalar magnetic-declination
+preview with a full NED field evaluation contract. This is an **intentional
+breaking change** targeting core `1.0.0` (no version bump or tag in this
+commit):
+
+| Removed (v1) | Replacement (`1.0.0`) |
+| --- | --- |
+| `Qibla\Contracts\ProvidesMagneticDeclination::at(Coordinates, float): MagneticDeclination` | `Geomagnetism\Contracts\GeomagneticModel::evaluate(GeomagneticRequest): GeomagneticEvaluation` |
+| `Qibla\ValueObjects\MagneticDeclination` | `Geomagnetism\ValueObjects\GeomagneticRequest` + `GeomagneticEvaluation` (with `GeomagneticEpoch`, `GeomagneticHeight`, `DeclinationAccuracy`, `CompassZoneAssessment`) |
+| `QiblaResult::magneticHeadingWith(MagneticDeclination): MagneticHeading` | `QiblaResult::magneticHeadingFrom(GeomagneticEvaluation): MagneticHeading` |
+| `alfalaq.magnetic_heading` `1.0` flat payload (`model_id`, `epoch`, `valid_range`, `uncertainty_degrees`) | `alfalaq.magnetic_heading` `2.0` with `evaluation` nesting the complete `alfalaq.geomagnetic_evaluation` `1.0` payload |
+
+Height is now explicit kilometres above the WGS84 ellipsoid (HAE), with no
+implicit default (`GeomagneticHeight::surface()` is `0.0` km HAE), and epoch is
+a decimal year (`GeomagneticEpoch::fromCivilDate()` uses
+`year + (dayOfYear - 1) / 365.25`). Core derives east-positive declination
+`atan2(E, N)`, inclination `atan2(D, H)`, `H = hypot(N, E)` and `F = hypot(H, D)`
+from NED components in nanoteslas; it ships no model, coefficients or kernel.
+A `coefficientSource` must carry a non-null pinned SHA-256 `digest` and `range`,
+and optional accuracy/compass-zone assessments default to explicit `null`.
+
+The preserved scalar `QiblaResult::magneticHeading(mixed $declinationEast): float`,
+true-north `direction`, `toArray()`, all prayer/Moon/Hijri/Qibla geodesy goldens
+and common metadata `alfalaq.metadata` `1.1` are byte-identical. No warning
+code, status meaning or `unavailable` outcome was added. The retired
+`al-falaq/magnetic-declination` research preview is delisted;
+`AlFalaq\Magnetic\*` stays `reserved`/`external` forever. See
+[Qibla Direction](../qibla/#magnetic-headings-from-an-evaluation) and
+[Framework Integration](../integration/#external-geomagnetic-model-implementations).
+
 ## 0.8.2
 
 ### Patch release — no migration required

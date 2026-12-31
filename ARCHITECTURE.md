@@ -16,7 +16,7 @@ performs no I/O, no network calls, and reads no clock.
 **Architectural style.** Modular monolith library organised as bounded
 contexts with a ports-and-adapters (hexagonal) layout:
 
-- `SharedKernel`, `Prayer`, `Qibla`, `Moon`, `Hijri` are the public
+- `SharedKernel`, `Prayer`, `Qibla`, `Geomagnetism`, `Moon`, `Hijri` are the public
   bounded contexts.
 - Each context exposes **driving ports** (the API callers invoke) and
   **driven ports** (strategy interfaces callers select or implement).
@@ -518,7 +518,8 @@ The relevant hardening is input validation and a minimal attack surface:
   impossible dates; resolvers reject non-UTC or missing context with typed
   exceptions rather than silent clamping.
 - No secrets, no tokens, no serialised payloads to sign or encrypt.
-  Magnetic declination for Qibla is caller-supplied, never fetched.
+  Magnetic field evaluations for Qibla are caller-supplied through an external
+  `GeomagneticModel`, never fetched.
 - Offline-by-construction (`ArchShapeTest::testOfflineOnly`) means there is no
   SSRF, DNS, or update-channel risk from the library itself.
 
@@ -718,7 +719,7 @@ namespaces:
 | `al-falaq/locale` | `AlFalaq\Locale\*` | localized labels and numbering |
 | `al-falaq/hijri-data-saudi` | `AlFalaq\Data\Hijri\Saudi\*` | official Saudi Umm al-Qura dataset and release manifests (signed attestation pending the package tag) |
 | `al-falaq/laravel` | `AlFalaq\Laravel\*` | Laravel bridge/facade and optional cache adapter |
-| `al-falaq/magnetic-declination` | `AlFalaq\Magnetic\<Model>` | optional caller-supplied declination adapter behind `ProvidesMagneticDeclination`, with its own source manifest, digest, admission ADR and CI (Release D) |
+| `al-falaq/geomagnetic-kernel` + admitted model packages | external | shared pure-PHP numerical kernel and per-model providers implementing `Geomagnetism\Contracts\GeomagneticModel` (targeting core `^1.0.0`); retired `al-falaq/magnetic-declination` preview is delisted |
 
 Release D is complete as `0.8.0` (current patch `0.8.2`); no further P2 work is deferred. The core
 keeps only the contracts these packages implement plus plain-`new`
@@ -729,7 +730,8 @@ namespace row (`AlFalaq\Cli\*`, `AlFalaq\Export\Ics\*`,
 `AlFalaq\Data\Hijri\Saudi\*`, `AlFalaq\Laravel\*`,
 `AlFalaq\Magnetic\*`, plus the named-owner
 `AlFalaq\Symfony\*`, `AlFalaq\WordPress\*` and `AlFalaq\Psr15\*` families)
-stays `reserved`/`external` in the generated core inventory by design.
+stays `reserved`/`external` in the generated core inventory by design;
+`AlFalaq\Magnetic\*` never flips to `shipped`.
 Package identities, versions and owners are documented in
 [`docs/user/api-reference.md`](docs/user/api-reference.md); the core neither
 discovers, versions nor maintains them.

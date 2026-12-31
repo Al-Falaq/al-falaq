@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Qibla\ValueObjects;
 
+use AlFalaq\AlFalaq\Geomagnetism\ValueObjects\GeomagneticEvaluation;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Angle;
 
@@ -66,14 +67,14 @@ final readonly class QiblaResult
      * returned payload is always labeled magnetic and derived from
      * qibla_true_north, never "the Qibla bearing"; no rounding is applied.
      *
-     * @param MagneticDeclination $declination Caller-supplied east-positive declination with provenance.
-     * @return MagneticHeading Magnetic heading carrying the declination's model facts.
+     * @param GeomagneticEvaluation $evaluation Complete NED field evaluation with provenance.
+     * @return MagneticHeading Magnetic heading carrying the evaluation evidence.
      */
-    public function magneticHeadingWith(MagneticDeclination $declination): MagneticHeading
+    public function magneticHeadingFrom(GeomagneticEvaluation $evaluation): MagneticHeading
     {
         return new MagneticHeading(
-            $this->magneticHeading($declination->degreesEast),
-            $declination,
+            $this->magneticHeading($evaluation->declinationDegreesEast()),
+            $evaluation,
         );
     }
 

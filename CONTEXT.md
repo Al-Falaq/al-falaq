@@ -69,9 +69,16 @@ and signed releases pending their tags. **Release D is complete and versioned
 as `0.8.0` (current patch `0.8.2`)**: P2.1 configurable models, P2.2 rich Moon/observation outputs,
 P2.3 Qibla diagnostics and magnetic heading with the optional external
 `al-falaq/magnetic-declination` adapter, and P2.4 ADR-backed jurisprudence
-profile revisions all landed; no further P2 work is deferred. See
+profile revisions all landed; no further P2 work is deferred. **Magnetism PR 2
+(unreleased, intentional breaking core `1.0.0` contract)** ships the public
+`Geomagnetism` context, evaluation-based Qibla magnetic heading and schemas
+`alfalaq.geomagnetic_evaluation` 1.0 / `alfalaq.magnetic_heading` 2.0, removing
+the v1 `ProvidesMagneticDeclination` / `MagneticDeclination` preview;
+`AlFalaq\Magnetic\*` stays `reserved`/`external` forever. See
 `docs/applicability.md` (canonical facts), `docs/validation.md`
-(contributor validation contract) and `docs/plans/` for detail.
+(contributor validation contract),
+`docs/artifacts/2026-12-28-geomagnetism-api-design-review.md` (normative
+magnetism API copy) and `docs/plans/` for detail.
 
 ## Stack & tooling
 
@@ -83,7 +90,7 @@ profile revisions all landed; no further P2 work is deferred. See
 
 ## Repo map
 
-- `src/{SharedKernel,Prayer,Qibla,Moon,Hijri}/` — public surface
+- `src/{SharedKernel,Prayer,Qibla,Geomagnetism,Moon,Hijri}/` — public surface
   (`Contracts/` driving+driven ports, `Enums/`, `ValueObjects/`,
   `Services/`, `Strategies/`, `Traits/`, `Exceptions/`); `src/Astro/`
   `@internal` engine.

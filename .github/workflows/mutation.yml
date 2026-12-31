@@ -51,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        context: [Astro, Hijri, Moon, Prayer, Qibla, SharedKernel]
+        context: [Astro, Geomagnetism, Hijri, Moon, Prayer, Qibla, SharedKernel]
     timeout-minutes: 45
     runs-on: ubuntu-latest
     steps:

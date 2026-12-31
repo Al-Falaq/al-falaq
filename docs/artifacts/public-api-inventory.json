@@ -282,6 +282,257 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Geomagnetism\\Contracts\\GeomagneticModel",
+            "role": "Contracts",
+            "namespace": "AlFalaq\\AlFalaq\\Geomagnetism\\Contracts",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v1.0.0",
+            "methods": [
+                {
+                    "name": "evaluate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Geomagnetism\\ValueObjects\\CompassZoneAssessment",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Geomagnetism\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v1.0.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Geomagnetism\\ValueObjects\\DeclinationAccuracy",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Geomagnetism\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v1.0.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Geomagnetism\\ValueObjects\\GeomagneticEpoch",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Geomagnetism\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v1.0.0",
+            "methods": [
+                {
+                    "name": "decimalYear",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "fromCivilDate",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "fromDecimalYear",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Geomagnetism\\ValueObjects\\GeomagneticEvaluation",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Geomagnetism\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v1.0.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "declinationDegreesEast",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "horizontalIntensityNt",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "inclinationDegrees",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "schemaId",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "totalIntensityNt",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Geomagnetism\\ValueObjects\\GeomagneticHeight",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Geomagnetism\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v1.0.0",
+            "methods": [
+                {
+                    "name": "fromKilometres",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "kilometres",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "surface",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
+            "fqcn": "AlFalaq\\AlFalaq\\Geomagnetism\\ValueObjects\\GeomagneticRequest",
+            "role": "ValueObjects",
+            "namespace": "AlFalaq\\AlFalaq\\Geomagnetism\\ValueObjects",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v1.0.0",
+            "methods": [
+                {
+                    "name": "__construct",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                },
+                {
+                    "name": "toArray",
+                    "classification": "stable",
+                    "deprecated_since": null,
+                    "migration_note": null,
+                    "removal_target": null,
+                    "adr": null
+                }
+            ]
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Hijri\\Contracts\\DescribesCalendar",
             "role": "Contracts",
             "namespace": "AlFalaq\\AlFalaq\\Hijri\\Contracts",
@@ -3920,27 +4171,6 @@
             ]
         },
         {
-            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\Contracts\\ProvidesMagneticDeclination",
-            "role": "Contracts",
-            "namespace": "AlFalaq\\AlFalaq\\Qibla\\Contracts",
-            "classification": "stable",
-            "deprecated_since": null,
-            "migration_note": null,
-            "removal_target": null,
-            "adr": null,
-            "first_version": "v0.8.0",
-            "methods": [
-                {
-                    "name": "at",
-                    "classification": "stable",
-                    "deprecated_since": null,
-                    "migration_note": null,
-                    "removal_target": null,
-                    "adr": null
-                }
-            ]
-        },
-        {
             "fqcn": "AlFalaq\\AlFalaq\\Qibla\\Services\\QiblaCalculator",
             "role": "Services",
             "namespace": "AlFalaq\\AlFalaq\\Qibla\\Services",
@@ -4088,35 +4318,6 @@
             "methods": []
         },
         {
-            "fqcn": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\MagneticDeclination",
-            "role": "ValueObjects",
-            "namespace": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects",
-            "classification": "stable",
-            "deprecated_since": null,
-            "migration_note": null,
-            "removal_target": null,
-            "adr": null,
-            "first_version": "v0.8.0",
-            "methods": [
-                {
-                    "name": "__construct",
-                    "classification": "stable",
-                    "deprecated_since": null,
-                    "migration_note": null,
-                    "removal_target": null,
-                    "adr": null
-                },
-                {
-                    "name": "toArray",
-                    "classification": "stable",
-                    "deprecated_since": null,
-                    "migration_note": null,
-                    "removal_target": null,
-                    "adr": null
-                }
-            ]
-        },
-        {
             "fqcn": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects\\MagneticHeading",
             "role": "ValueObjects",
             "namespace": "AlFalaq\\AlFalaq\\Qibla\\ValueObjects",
@@ -4125,7 +4326,7 @@
             "migration_note": null,
             "removal_target": null,
             "adr": null,
-            "first_version": "v0.8.0",
+            "first_version": "v1.0.0",
             "methods": [
                 {
                     "name": "__construct",
@@ -4268,7 +4469,7 @@
                     "adr": null
                 },
                 {
-                    "name": "magneticHeadingWith",
+                    "name": "magneticHeadingFrom",
                     "classification": "stable",
                     "deprecated_since": null,
                     "migration_note": null,
@@ -5409,6 +5610,22 @@
             "notes": "Payload schema; independent of the Composer version."
         },
         {
+            "id": "alfalaq.geomagnetic_evaluation",
+            "version": "1.0",
+            "status": "shipped",
+            "kind": "schema_id",
+            "scope": "core",
+            "owner_spec": "PR 2 / ADR v2",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false,
+            "notes": "Payload schema; independent of the Composer version."
+        },
+        {
             "id": "alfalaq.hijri.calendar_manifest",
             "version": "1.0",
             "status": "shipped",
@@ -5474,11 +5691,11 @@
         },
         {
             "id": "alfalaq.magnetic_heading",
-            "version": "1.0",
+            "version": "2.0",
             "status": "shipped",
             "kind": "schema_id",
             "scope": "core",
-            "owner_spec": "P2 \u00a710",
+            "owner_spec": "PR 2 / ADR v2",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -6055,6 +6272,23 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "CompassZoneAssessment",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "PR 2 / ADR v2",
+            "first_version": "v1.0.0",
+            "notes": "Shipped by magnetism PR 2 (v1.0.0); optional scheme-defined compass-zone statement with supporting source.",
+            "shipped_in": "v1.0.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "ConjunctionCalculator",
             "kind": "class",
             "status": "shipped",
@@ -6106,6 +6340,23 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "DeclinationAccuracy",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "PR 2 / ADR v2",
+            "first_version": "v1.0.0",
+            "notes": "Shipped by magnetism PR 2 (v1.0.0); optional typed accuracy statement with supporting source.",
+            "shipped_in": "v1.0.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "DeltaTProvider",
             "kind": "class",
             "status": "shipped",
@@ -6148,6 +6399,91 @@
             "first_version": "v0.6.0",
             "notes": "Shipped by P1.1 (PR 6); key-based presentation port.",
             "shipped_in": "v0.6.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "GeomagneticEpoch",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "PR 2 / ADR v2",
+            "first_version": "v1.0.0",
+            "notes": "Shipped by magnetism PR 2 (v1.0.0); finite decimal-year epoch with CivilDate conversion.",
+            "shipped_in": "v1.0.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "GeomagneticEvaluation",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "PR 2 / ADR v2",
+            "first_version": "v1.0.0",
+            "notes": "Shipped by magnetism PR 2 (v1.0.0); NED field evaluation, derived quantities and alfalaq.geomagnetic_evaluation 1.0 payload.",
+            "shipped_in": "v1.0.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "GeomagneticHeight",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "PR 2 / ADR v2",
+            "first_version": "v1.0.0",
+            "notes": "Shipped by magnetism PR 2 (v1.0.0); finite HAE height in kilometres with named surface.",
+            "shipped_in": "v1.0.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "GeomagneticModel",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "PR 2 / ADR v2",
+            "first_version": "v1.0.0",
+            "notes": "Shipped by magnetism PR 2 (v1.0.0); one-method driven port implemented by external model packages.",
+            "shipped_in": "v1.0.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "GeomagneticRequest",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "PR 2 / ADR v2",
+            "first_version": "v1.0.0",
+            "notes": "Shipped by magnetism PR 2 (v1.0.0); required coordinates, epoch and HAE height.",
+            "shipped_in": "v1.0.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -6242,31 +6578,14 @@
             "unknown_key_tolerance": false
         },
         {
-            "id": "MagneticDeclination",
-            "kind": "class",
-            "status": "shipped",
-            "scope": "core",
-            "owner_spec": "P2 \u00a76 / P2 \u00a710",
-            "first_version": "v0.8.0",
-            "notes": "Shipped by P2.3 (PR 4); east-positive declination value with model id, epoch, range and uncertainty.",
-            "shipped_in": "v0.8.0",
-            "classification": "stable",
-            "deprecated_since": null,
-            "migration_note": null,
-            "removal_target": null,
-            "adr": null,
-            "minor": false,
-            "unknown_key_tolerance": false
-        },
-        {
             "id": "MagneticHeading",
             "kind": "class",
             "status": "shipped",
             "scope": "core",
-            "owner_spec": "P2 \u00a76 / P2 \u00a710",
-            "first_version": "v0.8.0",
-            "notes": "Shipped by P2.3 (PR 4); magnetic sibling of the immutable true-north bearing.",
-            "shipped_in": "v0.8.0",
+            "owner_spec": "PR 2 / ADR v2",
+            "first_version": "v1.0.0",
+            "notes": "Shipped by magnetism PR 2 (breaking v1.0.0); alfalaq.magnetic_heading 2.0 with nested evaluation evidence.",
+            "shipped_in": "v1.0.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -6403,23 +6722,6 @@
             "first_version": "v0.6.0",
             "notes": "Shipped by P1.4 (PR 4); keyed lookup of the 18 legacy profile aliases.",
             "shipped_in": "v0.6.0",
-            "classification": "stable",
-            "deprecated_since": null,
-            "migration_note": null,
-            "removal_target": null,
-            "adr": null,
-            "minor": false,
-            "unknown_key_tolerance": false
-        },
-        {
-            "id": "ProvidesMagneticDeclination",
-            "kind": "class",
-            "status": "shipped",
-            "scope": "core",
-            "owner_spec": "P2 \u00a76 / P2 \u00a710",
-            "first_version": "v0.8.0",
-            "notes": "Shipped by P2.3 (PR 4); driven port implemented by optional external packages.",
-            "shipped_in": "v0.8.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,
@@ -6684,6 +6986,23 @@
             "unknown_key_tolerance": false
         },
         {
+            "id": "alfalaq.geomagnetic_evaluation",
+            "kind": "schema_id",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "PR 2 / ADR v2",
+            "first_version": "1.0",
+            "notes": "Payload schema id from the frozen register.",
+            "shipped_in": "v1.0.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
             "id": "alfalaq.hijri.calendar_manifest",
             "kind": "schema_id",
             "status": "shipped",
@@ -6756,10 +7075,10 @@
             "kind": "schema_id",
             "status": "shipped",
             "scope": "core",
-            "owner_spec": "P2 \u00a710",
-            "first_version": "1.0",
+            "owner_spec": "PR 2 / ADR v2",
+            "first_version": "2.0",
             "notes": "Payload schema id from the frozen register.",
-            "shipped_in": "v0.8.0",
+            "shipped_in": "v1.0.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,

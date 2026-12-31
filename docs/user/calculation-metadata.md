@@ -742,10 +742,12 @@ and date, and state that you did so; do not silently relabel the true-north
 bearing as a compass bearing. The Qibla metadata path reports
 `heading_reference: true_north` and always serializes
 `magnetic_declination_degrees: null`, making the absence of a model explicit.
-For caller-supplied declinations, see [Qibla Direction](../qibla/#magnetic-headings-with-provenance)
-and the [API Reference](../api-reference/#qibla--bearings-and-distances) for
-`MagneticDeclination`, `MagneticHeading`, `magneticHeadingWith()` and the
-external `ProvidesMagneticDeclination` port.
+For evaluation-based magnetic headings, see [Qibla Direction](../qibla/#magnetic-headings-from-an-evaluation)
+and the [API Reference](../api-reference/#geomagnetism--ned-field-evaluations-and-provenance)
+for `GeomagneticModel`, `GeomagneticRequest`, `GeomagneticEvaluation`,
+`MagneticHeading` (`alfalaq.magnetic_heading` 2.0 with nested
+`alfalaq.geomagnetic_evaluation` 1.0 evidence) and the removed v1
+`MagneticDeclination` / `ProvidesMagneticDeclination` seam.
 
 ## Moon criteria are not observations
 

@@ -7,9 +7,9 @@ namespace AlFalaq\AlFalaq\Tests\SharedKernel;
 use AlFalaq\AlFalaq\Prayer\Enums\CalculationMethod;
 use AlFalaq\AlFalaq\Prayer\Services\BatchTimetableService;
 use AlFalaq\AlFalaq\Qibla\Services\QiblaCalculator;
-use AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticDeclination;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaResult;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
+use AlFalaq\AlFalaq\Tests\Geomagnetism\EvaluationFixture;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -68,7 +68,13 @@ final class SchemaDocumentsTest extends TestCase
             ['alfalaq.schema-envelope', 'timetable.valid', true],
             ['alfalaq.qibla.outcome', 'valid-legacy', true],
             ['alfalaq.qibla.outcome', 'invalid-diagnostics', false],
+            ['alfalaq.geomagnetic_evaluation', 'valid-null-assessments', true],
+            ['alfalaq.geomagnetic_evaluation', 'invalid-implicit-height', false],
+            ['alfalaq.geomagnetic_evaluation', 'invalid-status', false],
+            ['alfalaq.geomagnetic_evaluation', 'invalid-identity', false],
+            ['alfalaq.geomagnetic_evaluation', 'invalid-coefficient-digest', false],
             ['alfalaq.magnetic_heading', 'invalid-reference', false],
+            ['alfalaq.magnetic_heading', 'invalid-legacy', false],
             ['alfalaq.prayer.timetable', 'invalid-row', false],
             ['alfalaq.batch.row', 'valid-failure', true],
             ['alfalaq.batch.row', 'invalid-top-status', false],
@@ -119,9 +125,11 @@ final class SchemaDocumentsTest extends TestCase
         self::assertSame('1.0', JsonSchemaValidator::stringKeyed(self::decode('alfalaq.schema-envelope', 'schema'))['x-schema-version'] ?? null);
         self::assertSame('1.1', JsonSchemaValidator::stringKeyed(self::decode('alfalaq.metadata', 'schema'))['x-schema-version'] ?? null);
         self::assertSame('1.1', JsonSchemaValidator::stringKeyed(self::decode('alfalaq.qibla.outcome', 'schema'))['x-schema-version'] ?? null);
+        self::assertSame('1.0', JsonSchemaValidator::stringKeyed(self::decode('alfalaq.geomagnetic_evaluation', 'schema'))['x-schema-version'] ?? null);
+        self::assertSame('2.0', JsonSchemaValidator::stringKeyed(self::decode('alfalaq.magnetic_heading', 'schema'))['x-schema-version'] ?? null);
 
         foreach (self::shippedIds() as $id) {
-            if (! in_array($id, ['alfalaq.metadata', 'alfalaq.qibla.outcome'], true)) {
+            if (! in_array($id, ['alfalaq.metadata', 'alfalaq.qibla.outcome', 'alfalaq.magnetic_heading'], true)) {
                 self::assertSame('1.0', JsonSchemaValidator::stringKeyed(self::decode($id, 'schema'))['x-schema-version'] ?? null, sprintf('%s payload must start at 1.0.', $id));
             }
         }
@@ -155,14 +163,44 @@ final class SchemaDocumentsTest extends TestCase
     }
 
     /**
-     * A live magnetic heading payload validates against the 1.0 schema.
+     * Live evaluation payloads validate against the 1.0 schema.
+     *
+     * @return void
+     */
+    public function testLiveGeomagneticEvaluationPayloadValidatesAgainstTheSchema(): void
+    {
+        $schema = JsonSchemaValidator::stringKeyed(self::decode('alfalaq.geomagnetic_evaluation', 'schema'));
+        $evaluations = [
+            EvaluationFixture::evaluation(),
+            EvaluationFixture::evaluation(
+                declinationAccuracy: EvaluationFixture::accuracy(),
+                compassZoneAssessment: EvaluationFixture::zone(),
+            ),
+        ];
+
+        foreach ($evaluations as $evaluation) {
+            self::assertNull(
+                JsonSchemaValidator::validate(
+                    self::jsonRoundTrip($evaluation->toArray()),
+                    $schema,
+                    'alfalaq.geomagnetic_evaluation',
+                ),
+            );
+        }
+    }
+
+    /**
+     * Live magnetic heading payloads validate against the 2.0 schema.
      *
      * @return void
      */
     public function testLiveMagneticHeadingPayloadValidatesAgainstTheSchema(): void
     {
         $schema = JsonSchemaValidator::stringKeyed(self::decode('alfalaq.magnetic_heading', 'schema'));
-        $declination = new MagneticDeclination(10.0, 'custom.authoritative.v1', 2026.5, 2020.0, 2030.0, 0.25);
+        $evaluation = EvaluationFixture::evaluation(
+            declinationAccuracy: EvaluationFixture::accuracy(),
+            compassZoneAssessment: EvaluationFixture::zone(),
+        );
         $cases = [
             new QiblaResult(292.4, 7070.0),
             new QiblaResult(5.0, 1000.0),  // wraps to 355.0
@@ -172,7 +210,7 @@ final class SchemaDocumentsTest extends TestCase
         foreach ($cases as $result) {
             self::assertNull(
                 JsonSchemaValidator::validate(
-                    self::jsonRoundTrip($result->magneticHeadingWith($declination)->toArray()),
+                    self::jsonRoundTrip($result->magneticHeadingFrom($evaluation)->toArray()),
                     $schema,
                     'alfalaq.magnetic_heading',
                 ),
