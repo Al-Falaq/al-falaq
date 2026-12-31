@@ -73,14 +73,6 @@ final readonly class GeomagneticEvaluation implements SerializesToSchema
             throw new ValidationException('Invalid coefficientSource: digest and range must be non-null.');
         }
 
-        if ($declinationAccuracy !== null) {
-            self::assertNestedSource($declinationAccuracy->source, 'declinationAccuracy.source');
-        }
-
-        if ($compassZoneAssessment !== null) {
-            self::assertNestedSource($compassZoneAssessment->source, 'compassZoneAssessment.source');
-        }
-
         self::assertFinite($northNanotesla, 'northNanotesla');
         self::assertFinite($eastNanotesla, 'eastNanotesla');
         self::assertFinite($downNanotesla, 'downNanotesla');

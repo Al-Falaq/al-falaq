@@ -6,7 +6,6 @@ namespace AlFalaq\AlFalaq\Tests\Geomagnetism;
 
 use AlFalaq\AlFalaq\Geomagnetism\ValueObjects\CompassZoneAssessment;
 use AlFalaq\AlFalaq\Geomagnetism\ValueObjects\DeclinationAccuracy;
-use AlFalaq\AlFalaq\Geomagnetism\ValueObjects\GeomagneticEvaluation;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -166,27 +165,6 @@ final class AssessmentTest extends TestCase
             'blank range' => [null, ' '],
             'malformed UTF-8 range' => [null, "2025.0..\xFF"],
         ];
-    }
-
-    public function testEvaluationRejectsAssessmentsWithUnsafeSources(): void
-    {
-        $unsafe = EvaluationFixture::rawSource(null, EvaluationFixture::DIGEST, "2025.0..\xFF");
-
-        foreach ([
-            static fn(): GeomagneticEvaluation => EvaluationFixture::evaluation(
-                declinationAccuracy: EvaluationFixture::accuracy($unsafe),
-            ),
-            static fn(): GeomagneticEvaluation => EvaluationFixture::evaluation(
-                compassZoneAssessment: EvaluationFixture::zone($unsafe),
-            ),
-        ] as $build) {
-            try {
-                $build();
-                self::fail('Expected ValidationException for an unsafe assessment source.');
-            } catch (ValidationException) {
-                $this->addToAssertionCount(1);
-            }
-        }
     }
 
     public function testSharedCalculationSourceFactoriesRemainUnchanged(): void

@@ -7,7 +7,8 @@ namespace AlFalaq\AlFalaq\Tests\SharedKernel;
 /**
  * Minimal JSON Schema validator for the keyword subset used by checked-in schemas.
  *
- * Supports `type`, `oneOf`, `const`, `enum`, `pattern`, `minLength`,
+ * Supports `type`, `oneOf`, `const`, `enum`, `pattern` (Unicode-aware, per
+ * JSON Schema 2020-12), `minLength`,
  * `format` (date-time/date), `minimum`, `exclusiveMinimum`, `maximum`,
  * `exclusiveMaximum`, `minItems`, `maxItems`, `required`, `properties`,
  * `additionalProperties`, and `items`.
@@ -84,7 +85,7 @@ final class JsonSchemaValidator
                     $anchored = substr($anchored, 0, -1) . '\\z';
                 }
 
-                if (preg_match('/' . str_replace('/', '\\/', $anchored) . '/', $value) !== 1) {
+                if (preg_match('/' . str_replace('/', '\\/', $anchored) . '/u', $value) !== 1) {
                     return sprintf('%s: pattern mismatch', $path);
                 }
             }

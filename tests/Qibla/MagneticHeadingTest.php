@@ -26,7 +26,7 @@ final class MagneticHeadingTest extends TestCase
         $payload = $heading->toArray();
 
         self::assertSame($evaluation, $heading->evaluation);
-        self::assertTrue(abs($heading->headingDegrees - 45.825083) <= 1e-9);
+        self::assertEqualsWithDelta(45.825083, $heading->headingDegrees, 1e-9);
         self::assertSame('magnetic', $payload['heading_reference']);
         self::assertSame('qibla_true_north', $payload['derived_from']);
         self::assertSame($evaluation->toArray(), $payload['evaluation']);
@@ -67,7 +67,7 @@ final class MagneticHeadingTest extends TestCase
         $evaluation = EvaluationFixture::evaluationWithDeclination($declinationEast);
         $heading = $result->magneticHeadingFrom($evaluation);
 
-        self::assertTrue(abs($heading->headingDegrees - $expected) <= 1e-9);
+        self::assertEqualsWithDelta($expected, $heading->headingDegrees, 1e-9);
         self::assertSame($result->magneticHeading($declinationEast), $heading->headingDegrees);
         self::assertArrayNotHasKey('status', $heading->toArray());
     }
@@ -93,7 +93,7 @@ final class MagneticHeadingTest extends TestCase
         $result = new QiblaResult(55.825083123456, 10943.598);
         $heading = $result->magneticHeadingFrom(EvaluationFixture::evaluationWithDeclination(10.0));
 
-        self::assertTrue(abs($heading->headingDegrees - 45.825083123456) <= 1e-9);
+        self::assertEqualsWithDelta(45.825083123456, $heading->headingDegrees, 1e-9);
         self::assertSame(55.825083123456, $result->direction);
         self::assertSame(55.825083123456, $result->toArray()['direction_degrees']);
     }

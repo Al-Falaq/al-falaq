@@ -200,6 +200,29 @@ final class GeomagneticEvaluationTest extends TestCase
         );
     }
 
+    public function testNestedSourceVersionAndRangeFollowAsciiTrimSemantics(): void
+    {
+        $unicodeWhitespace = "\u{00A0}";
+        $evaluation = EvaluationFixture::evaluation(
+            evaluatorSource: EvaluationFixture::rawSource($unicodeWhitespace, null, $unicodeWhitespace),
+        );
+        $payload = $evaluation->toArray();
+
+        self::assertSame($unicodeWhitespace, $payload['evaluator_source']['version']);
+        self::assertSame($unicodeWhitespace, $payload['evaluator_source']['range']);
+        self::assertEquals(
+            $payload,
+            json_decode((string) json_encode($payload, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR),
+        );
+    }
+
+    public function testModelRevisionRejectsUnicodeWhitespaceOnlyText(): void
+    {
+        $this->expectException(ValidationException::class);
+
+        EvaluationFixture::evaluation(modelRevision: "\u{00A0}");
+    }
+
     #[DataProvider('unsafeNestedSourceFields')]
     public function testEvaluatorSourceRejectsBlankOrMalformedUtf8VersionAndRange(?string $version, ?string $range): void
     {

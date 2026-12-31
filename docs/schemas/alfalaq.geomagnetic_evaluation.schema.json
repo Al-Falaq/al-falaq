@@ -51,9 +51,9 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
         "kind": { "type": "string", "enum": ["algorithm", "generated_data", "official_data", "caller_input"] },
-        "version": { "type": ["string", "null"], "pattern": "\\S" },
+        "version": { "type": ["string", "null"], "pattern": "[^ \\t\\n\\r\\v\\0]" },
         "digest": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
-        "range": { "type": ["string", "null"], "pattern": "\\S" }
+        "range": { "type": ["string", "null"], "pattern": "[^ \\t\\n\\r\\v\\0]" }
       }
     },
     "coefficient_source": {
@@ -64,9 +64,9 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
         "kind": { "type": "string", "enum": ["algorithm", "generated_data", "official_data", "caller_input"] },
-        "version": { "type": ["string", "null"], "pattern": "\\S" },
+        "version": { "type": ["string", "null"], "pattern": "[^ \\t\\n\\r\\v\\0]" },
         "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-        "range": { "type": "string", "pattern": "\\S" }
+        "range": { "type": "string", "pattern": "[^ \\t\\n\\r\\v\\0]" }
       }
     },
     "north_nt": { "type": "number" },
@@ -93,9 +93,9 @@
           "properties": {
             "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
             "kind": { "type": "string", "enum": ["algorithm", "generated_data", "official_data", "caller_input"] },
-            "version": { "type": ["string", "null"], "pattern": "\\S" },
+            "version": { "type": ["string", "null"], "pattern": "[^ \\t\\n\\r\\v\\0]" },
             "digest": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
-            "range": { "type": ["string", "null"], "pattern": "\\S" }
+            "range": { "type": ["string", "null"], "pattern": "[^ \\t\\n\\r\\v\\0]" }
           }
         }
       }
@@ -115,9 +115,9 @@
           "properties": {
             "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
             "kind": { "type": "string", "enum": ["algorithm", "generated_data", "official_data", "caller_input"] },
-            "version": { "type": ["string", "null"], "pattern": "\\S" },
+            "version": { "type": ["string", "null"], "pattern": "[^ \\t\\n\\r\\v\\0]" },
             "digest": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
-            "range": { "type": ["string", "null"], "pattern": "\\S" }
+            "range": { "type": ["string", "null"], "pattern": "[^ \\t\\n\\r\\v\\0]" }
           }
         }
       }
