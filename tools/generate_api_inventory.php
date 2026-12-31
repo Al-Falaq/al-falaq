@@ -468,6 +468,7 @@ final class ApiInventoryGenerator
             'DeclinationAccuracy' => 'PR 2 / ADR v2',
             'CompassZoneAssessment' => 'PR 2 / ADR v2',
             'GeomagneticEvaluation' => 'PR 2 / ADR v2',
+            'ValidatesGeomagneticPayloads' => 'PR 2 / ADR v2',
         ];
 
         $shippedClasses = [
@@ -517,6 +518,7 @@ final class ApiInventoryGenerator
             'DeclinationAccuracy' => 'v1.0.0',
             'CompassZoneAssessment' => 'v1.0.0',
             'GeomagneticEvaluation' => 'v1.0.0',
+            'ValidatesGeomagneticPayloads' => 'v1.0.0',
         ];
 
         $shippedNotes = [
@@ -566,6 +568,7 @@ final class ApiInventoryGenerator
             'DeclinationAccuracy' => 'Shipped by magnetism PR 2 (v1.0.0); optional typed accuracy statement with supporting source.',
             'CompassZoneAssessment' => 'Shipped by magnetism PR 2 (v1.0.0); optional scheme-defined compass-zone statement with supporting source.',
             'GeomagneticEvaluation' => 'Shipped by magnetism PR 2 (v1.0.0); NED field evaluation, derived quantities and alfalaq.geomagnetic_evaluation 1.0 payload.',
+            'ValidatesGeomagneticPayloads' => 'Shipped by magnetism PR 2 (v1.0.0); stateless private UTF-8 text and nested-source guard trait for the Geomagnetism value objects.',
         ];
 
         foreach (array_keys($classOwners) as $class) {

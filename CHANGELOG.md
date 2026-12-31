@@ -7,39 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added — Magnetism PR 2 (unreleased, intentional breaking core `1.0.0` contract)
+> **Magnetism PR 2 (unreleased, intentional breaking core `1.0.0` contract; [PR #113](https://github.com/Al-Falaq/al-falaq/pull/113)).** No version bump or tag in this commit.
 
-- Public `Geomagnetism` context (`src/Geomagnetism/`): the short-named driven
-  port `GeomagneticModel::evaluate(GeomagneticRequest): GeomagneticEvaluation`,
-  `GeomagneticEpoch`, `GeomagneticHeight`, `GeomagneticRequest`,
-  `DeclinationAccuracy`, `CompassZoneAssessment` and `GeomagneticEvaluation`,
-  plus `QiblaResult::magneticHeadingFrom(GeomagneticEvaluation)`. Core derives
-  east-positive declination `atan2(E, N)`, inclination `atan2(D, H)`,
-  `H = hypot(N, E)` and `F = hypot(H, D)` from NED components in nanoteslas,
-  enforces JSON-safe nested `CalculationSource` text and non-null coefficient
-  `digest`/`range`, and emits optional assessments as explicit `null`. Height is
-  explicit kilometres above the WGS84 ellipsoid (HAE) with no implicit default;
-  core validates finiteness only and ships no model, coefficients, kernel,
-  clock read or I/O. `AlFalaq\Magnetic\*` stays `reserved`/`external` forever.
-- Two versioned schemas and fixtures: `alfalaq.geomagnetic_evaluation` `1.0`
-  and `alfalaq.magnetic_heading` `2.0` (with the full evaluation nested
-  verbatim); generated inventory updated with `SHIPPED_SCHEMA_VERSIONS` pinned
-  to `v1.0.0` and `Geomagnetism` added to the mutation matrix.
+### Added
 
-### Removed / Breaking — Magnetism PR 2
+- [PR #113](https://github.com/Al-Falaq/al-falaq/pull/113): Public `Geomagnetism` context (`src/Geomagnetism/`): the short-named driven port `GeomagneticModel::evaluate(GeomagneticRequest): GeomagneticEvaluation`, `GeomagneticEpoch`, `GeomagneticHeight`, `GeomagneticRequest`, `DeclinationAccuracy`, `CompassZoneAssessment`, `GeomagneticEvaluation` and the stateless private guard trait `ValidatesGeomagneticPayloads`, plus `QiblaResult::magneticHeadingFrom(GeomagneticEvaluation)`. Core derives east-positive declination `atan2(E, N)`, inclination `atan2(D, H)`, `H = hypot(N, E)` and `F = hypot(H, D)` from NED components in nanoteslas, enforces JSON-safe nested `CalculationSource` text and non-null coefficient `digest`/`range`, and emits optional assessments as explicit `null`. Height is explicit kilometres above the WGS84 ellipsoid (HAE) with no implicit default; core validates finiteness only and ships no model, coefficients, kernel, clock read or I/O. `AlFalaq\Magnetic\*` stays `reserved`/`external` forever. Compatibility: additive on the breaking core `1.0.0` contract; all existing prayer/Moon/Hijri/Qibla geodesy goldens, warning codes, status meanings and the `php`-only runtime `require` are byte-identical.
+- [PR #113](https://github.com/Al-Falaq/al-falaq/pull/113): Two versioned schemas and fixtures: `alfalaq.geomagnetic_evaluation` `1.0` and `alfalaq.magnetic_heading` `2.0` (with the full evaluation nested verbatim); generated inventory updated with `SHIPPED_SCHEMA_VERSIONS` pinned to `v1.0.0` and `Geomagnetism` added to the mutation matrix. Compatibility: additive schema registration; common metadata `alfalaq.metadata` `1.1` is unchanged.
 
-- Removed `Qibla\Contracts\ProvidesMagneticDeclination`,
-  `Qibla\ValueObjects\MagneticDeclination`,
-  `QiblaResult::magneticHeadingWith()` and the flat `alfalaq.magnetic_heading`
-  `1.0` payload. Callers must evaluate a `GeomagneticEvaluation` through an
-  external `GeomagneticModel` and call `magneticHeadingFrom()`; see
-  [Migration](https://al-falaq.github.io/al-falaq/migration/). The retired
-  `al-falaq/magnetic-declination` research preview is delisted.
-- Preserved unchanged: scalar `QiblaResult::magneticHeading(mixed $declinationEast): float`,
-  true-north `direction`, `toArray()`, all prayer/Moon/Hijri/Qibla geodesy
-  goldens, common metadata `alfalaq.metadata` `1.1`, all warning codes and
-  status meanings, and the `php`-only runtime `require`. No version bump or tag
-  in this commit.
+### Removed
+
+- [PR #113](https://github.com/Al-Falaq/al-falaq/pull/113): Removed `Qibla\Contracts\ProvidesMagneticDeclination`, `Qibla\ValueObjects\MagneticDeclination`, `QiblaResult::magneticHeadingWith()` and the flat `alfalaq.magnetic_heading` `1.0` payload; the retired `al-falaq/magnetic-declination` research preview is delisted. Breaking: callers must evaluate a `GeomagneticEvaluation` through an external `GeomagneticModel` and call `magneticHeadingFrom()`, and migrate stored heading `1.0` payloads; see [Migration](https://al-falaq.github.io/al-falaq/migration/). Compatible: scalar `QiblaResult::magneticHeading(mixed $declinationEast): float`, true-north `direction`, `toArray()`, all prayer/Moon/Hijri/Qibla geodesy goldens, `alfalaq.metadata` `1.1`, warning codes, status meanings and the `php`-only runtime `require` remain byte-identical.
 
 ### Fixed
 

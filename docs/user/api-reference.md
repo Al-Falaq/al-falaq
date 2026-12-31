@@ -144,6 +144,7 @@ Core provides the request/result contract and derives field quantities from the 
 | `Geomagnetism\ValueObjects\DeclinationAccuracy` | `__construct(string $quantity, string $unit, string $metricId, float $value, CalculationSource $source)` (non-blank valid UTF-8 text, finite value where `0.0` is ordinary, nested-source UTF-8 guard); `toArray()` |
 | `Geomagnetism\ValueObjects\CompassZoneAssessment` | `__construct(string $schemeId, string $zoneId, CalculationSource $source)` (arbitrary scheme-defined ids, not a closed enum or status, nested-source UTF-8 guard); `toArray()` |
 | `Geomagnetism\ValueObjects\GeomagneticEvaluation` | Implements `SerializesToSchema`; `schemaId() = alfalaq.geomagnetic_evaluation` 1.0; `__construct(GeomagneticRequest, string $modelFamily, string $modelRevision, CalculationSource $evaluatorSource, CalculationSource $coefficientSource, float $northNanotesla, float $eastNanotesla, float $downNanotesla, ?DeclinationAccuracy $declinationAccuracy = null, ?CompassZoneAssessment $compassZoneAssessment = null)`; `declinationDegreesEast(): float` (`atan2(E, N)`), `inclinationDegrees(): float` (`atan2(D, H)`), `horizontalIntensityNt(): float` (`hypot(N, E) > 0`), `totalIntensityNt(): float` (`hypot(H, D)`); constructor rejects non-finite or degenerate NED, blank/malformed UTF-8 nested source text and a `coefficientSource` with `null` digest or range; `toArray()` emits explicit `null` assessments and no status keys |
+| `Geomagnetism\Traits\ValidatesGeomagneticPayloads` | Stateless private helper trait shared by the Geomagnetism value objects: Unicode non-blank UTF-8 text guard and ASCII-`trim()` plus UTF-8 nested `CalculationSource` version/range guard |
 
 ## Moon — crescent geometry and criteria
 
@@ -302,6 +303,7 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | class | `GeomagneticHeight` | magnetism PR 2 finite HAE height in kilometres |
 | class | `GeomagneticModel` | magnetism PR 2 one-method driven port implemented by external model packages |
 | class | `GeomagneticRequest` | magnetism PR 2 coordinates/epoch/height request |
+| class | `ValidatesGeomagneticPayloads` | magnetism PR 2 stateless private guard trait |
 | class | `MagneticHeading` | magnetism PR 2 breaking `alfalaq.magnetic_heading` 2.0 with nested evaluation evidence |
 | class | `MonthStartTable` | inert month-start data port |
 | class | `MonthStartTableCalendar` | validating table adapter |

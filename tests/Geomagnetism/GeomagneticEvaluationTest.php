@@ -200,20 +200,53 @@ final class GeomagneticEvaluationTest extends TestCase
         );
     }
 
-    public function testNestedSourceVersionAndRangeFollowAsciiTrimSemantics(): void
+    #[DataProvider('asciiTrimSurvivingTexts')]
+    public function testNestedSourceVersionAndRangeFollowAsciiTrimSemantics(string $text): void
     {
-        $unicodeWhitespace = "\u{00A0}";
         $evaluation = EvaluationFixture::evaluation(
-            evaluatorSource: EvaluationFixture::rawSource($unicodeWhitespace, null, $unicodeWhitespace),
+            evaluatorSource: EvaluationFixture::rawSource($text, null, $text),
         );
         $payload = $evaluation->toArray();
 
-        self::assertSame($unicodeWhitespace, $payload['evaluator_source']['version']);
-        self::assertSame($unicodeWhitespace, $payload['evaluator_source']['range']);
+        self::assertSame($text, $payload['evaluator_source']['version']);
+        self::assertSame($text, $payload['evaluator_source']['range']);
         self::assertEquals(
             $payload,
             json_decode((string) json_encode($payload, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR),
         );
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function asciiTrimSurvivingTexts(): array
+    {
+        return [
+            'non-breaking space' => ["\u{00A0}"],
+            'form feed' => ["\f"],
+            'ordinary text' => ['v1.0'],
+        ];
+    }
+
+    #[DataProvider('asciiTrimBlankTexts')]
+    public function testNestedSourceRejectsExactlyTheSixAsciiTrimCharacters(string $blank): void
+    {
+        $this->expectException(ValidationException::class);
+
+        EvaluationFixture::evaluation(
+            evaluatorSource: EvaluationFixture::rawSource($blank, null, '2025.0..2030.0'),
+        );
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function asciiTrimBlankTexts(): array
+    {
+        return [
+            'space' => [' '],
+            'tab' => ["\t"],
+            'newline' => ["\n"],
+            'carriage return' => ["\r"],
+            'vertical tab' => ["\v"],
+            'NUL' => ["\0"],
+        ];
     }
 
     public function testModelRevisionRejectsUnicodeWhitespaceOnlyText(): void

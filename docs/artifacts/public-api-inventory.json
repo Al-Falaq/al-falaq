@@ -303,6 +303,18 @@
             ]
         },
         {
+            "fqcn": "AlFalaq\\AlFalaq\\Geomagnetism\\Traits\\ValidatesGeomagneticPayloads",
+            "role": "Traits",
+            "namespace": "AlFalaq\\AlFalaq\\Geomagnetism\\Traits",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "first_version": "v1.0.0",
+            "methods": []
+        },
+        {
             "fqcn": "AlFalaq\\AlFalaq\\Geomagnetism\\ValueObjects\\CompassZoneAssessment",
             "role": "ValueObjects",
             "namespace": "AlFalaq\\AlFalaq\\Geomagnetism\\ValueObjects",
@@ -6892,6 +6904,23 @@
             "first_version": "v0.8.0",
             "notes": "Shipped by P2.2 (PR 3); topocentric lunar position service over the injected \u0394T provider and conditions.",
             "shipped_in": "v0.8.0",
+            "classification": "stable",
+            "deprecated_since": null,
+            "migration_note": null,
+            "removal_target": null,
+            "adr": null,
+            "minor": false,
+            "unknown_key_tolerance": false
+        },
+        {
+            "id": "ValidatesGeomagneticPayloads",
+            "kind": "class",
+            "status": "shipped",
+            "scope": "core",
+            "owner_spec": "PR 2 / ADR v2",
+            "first_version": "v1.0.0",
+            "notes": "Shipped by magnetism PR 2 (v1.0.0); stateless private UTF-8 text and nested-source guard trait for the Geomagnetism value objects.",
+            "shipped_in": "v1.0.0",
             "classification": "stable",
             "deprecated_since": null,
             "migration_note": null,

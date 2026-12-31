@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Geomagnetism\ValueObjects;
 
-use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
+use AlFalaq\AlFalaq\Geomagnetism\Traits\ValidatesGeomagneticPayloads;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 
 /**
@@ -16,6 +16,8 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
  */
 final readonly class CompassZoneAssessment
 {
+    use ValidatesGeomagneticPayloads;
+
     /**
      * Bind one validated compass-zone statement.
      *
@@ -30,7 +32,7 @@ final readonly class CompassZoneAssessment
     ) {
         self::assertNonBlankUtf8($schemeId, 'schemeId');
         self::assertNonBlankUtf8($zoneId, 'zoneId');
-        self::assertNestedSource($source);
+        self::assertNestedSource($source, 'source');
     }
 
     /**
@@ -47,36 +49,4 @@ final readonly class CompassZoneAssessment
         ];
     }
 
-    /**
-     * Reject blank or malformed UTF-8 text, including Unicode whitespace.
-     *
-     * @param string $value Candidate text.
-     * @param string $name Field name for the error message.
-     * @return void
-     */
-    private static function assertNonBlankUtf8(string $value, string $name): void
-    {
-        if (preg_match('//u', $value) !== 1) {
-            throw new ValidationException(sprintf('Invalid %s: must be valid UTF-8.', $name));
-        }
-
-        if (preg_match('/\S/u', $value) !== 1) {
-            throw new ValidationException(sprintf('Invalid %s: must not be blank.', $name));
-        }
-    }
-
-    /**
-     * Guard the supporting source's optional version and range strings.
-     *
-     * @param CalculationSource $source Source carried by this assessment.
-     * @return void
-     */
-    private static function assertNestedSource(CalculationSource $source): void
-    {
-        foreach (['version' => $source->version, 'range' => $source->range] as $name => $value) {
-            if ($value !== null && (trim($value) === '' || preg_match('//u', $value) !== 1)) {
-                throw new ValidationException(sprintf('Invalid source %s: expected non-blank valid UTF-8.', $name));
-            }
-        }
-    }
 }
