@@ -71,6 +71,8 @@ final class SchemaDocumentsTest extends TestCase
             ['alfalaq.geomagnetic_evaluation', 'valid-null-assessments', true],
             ['alfalaq.geomagnetic_evaluation', 'valid-unicode-whitespace-version', true],
             ['alfalaq.geomagnetic_evaluation', 'valid-form-feed-version', true],
+            ['alfalaq.geomagnetic_evaluation', 'valid-model-revision-nel', true],
+            ['alfalaq.geomagnetic_evaluation', 'invalid-model-revision-bom', false],
             ['alfalaq.geomagnetic_evaluation', 'invalid-ascii-whitespace-version', false],
             ['alfalaq.geomagnetic_evaluation', 'invalid-coefficient-digest-pattern', false],
             ['alfalaq.geomagnetic_evaluation', 'invalid-implicit-height', false],
@@ -102,6 +104,22 @@ final class SchemaDocumentsTest extends TestCase
                 self::assertNotNull($failure, sprintf('%s.%s must fail.', $id, $suffix));
             }
         }
+    }
+
+    /**
+     * Pattern whitespace classes follow JSON Schema's ECMAScript semantics.
+     *
+     * @return void
+     */
+    public function testValidatorUsesEcmascriptWhitespaceSemantics(): void
+    {
+        $schema = ['type' => 'string', 'pattern' => '\\S'];
+
+        self::assertNull(JsonSchemaValidator::validate("\u{0085}", $schema), 'U+0085 is not ECMAScript whitespace.');
+        self::assertNotNull(JsonSchemaValidator::validate("\u{FEFF}", $schema), 'U+FEFF is ECMAScript whitespace.');
+        self::assertNotNull(JsonSchemaValidator::validate("\u{00A0}", $schema), 'NBSP is ECMAScript whitespace.');
+        self::assertNotNull(JsonSchemaValidator::validate("\u{2028}", $schema), 'U+2028 is ECMAScript whitespace.');
+        self::assertNull(JsonSchemaValidator::validate('v1', $schema));
     }
 
     /**

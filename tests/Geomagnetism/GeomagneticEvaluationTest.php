@@ -249,11 +249,28 @@ final class GeomagneticEvaluationTest extends TestCase
         ];
     }
 
-    public function testModelRevisionRejectsUnicodeWhitespaceOnlyText(): void
+    #[DataProvider('ecmascriptWhitespaceRevisions')]
+    public function testModelRevisionFollowsEcmascriptWhitespaceSemantics(string $revision, bool $valid): void
     {
-        $this->expectException(ValidationException::class);
+        if (! $valid) {
+            $this->expectException(ValidationException::class);
+        }
 
-        EvaluationFixture::evaluation(modelRevision: "\u{00A0}");
+        $evaluation = EvaluationFixture::evaluation(modelRevision: $revision);
+
+        self::assertSame($revision, $evaluation->toArray()['model_revision']);
+    }
+
+    /** @return array<string, array{0: string, 1: bool}> */
+    public static function ecmascriptWhitespaceRevisions(): array
+    {
+        return [
+            'NBSP is whitespace' => ["\u{00A0}", false],
+            'BOM is ECMAScript whitespace' => ["\u{FEFF}", false],
+            'line separator is ECMAScript whitespace' => ["\u{2028}", false],
+            'NEL is not ECMAScript whitespace' => ["\u{0085}", true],
+            'ordinary revision' => ['example-revision', true],
+        ];
     }
 
     #[DataProvider('unsafeNestedSourceFields')]

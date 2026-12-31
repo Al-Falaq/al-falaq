@@ -167,6 +167,38 @@ final class AssessmentTest extends TestCase
         ];
     }
 
+    public function testAssessmentTextFollowsEcmascriptWhitespaceSemantics(): void
+    {
+        $nel = "\u{0085}";
+        $accuracy = new DeclinationAccuracy($nel, 'degrees', 'example.metric', 0.0, EvaluationFixture::coefficientSource());
+        $zone = new CompassZoneAssessment($nel, 'example-zone', EvaluationFixture::coefficientSource());
+
+        self::assertSame($nel, $accuracy->quantity);
+        self::assertSame($nel, $zone->schemeId);
+
+        foreach ([
+            static fn(): DeclinationAccuracy => new DeclinationAccuracy(
+                "\u{FEFF}",
+                'degrees',
+                'example.metric',
+                0.0,
+                EvaluationFixture::coefficientSource(),
+            ),
+            static fn(): CompassZoneAssessment => new CompassZoneAssessment(
+                'example.scheme',
+                "\u{FEFF}",
+                EvaluationFixture::coefficientSource(),
+            ),
+        ] as $build) {
+            try {
+                $build();
+                self::fail('Expected ValidationException for an ECMAScript BOM-only text.');
+            } catch (ValidationException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
     public function testSharedCalculationSourceFactoriesRemainUnchanged(): void
     {
         self::assertSame([

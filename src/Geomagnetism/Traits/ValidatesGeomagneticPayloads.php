@@ -17,7 +17,16 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 trait ValidatesGeomagneticPayloads
 {
     /**
-     * Reject blank or malformed UTF-8 text, including Unicode whitespace.
+     * Non-whitespace class matching ECMAScript `\S` used by JSON Schema 2020-12.
+     *
+     * PCRE's `/u` `\S` disagrees with ECMAScript on U+0085 and U+FEFF, so an
+     * explicit shared character class keeps PHP constructors and the checked-in
+     * schema patterns identical.
+     */
+    private const ECMASCRIPT_NON_WHITESPACE = '/[^\x20\x09\x0A\x0B\x0C\x0D\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]/u';
+
+    /**
+     * Reject blank or malformed UTF-8 text, including ECMAScript whitespace.
      *
      * @param string $value Candidate text.
      * @param string $name Field name for the error message.
@@ -29,7 +38,7 @@ trait ValidatesGeomagneticPayloads
             throw new ValidationException(sprintf('Invalid %s: must be valid UTF-8.', $name));
         }
 
-        if (preg_match('/\S/u', $value) !== 1) {
+        if (preg_match(self::ECMASCRIPT_NON_WHITESPACE, $value) !== 1) {
             throw new ValidationException(sprintf('Invalid %s: must not be blank.', $name));
         }
     }
