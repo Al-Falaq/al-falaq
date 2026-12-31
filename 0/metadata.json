@@ -1,0 +1,74 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB4XSF2XBC5GH1YSE4GGJBCZ",
+  "session_id": "ses_d3680f44effeuDoRFcB0UroxID",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-31T02:10:26.086087143Z",
+  "branch": "impl/magnetism-pr2-core-contract-and-schemas",
+  "checkpoints_count": 4,
+  "save_step_count": 1,
+  "files_touched": [
+    "docs/schemas/alfalaq.geomagnetic_evaluation.invalid-ascii-whitespace-version.json",
+    "docs/schemas/alfalaq.geomagnetic_evaluation.invalid-coefficient-digest-pattern.json",
+    "docs/schemas/alfalaq.geomagnetic_evaluation.schema.json",
+    "docs/schemas/alfalaq.geomagnetic_evaluation.valid-unicode-whitespace-version.json",
+    "docs/schemas/alfalaq.magnetic_heading.schema.json",
+    "src/Geomagnetism/ValueObjects/GeomagneticEvaluation.php",
+    "tests/Geomagnetism/AssessmentTest.php",
+    "tests/Geomagnetism/GeomagneticEvaluationTest.php",
+    "tests/Qibla/MagneticHeadingTest.php",
+    "tests/SharedKernel/JsonSchemaValidator.php",
+    "tests/SharedKernel/SchemaDocumentsTest.php"
+  ],
+  "agent": "OpenCode",
+  "model": "hy4-flash-free",
+  "turn_id": "4aebea201209",
+  "checkpoint_transcript_start": 183,
+  "transcript_lines_at_start": 183,
+  "compact_transcript_start": 182,
+  "token_usage": {
+    "input_tokens": 1500166,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 12879616,
+    "output_tokens": 12882,
+    "api_call_count": 48,
+    "subagent_tokens": {
+      "input_tokens": 154948,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 4176128,
+      "output_tokens": 3131,
+      "api_call_count": 42
+    }
+  },
+  "session_token_usage": {
+    "input_tokens": 2784985,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 43706368,
+    "output_tokens": 76464,
+    "api_call_count": 220,
+    "subagent_tokens": {
+      "input_tokens": 463243,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 15342336,
+      "output_tokens": 10271,
+      "api_call_count": 145
+    }
+  },
+  "redaction": {
+    "replacements": 12,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 12,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 7
+  }
+}

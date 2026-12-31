@@ -1,0 +1,17 @@
+In Entire, PR is called Trails. and each Trails have an input name Intent. Can you check if we can fill that up with my Entire cli
+
+---
+
+Can you analyze the findings below and fix where it is still valid. These may be outdated as well, so skip if so. If any changes, commit but do not push
+
+Should-fix
+1. Stale mutation-shard lists — .github/workflows/mutation.yml:54 adds Geomagnetism, but AGENTS.md:102 and CONTRIBUTING.md:65 still document six contexts (the PR2 plan required all three updated). Verified directly.
+2. Unicode-whitespace schema drift — nested version/range guards use ASCII trim() (GeomagneticEvaluation.php:244, DeclinationAccuracy.php:89, CompassZoneAssessment.php:77), so "\u{00A0}" is accepted and emitted verbatim (I reproduced this), while both schemas require \S, which rejects U+00A0 under Draft 2020-12. Note normative §3 rule 4 froze trim(), so the fix must amend the normative record first, then code/schema together — or restrict schema patterns to ASCII whitespace.
+3. Unreachable guards, mis-attributed test — GeomagneticEvaluation.php:76-82 re-checks assessment sources that DeclinationAccuracy/CompassZoneAssessment constructors already reject; AssessmentTest.php:171-190 throws inside the fixture builders, so mutants deleting the duplicate guards survive the new MSI ≥ 85 shard. Drop the duplicates or test via a bypassed assessment, and retarget the test.
+Nits
+- invalid-coefficient-digest.json uses null, never exercising the ^[a-f0-9]{64}$ pattern — deleting that pattern from either schema would go undetected.
+- Tautological assertInstanceOf on typed returns (MagneticHeadingTest.php:29,186, QiblaResultTest.php:113); assertTrue(abs(...) <= 1e-9) hides actual-vs-expected (MagneticHeadingTest.php:31,72,98) — prefer assertEqualsWithDelta.
+
+---
+
+limit reset, you can resume. after you done fixing those, Fetch all the PR review comments from Github and findings from Entire and then address them accordingly. Then commit all changes and push back to remote. wait for 10minutes before you check back on the PR for any followup comments and then do the same again; fix valid, commit push, wait, untill no more unresolved comments left.
