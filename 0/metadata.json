@@ -1,0 +1,71 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB4TCC2ZNEFNP8AMA651R7CM",
+  "session_id": "ses_d3680f44effeuDoRFcB0UroxID",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-31T01:10:57.569318962Z",
+  "branch": "impl/magnetism-pr2-core-contract-and-schemas",
+  "checkpoints_count": 3,
+  "files_touched": [
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "docs/schemas/alfalaq.geomagnetic_evaluation.schema.json",
+    "docs/schemas/alfalaq.magnetic_heading.schema.json",
+    "tests/Geomagnetism/GeomagneticEvaluationTest.php",
+    "tests/Qibla/MagneticHeadingTest.php",
+    "tests/Qibla/QiblaResultTest.php",
+    "tests/SharedKernel/JsonSchemaValidator.php",
+    "tests/SharedKernel/SchemaDocumentsTest.php"
+  ],
+  "agent": "OpenCode",
+  "model": "hy4-flash-free",
+  "turn_id": "329cae1f2a81",
+  "checkpoint_transcript_start": 150,
+  "transcript_lines_at_start": 150,
+  "compact_transcript_start": 150,
+  "token_usage": {
+    "input_tokens": 549178,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 7435520,
+    "output_tokens": 5660,
+    "api_call_count": 30,
+    "subagent_tokens": {
+      "input_tokens": 308295,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 11166208,
+      "output_tokens": 7140,
+      "api_call_count": 103
+    }
+  },
+  "session_token_usage": {
+    "input_tokens": 1284819,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 30826752,
+    "output_tokens": 63582,
+    "api_call_count": 172,
+    "subagent_tokens": {
+      "input_tokens": 308295,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 11166208,
+      "output_tokens": 7140,
+      "api_call_count": 103
+    }
+  },
+  "redaction": {
+    "replacements": 8,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 8,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 3
+  }
+}
