@@ -99,8 +99,8 @@ is `@internal`.
   a single unsharded job was SIGTERM'd (~10 min) on CI runners. To run the gate
   on a PR, add the `release-readiness` label; adding/removing the label triggers
   the workflow (`labeled` / `unlabeled` event types). The workflow shards
-  Infection per `src/` context (`Astro`, `Hijri`, `Moon`, `Prayer`, `Qibla`,
-  `SharedKernel`) so each job stays under the runner limit, and a stable
+  Infection per `src/` context (`Astro`, `Geomagnetism`, `Hijri`, `Moon`,
+  `Prayer`, `Qibla`, `SharedKernel`) so each job stays under the runner limit, and a stable
   aggregate `mutation` job fails when change detection or a shard fails.
   Runs are grouped by PR head commit, not by ref, so a later push cannot cancel
   an in-flight shard; only repeated runs of the same commit supersede each

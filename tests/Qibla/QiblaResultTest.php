@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace AlFalaq\AlFalaq\Tests\Qibla;
 
-use AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticHeading;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaResult;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\Tests\Geomagnetism\EvaluationFixture;
@@ -110,7 +109,6 @@ final class QiblaResultTest extends TestCase
         $evaluation = EvaluationFixture::evaluationWithDeclination($declinationEast);
         $heading = $result->magneticHeadingFrom($evaluation);
 
-        self::assertInstanceOf(MagneticHeading::class, $heading);
         self::assertSame($result->magneticHeading($declinationEast), $heading->headingDegrees);
     }
 

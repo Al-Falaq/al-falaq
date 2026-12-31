@@ -8,7 +8,6 @@ use AlFalaq\AlFalaq\Geomagnetism\ValueObjects\GeomagneticEvaluation;
 use AlFalaq\AlFalaq\Qibla\Services\QiblaCalculator;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\MagneticHeading;
 use AlFalaq\AlFalaq\Qibla\ValueObjects\QiblaResult;
-use AlFalaq\AlFalaq\SharedKernel\Contracts\SerializesToSchema;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\Tests\Geomagnetism\EvaluationFixture;
@@ -26,7 +25,6 @@ final class MagneticHeadingTest extends TestCase
         $heading = (new QiblaResult(55.825083, 10943.598))->magneticHeadingFrom($evaluation);
         $payload = $heading->toArray();
 
-        self::assertInstanceOf(MagneticHeading::class, $heading);
         self::assertSame($evaluation, $heading->evaluation);
         self::assertTrue(abs($heading->headingDegrees - 45.825083) <= 1e-9);
         self::assertSame('magnetic', $payload['heading_reference']);
@@ -166,7 +164,6 @@ final class MagneticHeadingTest extends TestCase
         $heading = (new QiblaResult(55.825083, 10943.598))->magneticHeadingFrom($evaluation);
         $payload = $heading->toArray();
 
-        self::assertInstanceOf(SerializesToSchema::class, $heading);
         self::assertSame('alfalaq.magnetic_heading', $heading->schemaId()->id);
         self::assertSame('2.0', $heading->schemaId()->version);
         self::assertSame([
@@ -183,7 +180,6 @@ final class MagneticHeadingTest extends TestCase
         self::assertArrayNotHasKey('epoch', $payload);
         self::assertArrayNotHasKey('valid_range', $payload);
         self::assertArrayNotHasKey('uncertainty_degrees', $payload);
-        self::assertInstanceOf(GeomagneticEvaluation::class, $heading->evaluation);
     }
 
     public function testScalarPathAndRemovedV1SymbolsAreEnforced(): void

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace AlFalaq\AlFalaq\Tests\Geomagnetism;
 
 use AlFalaq\AlFalaq\Geomagnetism\ValueObjects\GeomagneticEvaluation;
-use AlFalaq\AlFalaq\SharedKernel\Contracts\SerializesToSchema;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -89,7 +88,6 @@ final class GeomagneticEvaluationTest extends TestCase
         );
         $payload = $evaluation->toArray();
 
-        self::assertInstanceOf(SerializesToSchema::class, $evaluation);
         self::assertSame('alfalaq.geomagnetic_evaluation', $evaluation->schemaId()->id);
         self::assertSame('1.0', $evaluation->schemaId()->version);
         self::assertSame([

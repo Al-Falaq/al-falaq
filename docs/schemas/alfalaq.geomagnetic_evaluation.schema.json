@@ -52,7 +52,7 @@
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
         "kind": { "type": "string", "enum": ["algorithm", "generated_data", "official_data", "caller_input"] },
         "version": { "type": ["string", "null"], "pattern": "\\S" },
-        "digest": { "type": ["string", "null"] },
+        "digest": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
         "range": { "type": ["string", "null"], "pattern": "\\S" }
       }
     },
@@ -94,7 +94,7 @@
             "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
             "kind": { "type": "string", "enum": ["algorithm", "generated_data", "official_data", "caller_input"] },
             "version": { "type": ["string", "null"], "pattern": "\\S" },
-            "digest": { "type": ["string", "null"] },
+            "digest": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
             "range": { "type": ["string", "null"], "pattern": "\\S" }
           }
         }
@@ -116,7 +116,7 @@
             "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
             "kind": { "type": "string", "enum": ["algorithm", "generated_data", "official_data", "caller_input"] },
             "version": { "type": ["string", "null"], "pattern": "\\S" },
-            "digest": { "type": ["string", "null"] },
+            "digest": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
             "range": { "type": ["string", "null"], "pattern": "\\S" }
           }
         }

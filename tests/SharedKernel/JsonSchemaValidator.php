@@ -74,8 +74,19 @@ final class JsonSchemaValidator
         if (is_string($value)) {
             $pattern = $schema['pattern'] ?? null;
 
-            if (is_string($pattern) && preg_match('/' . str_replace('/', '\\/', $pattern) . '/', $value) !== 1) {
-                return sprintf('%s: pattern mismatch', $path);
+            if (is_string($pattern)) {
+                // ECMA-262 `$` matches only at the true end of the string;
+                // PCRE `$` also matches before a trailing newline. Anchor `$`
+                // to `\z` so JSON Schema patterns match PHP's `\A...\z` guards.
+                $anchored = str_starts_with($pattern, '^') ? '\\A' . substr($pattern, 1) : $pattern;
+
+                if (str_ends_with($anchored, '$') && ! str_ends_with($anchored, '\\$')) {
+                    $anchored = substr($anchored, 0, -1) . '\\z';
+                }
+
+                if (preg_match('/' . str_replace('/', '\\/', $anchored) . '/', $value) !== 1) {
+                    return sprintf('%s: pattern mismatch', $path);
+                }
             }
 
             $minLength = $schema['minLength'] ?? null;

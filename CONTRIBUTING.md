@@ -62,8 +62,8 @@ Mutation testing is **label-gated in CI**, not a local prerequisite for every
 PR. For a PR touching `src/`, `tests/`, `tools/`, `infection.json.dist`,
 `phpunit.xml`, `composer.json`, or `composer.lock`, add the
 `release-readiness` label after your reviewer pass. CI then runs sharded
-Infection per `src/` context (`Astro`, `Hijri`, `Moon`, `Prayer`, `Qibla`,
-`SharedKernel`) with an MSI ≥ 85 aggregate gate. Ordinary PRs get a skipped
+Infection per `src/` context (`Astro`, `Geomagnetism`, `Hijri`, `Moon`,
+`Prayer`, `Qibla`, `SharedKernel`) with an MSI ≥ 85 aggregate gate. Ordinary PRs get a skipped
 mutation check; do not force-run `composer mutation` locally on ordinary PRs,
 and do not add a `push` trigger or a second tag-triggered workflow.
 `composer.json` sets `config.process-timeout: 0` so the script survives
