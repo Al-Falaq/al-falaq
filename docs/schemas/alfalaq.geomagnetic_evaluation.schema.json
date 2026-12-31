@@ -42,7 +42,7 @@
       }
     },
     "model_family": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
-    "model_revision": { "type": "string", "pattern": "\\S" },
+    "model_revision": { "type": "string", "pattern": "[^ \\t\\n\\x0B\\x0C\\r\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]" },
     "evaluator_source": {
       "type": "object",
       "description": "Evaluator CalculationSource; version may be null (model_revision then identifies the evaluator revision).",
@@ -82,9 +82,9 @@
       "required": ["quantity", "unit", "metric_id", "value", "source"],
       "additionalProperties": false,
       "properties": {
-        "quantity": { "type": "string", "pattern": "\\S" },
-        "unit": { "type": "string", "pattern": "\\S" },
-        "metric_id": { "type": "string", "pattern": "\\S" },
+        "quantity": { "type": "string", "pattern": "[^ \\t\\n\\x0B\\x0C\\r\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]" },
+        "unit": { "type": "string", "pattern": "[^ \\t\\n\\x0B\\x0C\\r\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]" },
+        "metric_id": { "type": "string", "pattern": "[^ \\t\\n\\x0B\\x0C\\r\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]" },
         "value": { "type": "number" },
         "source": {
           "type": "object",
@@ -106,8 +106,8 @@
       "required": ["scheme_id", "zone_id", "source"],
       "additionalProperties": false,
       "properties": {
-        "scheme_id": { "type": "string", "pattern": "\\S" },
-        "zone_id": { "type": "string", "pattern": "\\S" },
+        "scheme_id": { "type": "string", "pattern": "[^ \\t\\n\\x0B\\x0C\\r\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]" },
+        "zone_id": { "type": "string", "pattern": "[^ \\t\\n\\x0B\\x0C\\r\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]" },
         "source": {
           "type": "object",
           "required": ["id", "kind", "version", "digest", "range"],
