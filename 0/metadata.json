@@ -1,0 +1,81 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MBBKBKJGF34039M34PZVJQ28",
+  "session_id": "ses_d2b4a1385ffeBERkle390s4HTB",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-02T16:22:44.524085929Z",
+  "branch": "chore/development-smell-cleaning",
+  "checkpoints_count": 9,
+  "save_step_count": 8,
+  "files_touched": [
+    "src/AlFalaq.php",
+    "src/Astro/Services/CrescentEphemeris.php",
+    "src/Astro/Services/DeltaTProvider.php",
+    "src/Astro/Services/GeodesyEngine.php",
+    "src/Astro/Services/MeanSolarCalculator.php",
+    "src/Astro/ValueObjects/SolarTime.php",
+    "src/Hijri/Services/GregorianToHijriConverter.php",
+    "src/Moon/Services/CrescentCalculator.php",
+    "src/Moon/Strategies/Mabims1992Evaluator.php",
+    "src/Moon/Strategies/OdehEvaluator.php",
+    "src/Moon/Strategies/YallopEvaluator.php",
+    "src/Moon/ValueObjects/MoonsetDiagnostics.php",
+    "src/Prayer/Contracts/NextPrayerResolverInterface.php",
+    "src/Prayer/Contracts/PrayerTimesCalculatorInterface.php",
+    "src/Prayer/Contracts/TimetableServiceInterface.php",
+    "src/Prayer/Enums/CalculationMethod.php",
+    "src/Prayer/Services/BatchTimetableService.php",
+    "src/Prayer/Services/NextPrayerResolver.php",
+    "src/Prayer/Services/ProfileRegistry.php",
+    "src/Prayer/Services/SunnahCalculator.php",
+    "src/Prayer/Services/TimetableService.php",
+    "src/Prayer/Strategies/MiddleOfNightCorrection.php",
+    "src/Prayer/Strategies/SeasonAdjustedTwilight.php",
+    "src/Prayer/Strategies/SeventhOfNightCorrection.php",
+    "src/Prayer/Strategies/TwilightAngleCorrection.php",
+    "src/Prayer/ValueObjects/NightPortions.php",
+    "src/Prayer/ValueObjects/SunnahTimes.php",
+    "src/Qibla/Contracts/GeodesyCalculator.php",
+    "src/Qibla/Services/QiblaCalculator.php",
+    "src/Qibla/Strategies/SphericalCalculator.php",
+    "src/Qibla/Strategies/Wgs84KarneyCalculator.php",
+    "src/SharedKernel/ValueObjects/CivilDate.php",
+    "src/SharedKernel/ValueObjects/Coordinates.php",
+    "src/SharedKernel/ValueObjects/Kaaba.php"
+  ],
+  "agent": "OpenCode",
+  "model": "muse-ember-1.1-free",
+  "turn_id": "91a6479aa1e1",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 1107042,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 16130860,
+    "output_tokens": 69099,
+    "api_call_count": 73
+  },
+  "session_token_usage": {
+    "input_tokens": 1107042,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 16130860,
+    "output_tokens": 69099,
+    "api_call_count": 73
+  },
+  "redaction": {
+    "replacements": 138,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 138,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 9
+  }
+}
