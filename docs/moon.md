@@ -1,6 +1,6 @@
 # moon
 
-M3 scope: crescent geometry at local sunset + Yallop/Odeh/MABIMS evaluators.
+Scope: crescent geometry at local sunset + Yallop/Odeh/MABIMS evaluators.
 No weather, optics, horizon, or religious-ruling content: scores only.
 
 ## Characterization goldens (regression, not geometric truth)
@@ -138,9 +138,8 @@ ranges and assumptions.
 
 ## Model constants, units and validity
 
-The [Release D model-inventory ADR](artifacts/2026-12-21-release-d-model-inventory-adr.md)
-owns the immutable source ids and the full transcription; this table mirrors its
-moon entries. No number changes here.
+The source ids below are immutable once shipped; this table mirrors the
+moon entries of the frozen model inventory. No number changes here.
 
 | Constant / rule | Value as documented | Unit | Validity / range | Source |
 |---|---|---|---|---|
@@ -154,9 +153,9 @@ moon entries. No number changes here.
 | MABIMS 1992 / Neo-2021 | `(alt ≥ 2 and elong ≥ 3) or age_at_moonset ≥ 8 h` / `alt ≥ 3 and elong ≥ 6.4` | degrees / hours | Altitude, elongation, age at moonset or sunset | §Pinned inputs |
 | Illumination / width | `(1 − cos ARCL)/2`; `semi_diameter = 0.27245 × parallax × 60′` | fraction / arcminutes | Zero width clamps to `1e-6′` | §Frame discipline |
 
-## Rich Moon payload fingerprints (P2.2)
+## Rich Moon payload fingerprints
 
-The six P2.2 payload value objects publish explicit scalar fingerprints from
+The six rich Moon payload value objects publish explicit scalar fingerprints from
 `toArray()` so a consumer can tell what frame, time scale, cadence and
 assumptions produced a value without guessing:
 
@@ -192,8 +191,8 @@ no new warning code or `CalculationStatus` meaning.
   carried by `delta_t_seconds` on `SkyPosition` and `MoonsetDiagnostics` alone;
   the other geometry payloads do not emit that key.
 
-See the [Release D model-inventory ADR](artifacts/2026-12-21-release-d-model-inventory-adr.md)
-for the frozen model constants, [provenance.md](provenance.md) for the
+For the frozen model constants, see the table above; see
+[provenance.md](provenance.md) for the
 metadata vocabulary and envelope rules, and
 [user/moon-sighting.md](user/moon-sighting.md) for the published user guide.
 

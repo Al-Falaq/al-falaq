@@ -1,4 +1,4 @@
-# polar — polar-circle fallback reference (M1)
+# polar — polar-circle fallback reference
 
 Inside the polar circle the sun may not rise or set, so `isSolarDefined()`
 fails and `PrayerTimesCalculator::calculate()` resolves substitute inputs via

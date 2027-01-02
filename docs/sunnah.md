@@ -1,6 +1,6 @@
 # sunnah
 
-M2 scope: night markers from two UTC schedules.
+Scope: night markers from two UTC schedules.
 
 ## Night definition
 

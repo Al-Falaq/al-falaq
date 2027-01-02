@@ -1,6 +1,6 @@
 # Reproducible benchmarks (contributor contract)
 
-Release C PR 7 adds a deterministic benchmark report over the shipped public
+This page defines the deterministic benchmark report over the shipped public
 services. `php tools/generate_benchmark_report.php` (composer alias
 `composer bench:report`) runs eleven named scenarios and writes the checked-in
 artifact `docs/artifacts/benchmark-report.json` (`report_version` `1.0`). The
@@ -9,10 +9,7 @@ generator reads environment data once at the process edge; nothing inside
 status meaning, schema or runtime dependency changed — the runtime `require`
 stays `php`-only.
 
-Governing decision: [P3 ecosystem delivery spec](design/2026-12-14-p3-ecosystem-delivery-and-adoption.md),
-report item 22 (reproducible benchmarks). Implementation:
-[PR 7 plan](plans/2026-12-14-release-c-pr7-benchmark-dashboard.md). Published
-user summary: [user/benchmarks.md](user/benchmarks.md).
+Published user summary: [user/benchmarks.md](user/benchmarks.md).
 
 ## Scope: core library only
 

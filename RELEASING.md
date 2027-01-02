@@ -125,6 +125,10 @@ heading.
   more than one dated section.
 - One coherent change per bullet, written as a user-visible outcome rather
   than an implementation detail. Link the issue or PR.
+- New entries never use internal codenames as subjects (release letters,
+  phase ids such as `P2.4`, milestone tags, or a PR number as the bullet's
+  identity); name the shipped version and the user-visible outcome. A trailing
+  PR link as provenance is fine.
 - Every behaviour or API bullet ends with an explicit compatibility statement
   naming what did **not** change — signature, golden row, warning code, status
   meaning, metadata schema, `toArray()` shape, or runtime dependency. This is

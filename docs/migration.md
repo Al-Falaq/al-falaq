@@ -1,13 +1,13 @@
-# Architecture migration (M1-M5)
+# Architecture migration
 
-> This is the contributor-facing record of the M1-M5 architecture rounds.
+> This is the contributor-facing record of the pre-1.0 architecture rounds.
 > For the current user-facing upgrade guide, including the 0.2.0 `ClockView`
 > removal and the `TWILIGHT_ANGLE` break, see
 > [`docs/user/migration.md`](user/migration.md).
 
-## 0.1.0 — architecture deepening (M1-M5)
+## 0.1.0 — architecture deepening
 
-One batch from the C1–C6 + synthesis rounds. `default()` / `defaultFor()` /
+One batch of architecture rounds. `default()` / `defaultFor()` /
 `::default` factories are unaffected throughout — only explicit construction
 and custom implementations need attention.
 

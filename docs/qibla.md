@@ -1,6 +1,6 @@
 # qibla
 
-Both geodesies shipped (M2): `QiblaCalculator::default()` is the spherical
+Both geodesies: `QiblaCalculator::default()` is the spherical
 fast path, `QiblaCalculator::wgs84()` the WGS84/Karney precise opt-in — see
 the `QiblaCalculator` strategies + `tests/Goldens/qibla_*.csv`.
 
@@ -153,7 +153,7 @@ diagnostics are reported in the additive diagnostics key. Its assumptions are
 magnetic model ships. The decision kind is `none`. The full vocabulary and the
 other contexts' facts are in the [applicability matrix](applicability.md).
 
-## P2.3 diagnostics and magnetic heading
+## Qibla diagnostics and magnetic heading
 
 `QiblaCalculator::solve()` makes one `$this->geodesy->inverse($observer)` call
 and builds both `QiblaResult` and `QiblaDiagnostics` from that same trace;

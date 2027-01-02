@@ -1,20 +1,16 @@
 # Independent reference validation (contributor contract)
 
-C1 added the checked-in ledger (`tests/Goldens/validation-ledger.json`), the
-frozen source/tolerance/vector vocabulary and the offline comparison harness
-under `tests/Goldens/Validation/`. C2 adds the evidence: one reviewed
-independent reference family, checked-in fixtures and explicit no-source
-findings for the contexts where no adequate source was accepted. Neither C1 nor
-C2 changes calculation code, numeric output, warning codes, status meanings or
-the public API. The published user page is owned by C3 — this page is the
-maintainer/contributor contract.
+The checked-in ledger (`tests/Goldens/validation-ledger.json`), the frozen
+source/tolerance/vector vocabulary and the offline comparison harness under
+`tests/Goldens/Validation/` define this contract. One reviewed independent
+reference family, checked-in fixtures and explicit no-source findings cover
+the contexts where no adequate source was accepted. Neither changes calculation
+code, numeric output, warning codes, status meanings or the public API. The
+published user page is the summary — this page is the maintainer/contributor
+contract.
 
-Governing decisions: [independent reference validation design spec](design/2026-12-01-independent-reference-validation.md).
-Evidence decisions: [C2 reference evidence ADR](artifacts/2026-12-01-reference-evidence-adr.md),
-[Release D validation evidence ADR](artifacts/2026-12-21-release-d-validation-evidence-adr.md).
-Historical C1 gaps: [validation gaps ADR](artifacts/2026-12-01-validation-gaps-adr.md).
-Implementation plans: [C1](plans/2026-12-01-reference-validation-c1-ledger.md),
-[C2](plans/2026-12-01-reference-validation-c2-families.md).
+Evidence decisions are recorded next to each gap in the ledger
+(`documented_gaps`), and the governing vocabulary is defined below.
 
 ## Why pin parity is not independent validation
 
@@ -118,19 +114,19 @@ evidence ADR records the derivation.
 Each is an ADR-backed `documented_gaps` row, reported separately and never
 counted as a pass. No synthetic vector was created and no pin-parity vector was
 relabelled. Future replacements need reviewed evidence and a new ledger
-revision — see the [C2 evidence ADR](artifacts/2026-12-01-reference-evidence-adr.md).
+revision — see the corresponding `documented_gaps` row in the ledger.
 
-## Release D advanced outputs (PR 8)
+## Advanced outputs (0.8.0)
 
 The four advanced contexts `p2.1.models`, `p2.2.moon`, `p2.3.qibla.magnetic`
 and `p2.4.profiles` each have either an accepted independent vector or an
 ADR-backed `documented_gaps` row; every Moon payload (`sky_position`,
 `conjunction`, `moonset_diagnostics`, `series`, `observation_report`) has its
 own vector or gap row with a `payload` field. No new independent source was
-accepted in PR 8, so GeographicLib remains the only independent family and all
+accepted for these contexts, so GeographicLib remains the only independent family and all
 four advanced contexts take the honest no-source path. The CRAAG 2024 Algiers
-tables admitted by the PR 6 profile ADR are an official publication with no
-stated open-data licence and are therefore not vendored as a P0.3 source
+tables admitted under the profile governance gate are an official publication with no
+stated open-data licence and are therefore not vendored as an independent-validation source
 fixture; their dated comparisons stay in
 `tests/Prayer/CalculationProfileRevisionTest.php`.
 
@@ -142,13 +138,13 @@ run by `ReleaseDProducerFactsTest`; `model_version` and `applicability_status`
 are curated from shipped metadata source ids and documented no-status payloads.
 Pure geometry Moon payloads and the magnetic heading sibling emit no status
 block by design; their applicability fact is `none` with the reason recorded in
-the [Release D evidence ADR](artifacts/2026-12-21-release-d-validation-evidence-adr.md).
+the corresponding `documented_gaps` row.
 
 ## Ledger JSON shape
 
 Keys are snake_case; enums serialize to their wire values. The shipped ledger
 has one source, two vectors and twelve no-source gaps (schema stays `1.0`),
-including four Release D context gaps and five per-payload Moon gaps:
+including four advanced-context gaps and five per-payload Moon gaps:
 
 ```json
 {
