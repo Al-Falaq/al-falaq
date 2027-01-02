@@ -1,0 +1,47 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB9ZTZS2K3N71VTS33MAE9T9",
+  "strategy": "manual-commit",
+  "branch": "impl/magnetism-pr5-compatibility-and-retirement",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/user/integration.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 123950,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1592992,
+    "output_tokens": 3618,
+    "api_call_count": 8,
+    "subagent_tokens": {
+      "input_tokens": 151831,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 4793344,
+      "output_tokens": 5132,
+      "api_call_count": 37
+    }
+  },
+  "redaction": {
+    "replacements": 90,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 90,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
