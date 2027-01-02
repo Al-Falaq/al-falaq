@@ -13,7 +13,7 @@
 Offline, zero-dependency PHP 8.2+ library for Islamic astronomy: prayer times,
 Qibla, Sunnah markers, crescent visibility, and Hijri conversion. Everything is
 computed locally from the inputs you pass — no network calls, no framework, no
-hidden clock reads. Current release: **`0.8.2`** (Release D complete).
+hidden clock reads. Current release: **`1.0.0`** (geomagnetism contract; Release D complete as `0.8.0`–`0.8.2`).
 
 **Documentation:** [al-falaq.github.io/al-falaq](https://al-falaq.github.io/al-falaq/)
 · **Package:** [al-falaq/al-falaq on Packagist](https://packagist.org/packages/al-falaq/al-falaq)

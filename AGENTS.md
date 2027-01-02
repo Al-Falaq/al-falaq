@@ -46,13 +46,16 @@ as `0.8.0` (current patch `0.8.2`)**: P2.1 configurable observation/refraction a
 Moon/observation outputs, P2.3 Qibla diagnostics and magnetic heading with the
 optional external `al-falaq/magnetic-declination` adapter, and P2.4 ADR-backed
 jurisprudence profile revisions all landed; no further P2 work is deferred.
-**Magnetism PR 2 (unreleased, intentional breaking core `1.0.0` contract)**:
-the public `Geomagnetism` context (`GeomagneticModel` port, request/evaluation
-value objects, optional typed assessments), `QiblaResult::magneticHeadingFrom()`,
-`alfalaq.geomagnetic_evaluation` 1.0 and `alfalaq.magnetic_heading` 2.0 are
-shipped; the v1 `ProvidesMagneticDeclination` / `MagneticDeclination` preview
-and flat heading 1.0 payload are removed, and `AlFalaq\Magnetic\*` stays
-`reserved`/`external` forever. Canonical facts:
+**Magnetism is versioned as `1.0.0` (intentional breaking core release;
+PRs 2–5 landed)**: the public `Geomagnetism` context (`GeomagneticModel` port,
+request/evaluation value objects, optional typed assessments),
+`QiblaResult::magneticHeadingFrom()`, `alfalaq.geomagnetic_evaluation` 1.0 and
+`alfalaq.magnetic_heading` 2.0 shipped in PR 2; the shared kernel and
+`magnetic-wmm2025` reference provider shipped in PRs 3–4, and PR 5 published
+the compatibility matrix and retired the preview. The v1
+`ProvidesMagneticDeclination` / `MagneticDeclination` preview and flat heading
+1.0 payload are removed, and `AlFalaq\Magnetic\*` stays `reserved`/`external`
+forever. Canonical facts:
 `docs/applicability.md`; validation contract: `docs/validation.md`;
 normative magnetism API copy:
 `docs/artifacts/2026-12-28-geomagnetism-api-design-review.md`.
