@@ -81,7 +81,16 @@ The reserved ids in the API inventory are design-time facts. When they ship:
   core inventory forever and never flips to `shipped`. Geomagnetic models live
   in separately versioned packages behind `Geomagnetism\Contracts\GeomagneticModel`;
   the retired `al-falaq/magnetic-declination` preview is abandoned/delisted
-  (see below).
+  (see "Geomagnetic model packages" below).
+- Consumers must ignore unknown keys and unknown statuses they do not
+  understand; the library never invents a new warning code or status meaning
+  without an ADR.
+- Renaming or removing a reserved identity is **major** and requires an ADR.
+  A reserved row flips from `reserved` to `shipped` in the same commit that adds
+  its class or schema.
+- A new `CalculationMethod` enum case is not the route to a regional rule: use a
+  profile revision. A profile without a source or indistinguishable from an
+  existing preset stays an extension recipe.
 
 ## Geomagnetic model packages
 
@@ -112,15 +121,6 @@ The former research preview
 the superseded v1 seam, and it is never installed as a real provider. Use
 `magnetic-wmm2025` instead. The preview's `v0.1.0` tag and commit remain
 immutable for audit.
-- Consumers must ignore unknown keys and unknown statuses they do not
-  understand; the library never invents a new warning code or status meaning
-  without an ADR.
-- Renaming or removing a reserved identity is **major** and requires an ADR.
-  A reserved row flips from `reserved` to `shipped` in the same commit that adds
-  its class or schema.
-- A new `CalculationMethod` enum case is not the route to a regional rule: use a
-  profile revision. A profile without a source or indistinguishable from an
-  existing preset stays an extension recipe.
 
 ## PHP support and release discipline
 

@@ -226,10 +226,12 @@ gate: their namespace rows stay `reserved`/`external` in the core inventory
 by design, and each package owns its own version, license and maintenance.
 Formatting never changes a numeric answer, an ISO date, an enum key, a unit or
 a machine status; the official dataset is selected explicitly and never
-replaces the generated `uqu` table. Versions below are the Release C targets
-from the frozen delivery plan; each package owns its actual tag and release
-timing, and a target that has not been tagged yet does not change its core
-inventory row.
+replaces the generated `uqu` table. The non-geomagnetic versions below are the
+Release C targets from the frozen delivery plan; the geomagnetic rows
+(kernel, WMM2025, the two deferred reservations and the retired preview)
+follow the Magnetism ADR v2 targeting and retirement entries instead. Each
+package owns its actual tag and release timing, and a target that has not
+been tagged yet does not change its core inventory row.
 
 | Package | Public identity | Version / owner | Notes |
 | --- | --- | --- | --- |

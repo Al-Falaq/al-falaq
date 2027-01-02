@@ -61,8 +61,11 @@ Each row is that package's own `main` HEAD, its declared core constraint in
 `composer.json` at that HEAD, and the CI run executed for that HEAD. **None
 of these six packages was tested against core candidate `979c4b2`**; they
 remain on the `^0.8.0` line, and adopting core `^1.0.0` is a separate
-post-tag follow-up in each package, outside this PR. The checkout `composer.lock`
-in each sibling at the listed HEAD resolves `al-falaq/al-falaq` to `v0.8.2`.
+post-tag follow-up in each package, outside this PR. Only `al-falaq/laravel`
+commits a `composer.lock` at its listed HEAD (resolving `al-falaq/al-falaq` to
+`v0.8.2`); the other five gitignore `/composer.lock`, so no committed lock
+resolution is claimed for them — their rows evidence only the declared
+constraint above and the cited CI run for that HEAD.
 
 | Package | HEAD commit | Declared core constraint | CI run for that HEAD | Result |
 |---|---|---|---|---|
@@ -77,7 +80,7 @@ in each sibling at the listed HEAD resolves `al-falaq/al-falaq` to `v0.8.2`.
 
 | Package | Commit / tag | Declared constraint | CI run | State |
 |---|---|---|---|---|
-| `al-falaq/magnetic-declination` | `a7b2c29aff8dc6ccf7232d40159d53bfe6f95518`, tag `v0.1.0` | `al-falaq/al-falaq: ^0.8.0` over the superseded v1 `ProvidesMagneticDeclination` seam | [`test` run 51911666086](https://github.com/Al-Falaq/magnetic-declination/actions/runs/51911666086) at that commit | Retired research preview: abandoned/delisted in PR 5, synthetic example only, never a real provider. The `v0.1.0` tag and its commit remain immutable for audit. |
+| `al-falaq/magnetic-declination` | tag `v0.1.0` → `d6345da307accd4e93da538a7e39800b465f4d96`; main HEAD `a7b2c29aff8dc6ccf7232d40159d53bfe6f95518` (two docs commits after the tag) | `al-falaq/al-falaq: ^0.8.0` over the superseded v1 `ProvidesMagneticDeclination` seam | [`test` run 51908719891](https://github.com/Al-Falaq/magnetic-declination/actions/runs/51908719891) success at the tagged commit `d6345da`; [`test` run 51911666086](https://github.com/Al-Falaq/magnetic-declination/actions/runs/51911666086) success at HEAD `a7b2c29` | Retired research preview: abandoned/delisted in PR 5, synthetic example only, never a real provider. The `v0.1.0` tag and its commit remain immutable for audit. |
 
 ## B. Reserved-repository observations (2027-01-02, read-only `gh api`)
 
