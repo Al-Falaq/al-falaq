@@ -5,7 +5,9 @@
 /al-falaq-logo.png export-ignore
 # Development records: kept in the repository for maintainers, never shipped
 # to package users in the dist archive (the checklists/reports themselves
-# discuss internal codenames by design).
-/docs/artifacts export-ignore
+# discuss internal codenames by design). The generated JSON artifacts in
+# docs/artifacts/ stay shipped: the user guide describes both the public
+# API inventory and the benchmark report as shipped artifacts.
+docs/artifacts/*.md export-ignore
 /docs/plans export-ignore
 /docs/handoffs export-ignore
