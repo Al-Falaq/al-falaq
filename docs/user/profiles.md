@@ -12,14 +12,14 @@ lives in `CalculationParameters`, which continues to own validation.
 Registering or resolving a profile does not by itself change a calculation
 result, add a warning, or enter the calculation-metadata envelope — the
 parameters the caller passes still determine the result. The default
-registry also appends accepted P2.4 revisions, currently
+registry also appends accepted authority revisions, currently
 `prayer.profile.authority.craag_algiers.v1`; see
 [Accepted authority profiles](../calculation-methods/#accepted-authority-profiles).
 
 ## Legacy aliases
 
 `ProfileRegistry::default()` registers the 18 legacy aliases in enum
-declaration order, followed by accepted P2.4 revisions (currently
+declaration order, followed by accepted authority revisions (currently
 `prayer.profile.authority.craag_algiers.v1`). Each alias id is
 `prayer.profile.legacy.<enum value>` — for example
 `prayer.profile.legacy.jakim` — and its parameters are byte-for-byte the

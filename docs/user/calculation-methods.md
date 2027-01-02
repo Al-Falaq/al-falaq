@@ -104,7 +104,7 @@ $params = CalculationMethod::MUSLIM_WORLD_LEAGUE->defaultParameters()
 ## Accepted authority profiles
 
 `ProfileRegistry::default()->get('prayer.profile.authority.craag_algiers.v1')`
-ships the first accepted P2.4 revision: the CRAAG / Algerian Ministry of
+ships the first accepted authority revision: the CRAAG / Algerian Ministry of
 Religious Affairs and Wakfs 2024 Algiers convention (18° Fajr, 17° Isha,
 Maghrib 3 minutes after sunset, Asr shadow factor 1). It is opt-in and never
 replaces an existing preset or default output:
