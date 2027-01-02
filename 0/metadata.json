@@ -1,0 +1,51 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MBA1GQ86B6NY1K5Q8DTJS855",
+  "session_id": "ses_d2c15df6dffeM5x4NQy65pUpRO",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-02T01:51:42.126792548Z",
+  "branch": "chore/release-1.0.0",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [
+    "AGENTS.md",
+    "CONTEXT.md",
+    "README.md",
+    "docs_site/versions.json"
+  ],
+  "agent": "OpenCode",
+  "model": "muse-ember-1.1-free",
+  "turn_id": "2bc72a9a40da",
+  "compact_transcript_start": 0,
+  "session_token_usage": {
+    "input_tokens": 665579,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 22161520,
+    "output_tokens": 49329,
+    "api_call_count": 108,
+    "subagent_tokens": {
+      "input_tokens": 470022,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 13506304,
+      "output_tokens": 14181,
+      "api_call_count": 101
+    }
+  },
+  "redaction": {
+    "replacements": 160,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 160,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 4
+  }
+}
