@@ -1,0 +1,66 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MBA0J67HTMFJ9TTB94V9034Z",
+  "session_id": "ses_d2c15df6dffeM5x4NQy65pUpRO",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-02T01:35:02.229710264Z",
+  "branch": "impl/magnetism-pr5-compatibility-and-retirement",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "CHANGELOG.md",
+    "docs/user/api-reference.md",
+    "docs/user/compatibility.md",
+    "docs/user/integration.md"
+  ],
+  "agent": "OpenCode",
+  "model": "muse-ember-1.1-free",
+  "turn_id": "b1e3d28b0174",
+  "checkpoint_transcript_start": 66,
+  "transcript_lines_at_start": 66,
+  "compact_transcript_start": 66,
+  "token_usage": {
+    "input_tokens": 19840,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 5634132,
+    "output_tokens": 6121,
+    "api_call_count": 25,
+    "subagent_tokens": {
+      "input_tokens": 142723,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2312448,
+      "output_tokens": 3111,
+      "api_call_count": 19
+    }
+  },
+  "session_token_usage": {
+    "input_tokens": 368528,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 16853636,
+    "output_tokens": 36391,
+    "api_call_count": 85,
+    "subagent_tokens": {
+      "input_tokens": 470022,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 13506304,
+      "output_tokens": 14181,
+      "api_call_count": 101
+    }
+  },
+  "redaction": {
+    "replacements": 120,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 120,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 3
+  }
+}
