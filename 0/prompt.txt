@@ -1,0 +1,45 @@
+al-falaq has reached version 1.0.0 which not just mark a significant milestone, but also acknowledge our responsibility to keep it mentained, ensure backward copatibility for minor release, be honest when breaking change is introduced and with proper release process. Packagist shows over 600 downloads of al-falaq recorded, but i know most of them are actually our own development side effect, the runners running on Github and so on, but there could also be real user. Now report to me, what are the duties of open source package php like al-falaq are. some of them requires periodic scedule to be run/act on. How can OpenCode help our team with this. Previously OpenCode published Github actions that can be schedule with Github for PR analysis or Bughut but i'm not sure whether that deature is carried into version 2 of OpenCode or not. Do we have the required mandatory for open source repo templates availavle, like issue template, security reporting templates and so on. If you can check the repo and its siblings sgithub settings, like branch protection, merge rules, do it and give me summary of analysis of our current state and what can be dne to improve this
+
+---
+
+i agreed with your recomendations of actions p0, p1 and p2. as for scheuled runner, i dont require cloud runners, it can be done lcally as long as it can be automated, take actions on certain conditions (like opensing a PR when bug is detected and fix was applied), without having me to babysit opencode everytime. Save a new polished report like the one above in docs/artifacts. 
+
+Thinking about this, i think we should start seperating development artifacts from the al-falaq core repo as not poluuting the repo with items that does not have any meaning to the users of this library, except for contributors and the development team, but im not sure how that is approached. Do we need to rely on another system? or a dedicated repo?
+
+---
+
+Manage this project's automations.
+
+Request: 
+
+Use the `automation` tools: `tools.automation.create` to add one, and `list`, `update`, `pause`, `resume` or `delete` to manage them (find ids with `list`). Their descriptions explain triggers and actions. If the request is empty, list the automations with their name, trigger, status and next run.
+
+Reply in one line: what changed and when it runs.
+
+---
+
+tell me about opencode automation
+
+---
+
+study the incorporation of github's release-please to help al-falaq release more streamline then our current hand-roll releasing guidelie
+
+---
+
+synthetic semver turns me off straight away. discard integrating release-please and do not create the study report. what i want yo to d now is to analyze the al-falaq repo to fish out development impurities from the repo. This is a big task since quite a number of our user faing documentations, markdown files, even php files have some degree of development smells in it. I asked a few of my friend to review the al-falaq v1.0.0 repo and 10 ot of 10 has one same comments, " is it not production ready yet because we so use to name implemetation plans, design specs, development artifacts into not just the php code files, even the README mentioned something about Release D, which i can relate too but users not involved with the development, will question, what is release D and they will search for it only to know its a traces of development. Which not just confusing, misleading into thinking that is part and partial of the normative documentation vital to the al-falaq usage or integration, but also makes it experience like a new house owner just received they house key only to enter and find some drywalls, cements, piles of bricks laying here and there, aking them asking, is this part of the house? are this artistic sculpture? if im going to throw this away will it ruin my house? is this house even safe to live in? So we need to established what is development smells. as far as i know, everything that were needed for the development but not for the runing of al-falaq is considered development artifacts, this includes, specs, plans, adrs (maybe), development reports, analysis reports, performance benchmark leftovers, research paper, etc. then we need to determine where these smells exist, and iventory that. Soetime, it is required for that metining to stays in the docblock, documentations and so on, that is fully understood, but rather then stating Release D PR5 item6 list 1, or gicing the path/links to implementation palns or design specs, reiterate/rewrote the contents of that information that are so crucial to be there. or if mtiple places need to make reference to the same information, then maybe we need to justify including it as part of the fficial user facing documentations or contributors documentations and reference that instead. We need a serius post-reno cleaning to be done here. only after this exercise will we be able to figure out what to do with those develpment artifacts.
+
+---
+
+yes, prduce the working checklist first, hit list
+
+---
+
+sure please proceed, then report to me what was done when you complete
+
+---
+
+whats next
+
+---
+
+proceed
