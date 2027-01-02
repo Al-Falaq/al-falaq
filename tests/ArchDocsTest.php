@@ -206,6 +206,64 @@ final class ArchDocsTest extends ArchSupport
     }
 
     /**
+     * Codename patterns for user-shipped surfaces.
+     *
+     * @var list<string>
+     */
+    private const CODENAME_PATTERNS = [
+        '/\bRelease [A-Z]\b/',
+        '/\bP\d+(?:\.\d+)?(?:\s*§\d+)?\b/',
+        '/\(M[1-5]\)/',
+        '/, M[1-5][).]/',
+        '/\bM[1-5] (freeze|scope|design|landed|spike)\b/',
+        '/\bM[1-5] [A-Za-z]/',
+        '/\bPR\s*#?\d+\b/',
+        '/docs\/(plans|design|handoffs|governance)\//',
+        '/\]\(\.\.\/(artifacts|design|plans|handoffs|governance)\//',
+    ];
+
+    /**
+     * Codename patterns for the generated inventory notes. The inventory is
+     * a maintainer register that ships in the repository but not in the dist
+     * archive (export-ignore); its owner_spec section labels are register
+     * provenance and stay out of scope.
+     *
+     * @var list<string>
+     */
+    private const INVENTORY_PATTERNS = [
+        '/\(M[1-5]\)/',
+        '/, M[1-5][).]/',
+        '/\bM[1-5] (freeze|scope|design|landed|spike)\b/',
+        '/\bM[1-5] [A-Za-z]/',
+        '/\bPR\s*#?\d+\b/',
+        '/docs\/(plans|design|handoffs|governance)\//',
+    ];
+
+    /**
+     * Probe: the codename patterns reject milestone heading/list labels and
+     * hash-prefixed PR refs, while ordinary prose stays permitted.
+     */
+    public function testCodenamePatternsRejectMilestoneLabels(): void
+    {
+        foreach (['M1 prayer parity', '**M4 Hijri calendars**', 'see PR #123'] as $label) {
+            $matched = false;
+            foreach (self::CODENAME_PATTERNS as $pattern) {
+                if (preg_match($pattern, $label) === 1) {
+                    $matched = true;
+                    break;
+                }
+            }
+            self::assertTrue($matched, sprintf('Pattern set misses dev label: %s', $label));
+        }
+
+        foreach (['Prayer times for Muharram 1447', 'the PR department approved it', 'Phase 2 rollout'] as $prose) {
+            foreach (self::CODENAME_PATTERNS as $pattern) {
+                self::assertSame(0, preg_match($pattern, $prose), sprintf('Pattern set over-matches ordinary prose: %s', $prose));
+            }
+        }
+    }
+
+    /**
      * User-shipped surfaces carry no development codenames or plan pointers:
      * internal release/phase/milestone labels and links into the development
      * trees belong in contributor docs, not in README, src/ docblocks or the
@@ -230,28 +288,8 @@ final class ArchDocsTest extends ArchSupport
             }
         }
 
-        $patterns = [
-            '/\bRelease [A-Z]\b/',
-            '/\bP\d+(?:\.\d+)?(?:\s*§\d+)?\b/',
-            '/\(M[1-5]\)/',
-            '/, M[1-5][).]/',
-            '/\bM[1-5] (freeze|scope|design|landed|spike)\b/',
-            '/\bPR\s*#?\d+\b/',
-            '/docs\/(plans|design|handoffs|governance)\//',
-            '/\]\(\.\.\/(artifacts|design|plans|handoffs|governance)\//',
-        ];
-
-        // The generated inventory is a maintainer register that ships in the
-        // repository but not in the dist archive (export-ignore). Its notes
-        // must still carry no PR/milestone/plan pointers; the owner_spec
-        // section labels are register provenance and stay out of scope.
-        $inventoryPatterns = [
-            '/\(M[1-5]\)/',
-            '/, M[1-5][).]/',
-            '/\bM[1-5] (freeze|scope|design|landed|spike)\b/',
-            '/\bPR\s*#?\d+\b/',
-            '/docs\/(plans|design|handoffs|governance)\//',
-        ];
+        $patterns = self::CODENAME_PATTERNS;
+        $inventoryPatterns = self::INVENTORY_PATTERNS;
 
         $violations = [];
         foreach ($files as $path) {
