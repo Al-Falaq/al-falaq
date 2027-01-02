@@ -11,7 +11,7 @@ use AlFalaq\AlFalaq\SharedKernel\Contracts\IdentifiesCalculationSource;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 
 /**
- * Yallop (1997) q-criterion with zones A–F (M3).
+ * Yallop (1997) q-criterion with zones A–F.
  */
 final class YallopEvaluator implements CrescentEvaluator, IdentifiesCalculationSource
 {
@@ -21,7 +21,7 @@ final class YallopEvaluator implements CrescentEvaluator, IdentifiesCalculationS
     public const SOURCE_ID = 'moon.criterion.yallop';
 
     /**
-     * Compute q = f(ARCV_geo, W) and map to Yallop zones A–F (M3).
+     * Compute q = f(ARCV_geo, W) and map to Yallop zones A–F.
      *
      * Pin Yallop.py (Task 0 refs): limit cubic with +11.8371, q divisor 10,
      * strict > edges. Widths below 1e-6 arcmin clamp to 1e-6.

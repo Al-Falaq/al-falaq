@@ -33,7 +33,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ModelApplicability;
 
 /**
- * Gregorian→Hijri orchestration: civil-date frame, conversion, corrections (M4).
+ * Gregorian→Hijri orchestration: civil-date frame, conversion, corrections.
  *
  * Two frames, mirroring the pin's bridge: without `changeAtSunset` the caller's
  * own zone decides the civil date (a local wall-clock date); with it, the UTC

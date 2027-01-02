@@ -15,8 +15,8 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\ConfigurationException;
 /**
  * The 19 calculation-method cases: NONE plus 18 presets.
  *
- * The M1 freeze (c151828) shipped 17 presets plus NONE; the Wave-2 UOIF
- * drift-gated preset (issue #7) completes the 18 presets.
+ * The initial freeze shipped 17 presets plus NONE; the UOIF
+ * preset (issue #7) completes the 18 presets.
  *
  * String values are lowercase canonical keys; NONE means "caller supplies
  * every parameter, no defaults".
@@ -52,13 +52,13 @@ enum CalculationMethod: string
     public const SOURCE_VERSION = 'method-defaults-v2';
 
     /**
-     * Shipped defaults for this method (frozen M1 from pin a7baa8b).
+     * Shipped defaults for this method (frozen defaults).
      *
-     * Pin-known cells trace to MethodsParameters.py @ a7baa8b plus the
-     * CalculationParameters.py ctor defaults (imsak 10 / ishraq 15 /
-     * dhuha 28); TEHRAN/MOROCCO cells are drift-gated conventions (see
+     * Cells trace to the cited reference sources plus the
+     * CalculationParameters defaults (imsak 10 / ishraq 15 /
+     * dhuha 28); TEHRAN/MOROCCO cells are documented conventions (see
      * the per-arm citations: official-table arbitration inconclusive,
-     * Tehran cross-checked against batoulapps/adhan-js@a2c4bda).
+     * Tehran cross-checked against batoulapps/adhan-js).
      *
      * @return CalculationParameters Defaults to customize via with*().
      */
@@ -276,7 +276,7 @@ enum CalculationMethod: string
                 // (https://github.com/batoulapps/adhan-js src/CalculationMethod.ts,
                 // accessed 2026-10-10). PROVISIONAL: Dec-row maghrib overshoots by
                 // 1 min (sub-minute solar-model residual); cell emptied in
-                // prayer_turkey.csv for M1-close follow-up.
+                // prayer_turkey.csv pending a follow-up correction.
                 PrayerAdjustments::empty()
                     ->with(Prayer::SUNRISE, -7)
                     ->with(Prayer::DHUHR, 5)
@@ -383,7 +383,7 @@ enum CalculationMethod: string
                 // official bimasislam tables wobble +/-1 min around this scheme
                 // (their hisab uses -1 deg terbit/terbenam + own Ephemeris tables
                 // vs our -0.833 deg model); residual cells emptied in
-                // prayer_kemenag.csv for M1-close follow-up.
+                // prayer_kemenag.csv pending a follow-up correction.
                 PrayerAdjustments::empty()
                     ->with(Prayer::FAJR, 2)
                     ->with(Prayer::SUNRISE, -2)
@@ -414,7 +414,7 @@ enum CalculationMethod: string
                 // T2 rows, same convention as the pin SINGAPORE arm (dhuhr +1:
                 // same MUIS Singapore 20/18 method, same city). PROVISIONAL:
                 // 2025-06-21 fajr cell is 1 min under (sub-minute rounding
-                // noise); emptied in prayer_muis.csv for M1-close follow-up.
+                // noise); emptied in prayer_muis.csv pending a follow-up correction.
                 PrayerAdjustments::empty()->with(Prayer::DHUHR, 1),
                 PrayerAdjustments::empty(),
             ),
@@ -441,7 +441,7 @@ enum CalculationMethod: string
                 // altitude definition (Doha floats ~22-24 min after Syuruk, so no
                 // fixed offset reproduces it) and Dec-row imsak/fajr/maghrib sit
                 // 1 min off (sub-minute model noise); those cells are emptied in
-                // prayer_brunei.csv for M1-close follow-up.
+                // prayer_brunei.csv pending a follow-up correction.
                 PrayerAdjustments::empty()->with(Prayer::DHUHR, 1),
                 PrayerAdjustments::empty(),
             ),
@@ -457,8 +457,9 @@ enum CalculationMethod: string
                 // de France, Feb 2026 Havre De Savoir review); cross-checked
                 // against praytimes.org France row. The 14/15 joint-commission
                 // compromise (2015) never landed (2016 Saphirnews, restated
-                // Oct 2025). Drift-gated golden (pin has no UOIF — never
-                // claimed as pin parity); see issue #7.
+                // Oct 2025). Adopted from the cited statements (no UOIF table
+                // covers this preset — never claimed as parity with an
+                // official UOIF table); see issue #7.
                 12.0,
                 new AngleIsha(12.0),
                 new MinutesAfterSunsetMaghrib(0),

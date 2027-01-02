@@ -11,7 +11,7 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\ConfigurationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 
 /**
- * Fixed-twilight-angle high-latitude correction (M1).
+ * Fixed-twilight-angle high-latitude correction.
  *
  * Pin pointer: CalculationParameters::night_portions.
  */
@@ -23,7 +23,7 @@ final class TwilightAngleCorrection implements HighLatitudeCorrection, Identifie
     public const SOURCE_ID = 'prayer.high-latitude.twilight_angle';
 
     /**
-     * Split the night at the configured twilight angle (M1).
+     * Split the night at the configured twilight angle.
      *
      * @param float $fajrAngle Method fajr angle (for TWILIGHT_ANGLE rule).
      * @param float|null $ishaAngle Method isha angle, null when interval-based.

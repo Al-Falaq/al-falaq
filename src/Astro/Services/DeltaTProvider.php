@@ -7,7 +7,7 @@ namespace AlFalaq\AlFalaq\Astro\Services;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 
 /**
- * ΔT (TT − UT1) provider isolating polynomial-vs-table updates (M1).
+ * ΔT (TT − UT1) provider isolating polynomial-vs-table updates.
  *
  * @internal Formula source + year range land in docs/hijri.md.
  */
@@ -40,7 +40,7 @@ final class DeltaTProvider
      * t = year − 2000.0. Calibrated for 2005–2050; out-of-range years still
      * return an extrapolated value. The metadata path reports an out-of-range
      * year with `delta_t_extrapolated`; this provider never throws for it.
-     * The prayer path never calls this — reserved for the M3 lunar path, same
+     * The prayer path never calls this — reserved for the lunar path, same
      * as the pin.
      *
      * @param mixed $year Fractional year (e.g. 2025.5); finite int|float, bools rejected.

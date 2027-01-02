@@ -13,7 +13,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Minutes;
 
 /**
- * Sunnah night markers (middle of night, thirds) from two UTC schedules (M2).
+ * Sunnah night markers (middle of night, thirds) from two UTC schedules.
  *
  * Night runs today.maghrib → tomorrow.fajr; all math in UTC, DST-safe.
  */

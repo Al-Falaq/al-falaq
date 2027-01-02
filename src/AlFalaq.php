@@ -31,7 +31,7 @@ use AlFalaq\AlFalaq\Moon\ValueObjects\CrescentGeometryOutcome;
 use AlFalaq\AlFalaq\Moon\ValueObjects\CrescentEvaluationOutcome;
 
 /**
- * Thin composition facade over the shipped services (P1.5).
+ * Thin composition facade over the shipped services.
  *
  * It holds no state beyond its injected services, reads no clock, infers no
  * zone, profile or authority, and never imports Astro. Advanced operations stay

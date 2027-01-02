@@ -21,7 +21,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ModelApplicability;
 
 /**
- * Qibla entry point; geodesy injected, default = spherical (M2).
+ * Qibla entry point; geodesy injected, default = spherical.
  */
 final class QiblaCalculator
 {
@@ -62,7 +62,7 @@ final class QiblaCalculator
     }
 
     /**
-     * WGS84/Karney calculator (precise opt-in, M2 spike).
+     * WGS84/Karney calculator (precise opt-in).
      *
      * @return self Wired with Wgs84KarneyCalculator.
      */
@@ -82,7 +82,7 @@ final class QiblaCalculator
     }
 
     /**
-     * Compute Qibla direction + distance for one location (M2).
+     * Compute Qibla direction + distance for one location.
      *
      * @param Coordinates|array{0: mixed, 1: mixed} $coordinates VO or [lat, lon] pair.
      * @return QiblaResult Bearing [0,360) and distance in km.

@@ -16,12 +16,12 @@ namespace AlFalaq\AlFalaq\SharedKernel\ValueObjects;
 final class Kaaba
 {
     /**
-     * Kaaba latitude in degrees (pin Constants.py:8; goldens pin these digits).
+     * Kaaba latitude in degrees (fixed published coordinates).
      */
     public const LATITUDE = 21.4225241;
 
     /**
-     * Kaaba longitude in degrees (pin Constants.py:8; goldens pin these digits).
+     * Kaaba longitude in degrees (fixed published coordinates).
      */
     public const LONGITUDE = 39.8261818;
 

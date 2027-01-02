@@ -53,7 +53,7 @@ final readonly class SunnahTimes
     }
 
     /**
-     * Arbitrary night fraction between maghrib and fajr (M2).
+     * Arbitrary night fraction between maghrib and fajr.
      *
      * UTC-normalized then converted back, so forZone() commutes with it.
      * The minute-rounded result is clamped strictly inside the night, so

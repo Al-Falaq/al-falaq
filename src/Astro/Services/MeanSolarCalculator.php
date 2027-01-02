@@ -19,7 +19,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\JulianDay;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
 
 /**
- * Mean-sun solar calculator (Meeus transcription, M1).
+ * Mean-sun solar calculator (Meeus transcription).
  *
  * Default SolarDayEngine adapter: the day-level methods (solarTime,
  * hourAngleFloat, hourAngle, afternoon, isSolarDefined) are the port
@@ -93,7 +93,7 @@ final class MeanSolarCalculator implements SolarDayEngine, IdentifiesCalculation
     }
 
     /**
-     * Solar declination in degrees (M1).
+     * Solar declination in degrees.
      *
      * Pin a7baa8b Astronomical.solar_declination; Meeus 2nd ed. p. 165.
      *
@@ -127,7 +127,7 @@ final class MeanSolarCalculator implements SolarDayEngine, IdentifiesCalculation
     }
 
     /**
-     * Equation of time in minutes (M1).
+     * Equation of time in minutes.
      *
      * Pin a7baa8b Astronomical.equation_of_time; Meeus 2nd ed. p. 183.
      * The 0.0057183 term is the aberration-related constant from Meeus p. 183.

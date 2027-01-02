@@ -7,7 +7,7 @@ namespace AlFalaq\AlFalaq\SharedKernel\ValueObjects;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 
 /**
- * A validated Gregorian civil date (years 1900–2100, the golden-tested range).
+ * A validated Gregorian civil date (years 1900–2100, the supported range).
  */
 final readonly class CivilDate
 {
@@ -130,7 +130,7 @@ final readonly class CivilDate
     }
 
     /**
-     * Zero-padded YYYY-MM-DD (stable key for timetables and goldens).
+     * Zero-padded YYYY-MM-DD (stable key for timetables, calendars and caches).
      *
      * @return string e.g. '2024-02-29'.
      */
