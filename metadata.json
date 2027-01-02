@@ -1,0 +1,45 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MBBKBZX2P38A4MR4PK69K9A9",
+  "strategy": "manual-commit",
+  "branch": "chore/development-smell-cleaning",
+  "checkpoints_count": 9,
+  "files_touched": [
+    "README.md",
+    "docs/user/api-reference.md",
+    "docs/user/calculation-methods.md",
+    "docs/user/compatibility.md",
+    "docs/user/migration.md",
+    "docs/user/profiles.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 2491,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 312052,
+    "output_tokens": 130,
+    "api_call_count": 1
+  },
+  "redaction": {
+    "replacements": 138,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 138,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
