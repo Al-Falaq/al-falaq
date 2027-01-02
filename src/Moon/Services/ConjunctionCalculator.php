@@ -13,7 +13,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
 
 /**
- * Apparent geocentric sun–moon conjunction search over an explicit UTC window (P2 §5).
+ * Apparent geocentric sun–moon conjunction search over an explicit UTC window.
  *
  * Scans hourly for the youngest local minimum of geocentric ARCL with the
  * frozen pin's forward-slope guard, then refines the minimum to whole seconds.

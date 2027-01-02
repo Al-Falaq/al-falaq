@@ -560,14 +560,14 @@ final class ApiInventoryGenerator
             'ResolvesUtcJulianDay' => 'Stateless private UTC/Julian-day and decimal-year helper trait for the rich Moon services.',
             'ValidatesMoonPayloads' => 'Stateless private UTC instant and non-blank text helper trait for the rich Moon payloads.',
             'QiblaDiagnostics' => 'Additive diagnostics key on alfalaq.qibla.outcome 1.1.',
-            'MagneticHeading' => 'Alfalaq.magnetic_heading 2.0 with nested evaluation evidence.',
+            'MagneticHeading' => 'alfalaq.magnetic_heading 2.0 with nested evaluation evidence.',
             'GeomagneticModel' => 'One-method driven port implemented by external model packages.',
             'GeomagneticEpoch' => 'Finite decimal-year epoch with CivilDate conversion.',
             'GeomagneticHeight' => 'Finite HAE height in kilometres with named surface.',
             'GeomagneticRequest' => 'Required coordinates, epoch and HAE height.',
             'DeclinationAccuracy' => 'Optional typed accuracy statement with supporting source.',
             'CompassZoneAssessment' => 'Optional scheme-defined compass-zone statement with supporting source.',
-            'GeomagneticEvaluation' => 'Shipped by magnetism PR 2 (v1.0.0); NED field evaluation, derived quantities and alfalaq.geomagnetic_evaluation 1.0 payload.',
+            'GeomagneticEvaluation' => 'NED field evaluation, derived quantities and alfalaq.geomagnetic_evaluation 1.0 payload.',
             'ValidatesGeomagneticPayloads' => 'Stateless private UTF-8 text and nested-source guard trait for the Geomagnetism value objects.',
         ];
 
@@ -667,7 +667,7 @@ final class ApiInventoryGenerator
 
         $add('uqu', 'calendar_key', 'shipped', 'core', 'P1 §6 / P1 §11', 'v0.3.0', 'Generated Umm al-Qura table; never renamed to imply official status.');
         $add('uqu_saudi', 'calendar_key', 'shipped', 'core', 'P1 §6', 'package-0.1.0', 'Official KACST dataset key from al-falaq/hijri-data-saudi; never a rename of uqu.', false, false, 'package-0.1.0');
-        $add('warning_codes.frozen', 'warning_code', 'shipped', 'core', 'P0 / P1 §11', '1.1', 'Eight codes are frozen; no new code without a schema major version.');
+        $add('warning_codes.frozen', 'warning_code', 'shipped', 'core', 'P0 / P1 §11', '1.1', 'Eight codes are frozen within schema major 1; adding a code is minor, repurposing one is major.');
         $add('calculation_status.frozen', 'enum_value', 'shipped', 'core', 'P0 / P1 §11', '1.1', 'Five ranked status meanings are frozen.');
 
         foreach (['envelope', 'envelope_version', 'schema', 'schema_version', 'data'] as $key) {

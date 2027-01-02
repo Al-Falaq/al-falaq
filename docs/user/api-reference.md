@@ -247,7 +247,7 @@ been tagged yet does not change its core inventory row.
 | `Al-Falaq/magnetic-igrf14` | — (reserved name only) | intentionally deferred · Al-Falaq maintainers | Reserved repository with no package, coefficients, admission record, vectors or release; a future admission requires its own record and sign-off. |
 | `al-falaq/magnetic-declination` | `AlFalaq\Magnetic\Example\ExampleDeclinationProvider` | 0.1.0 · Al-Falaq core team (MIT; abandoned research preview, superseded by `al-falaq/magnetic-wmm2025`) | Abandoned/delisted synthetic research fixture implementing the superseded v1 `ProvidesMagneticDeclination` seam; its immutable `v0.1.0` tag and commit stay for audit only. It is never installed as a real provider; once published following the core/kernel stable tags, use `magnetic-wmm2025` instead. `AlFalaq\Magnetic\*` stays `reserved`/`external` in the core inventory forever. |
 
-The remaining P3 §12 namespace families — `AlFalaq\Symfony\*`,
+The remaining reserved namespace families — `AlFalaq\Symfony\*`,
 `AlFalaq\WordPress\*` and `AlFalaq\Psr15\*` — are reserved for named-owner
 recipes; no first-party package ships them. Every namespace row above and in
 the inventory stays `reserved`/`external` in the core inventory by design:
@@ -319,8 +319,8 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | class | `SchemaSerializer` | opt-in envelope wrapper |
 | class | `SerializesToSchema` | driven payload capability |
 | schema_id | `alfalaq.batch.row` | payload 1.0 |
-| schema_id | `alfalaq.benchmark.report` | P3 §9 benchmark report 1.0 |
-| schema_id | `alfalaq.benchmark.run` | P3 §9 benchmark run 1.0 |
+| schema_id | `alfalaq.benchmark.report` | Benchmark report 1.0 |
+| schema_id | `alfalaq.benchmark.run` | Benchmark run 1.0 |
 | schema_id | `alfalaq.formatted_labels` | payload 1.0 |
 | schema_id | `alfalaq.hijri.calendar_manifest` | payload 1.0 |
 | schema_id | `alfalaq.hijri.date` | payload 1.0 |
@@ -341,7 +341,7 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | schema_id | `alfalaq.prayer.timetable` | payload 1.0 |
 | schema_id | `alfalaq.profile` | payload 1.0 |
 | schema_id | `alfalaq.qibla.outcome` | payload 1.1 |
-| schema_id | `alfalaq.release.attestation` | P3 §11 release attestation 1.0 |
+| schema_id | `alfalaq.release.attestation` | Release attestation 1.0 |
 | schema_id | `alfalaq.schema-envelope` | wrapper 1.0 |
 | enum_value | `calculation_status.frozen` | five frozen meanings |
 | artifact | `compatibility_inventory` | generated register |

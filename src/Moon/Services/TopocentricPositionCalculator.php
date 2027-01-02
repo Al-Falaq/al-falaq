@@ -12,7 +12,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
 
 /**
- * Topocentric apparent lunar position at one explicit UTC instant (P2 §5).
+ * Topocentric apparent lunar position at one explicit UTC instant.
  *
  * Ephemeris time is derived from the injected ΔT provider; no clock or I/O is
  * read. Caller instants must be zero-offset UTC, matching the payload contract.

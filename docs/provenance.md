@@ -336,7 +336,7 @@ and `horizon_assumption` — alongside `null_behavior`. `refraction_model`,
 renamed. The published per-payload contracts, horizon and refraction
 assumptions, and null behavior are in [API reference](user/api-reference.md)
 and [Moon Sighting](user/moon-sighting.md#rich-moon-outputs); the contributor
-fingerprint table is in [moon.md](moon.md#rich-moon-payload-fingerprints-p22).
+fingerprint table is in [moon.md](moon.md#rich-moon-payload-fingerprints).
 
 The shared `CalculationMetadata` envelope stays at schema `1.1`: consumers
 must ignore unknown keys, and no new warning code or `CalculationStatus`

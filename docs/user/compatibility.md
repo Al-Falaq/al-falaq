@@ -12,7 +12,7 @@ years later. The checked-in
 [public API inventory](https://github.com/Al-Falaq/al-falaq/blob/main/docs/artifacts/public-api-inventory.json)
 is the machine-readable register of the public surface, schema ids and
 reserved identities; the changelog entry that shipped an identity is its
-design record.
+release history, not its design record.
 
 ## What is public API
 
@@ -71,9 +71,9 @@ The reserved ids in the API inventory are design-time facts. When they ship:
 - New classes in reserved namespaces (`AlFalaq\Locale\*`,
   `AlFalaq\Data\Hijri\*`, `AlFalaq\Export\*`, `AlFalaq\Cli\*`,
   `AlFalaq\Bridge\*`), new schema ids, profile revisions, dataset revisions
-  and the facade are **additive minor** changes. The P1
+  and the facade are **additive minor** changes. The
   local-context/locale types (`LocalDateContext`, `LocalWallTime`,
-  `LocalTimeDisambiguation`, `LocaleId`) and the P1 formatter/data packages
+  `LocalTimeDisambiguation`, `LocaleId`) and the formatter/data packages
   already shipped in `0.6.0`; they are no longer planned work.
 - `AlFalaq\Magnetic\*` is **permanently external** and is deliberately excluded
   from the forward declarations above: it stays `reserved`/`external` in the

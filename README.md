@@ -212,8 +212,10 @@ for setup recipes.
 Prayer software inherits trust: someone sets an alarm by your output. The
 astronomy is based on published sources (Meeus, *Astronomical Algorithms*, 2nd
 ed.; USNO; Karney 2013 for WGS84 geodesics; the official tables and committee
-criteria behind the presets), and numeric results are checked against independent
-published timetables, ephemerides and authority tables.
+criteria behind the presets), and numeric results are pinned by checked-in reference vectors.
+Independent validation currently covers the Qibla geodesy family; the other
+contexts carry documented evidence gaps rather than independent fixtures —
+see the Independent Validation summary below.
 
 See the full [Citations](https://al-falaq.github.io/al-falaq/citations/) page,
 the [Independent Validation](https://al-falaq.github.io/al-falaq/validation/)

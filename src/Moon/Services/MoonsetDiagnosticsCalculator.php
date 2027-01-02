@@ -14,7 +14,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\JulianDay;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
 
 /**
- * Apparent geocentric moonset diagnostics for one civil date and observer (P2 §5).
+ * Apparent geocentric moonset diagnostics for one civil date and observer.
  *
  * A day without a moonset crossing emits a documented null instant and
  * `undefined_no_moonset` null behavior, never a fabricated instant or a new
