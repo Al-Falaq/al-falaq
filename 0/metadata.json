@@ -1,0 +1,65 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB9ZFM195NRET37ZS8Y5GXM5",
+  "session_id": "ses_d2c15df6dffeM5x4NQy65pUpRO",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-02T01:16:09.882571513Z",
+  "branch": "impl/magnetism-pr5-compatibility-and-retirement",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/artifacts/2026-12-28-geomagnetism-compatibility-matrix.md",
+    "docs/user/api-reference.md",
+    "docs/user/compatibility.md"
+  ],
+  "agent": "OpenCode",
+  "model": "muse-ember-1.1-free",
+  "turn_id": "4f513841d238",
+  "checkpoint_transcript_start": 47,
+  "transcript_lines_at_start": 47,
+  "compact_transcript_start": 47,
+  "token_usage": {
+    "input_tokens": 116273,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1754388,
+    "output_tokens": 4881,
+    "api_call_count": 9,
+    "subagent_tokens": {
+      "input_tokens": 175468,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 6400512,
+      "output_tokens": 5938,
+      "api_call_count": 45
+    }
+  },
+  "session_token_usage": {
+    "input_tokens": 224738,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 9626512,
+    "output_tokens": 26652,
+    "api_call_count": 52,
+    "subagent_tokens": {
+      "input_tokens": 175468,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 6400512,
+      "output_tokens": 5938,
+      "api_call_count": 45
+    }
+  },
+  "redaction": {
+    "replacements": 76,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 76,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
