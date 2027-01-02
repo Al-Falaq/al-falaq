@@ -80,7 +80,38 @@ The reserved ids in the API inventory are design-time facts. When they ship:
   from the forward declarations above: it stays `reserved`/`external` in the
   core inventory forever and never flips to `shipped`. Geomagnetic models live
   in separately versioned packages behind `Geomagnetism\Contracts\GeomagneticModel`;
-  the retired `al-falaq/magnetic-declination` preview is delisted.
+  the retired `al-falaq/magnetic-declination` preview is abandoned/delisted
+  (see below).
+
+## Geomagnetic model packages
+
+The `Geomagnetism` context is part of the public API above (request,
+evaluation, `GeomagneticModel` port, and the Qibla magnetic heading derived
+from an evaluation). Core ships no geomagnetic model, coefficients or kernel:
+admitted models are consuming packages that target core `^1.0.0` and a stable
+`al-falaq/geomagnetic-kernel` `^1.0.0` release on the same PHP `>=8.2` floor
+(tested on PHP 8.2, 8.3 and 8.4), never the superseded `^0.9.0` additive
+contract. The first reference provider is
+[`al-falaq/magnetic-wmm2025`](https://github.com/Al-Falaq/magnetic-wmm2025),
+CI-validated against commit-pinned core/kernel release candidates; its
+publication follows the core and kernel stable tags. Each first-party package
+outside the geomagnetic line (for example `laravel`, `cli`, `locale`,
+`hijri-data-saudi`, `ics-export`, `timetable-export`) keeps its own declared
+core constraint until it separately adopts `^1.0.0`.
+
+Two model repositories are **reserved and intentionally deferred**, with no
+package, coefficients, admission record, vectors or release:
+[`Al-Falaq/magnetic-wmmhr2025`](https://github.com/Al-Falaq/magnetic-wmmhr2025)
+and [`Al-Falaq/magnetic-igrf14`](https://github.com/Al-Falaq/magnetic-igrf14).
+Reserving a name is not an admission; each future admission requires its own
+record and sign-off.
+
+The former research preview
+[`al-falaq/magnetic-declination`](https://github.com/Al-Falaq/magnetic-declination)
+`0.1.0` is **abandoned**: its example provider is synthetic, it implemented
+the superseded v1 seam, and it is never installed as a real provider. Use
+`magnetic-wmm2025` instead. The preview's `v0.1.0` tag and commit remain
+immutable for audit.
 - Consumers must ignore unknown keys and unknown statuses they do not
   understand; the library never invents a new warning code or status meaning
   without an ADR.

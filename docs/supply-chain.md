@@ -101,9 +101,25 @@ publication and release tag. The core centralizes none of these.
 | [`al-falaq/hijri-data-saudi`](https://github.com/Al-Falaq/hijri-data-saudi) | The release manifest and rollback identities (signed release attestation pending the package tag) for the KACST Umm al-Qura dataset (`hijri.dataset.umm_al_qura.saudi.v1`, calendar key `uqu_saudi`, span 1446–1450 AH), its package-local digest verifier and CI check, its named dataset owner, SBOM/audit, and the CC BY 4.0 `NOTICE` attribution (unchanged). |
 | [`al-falaq/locale`](https://github.com/Al-Falaq/locale) | Source, licence and owner attestation for the MIT `en`/`ar`/`fa` seed packs, the community-pack acceptance fields (source, MIT-compatible licence, reviewer/maintainer, effective date), its package-local digest verifier and CI check, and its own SBOM/audit including the `php -n` no-`intl` smoke test. |
 | [`al-falaq/laravel`](https://github.com/Al-Falaq/laravel) | Dependency audit and SBOM published with its own tag, a test that its cache key record is unchanged, and the bridge's supply-boundary documentation. It may depend on the core and a framework; no framework type or `Astro\` import crosses into core `src/`. |
+| [`al-falaq/geomagnetic-kernel`](https://github.com/Al-Falaq/geomagnetic-kernel) | Its own audit, SBOM and `1.0.0` tag for the shared numerical kernel; it owns no coefficients, model identity or release attestation for any model. |
+| [`al-falaq/magnetic-wmm2025`](https://github.com/Al-Falaq/magnetic-wmm2025) | Its own audit, SBOM and tag, the pinned coefficient source/digest verification (`composer verify-coefficients`), admission record and conformance run for the WMM2025 reference provider. |
+| `Al-Falaq/magnetic-wmmhr2025`, `Al-Falaq/magnetic-igrf14` | Reserved and intentionally deferred: no package, manifest, attestation, SBOM or tag exists to own yet. Each future admission creates its own ownership row only with its eight-field record. |
+| [`al-falaq/magnetic-declination`](https://github.com/Al-Falaq/magnetic-declination) | Retired preview: abandoned/delisted, superseded by `magnetic-wmm2025`. Its immutable `v0.1.0` tag and source manifest stay for audit only; no new attestation or SBOM is published for it. |
 
 The core's shared schema and verifier are the only cross-package artifact; each
 package keeps its own manifest, attestation and release tag.
+
+## Geomagnetic compatibility evidence
+
+Which exact core/kernel/model commit combinations were actually tested — and
+which were not — is recorded in the dated
+[geomagnetism compatibility matrix](artifacts/2026-12-28-geomagnetism-compatibility-matrix.md).
+That internal record is the release gate for the separate stable-tag actions
+(core `1.0.0` via `RELEASING.md`, kernel and model packages via their own
+runbooks); the published summary in [user/compatibility.md](user/compatibility.md)
+does not link back to it. A digest or CI run cited there never transfers to an
+untested combination, and package ownership above is never read as evidence
+that a combination was tested.
 
 ## Related contracts (links, not duplicates)
 

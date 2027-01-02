@@ -14,8 +14,10 @@ al-falaq has no service providers, no bundles and no config files. A plain PHP r
 | Laravel | Packaged — [`al-falaq/laravel`](https://github.com/Al-Falaq/laravel) `0.2.0` | al-falaq core team | Existing bridge; container bindings, published config and a Laravel-native clock. Adopts the core facade behind its own frozen `AlFalaqService` signatures and can opt into the core `CalculationCache` port. Supports core `^0.5.0 \|\| ^0.6.0 \|\| ^0.7.0`. |
 | Presentation labels | Packaged — [`al-falaq/locale`](https://github.com/Al-Falaq/locale) | al-falaq core team | Optional `FormatsLabels` implementations and seed label packs used by the examples below. |
 | Official Saudi Hijri data | Packaged — [`al-falaq/hijri-data-saudi`](https://github.com/Al-Falaq/hijri-data-saudi) | al-falaq core team | Optional KACST Umm al-Qura dataset (`uqu_saudi`) with its own manifest, digest and CC BY 4.0 attribution. |
-| Geomagnetic models | Planned external packages (`al-falaq/geomagnetic-kernel` + admitted model packages targeting core `^1.0.0`) | Al-Falaq maintainers (ADR v2) | Core ships only the `Geomagnetism` request/evaluation contract; external packages implement `GeomagneticModel` with their own pinned coefficient identity, admission record and CI. No core runtime dependency. |
-| Magnetic declination | Retired preview — [`al-falaq/magnetic-declination`](https://github.com/Al-Falaq/magnetic-declination) `0.1.0` | al-falaq core team | Abandoned/delisted synthetic fixture for the superseded v1 `ProvidesMagneticDeclination` seam; never installed as a real provider. `AlFalaq\Magnetic\*` stays `reserved`/`external` forever. |
+| Geomagnetic kernel | External package — [`al-falaq/geomagnetic-kernel`](https://github.com/Al-Falaq/geomagnetic-kernel) targeting `1.0.0` | Al-Falaq maintainers (ADR v2) | Shared pure-PHP numerical kernel used by model packages, never by core; no model coefficients or policy. Core ships only the `Geomagnetism` request/evaluation contract and keeps its `php`-only runtime requirement. |
+| WMM2025 geomagnetic model | External package — [`al-falaq/magnetic-wmm2025`](https://github.com/Al-Falaq/magnetic-wmm2025) targeting core `^1.0.0` + kernel `^1.0.0` | Al-Falaq maintainers (ADR v2) | First reference provider implementing `GeomagneticModel`, CI-validated against commit-pinned core/kernel release candidates with its own pinned coefficient identity, admission record and CI; publication follows the stable core/kernel tags. |
+| WMMHR2025 / IGRF14 geomagnetic models | Reserved — intentionally deferred, no package yet | Al-Falaq maintainers (ADR v2) | [`Al-Falaq/magnetic-wmmhr2025`](https://github.com/Al-Falaq/magnetic-wmmhr2025) and [`Al-Falaq/magnetic-igrf14`](https://github.com/Al-Falaq/magnetic-igrf14) are name reservations only: no package, coefficients, admission record, vectors or release. Each future admission requires its own record and sign-off. |
+| Magnetic declination (retired preview) | Abandoned — [`al-falaq/magnetic-declination`](https://github.com/Al-Falaq/magnetic-declination) `0.1.0`, superseded by `magnetic-wmm2025` | al-falaq core team | Abandoned/delisted synthetic fixture for the superseded v1 `ProvidesMagneticDeclination` seam; never installed as a real provider. Use `magnetic-wmm2025` instead. Its `v0.1.0` tag stays immutable for audit, and `AlFalaq\Magnetic\*` stays `reserved`/`external` forever. |
 | Symfony | Recipe only — no package or owner yet | None named | Guidance below is plain PHP wiring; adopt it in your own application. |
 | WordPress | Recipe only — no package or owner yet | None named | Guidance below is plain PHP wiring; adopt it in your own application. |
 | PSR-15 middleware | Recipe only — no package or owner yet | None named | Sketch below; no `al-falaq/psr15` package exists yet. |
@@ -73,9 +75,14 @@ from `qibla_true_north`, never "the Qibla bearing"; the nested
 evaluator and coefficient identity, and `unavailable` is not a success outcome.
 See [Qibla Direction](../qibla/#magnetic-headings-from-an-evaluation) for a
 core-only illustration of the request/evaluation contract, sign convention and
-validity rules. The retired `al-falaq/magnetic-declination` `0.1.0` research
-preview is delisted and no longer wired to core; `AlFalaq\Magnetic\*` stays
-`reserved`/`external` forever.
+validity rules. For a real model, use the external
+[`al-falaq/magnetic-wmm2025`](https://github.com/Al-Falaq/magnetic-wmm2025)
+provider (targeting core `^1.0.0` and kernel `^1.0.0`) behind that contract;
+`Al-Falaq/magnetic-wmmhr2025` and `Al-Falaq/magnetic-igrf14` are reserved and
+intentionally deferred with no package yet. The retired
+`al-falaq/magnetic-declination` `0.1.0` research preview is abandoned/delisted,
+its example is synthetic, and it is no longer wired to core;
+`AlFalaq\Magnetic\*` stays `reserved`/`external` forever.
 
 ## Plain PHP and shared hosting
 
