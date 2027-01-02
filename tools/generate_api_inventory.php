@@ -373,8 +373,8 @@ final class ApiInventoryGenerator
             ['alfalaq.moon.moonset_diagnostics', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.moon.series', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.observation_report', '1.0', 'shipped', 'P2 §10'],
-            ['alfalaq.geomagnetic_evaluation', '1.0', 'shipped', 'PR 2 / ADR v2'],
-            ['alfalaq.magnetic_heading', '2.0', 'shipped', 'PR 2 / ADR v2'],
+            ['alfalaq.geomagnetic_evaluation', '1.0', 'shipped', 'Geomagnetism contract'],
+            ['alfalaq.magnetic_heading', '2.0', 'shipped', 'Geomagnetism contract'],
             ['alfalaq.batch.row', '1.0', 'shipped', 'P2 §10'],
             ['alfalaq.benchmark.report', '1.0', 'shipped', 'P3 §9'],
             ['alfalaq.benchmark.run', '1.0', 'shipped', 'P3 §9'],
@@ -460,15 +460,15 @@ final class ApiInventoryGenerator
             'ResolvesUtcJulianDay' => 'P2 §5',
             'ValidatesMoonPayloads' => 'P2 §5',
             'QiblaDiagnostics' => 'P2 §6 / P2 §10',
-            'MagneticHeading' => 'PR 2 / ADR v2',
-            'GeomagneticModel' => 'PR 2 / ADR v2',
-            'GeomagneticEpoch' => 'PR 2 / ADR v2',
-            'GeomagneticHeight' => 'PR 2 / ADR v2',
-            'GeomagneticRequest' => 'PR 2 / ADR v2',
-            'DeclinationAccuracy' => 'PR 2 / ADR v2',
-            'CompassZoneAssessment' => 'PR 2 / ADR v2',
-            'GeomagneticEvaluation' => 'PR 2 / ADR v2',
-            'ValidatesGeomagneticPayloads' => 'PR 2 / ADR v2',
+            'MagneticHeading' => 'Geomagnetism contract',
+            'GeomagneticModel' => 'Geomagnetism contract',
+            'GeomagneticEpoch' => 'Geomagnetism contract',
+            'GeomagneticHeight' => 'Geomagnetism contract',
+            'GeomagneticRequest' => 'Geomagnetism contract',
+            'DeclinationAccuracy' => 'Geomagnetism contract',
+            'CompassZoneAssessment' => 'Geomagnetism contract',
+            'GeomagneticEvaluation' => 'Geomagnetism contract',
+            'ValidatesGeomagneticPayloads' => 'Geomagnetism contract',
         ];
 
         $shippedClasses = [
@@ -522,53 +522,53 @@ final class ApiInventoryGenerator
         ];
 
         $shippedNotes = [
-            'LocaleId' => 'Shipped by P1.1 (PR 6); restricted BCP 47 locale identity.',
-            'FormatsLabels' => 'Shipped by P1.1 (PR 6); key-based presentation port.',
-            'LocalDateContext' => 'Shipped by P1.2 (PR 2); immutable additive core type.',
-            'LocalWallTime' => 'Shipped by P1.2 (PR 2); immutable additive core type.',
-            'ResolvesIanaZone' => 'Shipped by P1.2 (PR 2); immutable additive core type.',
-            'LocalTimeDisambiguation' => 'Shipped by P1.2 (PR 2); immutable additive core type.',
-            'DayRollover' => 'Shipped by P1.2 (PR 2); immutable additive core type.',
-            'CalendarManifest' => 'Shipped by P1.3 (PR 3); immutable dataset descriptor.',
-            'MonthStartTable' => 'Shipped by P1.3 (PR 3); inert data port.',
-            'MonthStartTableCalendar' => 'Shipped by P1.3 (PR 3); validating table adapter.',
-            'CalendarRegistry' => 'Shipped by P1.3 (PR 3); keyed calendar lookup.',
-            'CalculationProfile' => 'Shipped by P1.4 (PR 4); immutable named policy identity over CalculationParameters.',
-            'ProfileRegistry' => 'Shipped by P1.4 (PR 4); keyed lookup of the 18 legacy profile aliases.',
-            'AlFalaq\\AlFalaq\\AlFalaq' => 'Shipped by P1.5 (PR 1); delegates to shipped services, no hidden defaults.',
-            'ObservationConditions' => 'Shipped by P2.1 (PR 2); validated scalar atmosphere/horizon inputs, default reproduces current behavior.',
-            'RefractionModel' => 'Shipped by P2.1 (PR 2); driven port resolving a horizon refraction correction in degrees.',
-            'DeltaTProvider' => 'Shipped by P2.1 (PR 2); driven port resolving ΔT seconds and revision identity for a decimal year.',
-            'DeltaTValue' => 'Shipped by P2.1 (PR 2); validated ΔT seconds, revision identity, calibrated range and applicability.',
-            'CacheKey' => 'Shipped by P2.5 (PR 2); deterministic hash over a canonical key record.',
-            'CalculationCache' => 'Shipped by P2.5 (PR 2); caller-owned driven port, no core implementation.',
-            'BatchTimetableService' => 'Shipped by P2.5 (PR 2); per-day delegate with partial-failure rows.',
-            'BatchRow' => 'Shipped by P2.5 (PR 2); success outcome or documented failure fact, no new status.',
-            'SchemaId' => 'Shipped by P1.6 (PR 5); versioned canonical schema identity.',
-            'SerializesToSchema' => 'Shipped by P1.6 (PR 5); driven payload-serialization capability.',
-            'SchemaSerializer' => 'Shipped by P1.6 (PR 5); opt-in canonical envelope wrapper.',
-            'SkyPosition' => 'Shipped by P2.2 (PR 3); topocentric lunar position payload with explicit fingerprint.',
-            'ConjunctionEvent' => 'Shipped by P2.2 (PR 3); apparent geocentric conjunction window payload with explicit null behavior.',
-            'MoonsetDiagnostics' => 'Shipped by P2.2 (PR 3); apparent geocentric moonset diagnostics payload with explicit null behavior.',
-            'IlluminationSample' => 'Shipped by P2.2 (PR 3); single apparent geocentric elongation/illumination sample.',
-            'MoonSeries' => 'Shipped by P2.2 (PR 3); regularly sampled apparent geocentric illumination series.',
-            'ObservationReport' => 'Shipped by P2.2 (PR 3); caller-supplied sighting evidence, never an authority announcement.',
-            'TopocentricPositionCalculator' => 'Shipped by P2.2 (PR 3); topocentric lunar position service over the injected ΔT provider and conditions.',
-            'MoonsetDiagnosticsCalculator' => 'Shipped by P2.2 (PR 3); moonset diagnostics service with documented undefined_no_moonset null behavior.',
-            'SeriesCalculator' => 'Shipped by P2.2 (PR 3); bounded regular geocentric illumination series service.',
-            'ConjunctionCalculator' => 'Shipped by P2.2 (PR 3); capped-window geocentric conjunction search with documented no_conjunction_in_window null behavior.',
-            'ResolvesUtcJulianDay' => 'Shipped by P2.2 (PR 3); stateless private UTC/Julian-day and decimal-year helper trait for the rich Moon services.',
-            'ValidatesMoonPayloads' => 'Shipped by P2.2 (PR 3); stateless private UTC instant and non-blank text helper trait for the rich Moon payloads.',
-            'QiblaDiagnostics' => 'Shipped by P2.3 (PR 4); additive diagnostics key on alfalaq.qibla.outcome 1.1.',
-            'MagneticHeading' => 'Shipped by magnetism PR 2 (breaking v1.0.0); alfalaq.magnetic_heading 2.0 with nested evaluation evidence.',
-            'GeomagneticModel' => 'Shipped by magnetism PR 2 (v1.0.0); one-method driven port implemented by external model packages.',
-            'GeomagneticEpoch' => 'Shipped by magnetism PR 2 (v1.0.0); finite decimal-year epoch with CivilDate conversion.',
-            'GeomagneticHeight' => 'Shipped by magnetism PR 2 (v1.0.0); finite HAE height in kilometres with named surface.',
-            'GeomagneticRequest' => 'Shipped by magnetism PR 2 (v1.0.0); required coordinates, epoch and HAE height.',
-            'DeclinationAccuracy' => 'Shipped by magnetism PR 2 (v1.0.0); optional typed accuracy statement with supporting source.',
-            'CompassZoneAssessment' => 'Shipped by magnetism PR 2 (v1.0.0); optional scheme-defined compass-zone statement with supporting source.',
+            'LocaleId' => 'Restricted BCP 47 locale identity.',
+            'FormatsLabels' => 'Key-based presentation port.',
+            'LocalDateContext' => 'Immutable additive core type.',
+            'LocalWallTime' => 'Immutable additive core type.',
+            'ResolvesIanaZone' => 'Immutable additive core type.',
+            'LocalTimeDisambiguation' => 'Immutable additive core type.',
+            'DayRollover' => 'Immutable additive core type.',
+            'CalendarManifest' => 'Immutable dataset descriptor.',
+            'MonthStartTable' => 'Inert data port.',
+            'MonthStartTableCalendar' => 'Validating table adapter.',
+            'CalendarRegistry' => 'Keyed calendar lookup.',
+            'CalculationProfile' => 'Immutable named policy identity over CalculationParameters.',
+            'ProfileRegistry' => 'Keyed lookup of the 18 legacy profile aliases.',
+            'AlFalaq\\AlFalaq\\AlFalaq' => 'Delegates to shipped services, no hidden defaults.',
+            'ObservationConditions' => 'Validated scalar atmosphere/horizon inputs, default reproduces current behavior.',
+            'RefractionModel' => 'Driven port resolving a horizon refraction correction in degrees.',
+            'DeltaTProvider' => 'Driven port resolving ΔT seconds and revision identity for a decimal year.',
+            'DeltaTValue' => 'Validated ΔT seconds, revision identity, calibrated range and applicability.',
+            'CacheKey' => 'Deterministic hash over a canonical key record.',
+            'CalculationCache' => 'Caller-owned driven port, no core implementation.',
+            'BatchTimetableService' => 'Per-day delegate with partial-failure rows.',
+            'BatchRow' => 'Success outcome or documented failure fact, no new status.',
+            'SchemaId' => 'Versioned canonical schema identity.',
+            'SerializesToSchema' => 'Driven payload-serialization capability.',
+            'SchemaSerializer' => 'Opt-in canonical envelope wrapper.',
+            'SkyPosition' => 'Topocentric lunar position payload with explicit fingerprint.',
+            'ConjunctionEvent' => 'Apparent geocentric conjunction window payload with explicit null behavior.',
+            'MoonsetDiagnostics' => 'Apparent geocentric moonset diagnostics payload with explicit null behavior.',
+            'IlluminationSample' => 'Single apparent geocentric elongation/illumination sample.',
+            'MoonSeries' => 'Regularly sampled apparent geocentric illumination series.',
+            'ObservationReport' => 'Caller-supplied sighting evidence, never an authority announcement.',
+            'TopocentricPositionCalculator' => 'Topocentric lunar position service over the injected ΔT provider and conditions.',
+            'MoonsetDiagnosticsCalculator' => 'Moonset diagnostics service with documented undefined_no_moonset null behavior.',
+            'SeriesCalculator' => 'Bounded regular geocentric illumination series service.',
+            'ConjunctionCalculator' => 'Capped-window geocentric conjunction search with documented no_conjunction_in_window null behavior.',
+            'ResolvesUtcJulianDay' => 'Stateless private UTC/Julian-day and decimal-year helper trait for the rich Moon services.',
+            'ValidatesMoonPayloads' => 'Stateless private UTC instant and non-blank text helper trait for the rich Moon payloads.',
+            'QiblaDiagnostics' => 'Additive diagnostics key on alfalaq.qibla.outcome 1.1.',
+            'MagneticHeading' => 'Alfalaq.magnetic_heading 2.0 with nested evaluation evidence.',
+            'GeomagneticModel' => 'One-method driven port implemented by external model packages.',
+            'GeomagneticEpoch' => 'Finite decimal-year epoch with CivilDate conversion.',
+            'GeomagneticHeight' => 'Finite HAE height in kilometres with named surface.',
+            'GeomagneticRequest' => 'Required coordinates, epoch and HAE height.',
+            'DeclinationAccuracy' => 'Optional typed accuracy statement with supporting source.',
+            'CompassZoneAssessment' => 'Optional scheme-defined compass-zone statement with supporting source.',
             'GeomagneticEvaluation' => 'Shipped by magnetism PR 2 (v1.0.0); NED field evaluation, derived quantities and alfalaq.geomagnetic_evaluation 1.0 payload.',
-            'ValidatesGeomagneticPayloads' => 'Shipped by magnetism PR 2 (v1.0.0); stateless private UTF-8 text and nested-source guard trait for the Geomagnetism value objects.',
+            'ValidatesGeomagneticPayloads' => 'Stateless private UTF-8 text and nested-source guard trait for the Geomagnetism value objects.',
         ];
 
         foreach (array_keys($classOwners) as $class) {
@@ -589,11 +589,11 @@ final class ApiInventoryGenerator
         }
 
         foreach (['midnight', 'sunset', 'fajr'] as $value) {
-            $add('day_rollover.' . $value, 'enum_value', 'shipped', 'core', 'P1 §5', '1.0', 'Frozen DayRollover value; shipped by P1.2.', true, true, 'v0.6.0');
+            $add('day_rollover.' . $value, 'enum_value', 'shipped', 'core', 'P1 §5', '1.0', 'Frozen DayRollover value; shipped in 0.6.0.', true, true, 'v0.6.0');
         }
 
         foreach (['reject', 'earlier', 'later'] as $value) {
-            $add('local_time_disambiguation.' . $value, 'enum_value', 'shipped', 'core', 'P1 §5', '1.0', 'Frozen LocalTimeDisambiguation value; shipped by P1.2.', true, true, 'v0.6.0');
+            $add('local_time_disambiguation.' . $value, 'enum_value', 'shipped', 'core', 'P1 §5', '1.0', 'Frozen LocalTimeDisambiguation value; shipped in 0.6.0.', true, true, 'v0.6.0');
         }
 
         foreach (['latn', 'arab', 'arabext'] as $value) {
@@ -601,7 +601,7 @@ final class ApiInventoryGenerator
         }
 
         foreach (['prayer', 'hijri_month', 'criterion', 'warning', 'status', 'method'] as $domain) {
-            $add('label_domain.' . $domain, 'label_domain', 'shipped', 'core', 'P1 §4', '1.0', 'Shipped by P1.1 (PR 6); formatter label domain; unknown keys must be ignored.', true, true, 'v0.6.0');
+            $add('label_domain.' . $domain, 'label_domain', 'shipped', 'core', 'P1 §4', '1.0', 'Formatter label domain; unknown keys must be ignored.', true, true, 'v0.6.0');
         }
 
         foreach (['dataset_id.hijri'] as $id) {
@@ -623,7 +623,7 @@ final class ApiInventoryGenerator
                 'core',
                 'P1 §6',
                 'v1',
-                'Generated-table dataset identity shipped by P1.3 (PR 3).',
+                'Generated-table dataset identity.',
                 false,
                 false,
                 'v0.6.0',
@@ -635,7 +635,7 @@ final class ApiInventoryGenerator
             'dataset_id',
             'shipped',
             'core',
-            'P1 §6 / PR 8',
+            'P1 §6',
             'v1',
             'Official KACST Umm al-Qura dataset shipped by al-falaq/hijri-data-saudi 0.1.0 (CC BY 4.0).',
             false,
@@ -644,16 +644,16 @@ final class ApiInventoryGenerator
         );
 
         foreach (['profile_id.community', 'profile_id.authority'] as $id) {
-            $add($id, 'profile_id', 'shipped', 'core', 'P1 §7 / P2 §7 / PR 6 / PR 7', 'v1', 'Immutable profile identity namespace; flipped by PR 7 after the PR 6 governance ADR.', false, false, 'v0.8.0');
+            $add($id, 'profile_id', 'shipped', 'core', 'P1 §7 / P2 §7', 'v1', 'Immutable profile identity namespace; authority revisions admitted under the profile governance gate.', false, false, 'v0.8.0');
         }
         $add(
             'prayer.profile.authority.craag_algiers.v1',
             'profile_id',
             'shipped',
             'core',
-            'P2 §7 / PR 7',
+            'P2 §7',
             'v1',
-            'CRAAG / Algerian Ministry 2024 Algiers timetable revision (18° Fajr, 17° Isha, Maghrib +3 min), accepted by the PR 6 ADR.',
+            'CRAAG / Algerian Ministry 2024 Algiers timetable revision (18° Fajr, 17° Isha, Maghrib +3 min), admitted under the profile governance gate.',
             false,
             false,
             'v0.8.0',
@@ -666,8 +666,8 @@ final class ApiInventoryGenerator
         }
 
         $add('uqu', 'calendar_key', 'shipped', 'core', 'P1 §6 / P1 §11', 'v0.3.0', 'Generated Umm al-Qura table; never renamed to imply official status.');
-        $add('uqu_saudi', 'calendar_key', 'shipped', 'core', 'P1 §6 / PR 8', 'package-0.1.0', 'Official KACST dataset key from al-falaq/hijri-data-saudi; never a rename of uqu.', false, false, 'package-0.1.0');
-        $add('warning_codes.frozen', 'warning_code', 'shipped', 'core', 'P0 / P1 §11', '1.1', 'Eight codes are frozen; no new code is added by P1 or P2.');
+        $add('uqu_saudi', 'calendar_key', 'shipped', 'core', 'P1 §6', 'package-0.1.0', 'Official KACST dataset key from al-falaq/hijri-data-saudi; never a rename of uqu.', false, false, 'package-0.1.0');
+        $add('warning_codes.frozen', 'warning_code', 'shipped', 'core', 'P0 / P1 §11', '1.1', 'Eight codes are frozen; no new code without a schema major version.');
         $add('calculation_status.frozen', 'enum_value', 'shipped', 'core', 'P0 / P1 §11', '1.1', 'Five ranked status meanings are frozen.');
 
         foreach (['envelope', 'envelope_version', 'schema', 'schema_version', 'data'] as $key) {
@@ -688,8 +688,8 @@ final class ApiInventoryGenerator
         $add('solar.radius.standard', 'source_id', 'shipped', 'core', 'P2 §4 / P2 §10', 'v1', 'Frozen standard solar-radius source id; a changed convention gets a new revision.', false, false, 'v0.8.0');
         $add('moon.delta-t.espenak-2005-2050.v1', 'source_id', 'shipped', 'core', 'P2 §4 / P2 §10', 'v1', 'Frozen Espenak 2005–2050 ΔT polynomial revision; calibrated range 2005..2050.', false, false, 'v0.8.0');
         $add('method_case.new', 'enum_value', 'reserved', 'core', 'P2 §7 / P2 §10', 'unreleased', 'New CalculationMethod cases are forbidden without a major ADR; use a profile revision.');
-        $add('compatibility_inventory', 'artifact', 'shipped', 'core', 'P2 §9', 'unreleased', 'Generated inventory artefact delivered by P2.6.');
-        $add('compatibility_policy_page', 'artifact', 'shipped', 'core', 'P2 §9', 'unreleased', 'Published policy page delivered by P2.6.');
+        $add('compatibility_inventory', 'artifact', 'shipped', 'core', 'P2 §9', 'unreleased', 'Generated inventory artefact for the compatibility contract.');
+        $add('compatibility_policy_page', 'artifact', 'shipped', 'core', 'P2 §9', 'unreleased', 'Published compatibility and deprecation policy page.');
 
         foreach (self::schemaRows() as [$id, $version, $status, $owner]) {
             $add(
