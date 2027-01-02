@@ -232,13 +232,25 @@ final class ArchDocsTest extends ArchSupport
 
         $patterns = [
             '/\bRelease [A-Z]\b/',
-            '/\bP\d+\.\d+\b/',
+            '/\bP\d+(?:\.\d+)?(?:\s*§\d+)?\b/',
             '/\(M[1-5]\)/',
             '/, M[1-5][).]/',
             '/\bM[1-5] (freeze|scope|design|landed|spike)\b/',
-            '/\bPR\s*\d+\b/',
-            '/docs\/(plans|design|handoffs)\//',
-            '/\]\(\.\.\/(artifacts|design|plans|handoffs)\//',
+            '/\bPR\s*#?\d+\b/',
+            '/docs\/(plans|design|handoffs|governance)\//',
+            '/\]\(\.\.\/(artifacts|design|plans|handoffs|governance)\//',
+        ];
+
+        // The generated inventory is a maintainer register that ships in the
+        // repository but not in the dist archive (export-ignore). Its notes
+        // must still carry no PR/milestone/plan pointers; the owner_spec
+        // section labels are register provenance and stay out of scope.
+        $inventoryPatterns = [
+            '/\(M[1-5]\)/',
+            '/, M[1-5][).]/',
+            '/\bM[1-5] (freeze|scope|design|landed|spike)\b/',
+            '/\bPR\s*#?\d+\b/',
+            '/docs\/(plans|design|handoffs|governance)\//',
         ];
 
         $violations = [];
@@ -254,14 +266,28 @@ final class ArchDocsTest extends ArchSupport
                 }
 
                 // The generated public API inventory is a Tier-1 register
-                // users may inspect; every other docs/artifacts/ path is a
-                // development pointer and stays out of user surfaces.
-                if (
-                    str_contains($line, 'docs/artifacts/')
-                    && ! str_contains($line, 'docs/artifacts/public-api-inventory.json')
-                ) {
-                    $violations[] = substr($path, strlen($root) + 1)
+                // users may inspect; the exception applies per path, never
+                // to a whole line that also names a development artifact.
+                if (preg_match_all('/docs\/artifacts\/[^\s)\'"]+/', $line, $paths) > 0) {
+                    foreach ($paths[0] as $artifactPath) {
+                        if ($artifactPath !== 'docs/artifacts/public-api-inventory.json') {
+                            $violations[] = substr($path, strlen($root) + 1)
+                                . ':' . ($index + 1) . ': ' . trim($line);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        $inventoryPath = $root . '/docs/artifacts/public-api-inventory.json';
+        $inventoryLines = explode("\n", (string) file_get_contents($inventoryPath));
+        foreach ($inventoryLines as $index => $line) {
+            foreach ($inventoryPatterns as $pattern) {
+                if (preg_match($pattern, $line) === 1) {
+                    $violations[] = 'docs/artifacts/public-api-inventory.json'
                         . ':' . ($index + 1) . ': ' . trim($line);
+                    break;
                 }
             }
         }
