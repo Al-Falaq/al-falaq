@@ -3,3 +3,9 @@
 /tools export-ignore
 /.github export-ignore
 /al-falaq-logo.png export-ignore
+# Development records: kept in the repository for maintainers, never shipped
+# to package users in the dist archive (the checklists/reports themselves
+# discuss internal codenames by design).
+/docs/artifacts export-ignore
+/docs/plans export-ignore
+/docs/handoffs export-ignore
