@@ -226,20 +226,26 @@ gate: their namespace rows stay `reserved`/`external` in the core inventory
 by design, and each package owns its own version, license and maintenance.
 Formatting never changes a numeric answer, an ISO date, an enum key, a unit or
 a machine status; the official dataset is selected explicitly and never
-replaces the generated `uqu` table. Versions below are the Release C targets
-from the frozen delivery plan; each package owns its actual tag and release
-timing, and a target that has not been tagged yet does not change its core
-inventory row.
+replaces the generated `uqu` table. The non-geomagnetic versions below are the
+Release C targets from the frozen delivery plan; the geomagnetic rows
+(kernel, WMM2025, the two deferred reservations and the retired preview)
+follow the Magnetism ADR v2 targeting and retirement entries instead. Each
+package owns its actual tag and release timing, and a target that has not
+been tagged yet does not change its core inventory row.
 
 | Package | Public identity | Version / owner | Notes |
 | --- | --- | --- | --- |
 | `al-falaq/locale` | `AlFalaq\Locale\FallbackLabelFormatter`, `AlFalaq\Locale\IntlLabelFormatter`, `AlFalaq\Locale\ValueObjects\NumberingSystem` | 0.2.x · Al-Falaq maintainers (MIT) | Deterministic `FormatsLabels` implementation with `en`/`ar`/`fa` project-authored seed labels and a documented fallback chain; opt-in ICU adapter for numbers only with pinned `-u-nu-` digit systems; package-owned `latn`/`arab`/`arabext` enum, overridable per formatter. |
 | `al-falaq/hijri-data-saudi` | `AlFalaq\Data\Hijri\Saudi\SaudiMonthStartTable`; `uqu_saudi` calendar key | 0.2.x · Al-Falaq maintainers (CC BY 4.0) | `MonthStartTable` over official KACST 1446–1450 AH starts; register `uqu_saudi` explicitly through `CalendarRegistry::with()`; owns the signed release manifests and rollback identities. |
-| `al-falaq/laravel` | `AlFalaq\Laravel\*` | 0.2.0 · Al-Falaq maintainers (MIT) | Opts into the core root facade and an optional core cache adapter behind unchanged signatures. |
+| `al-falaq/laravel` | `AlFalaq\Laravel\*` | 0.1.1 tagged (latest release); 0.2.0 planned and untagged on main · Al-Falaq maintainers (MIT) | Opts into the core root facade and an optional core cache adapter behind unchanged signatures. The planned `0.2.0` requires core `^0.8.0`; tagged `0.1.1` supports core `^0.5.0 \|\| ^0.6.0 \|\| ^0.7.0`. |
 | `al-falaq/ics-export` | `AlFalaq\Export\Ics\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic ICS prayer-event export with stable UIDs and a caller-supplied VTIMEZONE. |
 | `al-falaq/timetable-export` | `AlFalaq\Export\Tabular\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic CSV/JSON timetable export over the P1.6 schemas with machine-neutral columns. |
 | `al-falaq/cli` | `AlFalaq\Cli\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic CLI with explicit profile/dataset selection, documented exit codes, machine-readable errors and a reproducibility bundle. |
-| `al-falaq/magnetic-declination` | `AlFalaq\Magnetic\<Model>` | 0.1.0 · Al-Falaq core team (MIT; retired research preview) | Abandoned/delisted synthetic research fixture implementing the superseded v1 `ProvidesMagneticDeclination` seam; its immutable tag and commit stay for audit only. It is never installed as a real provider; `AlFalaq\Magnetic\*` stays `reserved`/`external` in the core inventory forever. |
+| `al-falaq/geomagnetic-kernel` | `AlFalaq\GeomagneticKernel\*` | targeting 1.0.0 · Al-Falaq maintainers (MIT) | Shared pure-PHP numerical kernel for admitted model packages (never a core dependency): WGS84 geodesy and Schmidt semi-normalized spherical-harmonic primitives, plus a development-only conformance suite. Declares core `^1.0.0` in `require-dev` for that suite. |
+| `al-falaq/magnetic-wmm2025` | `AlFalaq\Magnetic\Wmm2025\*` | targeting 1.0.0 · Al-Falaq maintainers (MIT) | First reference `GeomagneticModel` provider over pinned WMM2025 coefficients, declaring core `^1.0.0` and kernel `^1.0.0`; CI-validated against commit-pinned core/kernel release candidates, with publication following the stable tags. |
+| `Al-Falaq/magnetic-wmmhr2025` | — (reserved name only) | intentionally deferred · Al-Falaq maintainers | Reserved repository with no package, coefficients, admission record, vectors or release; a future admission requires its own record and sign-off. |
+| `Al-Falaq/magnetic-igrf14` | — (reserved name only) | intentionally deferred · Al-Falaq maintainers | Reserved repository with no package, coefficients, admission record, vectors or release; a future admission requires its own record and sign-off. |
+| `al-falaq/magnetic-declination` | `AlFalaq\Magnetic\Example\ExampleDeclinationProvider` | 0.1.0 · Al-Falaq core team (MIT; abandoned research preview, superseded by `al-falaq/magnetic-wmm2025`) | Abandoned/delisted synthetic research fixture implementing the superseded v1 `ProvidesMagneticDeclination` seam; its immutable `v0.1.0` tag and commit stay for audit only. It is never installed as a real provider; once published following the core/kernel stable tags, use `magnetic-wmm2025` instead. `AlFalaq\Magnetic\*` stays `reserved`/`external` in the core inventory forever. |
 
 The remaining P3 §12 namespace families — `AlFalaq\Symfony\*`,
 `AlFalaq\WordPress\*` and `AlFalaq\Psr15\*` — are reserved for named-owner
