@@ -1,0 +1,40 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MBBXVMD9HM150RACSZXCC51B",
+  "strategy": "manual-commit",
+  "branch": "chore/development-smell-cleaning",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "tests/ArchDocsTest.php"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 6876,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 2840608,
+    "output_tokens": 2969,
+    "api_call_count": 8
+  },
+  "redaction": {
+    "replacements": 196,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 196,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
