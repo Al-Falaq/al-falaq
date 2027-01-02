@@ -11,7 +11,7 @@ use AlFalaq\AlFalaq\SharedKernel\Contracts\IdentifiesCalculationSource;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 
 /**
- * Odeh (2006) V-criterion with visibility classes A/B/C/D (M3).
+ * Odeh (2006) V-criterion with visibility classes A/B/C/D.
  */
 final class OdehEvaluator implements CrescentEvaluator, IdentifiesCalculationSource
 {
@@ -21,7 +21,7 @@ final class OdehEvaluator implements CrescentEvaluator, IdentifiesCalculationSou
     public const SOURCE_ID = 'moon.criterion.odeh';
 
     /**
-     * Compute V = f(ARCV_topo, W) and map to Odeh classes (M3).
+     * Compute V = f(ARCV_topo, W) and map to Odeh classes.
      *
      * Topocentric ARCV derives exactly as moonAltitude − sunAltitude.
      * Danjon floor is strict (arcl < 6.4); classes are >= edges.

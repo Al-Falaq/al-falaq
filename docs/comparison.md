@@ -3,10 +3,6 @@
 > Dated **2026-12-20**. This is a contributor on-ramp, not a published ranking.
 > The published summary is [user/why-al-falaq.md](user/why-al-falaq.md).
 
-Governing decision: [P3 ecosystem delivery spec](design/2026-12-14-p3-ecosystem-delivery-and-adoption.md),
-report item 21 (comparison). Implementation:
-[PR 8 plan](plans/2026-12-14-release-c-pr8-discoverability-governance.md).
-
 The matrix compares the core `al-falaq/al-falaq` library only. The separate
 first-party packages `al-falaq/laravel` (framework wiring), `al-falaq/locale`
 (seed label packs) and `al-falaq/hijri-data-saudi` (official KACST dataset) have

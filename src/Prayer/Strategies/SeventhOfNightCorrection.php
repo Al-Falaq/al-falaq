@@ -10,7 +10,7 @@ use AlFalaq\AlFalaq\SharedKernel\Contracts\IdentifiesCalculationSource;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 
 /**
- * Seventh-of-night high-latitude correction (M1).
+ * Seventh-of-night high-latitude correction.
  */
 final class SeventhOfNightCorrection implements HighLatitudeCorrection, IdentifiesCalculationSource
 {
@@ -20,7 +20,7 @@ final class SeventhOfNightCorrection implements HighLatitudeCorrection, Identifi
     public const SOURCE_ID = 'prayer.high-latitude.seventh_of_night';
 
     /**
-     * Split the night at its seventh (M1).
+     * Split the night at its seventh.
      *
      * @param float $fajrAngle Method fajr angle (for TWILIGHT_ANGLE rule).
      * @param float|null $ishaAngle Method isha angle, null when interval-based.

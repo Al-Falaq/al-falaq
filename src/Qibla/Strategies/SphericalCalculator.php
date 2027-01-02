@@ -12,7 +12,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 
 /**
- * Spherical-earth geodesy: Todhunter initial bearing + haversine (default, M2).
+ * Spherical-earth geodesy: Todhunter initial bearing + haversine (default).
  */
 final class SphericalCalculator implements GeodesyCalculator, IdentifiesCalculationSource
 {
@@ -27,7 +27,7 @@ final class SphericalCalculator implements GeodesyCalculator, IdentifiesCalculat
     public function __construct(private readonly GeodesyEngine $engine = new GeodesyEngine()) {}
 
     /**
-     * Solve the inverse on a sphere (M2).
+     * Solve the inverse on a sphere.
      *
      * The degenerate Makkah-self clamp lives once in ClampsMakkahSelf; the
      * raw engine bearing there is construction-defined and never leaks out.

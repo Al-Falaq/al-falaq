@@ -18,7 +18,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\SchemaId;
  *
  * A day with no moonset reports `null_behavior = undefined_no_moonset` rather
  * than inventing an instant; atmosphere assumptions are carried verbatim from
- * the PR 2 `ObservationConditions` seam.
+ * the `ObservationConditions` value.
  */
 final readonly class MoonsetDiagnostics implements SerializesToSchema
 {

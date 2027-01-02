@@ -39,7 +39,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\JulianDay;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ModelApplicability;
 
 /**
- * Moon-sighting entry point: geometry at local sunset + criterion verdicts (M3).
+ * Moon-sighting entry point: geometry at local sunset + criterion verdicts.
  *
  * Core numeric orchestrator: atSunset() runs the Meeus pipeline on the Astro
  * engine, evaluate() fans the geometry out to the four injected criterion
@@ -150,7 +150,7 @@ final class CrescentCalculator
     }
 
     /**
-     * Compute sun/moon geometry at sunset for one place and date (M3).
+     * Compute sun/moon geometry at sunset for one place and date.
      *
      * Pin a7baa8b crescent_geometry_at_sunset verbatim: fractional-hour
      * sunset from the solar day engine (sea level, no refraction beyond

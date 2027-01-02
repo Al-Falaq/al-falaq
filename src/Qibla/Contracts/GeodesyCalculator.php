@@ -17,12 +17,12 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Kaaba;
 interface GeodesyCalculator
 {
     /**
-     * Kaaba latitude in degrees (pin Constants.py:8; goldens pin these digits).
+     * Kaaba latitude in degrees (fixed published coordinates).
      */
     public const MAKKAH_LATITUDE = Kaaba::LATITUDE;
 
     /**
-     * Kaaba longitude in degrees (pin Constants.py:8; goldens pin these digits).
+     * Kaaba longitude in degrees (fixed published coordinates).
      */
     public const MAKKAH_LONGITUDE = Kaaba::LONGITUDE;
 

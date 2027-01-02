@@ -7,10 +7,7 @@ to the optional first-party packages and their CI. The published summary is
 [user/supply-chain.md](user/supply-chain.md) — this page is the maintainer and
 contributor contract.
 
-Governing decision: [P3 ecosystem delivery spec](design/2026-12-14-p3-ecosystem-delivery-and-adoption.md),
-report item 24 (supply chain). Implementation:
-[PR 9 plan](plans/2026-12-14-release-c-pr9-supply-chain.md). Decisions 1–5 below
-are frozen by that plan.
+Decisions 1–5 below are frozen.
 
 > The package-side work is proposed in open PRs in those repositories. This
 > page states the contract each repository owns; it does not claim that a

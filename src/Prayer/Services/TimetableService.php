@@ -16,7 +16,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 
 /**
- * Monthly timetable orchestration over the single-day calculator (M1).
+ * Monthly timetable orchestration over the single-day calculator.
  */
 final class TimetableService implements TimetableServiceInterface
 {

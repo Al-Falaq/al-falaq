@@ -7,7 +7,7 @@ namespace AlFalaq\AlFalaq\Astro\ValueObjects;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 
 /**
- * Core solar day: transit, sunrise, sunset (UTC) driving prayer math (M1).
+ * Core solar day: transit, sunrise, sunset (UTC) driving prayer math.
  *
  * @internal Prayer pipeline input; userland reads PrayerSchedule.
  */

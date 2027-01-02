@@ -13,8 +13,8 @@ This page collects the changes that require your attention when upgrading.
 
 ### Core `1.0.0` — evaluation-based geomagnetism (breaking)
 
-The `Geomagnetism` context replaces the Release D scalar magnetic-declination
-preview with a full NED field evaluation contract. This is an **intentional
+The `Geomagnetism` context replaces the scalar magnetic-declination
+preview shipped in 0.8.0 with a full NED field evaluation contract. This is an **intentional
 breaking change** in core `1.0.0`:
 
 | Removed (v1) | Replacement (`1.0.0`) |
@@ -64,7 +64,7 @@ metadata schema, `toArray()` shape or runtime dependency changed; existing
 
 ### Advanced astronomy additions are additive — no migration required
 
-The Release D additions — `ObservationConditions`, `RefractionModel`,
+The 0.8.0 additions — `ObservationConditions`, `RefractionModel`,
 `DeltaTProvider`/`DeltaTValue`, the rich Moon geometry and observation-report
 payloads, `QiblaDiagnostics`, `MagneticDeclination`/`MagneticHeading`, and
 `prayer.profile.authority.craag_algiers.v1` — are opt-in. No signature,
@@ -94,7 +94,7 @@ immutable and `with()` rejects duplicates rather than replacing a rule.
 
 ### Facade, batch and cache are additive — no migration required
 
-`AlFalaq\AlFalaq\AlFalaq` (the P1.5 root facade) and the P2.5 batch/cache
+`AlFalaq\AlFalaq\AlFalaq` (the root facade) and the batch/cache
 types (`CacheKey`, `CalculationCache`, `BatchTimetableService`, `BatchRow`
 and the `alfalaq.batch.row` schema) are opt-in. Existing service wiring,
 signatures, results, golden rows, warning codes, status meanings, metadata
@@ -147,7 +147,7 @@ carry a validated BCP 47 identity and a key-based presentation port; no
 translated string, numbering system, `intl` requirement, calculation output,
 `toArray()` shape or wire field changed. See [Localization](../localization/).
 
-### Calculation profiles are additive (Release B)
+### Calculation profiles are additive (since 0.6.0)
 
 `CalculationProfile` and `ProfileRegistry` are new opt-in types. Every
 `CalculationMethod` case, serialized value and default parameter set is
@@ -157,7 +157,7 @@ Callers who want named selection can resolve
 and pass `$profile->parameters` where they previously passed
 `$method->defaultParameters()`.
 
-### Canonical schemas are additive (Release B)
+### Canonical schemas are additive (since 0.6.0)
 
 `SchemaId`, `SerializesToSchema` and `SchemaSerializer` are new opt-in types.
 No existing `toArray()` shape changes — notably the prayer schedule shape in
@@ -170,7 +170,7 @@ renaming or changing a unit or meaning is a major bump with an ADR. Schema
 versions are independent of the library version and of nested metadata
 `1.1`.
 
-### Release B packages are optional
+### 0.6.0 packages are optional
 
 The `0.6.0` upgrade needs no code change: every new type is opt-in and no
 existing signature, result, golden row, warning code, status meaning, metadata

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AlFalaq\AlFalaq\Prayer\ValueObjects;
 
 /**
- * High-latitude correction result: Fajr/Isha night fractions (M1).
+ * High-latitude correction result: Fajr/Isha night fractions.
  */
 final readonly class NightPortions
 {

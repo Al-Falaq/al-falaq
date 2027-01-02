@@ -11,7 +11,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 
 /**
- * Sun/moon ephemeris for crescent geometry (M3).
+ * Sun/moon ephemeris for crescent geometry.
  *
  * Stateless Meeus engine: low-precision lunar (2nd ed. Ch.47 pp. 338-342)
  * plus the mean-sun solar theory shared with MeanSolarCalculator (Ch.25

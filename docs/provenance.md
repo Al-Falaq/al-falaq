@@ -243,7 +243,7 @@ the location, `NearestDay` replaces the date, and a custom handler may replace
 both. The handler source (for example `prayer.polar.nearest_latitude`) is added
 to `sources`.
 
-### Calculation profiles (P1.4)
+### Calculation profiles
 
 A `CalculationProfile` is caller-side selection metadata, not a new
 provenance source. The published guide covers profile resolution and the
@@ -255,8 +255,8 @@ metadata envelope; this page records only the source identity:
 authority/country/language/effective-date facts, because no
 enum→authority mapping is shipped policy. Caller-defined profiles carry
 their own authority, source and version strings; those strings are
-profile metadata for the caller and the future `alfalaq.profile` schema
-(PR 5), never keys in `CalculationMetadata::toArray()`.
+profile metadata for the caller and the `alfalaq.profile` schema,
+never keys in `CalculationMetadata::toArray()`.
 
 ## Qibla metadata
 
@@ -327,16 +327,16 @@ Moon dependency rules:
 `result.geometry` + `result.verdicts` (fixed key order, each
 `CrescentVerdict::toArray()`) and `metadata`.
 
-### Rich Moon payloads (P2.2)
+### Rich Moon payloads
 
-The P2.2 payloads add four additive scalar fingerprint keys —
+The rich Moon payloads add four additive scalar fingerprint keys —
 `reference_frame`, `time_scale`, `sampling_interval` (where a cadence exists),
 and `horizon_assumption` — alongside `null_behavior`. `refraction_model`,
-`pressure_hpa`, and `temperature_c` are reused from PR 2 verbatim and never
+`pressure_hpa`, and `temperature_c` are reused verbatim and never
 renamed. The published per-payload contracts, horizon and refraction
 assumptions, and null behavior are in [API reference](user/api-reference.md)
 and [Moon Sighting](user/moon-sighting.md#rich-moon-outputs); the contributor
-fingerprint table is in [moon.md](moon.md#rich-moon-payload-fingerprints-p22).
+fingerprint table is in [moon.md](moon.md#rich-moon-payload-fingerprints).
 
 The shared `CalculationMetadata` envelope stays at schema `1.1`: consumers
 must ignore unknown keys, and no new warning code or `CalculationStatus`

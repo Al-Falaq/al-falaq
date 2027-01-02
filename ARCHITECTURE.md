@@ -129,7 +129,7 @@ flowchart TB
 - `src/Prayer/` — the largest context. `PrayerTimesCalculator` (single-day
   pipeline), `TimetableService` (monthly loop), `NextPrayerResolver`
   (today/tomorrow badge), `SunnahCalculator` (night fractions).
-  `ProfileRegistry` resolves the 18 legacy aliases, accepted P2.4 revisions
+  `ProfileRegistry` resolves the 18 legacy aliases, accepted authority revisions
   (currently `prayer.profile.authority.craag_algiers.v1`) and caller-registered
   profiles; a profile names `CalculationParameters` and never duplicates
   its policy values.
@@ -702,12 +702,12 @@ flowchart TB
   idioms there (exhaustive matches, I/O guards), never defects.
 - Optional packages (`AlFalaq\Locale\*` in `al-falaq/locale` and
   `AlFalaq\Data\Hijri\Saudi\*` in `al-falaq/hijri-data-saudi`) are outside core
-  `src/`: their namespace rows stay `reserved` in the core inventory, and PR 9
+  `src/`: their namespace rows stay `reserved` in the core inventory, and the core
   integrates only their core-scope dataset id and calendar key identities.
 
 ## 10. Optional packages (external boundary)
 
-Release C keeps the core a single zero-dependency package; adoption and
+The packages below keep the core a single zero-dependency package; adoption and
 ecosystem features ship as separately versioned packages, never as new `src/`
 namespaces:
 
@@ -721,8 +721,8 @@ namespaces:
 | `al-falaq/laravel` | `AlFalaq\Laravel\*` | Laravel bridge/facade and optional cache adapter |
 | `al-falaq/geomagnetic-kernel` + admitted model packages | external | shared pure-PHP numerical kernel and per-model providers implementing `Geomagnetism\Contracts\GeomagneticModel` (targeting core `^1.0.0`); retired `al-falaq/magnetic-declination` preview is delisted |
 
-Release D is complete as `0.8.0` (current patch `0.8.2`); no further P2 work is deferred. The core
-keeps only the contracts these packages implement plus plain-`new`
+The advanced-astronomy additions shipped in `0.8.0` (current patch `0.8.2`); no further
+model-inventory work is deferred. The core keeps only the contracts these packages implement plus plain-`new`
 wiring recipes in [`docs/integrations.md`](docs/integrations.md); no
 framework, I/O or package dependency crosses into `src/`. Every external
 namespace row (`AlFalaq\Cli\*`, `AlFalaq\Export\Ics\*`,

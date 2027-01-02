@@ -10,7 +10,7 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 
 /**
- * Moon-Sighting-Committee seasonal twilight offsets (pin Twilight.py, M1).
+ * Moon-Sighting-Committee seasonal twilight offsets.
  *
  * Polynomial second offsets from sunrise/sunset; the calculator applies
  * them as safe caps on every MSC row (seventh-of-night temps at signed

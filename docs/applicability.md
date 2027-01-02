@@ -147,11 +147,11 @@ geodesy/ΔT/calendar wiring) are in
 
 These are **deferred, not solved**; the matrix does not claim them:
 
-- Magnetic declination provider — P2.3 (external package); near-antipodal diagnostics ship in the additive diagnostics key.
-- Configurable refraction/pressure/temperature (atmospheric) models — P2.1.
-- Official calendar datasets and calendar manifest/adapter — P1.3.
-- Locale formatting, civil-time context and DST gap/fold policy — P1.1/P1.2.
-- JSON Schema documents and cross-language contract tests — P1.6.
+- Magnetic declination provider (external package); near-antipodal diagnostics ship in the additive diagnostics key.
+- Configurable refraction/pressure/temperature (atmospheric) models.
+- Official calendar datasets and calendar manifest/adapter.
+- Locale formatting, civil-time context and DST gap/fold policy.
+- JSON Schema documents and cross-language contract tests.
 
 ## Related
 

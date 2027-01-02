@@ -13,7 +13,7 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\ObservationConditions;
 
 /**
- * Regular apparent geocentric elongation/illumination series over a UTC span (P2 §5).
+ * Regular apparent geocentric elongation/illumination series over a UTC span.
  *
  * Samples advance by the caller's whole-minute interval; ΔT comes from the
  * injected provider for every sampling instant. Both span bounds must be

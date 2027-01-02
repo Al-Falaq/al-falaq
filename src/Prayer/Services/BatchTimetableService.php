@@ -14,7 +14,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 
 /**
- * Monthly batch over the single-day source of truth (P2.5).
+ * Monthly batch over the single-day source of truth.
  *
  * Global validation happens before the loop. Each day calls the metadata
  * single-day path directly so one failure neither loses earlier rows nor

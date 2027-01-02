@@ -25,7 +25,7 @@ final class Mabims1992Evaluator implements CrescentEvaluator, IdentifiesCalculat
     public const SOURCE_ID = 'moon.criterion.mabims-1992';
 
     /**
-     * Apply the 1992 OR-gate on age at moonset (M3).
+     * Apply the 1992 OR-gate on age at moonset.
      *
      * Pin Mabims.py (Task 0 refs): all comparisons are >=, age input is
      * age-at-moonset (never sunset age). A null age (no-moonset window)

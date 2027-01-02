@@ -11,7 +11,7 @@ use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerSchedule;
 use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 
 /**
- * Next-prayer badge logic; pure function of two schedules + explicit now (M1).
+ * Next-prayer badge logic; pure function of two schedules + explicit now.
  */
 final class NextPrayerResolver implements NextPrayerResolverInterface
 {

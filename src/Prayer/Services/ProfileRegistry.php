@@ -15,7 +15,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
  *
  * The default registry registers the 18 legacy aliases in enum declaration
  * order — one per `CalculationMethod` preset with shipped defaults — followed
- * by the P2.4 revisions accepted by the PR 6 governance ADR. `NONE` has no
+ * by the authority revisions admitted under the profile governance gate. `NONE` has no
  * defaults and therefore no alias; it stays an explicit
  * `CalculationParameters::create()` recipe. A profile id is an immutable
  * identity: `with()` rejects a duplicate instead of replacing, because a
@@ -31,7 +31,7 @@ final class ProfileRegistry
     ) {}
 
     /**
-     * Built-in registry: the 18 legacy aliases, then the P2.4 ADR revisions.
+     * Built-in registry: the 18 legacy aliases, then the authority revisions.
      *
      * @return self Default registry.
      */
@@ -55,7 +55,7 @@ final class ProfileRegistry
     }
 
     /**
-     * CRAAG / Algerian Ministry authority revision accepted by the PR 6 ADR.
+     * CRAAG / Algerian Ministry authority revision, admitted under the profile governance gate.
      *
      * Uses the Muslim World League 18°/17° baseline with a 3-minute Maghrib
      * safety margin fitted to CRAAG's published 2024 Algiers monthly tables.

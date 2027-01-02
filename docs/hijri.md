@@ -1,4 +1,4 @@
-# Hijri conversion (M4)
+# Hijri conversion
 
 Three calendar systems behind one interface, plus a Gregorian bridge that can
 roll the date at sunset.
@@ -248,9 +248,8 @@ is absent — is documented in
 
 ## Model constants, units and validity
 
-The [Release D model-inventory ADR](artifacts/2026-12-21-release-d-model-inventory-adr.md)
-owns the immutable dataset and model ids and the full transcription; this table
-mirrors its hijri entries. No number changes here.
+The dataset and model ids below are immutable once shipped; this table
+mirrors the hijri entries of the frozen model inventory. No number changes here.
 
 | Constant / rule | Value as documented | Unit | Validity / range | Source |
 |---|---|---|---|---|

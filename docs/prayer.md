@@ -1,6 +1,6 @@
-# prayer (M1-M5)
+# prayer
 
-## Algorithm appendix (M1 — mirrors shipped code)
+## Algorithm appendix
 
 Engine transcribed from pin `a7baa8b202790d3bc84c47a610ac763be6c0b7e7`
 (`nexusnv/al-falak`): `src/alfalak/astronomy/Astronomical.py`,
@@ -13,7 +13,7 @@ hour-angle interpolation), Ch.25 pp.163–165 (solar coordinates), Ch.28 p.183
 - **Dip of horizon (pin-verbatim):** solar altitude `-50/60 − 0.0293·√h`
   degrees, `h` in metres (`MeanSolarCalculator::solarAltitude`, pin
   `SolarTime.__init__`). The PRD's `-0.833` is rounded display.
-- **MSC seasonal twilight (corrected during M1):**
+- **MSC seasonal twilight (later corrected):**
   `SeasonAdjustedTwilight::seasonalSeconds(dayOfYear, year, latitude)` returns
   `{morning, evening}` in whole SECONDS — `int(round(adj·60))`, pin
   `timedelta(seconds=±int(round(adjustment * 60.0)))`, not whole minutes.
@@ -45,14 +45,14 @@ hour-angle interpolation), Ch.25 pp.163–165 (solar coordinates), Ch.28 p.183
   sunrise + their offsets.
 - **NONE method:** `defaultParameters()` throws `ConfigurationException` (no
   defaults); custom configs are built via `CalculationParameters::create()`.
-- **Method-default freeze state (M1):** 17 presets at freeze (18 enum cases
-  with NONE; freeze `c151828`, `sha256 3bb6df93…9356`): 10 map to pin
+- **Method-default freeze state:** 17 presets at freeze (18 enum cases
+  with NONE; freeze digest `sha256 3bb6df93…9356`): 10 map to pin
   `MethodsParameters.py` cells, and six are table-confirmed conventions
   (TURKEY/TEHRAN/MOROCCO/KEMENAG/MUIS/BRUNEI — provenance below); JAKIM was
   amended to the official 18° Subuh decision and its golden now comes from the
   public e-Solat API at JAKIM's official zone reference points (issue #59);
   plus UOIF
-  (Wave 2) = 18 presets (19 cases with NONE). UOIF is 12/12, drift-gated via
+  = 18 presets (19 cases with NONE). UOIF is 12/12, drift-gated via
   `tools/gen_self_prayer_goldens.php` and never part of the M1 parity export;
   `dhuhrOffsetMinutes` 0 everywhere
   (the aid column conflated `methodAdjustments.dhuhr`); ishraq 15 / dhuha 28
@@ -155,9 +155,8 @@ Ranges, states and the full vocabulary are in the
 
 ## Model constants, units and validity
 
-The [Release D model-inventory ADR](artifacts/2026-12-21-release-d-model-inventory-adr.md)
-owns the immutable source ids and the full transcription; this table mirrors its
-prayer entries. No number changes here.
+The source ids below are immutable once shipped; this table mirrors the
+prayer entries of the frozen model inventory. No number changes here.
 
 Opt-in non-standard pressure/temperature conditions scale the pinned `-50/60`
 horizon depression as documented in the

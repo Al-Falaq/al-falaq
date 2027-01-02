@@ -11,7 +11,7 @@ Conventions: public services are `final` with explicit constructor injection and
 
 ## Root facade
 
-`AlFalaq\AlFalaq\AlFalaq` composes the shipped services for common workflows. It reads no clock, infers no zone and selects no authority; ambiguous choices require an explicit profile or parameter set. `default()` wires the shipped delegates and `with(...)` replaces them explicitly. Advanced operations stay on the underlying services. A caller-supplied `LocalDateContext` is display input only for `prayerTimes()`, `monthlyPrayerTimes()` and their metadata siblings. `PrayerSchedule`, `PrayerCalculationOutcome` and monthly arrays do not implement `SerializesToSchema`: adapt the result to that interface (supplying `schemaId()` and `toArray()`), then pass the adapter and the same context to `SchemaSerializer::wrap()` to record the P1.6 `display` block. On `hijriDate()` and `hijriDateWithMetadata()`, a `SUNSET` context is a conversion input: it requires explicit coordinates and calculation parameters and can change the returned Hijri date through the Maghrib rollover. `FAJR` is rejected at the facade on every context-accepting operation.
+`AlFalaq\AlFalaq\AlFalaq` composes the shipped services for common workflows. It reads no clock, infers no zone and selects no authority; ambiguous choices require an explicit profile or parameter set. `default()` wires the shipped delegates and `with(...)` replaces them explicitly. Advanced operations stay on the underlying services. A caller-supplied `LocalDateContext` is display input only for `prayerTimes()`, `monthlyPrayerTimes()` and their metadata siblings. `PrayerSchedule`, `PrayerCalculationOutcome` and monthly arrays do not implement `SerializesToSchema`: adapt the result to that interface (supplying `schemaId()` and `toArray()`), then pass the adapter and the same context to `SchemaSerializer::wrap()` to record the canonical `display` block. On `hijriDate()` and `hijriDateWithMetadata()`, a `SUNSET` context is a conversion input: it requires explicit coordinates and calculation parameters and can change the returned Hijri date through the Maghrib rollover. `FAJR` is rejected at the facade on every context-accepting operation.
 
 | Operation | Metadata sibling |
 | --- | --- |
@@ -34,7 +34,7 @@ Conventions: public services are `final` with explicit constructor injection and
 | `SharedKernel\ValueObjects\Coordinates` | `fromDegrees(mixed $lat, mixed $lon): self` (lat −90…90, lon −180…180); `fromArray(array): self` (exactly `[0 => lat, 1 => lon]`); `equals()`, `toArray()` |
 | `SharedKernel\ValueObjects\CivilDate` | `MIN_YEAR = 1900`, `MAX_YEAR = 2100`; `fromYmd(int, int, int): self` (1900–2100); `fromDateTime(DateTimeImmutable): self` (own-zone date); `plusDays(int): self`; `dayOfYear(): int`; `toUtcMidnight()`; `isoformat()` |
 | `SharedKernel\ValueObjects\Angle` | `fromDegrees(mixed): self`; `normalized(): self` (`[0, 360)` with ulp re-clamp); `toRadians(): float` |
-| `SharedKernel\ValueObjects\ObservationConditions` | `standard(): self` (1010 hPa, 10 °C, 0° dip, `solar.refraction.standard`, 16′ solar radius); immutable `withPressureHpa/withTemperatureC/withHorizonDipDeg/withRefractionModelId/withSolarRadiusArcmin(...): self` copy methods; enforced ranges `pressureHpa [300,1100]` hPa, `temperatureC (-273.15,60]` °C, `horizonDipDeg [-1,1]` °, `solarRadiusArcmin (0,60]` arcmin, and ADR-frozen id grammar `solar.refraction.<model>` (lowercase dotted model segment); public readonly `pressureHpa`, `temperatureC`, `horizonDipDeg`, `refractionModelId`, `solarRadiusArcmin`. The PR 1 ADR still records the numeric solar-radius value as an open no-source finding for PR 8; `16.0` arcmin is the PR 2 plan-frozen baseline pending that evidence. Model ids are ADR-frozen, never invented in code. Refraction inputs consumed by this PR are `pressureHpa`, `temperatureC` and `refractionModelId`; `horizonDipDeg` and `solarRadiusArcmin` are validated and stored but not yet consumed by a model (PR 1 ADR gap). See the [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md). |
+| `SharedKernel\ValueObjects\ObservationConditions` | `standard(): self` (1010 hPa, 10 °C, 0° dip, `solar.refraction.standard`, 16′ solar radius); immutable `withPressureHpa/withTemperatureC/withHorizonDipDeg/withRefractionModelId/withSolarRadiusArcmin(...): self` copy methods; enforced ranges `pressureHpa [300,1100]` hPa, `temperatureC (-273.15,60]` °C, `horizonDipDeg [-1,1]` °, `solarRadiusArcmin (0,60]` arcmin, and the frozen id grammar `solar.refraction.<model>` (lowercase dotted model segment); public readonly `pressureHpa`, `temperatureC`, `horizonDipDeg`, `refractionModelId`, `solarRadiusArcmin`. The 16.0 arcmin solar radius is the project baseline: no independent published value was accepted, so it is a documented convention, not a sourced constant. Model ids are never invented in code; a new model receives a new revision id. `pressureHpa`, `temperatureC` and `refractionModelId` are consumed by the standard model; `horizonDipDeg` and `solarRadiusArcmin` are validated and stored for caller-specified models. |
 | `SharedKernel\ValueObjects\Minutes` | `add(DateTimeImmutable, int): DateTimeImmutable`; `roundedHalfUp(DateTimeImmutable $utc): DateTimeImmutable` (zero-offset UTC; normalized to named UTC, half-up) |
 | `SharedKernel\ValueObjects\JulianDay` | `fromCivilDate(CivilDate): self` (Fliegel–Van Flandern, day number at 00:00 UTC); `day` (raw float); `toFloat(): float` (astronomy internals) |
 | `SharedKernel\ValueObjects\Kaaba` | `LATITUDE = 21.4225241`, `LONGITUDE = 39.8261818`; `coordinates(): Coordinates` — the single owner of the Kaaba position (the Qibla contract constants reference it) |
@@ -61,7 +61,7 @@ Conventions: public services are `final` with explicit constructor injection and
 | `SharedKernel\ValueObjects\CalculationSource` | `algorithm(id, ?version, ?range)`, `generatedData(id, digest, range, ?version)`, `officialData(...)`, `callerInput(id)`; five-key `toArray()` |
 | `SharedKernel\ValueObjects\CalculationMetadata` | `SCHEMA_VERSION = '1.1'`; `create(CalculationContext, warnings = [], sources = [], ?LibraryVersion, ?Applicability): self` (sorts, de-duplicates, derives status); seven-key `toArray()` with `applicability` after `sources` |
 | `SharedKernel\Contracts\IdentifiesCalculationSource` | Driven capability: `calculationSource(): CalculationSource`. Built-in engines/strategies declare a `SOURCE_ID`; a component without it is reported as `custom.<component>` plus an `unidentified_calculation_source` warning |
-| `SharedKernel\Contracts\RefractionModel` | Driven port: `correctionDegrees(float $trueAltitudeDeg, ObservationConditions $conditions): float` — a refraction correction in degrees; the shipped standard model is horizon-anchored and reproduces the frozen −50/60° default at standard conditions. Its `(P/1010) * (283.15/(273.15+T))` pressure/temperature factor is a first-order air-density scaling of the pinned −50/60 around the documented 1010 hPa / 10 °C (283.15 K) baseline — not an independent refraction publication or a new `solar.refraction.<model>` revision; its numeric authority remains an open no-source finding in the PR 1 ADR for PR 8's validation ledger, and a non-positive Kelvin denominator throws `ValidationException`. This is the canonical statement of that scaling and qualification. See the [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md). |
+| `SharedKernel\Contracts\RefractionModel` | Driven port: `correctionDegrees(float $trueAltitudeDeg, ObservationConditions $conditions): float` — a refraction correction in degrees; the shipped standard model is horizon-anchored and reproduces the frozen −50/60° default at standard conditions. Its `(P/1010) * (283.15/(273.15+T))` pressure/temperature factor is a first-order air-density scaling of the pinned −50/60 around the documented 1010 hPa / 10 °C (283.15 K) baseline — not an independent refraction publication or a new `solar.refraction.<model>` revision; no independent publication backs the absolute value, and a non-positive Kelvin denominator throws `ValidationException`. |
 | `SharedKernel\Contracts\FormatsLabels` | Key-based presentation port for the optional locale package: `locale(): LocaleId`, `direction(): string` (`ltr`/`rtl`), `number(int\|float $value): string`, `label(string $domain, string $key): string`; frozen domains `prayer`, `hijri_month`, `criterion`, `warning`, `status`, `method`; unknown keys return the key unchanged. Never called by calculation or serialization |
 | `SharedKernel\Contracts\DomainException` | Marker interface every domain exception implements — catch this for everything |
 | `SharedKernel\Exceptions\AlFalaqException` | Abstract base for every exception in the library (`extends \RuntimeException implements DomainException`) |
@@ -108,7 +108,7 @@ Conventions: public services are `final` with explicit constructor injection and
 | `Prayer\Services\NextPrayerResolver` | `default(): self`; `resolve(PrayerSchedule $today, PrayerSchedule $tomorrow, DateTimeImmutable $nowUtc): NextPrayer` (`$nowUtc` must be zero-offset UTC) |
 | `Prayer\Services\SunnahCalculator` | `fromCalculator(PrayerTimesCalculatorInterface, Coordinates, CivilDate, CalculationParameters): self`; `__construct(PrayerSchedule $today, PrayerSchedule $tomorrow)`; `calculate(): SunnahTimes` |
 | `Prayer\Services\NightResolver` | The step that owns the fajr/isha resolution (seasonal / NONE-raw / portions). Exposed for introspection; not a driving port |
-| `Prayer\Services\ProfileRegistry` | `default(): self` (registers the 18 legacy aliases in enum declaration order followed by accepted P2.4 revisions, currently `prayer.profile.authority.craag_algiers.v1`); `with(CalculationProfile): self` (new registry; rejects a duplicate id); `get(string $id): CalculationProfile` (unknown id throws `ValidationException`); `keys(): list<string>` |
+| `Prayer\Services\ProfileRegistry` | `default(): self` (registers the 18 legacy aliases in enum declaration order followed by accepted authority revisions, currently `prayer.profile.authority.craag_algiers.v1`); `with(CalculationProfile): self` (new registry; rejects a duplicate id); `get(string $id): CalculationProfile` (unknown id throws `ValidationException`); `keys(): list<string>` |
 | `Prayer\Strategies\AngleIsha`, `Prayer\Strategies\IntervalIsha` | `IshaRule` implementations (angle vs minutes-after-Maghrib); `IdentifiesCalculationSource` with `SOURCE_ID` |
 | `Prayer\Strategies\AngleMaghrib`, `Prayer\Strategies\MinutesAfterSunsetMaghrib` | `MaghribRule` implementations (angle vs minutes-after-sunset); `IdentifiesCalculationSource` with `SOURCE_ID` |
 | `Prayer\Strategies\MiddleOfNightCorrection`, `Prayer\Strategies\SeventhOfNightCorrection`, `Prayer\Strategies\TwilightAngleCorrection` | `HighLatitudeCorrection` implementations; `IdentifiesCalculationSource` with `SOURCE_ID` |
@@ -171,8 +171,8 @@ Core provides the request/result contract and derives field quantities from the 
 | `Moon\Traits\ResolvesUtcJulianDay` | Stateless private helpers shared by the four rich Moon services: `assertUtcInstant()`, `julianDayUtc()`, `instantFromJulianDay()`, `decimalYearFromInstant()` and `decimalYearFromCivilDate()`; reuses `ValidatesMoonPayloads::assertUtc()`, no clock, I/O or `Astro` import |
 | `Moon\Contracts\CrescentEvaluator` | `evaluate(CrescentGeometry): CrescentVerdict` |
 | `Moon\Contracts\ConjunctionSearch` | Port for moon-age search (tests substitute doubles): `ageDays(float $julianDayTt): float`, `separation(float, float, float, float): float` |
-| `Moon\Contracts\DeltaTProvider` | Driven port supplying ΔT: `forDecimalYear(float $decimalYear): DeltaTValue` — an injected provider reports its own `DeltaTValue` id/range and `extrapolated` state through `applicability`, with no vocabulary change; a direct `$deltaTOverride` still takes precedence. See the [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md). |
-| `Moon\ValueObjects\DeltaTValue` | `exact(float $seconds, string $sourceId, int $validFrom, int $validThrough): self`; `extrapolated(...)`: same signature with `applicability = extrapolated`; public readonly `seconds`, `sourceId`, `validFrom`, `validThrough`, `applicability`; validates finite seconds, lowercase dotted source id grammar and `validFrom < validThrough`. See the [model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md). |
+| `Moon\Contracts\DeltaTProvider` | Driven port supplying ΔT: `forDecimalYear(float $decimalYear): DeltaTValue` — an injected provider reports its own `DeltaTValue` id/range and `extrapolated` state through `applicability`, with no vocabulary change; a direct `$deltaTOverride` still takes precedence. |
+| `Moon\ValueObjects\DeltaTValue` | `exact(float $seconds, string $sourceId, int $validFrom, int $validThrough): self`; `extrapolated(...)`: same signature with `applicability = extrapolated`; public readonly `seconds`, `sourceId`, `validFrom`, `validThrough`, `applicability`; validates finite seconds, lowercase dotted source id grammar and `validFrom < validThrough`. |
 | `Moon\Services\EspenakDeltaTProvider` | Recommended opt-in `DeltaTProvider` adapter (returned by `CrescentCalculator::deltaTProvider()` for explicit `withDeltaTProvider()` wiring; `CrescentCalculator::default()` keeps the legacy static Espenak path): `default(): self`; `forDecimalYear(float $decimalYear): DeltaTValue` over the frozen Espenak 2005–2050 polynomial; rejects years outside 2005..2050 with `AstronomicalException` and emits revision `moon.delta-t.espenak-2005-2050.v1` |
 | `Moon\Strategies\YallopEvaluator`, `Moon\Strategies\OdehEvaluator`, `Moon\Strategies\Mabims1992Evaluator`, `Moon\Strategies\NeoMabims2021Evaluator` | The four visibility criteria; `IdentifiesCalculationSource` with `SOURCE_ID` (`moon.criterion.yallop`, `moon.criterion.odeh`, `moon.criterion.mabims-1992`, `moon.criterion.neo-mabims-2021`) |
 
@@ -226,10 +226,10 @@ gate: their namespace rows stay `reserved`/`external` in the core inventory
 by design, and each package owns its own version, license and maintenance.
 Formatting never changes a numeric answer, an ISO date, an enum key, a unit or
 a machine status; the official dataset is selected explicitly and never
-replaces the generated `uqu` table. The non-geomagnetic versions below are the
-Release C targets from the frozen delivery plan; the geomagnetic rows
+replaces the generated `uqu` table. The non-geomagnetic versions below are the current
+targets for the first-party packages; the geomagnetic rows
 (kernel, WMM2025, the two deferred reservations and the retired preview)
-follow the Magnetism ADR v2 targeting and retirement entries instead. Each
+record their targeting and retirement status. Each
 package owns its actual tag and release timing, and a target that has not
 been tagged yet does not change its core inventory row.
 
@@ -239,7 +239,7 @@ been tagged yet does not change its core inventory row.
 | `al-falaq/hijri-data-saudi` | `AlFalaq\Data\Hijri\Saudi\SaudiMonthStartTable`; `uqu_saudi` calendar key | 0.2.x · Al-Falaq maintainers (CC BY 4.0) | `MonthStartTable` over official KACST 1446–1450 AH starts; register `uqu_saudi` explicitly through `CalendarRegistry::with()`; owns the signed release manifests and rollback identities. |
 | `al-falaq/laravel` | `AlFalaq\Laravel\*` | 0.1.1 tagged (latest release); 0.2.0 planned and untagged on main · Al-Falaq maintainers (MIT) | Opts into the core root facade and an optional core cache adapter behind unchanged signatures. The planned `0.2.0` requires core `^0.8.0`; tagged `0.1.1` supports core `^0.5.0 \|\| ^0.6.0 \|\| ^0.7.0`. |
 | `al-falaq/ics-export` | `AlFalaq\Export\Ics\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic ICS prayer-event export with stable UIDs and a caller-supplied VTIMEZONE. |
-| `al-falaq/timetable-export` | `AlFalaq\Export\Tabular\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic CSV/JSON timetable export over the P1.6 schemas with machine-neutral columns. |
+| `al-falaq/timetable-export` | `AlFalaq\Export\Tabular\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic CSV/JSON timetable export over the canonical schemas with machine-neutral columns. |
 | `al-falaq/cli` | `AlFalaq\Cli\*` | 0.1.0 · Al-Falaq maintainers (MIT) | Deterministic CLI with explicit profile/dataset selection, documented exit codes, machine-readable errors and a reproducibility bundle. |
 | `al-falaq/geomagnetic-kernel` | `AlFalaq\GeomagneticKernel\*` | targeting 1.0.0 · Al-Falaq maintainers (MIT) | Shared pure-PHP numerical kernel for admitted model packages (never a core dependency): WGS84 geodesy and Schmidt semi-normalized spherical-harmonic primitives, plus a development-only conformance suite. Declares core `^1.0.0` in `require-dev` for that suite. |
 | `al-falaq/magnetic-wmm2025` | `AlFalaq\Magnetic\Wmm2025\*` | targeting 1.0.0 · Al-Falaq maintainers (MIT) | First reference `GeomagneticModel` provider over pinned WMM2025 coefficients, declaring core `^1.0.0` and kernel `^1.0.0`; CI-validated against commit-pinned core/kernel release candidates, with publication following the stable tags. |
@@ -247,7 +247,7 @@ been tagged yet does not change its core inventory row.
 | `Al-Falaq/magnetic-igrf14` | — (reserved name only) | intentionally deferred · Al-Falaq maintainers | Reserved repository with no package, coefficients, admission record, vectors or release; a future admission requires its own record and sign-off. |
 | `al-falaq/magnetic-declination` | `AlFalaq\Magnetic\Example\ExampleDeclinationProvider` | 0.1.0 · Al-Falaq core team (MIT; abandoned research preview, superseded by `al-falaq/magnetic-wmm2025`) | Abandoned/delisted synthetic research fixture implementing the superseded v1 `ProvidesMagneticDeclination` seam; its immutable `v0.1.0` tag and commit stay for audit only. It is never installed as a real provider; once published following the core/kernel stable tags, use `magnetic-wmm2025` instead. `AlFalaq\Magnetic\*` stays `reserved`/`external` in the core inventory forever. |
 
-The remaining P3 §12 namespace families — `AlFalaq\Symfony\*`,
+The remaining reserved namespace families — `AlFalaq\Symfony\*`,
 `AlFalaq\WordPress\*` and `AlFalaq\Psr15\*` — are reserved for named-owner
 recipes; no first-party package ships them. Every namespace row above and in
 the inventory stays `reserved`/`external` in the core inventory by design:
@@ -255,7 +255,7 @@ the core neither discovers, versions nor maintains these packages.
 
 ## Wire contract and identity register
 
-Every shipped identity in `docs/artifacts/public-api-inventory.json` is listed
+Every shipped identity in the generated public API inventory is listed
 here; `composer arch` checks this live page, so a shipped row missing from it fails the build (frozen snapshots are not re-checked). Schema versions are
 independent of the Composer version. Unknown keys are ignored by consumers: an
 additive payload key is a minor schema bump; removal, rename, unit or meaning
@@ -267,11 +267,10 @@ and `solar.radius.standard`; the `solar.refraction.<model>` and
 `solar.radius.<convention>` grammars remain reserved for future models.
 The shipped ΔT revision id is `moon.delta-t.espenak-2005-2050.v1` under the
 `dataset_id.delta_t` dataset identity; the `moon.delta-t.<model>.v<int>` and
-`dataset_id.hijri` rows remain reserved. See the
-[model-inventory ADR](../artifacts/2026-12-21-release-d-model-inventory-adr.md)
-for the frozen model and revision inventory.
+`dataset_id.hijri` rows remain reserved. Model and revision ids are frozen once shipped; a changed model or
+convention receives a new revision id.
 
-The five P2.2 Moon payload schemas declare an explicit fingerprint block
+The five rich Moon payload schemas declare an explicit fingerprint block
 (`reference_frame`, `time_scale`, `horizon_assumption`, `null_behavior`) plus
 `refraction_model`, `pressure_hpa` and `temperature_c` on computed payloads
 (reused unrenamed from `ObservationConditions`), with `sampling_interval` where
@@ -288,11 +287,11 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 
 | Kind | Identity | Notes |
 | --- | --- | --- |
-| class | `AlFalaq\AlFalaq\AlFalaq` | P1.5 facade; delegates only, no hidden defaults |
-| class | `BatchRow` | P2.5 batch row; success outcome or failure fact, no new status |
-| class | `BatchTimetableService` | P2.5 per-day batch service |
-| class | `CacheKey` | P2.5 deterministic key over a canonical record |
-| class | `CalculationCache` | P2.5 caller-owned cache port |
+| class | `AlFalaq\AlFalaq\AlFalaq` | Composition facade; delegates only, no hidden defaults |
+| class | `BatchRow` | Success outcome or failure fact, no new status |
+| class | `BatchTimetableService` | Per-day batch service |
+| class | `CacheKey` | Deterministic key over a canonical record |
+| class | `CalculationCache` | Caller-owned cache port |
 | class | `CalculationProfile` | immutable named policy identity |
 | class | `CalendarManifest` | immutable dataset descriptor |
 | class | `CalendarRegistry` | keyed calendar lookup |
@@ -302,26 +301,26 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | class | `LocalTimeDisambiguation` | gap/fold policy enum |
 | class | `LocalWallTime` | caller wall clock |
 | class | `LocaleId` | restricted BCP 47 identity |
-| class | `CompassZoneAssessment` | magnetism PR 2 optional scheme-defined compass-zone statement |
-| class | `DeclinationAccuracy` | magnetism PR 2 optional typed declination accuracy fact |
-| class | `GeomagneticEvaluation` | magnetism PR 2 NED field evaluation and `alfalaq.geomagnetic_evaluation` 1.0 payload |
-| class | `GeomagneticEpoch` | magnetism PR 2 finite decimal-year epoch |
-| class | `GeomagneticHeight` | magnetism PR 2 finite HAE height in kilometres |
-| class | `GeomagneticModel` | magnetism PR 2 one-method driven port implemented by external model packages |
-| class | `GeomagneticRequest` | magnetism PR 2 coordinates/epoch/height request |
-| class | `ValidatesGeomagneticPayloads` | magnetism PR 2 stateless private guard trait |
-| class | `MagneticHeading` | magnetism PR 2 breaking `alfalaq.magnetic_heading` 2.0 with nested evaluation evidence |
+| class | `CompassZoneAssessment` | Optional scheme-defined compass-zone statement |
+| class | `DeclinationAccuracy` | Optional typed declination accuracy fact |
+| class | `GeomagneticEvaluation` | NED field evaluation and `alfalaq.geomagnetic_evaluation` 1.0 payload |
+| class | `GeomagneticEpoch` | Finite decimal-year epoch |
+| class | `GeomagneticHeight` | Finite HAE height in kilometres |
+| class | `GeomagneticModel` | One-method driven port implemented by external model packages |
+| class | `GeomagneticRequest` | Coordinates, epoch and height request |
+| class | `ValidatesGeomagneticPayloads` | Stateless private guard trait |
+| class | `MagneticHeading` | Breaking change in 1.0.0: `alfalaq.magnetic_heading` 2.0 with nested evaluation evidence |
 | class | `MonthStartTable` | inert month-start data port |
 | class | `MonthStartTableCalendar` | validating table adapter |
 | class | `ProfileRegistry` | keyed profile lookup |
-| class | `QiblaDiagnostics` | P2.3 additive diagnostics key on `alfalaq.qibla.outcome` 1.1 |
+| class | `QiblaDiagnostics` | Additive diagnostics key on `alfalaq.qibla.outcome` 1.1 |
 | class | `ResolvesIanaZone` | stateless zone resolver |
 | class | `SchemaId` | versioned canonical schema identity |
 | class | `SchemaSerializer` | opt-in envelope wrapper |
 | class | `SerializesToSchema` | driven payload capability |
 | schema_id | `alfalaq.batch.row` | payload 1.0 |
-| schema_id | `alfalaq.benchmark.report` | P3 §9 benchmark report 1.0 |
-| schema_id | `alfalaq.benchmark.run` | P3 §9 benchmark run 1.0 |
+| schema_id | `alfalaq.benchmark.report` | Benchmark report 1.0 |
+| schema_id | `alfalaq.benchmark.run` | Benchmark run 1.0 |
 | schema_id | `alfalaq.formatted_labels` | payload 1.0 |
 | schema_id | `alfalaq.hijri.calendar_manifest` | payload 1.0 |
 | schema_id | `alfalaq.hijri.date` | payload 1.0 |
@@ -342,7 +341,7 @@ explicit null behavior (`none`, `no_conjunction_in_window`,
 | schema_id | `alfalaq.prayer.timetable` | payload 1.0 |
 | schema_id | `alfalaq.profile` | payload 1.0 |
 | schema_id | `alfalaq.qibla.outcome` | payload 1.1 |
-| schema_id | `alfalaq.release.attestation` | P3 §11 release attestation 1.0 |
+| schema_id | `alfalaq.release.attestation` | Release attestation 1.0 |
 | schema_id | `alfalaq.schema-envelope` | wrapper 1.0 |
 | enum_value | `calculation_status.frozen` | five frozen meanings |
 | artifact | `compatibility_inventory` | generated register |

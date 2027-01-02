@@ -10,7 +10,7 @@ use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerSchedule;
 /**
  * "What is next prayer?" badge logic over two adjacent schedules.
  *
- * Pure function of schedules + explicit now; reads no clock (M1).
+ * Pure function of schedules + explicit now; reads no clock.
  */
 interface NextPrayerResolverInterface
 {

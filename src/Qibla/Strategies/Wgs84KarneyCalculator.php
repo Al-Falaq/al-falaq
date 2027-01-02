@@ -13,7 +13,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CalculationSource;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 
 /**
- * WGS84-ellipsoid geodesy via Karney (2013) inverse (precise opt-in, M2).
+ * WGS84-ellipsoid geodesy via Karney (2013) inverse (precise opt-in).
  *
  * The Karney engine (vendored GeographicLib 2.1 subset, Karney 2013
  * "Algorithms for geodesics", https://doi.org/10.1007/s00190-012-0578-z)
@@ -34,7 +34,7 @@ final class Wgs84KarneyCalculator implements GeodesyCalculator, IdentifiesCalcul
     public function __construct(private readonly KarneyInverse $engine = new KarneyInverse()) {}
 
     /**
-     * Solve the inverse on the ellipsoid (M2).
+     * Solve the inverse on the ellipsoid.
      *
      * The engine returns the azimuth in (-180, 180]; Angle::normalized() is
      * the single unwind owner (incl. the 360.0 ulp re-clamp QiblaResult

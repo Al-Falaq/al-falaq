@@ -13,7 +13,7 @@
 Offline, zero-dependency PHP 8.2+ library for Islamic astronomy: prayer times,
 Qibla, Sunnah markers, crescent visibility, and Hijri conversion. Everything is
 computed locally from the inputs you pass — no network calls, no framework, no
-hidden clock reads. Current release: **`1.0.0`** (geomagnetism contract; Release D complete as `0.8.0`–`0.8.2`).
+hidden clock reads. Current release: **`1.0.0`** (geomagnetism contract).
 
 **Documentation:** [al-falaq.github.io/al-falaq](https://al-falaq.github.io/al-falaq/)
 · **Package:** [al-falaq/al-falaq on Packagist](https://packagist.org/packages/al-falaq/al-falaq)
@@ -212,8 +212,10 @@ for setup recipes.
 Prayer software inherits trust: someone sets an alarm by your output. The
 astronomy is based on published sources (Meeus, *Astronomical Algorithms*, 2nd
 ed.; USNO; Karney 2013 for WGS84 geodesics; the official tables and committee
-criteria behind the presets), and numeric results are pinned by golden vectors
-checked against the reference implementation and authority timetables.
+criteria behind the presets), and numeric results are pinned by checked-in reference vectors.
+Independent validation currently covers the Qibla geodesy family; the other
+contexts carry documented evidence gaps rather than independent fixtures —
+see the Independent Validation summary below.
 
 See the full [Citations](https://al-falaq.github.io/al-falaq/citations/) page,
 the [Independent Validation](https://al-falaq.github.io/al-falaq/validation/)

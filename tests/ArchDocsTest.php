@@ -204,4 +204,132 @@ final class ArchDocsTest extends ArchSupport
             );
         }
     }
+
+    /**
+     * Codename patterns for user-shipped surfaces.
+     *
+     * @var list<string>
+     */
+    private const CODENAME_PATTERNS = [
+        '/\bRelease [A-Z]\b/',
+        '/\bP\d+(?:\.\d+)?(?:\s*§\d+)?\b/',
+        '/\(M[1-5]\)/',
+        '/, M[1-5][).]/',
+        '/\bM[1-5] (freeze|scope|design|landed|spike)\b/',
+        '/\bM[1-5] [A-Za-z]/',
+        '/\bPR\s*#?\d+\b/',
+        '/docs\/(plans|design|handoffs|governance)\//',
+        '/\]\(\.\.\/(artifacts|design|plans|handoffs|governance)\//',
+    ];
+
+    /**
+     * Codename patterns for the generated inventory notes. The inventory is
+     * a maintainer register that ships in the repository but not in the dist
+     * archive (export-ignore); its owner_spec section labels are register
+     * provenance and stay out of scope.
+     *
+     * @var list<string>
+     */
+    private const INVENTORY_PATTERNS = [
+        '/\(M[1-5]\)/',
+        '/, M[1-5][).]/',
+        '/\bM[1-5] (freeze|scope|design|landed|spike)\b/',
+        '/\bM[1-5] [A-Za-z]/',
+        '/\bPR\s*#?\d+\b/',
+        '/docs\/(plans|design|handoffs|governance)\//',
+    ];
+
+    /**
+     * Probe: the codename patterns reject milestone heading/list labels and
+     * hash-prefixed PR refs, while ordinary prose stays permitted.
+     */
+    public function testCodenamePatternsRejectMilestoneLabels(): void
+    {
+        foreach (['M1 prayer parity', '**M4 Hijri calendars**', 'see PR #123'] as $label) {
+            $matched = false;
+            foreach (self::CODENAME_PATTERNS as $pattern) {
+                if (preg_match($pattern, $label) === 1) {
+                    $matched = true;
+                    break;
+                }
+            }
+            self::assertTrue($matched, sprintf('Pattern set misses dev label: %s', $label));
+        }
+
+        foreach (['Prayer times for Muharram 1447', 'the PR department approved it', 'Phase 2 rollout'] as $prose) {
+            foreach (self::CODENAME_PATTERNS as $pattern) {
+                self::assertSame(0, preg_match($pattern, $prose), sprintf('Pattern set over-matches ordinary prose: %s', $prose));
+            }
+        }
+    }
+
+    /**
+     * User-shipped surfaces carry no development codenames or plan pointers:
+     * internal release/phase/milestone labels and links into the development
+     * trees belong in contributor docs, not in README, src/ docblocks or the
+     * published user guide. The changelog history and frozen version
+     * snapshots are the dated record and stay out of scope.
+     */
+    public function testUserFacingSurfacesHaveNoDevelopmentCodenames(): void
+    {
+        $root = dirname(__DIR__);
+        $files = [$root . '/README.md'];
+        $files = array_merge($files, self::srcPhpFiles());
+
+        $userPages = glob($root . '/docs/user/*.md') ?: [];
+        self::assertGreaterThanOrEqual(
+            10,
+            count($userPages),
+            'The user-docs scan found too few pages; the gate would pass vacuously.',
+        );
+        foreach ($userPages as $page) {
+            if (basename($page) !== 'changelog.md') {
+                $files[] = $page;
+            }
+        }
+
+        $patterns = self::CODENAME_PATTERNS;
+        $inventoryPatterns = self::INVENTORY_PATTERNS;
+
+        $violations = [];
+        foreach ($files as $path) {
+            $lines = explode("\n", (string) file_get_contents($path));
+            foreach ($lines as $index => $line) {
+                foreach ($patterns as $pattern) {
+                    if (preg_match($pattern, $line) === 1) {
+                        $violations[] = substr($path, strlen($root) + 1)
+                            . ':' . ($index + 1) . ': ' . trim($line);
+                        break;
+                    }
+                }
+
+                // The generated public API inventory is a Tier-1 register
+                // users may inspect; the exception applies per path, never
+                // to a whole line that also names a development artifact.
+                if (preg_match_all('/docs\/artifacts\/[^\s)\'"]+/', $line, $paths) > 0) {
+                    foreach ($paths[0] as $artifactPath) {
+                        if ($artifactPath !== 'docs/artifacts/public-api-inventory.json') {
+                            $violations[] = substr($path, strlen($root) + 1)
+                                . ':' . ($index + 1) . ': ' . trim($line);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        $inventoryPath = $root . '/docs/artifacts/public-api-inventory.json';
+        $inventoryLines = explode("\n", (string) file_get_contents($inventoryPath));
+        foreach ($inventoryLines as $index => $line) {
+            foreach ($inventoryPatterns as $pattern) {
+                if (preg_match($pattern, $line) === 1) {
+                    $violations[] = 'docs/artifacts/public-api-inventory.json'
+                        . ':' . ($index + 1) . ': ' . trim($line);
+                    break;
+                }
+            }
+        }
+
+        self::assertSame([], $violations);
+    }
 }

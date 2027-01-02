@@ -9,7 +9,7 @@ use AlFalaq\AlFalaq\Prayer\ValueObjects\PrayerSchedule;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 
 /**
- * Monthly timetable orchestration over the single-day calculator (M1).
+ * Monthly timetable orchestration over the single-day calculator.
  */
 interface TimetableServiceInterface
 {

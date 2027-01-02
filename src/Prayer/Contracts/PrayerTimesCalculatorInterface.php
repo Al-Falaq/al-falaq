@@ -10,7 +10,7 @@ use AlFalaq\AlFalaq\SharedKernel\ValueObjects\CivilDate;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Coordinates;
 
 /**
- * Single-day prayer-time pipeline (M1 freeze).
+ * Single-day prayer-time pipeline.
  *
  * Implemented once by Services\PrayerTimesCalculator; callers program to
  * this contract for testability.

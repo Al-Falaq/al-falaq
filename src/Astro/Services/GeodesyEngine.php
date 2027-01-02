@@ -9,7 +9,7 @@ use AlFalaq\AlFalaq\SharedKernel\Exceptions\ValidationException;
 use AlFalaq\AlFalaq\SharedKernel\ValueObjects\Angle;
 
 /**
- * Low-level geodesic engine shared by Qibla strategies (M2).
+ * Low-level geodesic engine shared by Qibla strategies.
  *
  * @internal Strategies own the models; this owns the raw math.
  */
@@ -21,7 +21,7 @@ final class GeodesyEngine
     public const MEAN_RADIUS_KM = 6371.0088;
 
     /**
-     * Raw inverse between two points (M2).
+     * Raw inverse between two points.
      *
      * Todhunter p.50 initial bearing + haversine atan2 distance; haversine
      * term clamped to [0,1] per determinism rule; bearing unwound to [0,360).

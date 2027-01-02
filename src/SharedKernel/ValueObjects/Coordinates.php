@@ -79,7 +79,7 @@ final readonly class Coordinates
     }
 
     /**
-     * Compact "lat,lon" with 6 decimals for logs and golden keys.
+     * Compact "lat,lon" with 6 decimals for logs and stable keys.
      *
      * @return string e.g. '3.139000,101.686900'.
      */
