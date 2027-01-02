@@ -204,4 +204,68 @@ final class ArchDocsTest extends ArchSupport
             );
         }
     }
+
+    /**
+     * User-shipped surfaces carry no development codenames or plan pointers:
+     * internal release/phase/milestone labels and links into the development
+     * trees belong in contributor docs, not in README, src/ docblocks or the
+     * published user guide. The changelog history and frozen version
+     * snapshots are the dated record and stay out of scope.
+     */
+    public function testUserFacingSurfacesHaveNoDevelopmentCodenames(): void
+    {
+        $root = dirname(__DIR__);
+        $files = [$root . '/README.md'];
+        $files = array_merge($files, self::srcPhpFiles());
+
+        $userPages = glob($root . '/docs/user/*.md') ?: [];
+        self::assertGreaterThanOrEqual(
+            10,
+            count($userPages),
+            'The user-docs scan found too few pages; the gate would pass vacuously.',
+        );
+        foreach ($userPages as $page) {
+            if (basename($page) !== 'changelog.md') {
+                $files[] = $page;
+            }
+        }
+
+        $patterns = [
+            '/\bRelease [A-Z]\b/',
+            '/\bP\d+\.\d+\b/',
+            '/\(M[1-5]\)/',
+            '/, M[1-5][).]/',
+            '/\bM[1-5] (freeze|scope|design|landed|spike)\b/',
+            '/\bPR\s*\d+\b/',
+            '/docs\/(plans|design|handoffs)\//',
+            '/\]\(\.\.\/(artifacts|design|plans|handoffs)\//',
+        ];
+
+        $violations = [];
+        foreach ($files as $path) {
+            $lines = explode("\n", (string) file_get_contents($path));
+            foreach ($lines as $index => $line) {
+                foreach ($patterns as $pattern) {
+                    if (preg_match($pattern, $line) === 1) {
+                        $violations[] = substr($path, strlen($root) + 1)
+                            . ':' . ($index + 1) . ': ' . trim($line);
+                        break;
+                    }
+                }
+
+                // The generated public API inventory is a Tier-1 register
+                // users may inspect; every other docs/artifacts/ path is a
+                // development pointer and stays out of user surfaces.
+                if (
+                    str_contains($line, 'docs/artifacts/')
+                    && ! str_contains($line, 'docs/artifacts/public-api-inventory.json')
+                ) {
+                    $violations[] = substr($path, strlen($root) + 1)
+                        . ':' . ($index + 1) . ': ' . trim($line);
+                }
+            }
+        }
+
+        self::assertSame([], $violations);
+    }
 }
