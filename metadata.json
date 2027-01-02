@@ -1,0 +1,55 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MBBKCMYSQ9K2TD0XTX8XXD1A",
+  "strategy": "manual-commit",
+  "branch": "chore/development-smell-cleaning",
+  "checkpoints_count": 9,
+  "files_touched": [
+    "ARCHITECTURE.md",
+    "CONTEXT.md",
+    "RELEASING.md",
+    "docs/applicability.md",
+    "docs/benchmarks.md",
+    "docs/comparison.md",
+    "docs/hijri.md",
+    "docs/migration.md",
+    "docs/moon.md",
+    "docs/polar.md",
+    "docs/prayer.md",
+    "docs/provenance.md",
+    "docs/qibla.md",
+    "docs/sunnah.md",
+    "docs/supply-chain.md",
+    "docs/validation.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 240,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 314484,
+    "output_tokens": 219,
+    "api_call_count": 1
+  },
+  "redaction": {
+    "replacements": 138,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 138,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
