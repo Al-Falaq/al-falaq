@@ -11,7 +11,7 @@ al-falaq has no service providers, no bundles and no config files. A plain PHP r
 
 | Ecosystem | Status | Owner | Notes |
 |---|---|---|---|
-| Laravel | Packaged — [`al-falaq/laravel`](https://github.com/Al-Falaq/laravel) `0.2.0` | al-falaq core team | Existing bridge; container bindings, published config and a Laravel-native clock. Adopts the core facade behind its own frozen `AlFalaqService` signatures and can opt into the core `CalculationCache` port. Supports core `^0.5.0 \|\| ^0.6.0 \|\| ^0.7.0`. |
+| Laravel | Packaged — [`al-falaq/laravel`](https://github.com/Al-Falaq/laravel) (latest tag `0.1.1`; planned `0.2.0` untagged on main) | al-falaq core team | Existing bridge; container bindings, published config and a Laravel-native clock. Adopts the core facade behind its own frozen `AlFalaqService` signatures and can opt into the core `CalculationCache` port. The planned `0.2.0` requires core `^0.8.0`; the tagged `0.1.1` supports core `^0.5.0 \|\| ^0.6.0 \|\| ^0.7.0`. |
 | Presentation labels | Packaged — [`al-falaq/locale`](https://github.com/Al-Falaq/locale) | al-falaq core team | Optional `FormatsLabels` implementations and seed label packs used by the examples below. |
 | Official Saudi Hijri data | Packaged — [`al-falaq/hijri-data-saudi`](https://github.com/Al-Falaq/hijri-data-saudi) | al-falaq core team | Optional KACST Umm al-Qura dataset (`uqu_saudi`) with its own manifest, digest and CC BY 4.0 attribution. |
 | Geomagnetic kernel | External package — [`al-falaq/geomagnetic-kernel`](https://github.com/Al-Falaq/geomagnetic-kernel) targeting `1.0.0` | Al-Falaq maintainers (ADR v2) | Shared pure-PHP numerical kernel used by model packages, never by core; no model coefficients or policy. Core ships only the `Geomagnetism` request/evaluation contract and keeps its `php`-only runtime requirement. |
@@ -162,7 +162,9 @@ This key is valid only for calculators built with `defaultFor($params)`. `defaul
 ### The `al-falaq/laravel` bridge
 
 If you want the configuration and clock glue supplied for you, install the
-first-party bridge alongside a compatible core release (`0.5`, `0.6` or `0.7`).
+first-party bridge alongside a compatible core release (the tagged bridge
+`0.1.1` supports core `0.5`, `0.6` or `0.7`; the planned, untagged `0.2.0` on
+main requires core `^0.8.0`).
 It auto-discovers its provider, publishes one config file and exposes the same
 16 `AlFalaqService` operations whether the core facade is installed or not. Its
 `prayerTimes()` and `prayerTimesWithMetadata()` now delegate to the core facade
