@@ -118,9 +118,11 @@ record and sign-off.
 The former research preview
 [`al-falaq/magnetic-declination`](https://github.com/Al-Falaq/magnetic-declination)
 `0.1.0` is **abandoned**: its example provider is synthetic, it implemented
-the superseded v1 seam, and it is never installed as a real provider. Use
-`magnetic-wmm2025` instead. The preview's `v0.1.0` tag and commit remain
-immutable for audit.
+the superseded v1 seam, and it is never installed as a real provider. Once
+`magnetic-wmm2025` is published following the core and kernel stable tags, use
+it instead; until then, no external geomagnetic provider is available from a
+stable Composer release. The preview's `v0.1.0` tag and commit remain immutable
+for audit.
 
 ## PHP support and release discipline
 
