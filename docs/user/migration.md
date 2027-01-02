@@ -9,12 +9,13 @@ This page collects the changes that require your attention when upgrading.
 
 ## Unreleased
 
+## 1.0.0
+
 ### Core `1.0.0` — evaluation-based geomagnetism (breaking)
 
 The `Geomagnetism` context replaces the Release D scalar magnetic-declination
 preview with a full NED field evaluation contract. This is an **intentional
-breaking change** targeting core `1.0.0` (no version bump or tag in this
-commit):
+breaking change** in core `1.0.0`:
 
 | Removed (v1) | Replacement (`1.0.0`) |
 | --- | --- |
@@ -36,7 +37,9 @@ The preserved scalar `QiblaResult::magneticHeading(mixed $declinationEast): floa
 true-north `direction`, `toArray()`, all prayer/Moon/Hijri/Qibla geodesy goldens
 and common metadata `alfalaq.metadata` `1.1` are byte-identical. No warning
 code, status meaning or `unavailable` outcome was added. The retired
-`al-falaq/magnetic-declination` research preview is delisted;
+`al-falaq/magnetic-declination` research preview is abandoned/delisted and
+superseded by `al-falaq/magnetic-wmm2025` (once published following the core
+and kernel stable tags);
 `AlFalaq\Magnetic\*` stays `reserved`/`external` forever. See
 [Qibla Direction](../qibla/#magnetic-headings-from-an-evaluation) and
 [Framework Integration](../integration/#external-geomagnetic-model-implementations).
